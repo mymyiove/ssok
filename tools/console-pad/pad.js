@@ -1,11 +1,12 @@
 // 쏙 조작판 — Pleos Virtual Console(127.0.0.1:8088) 페이지 안에 띄워 핸들·브레이크·비상등을 연속으로 보낸다.
 // 쓰는 법: Virtual Console 을 Chrome 으로 연 뒤 북마크(pad-bookmarklet.txt)를 누르거나, F12 › Console 에 이 파일 내용을 붙여 넣고 Enter.
 // 같은 출처(8088)에서 도니 CORS 없이 Virtual Console HTTP 명령을 그대로 쓴다(CLAUDE.md 실측 절차와 같은 명령).
-// 조작: ← → (A D) 핸들 · Shift 빠르게 · ↑ 또는 0 가운데로 · Space 브레이크 밟기/떼기 · H 비상등 · M 조작판 접기 · 마우스로 핸들 끌기 · 게임패드 왼쪽 스틱/트리거
+// 조작: ← → (A D) 핸들 · Shift 빠르게 · ↑ 또는 0 가운데로 · ↓ 누르는 동안 브레이크 · Space 브레이크 밟기/떼기 고정 · H 비상등 · M 조작판 접기 · 마우스로 핸들 끌기 · 게임패드 왼쪽 스틱/트리거
+// 브레이크는 밟음/뗌 두 값뿐이다: 실차 Vehicle SDK(BrakePedalStatus)가 강도를 주지 않아 앱도 밟으면 정지·떼면 크리핑으로만 받는다
 (() => {
   if (window.__ssokPad) { window.__ssokPad.toggle(); return; }
   const MAX = 540, RATE = 420, FAST = 900;          // 핸들 ±540°, 키를 누르고 있으면 초당 420°(Shift 900°)
-  const st = { steer: 0, brake: true, haz: false, keys: {}, sent: "", hazSent: null, ok: 0, fail: 0, min: false, center: false };
+  const st = { steer: 0, brake: true, held: null, haz: false, keys: {}, sent: "", hazSent: null, ok: 0, fail: 0, min: false, center: false };
 
   // ── 화면(그림자 DOM: 콘솔 페이지 스타일과 섞이지 않게) ──
   const host = document.createElement("div"); host.style.cssText = "position:fixed;right:18px;bottom:18px;z-index:2147483647";
@@ -34,7 +35,7 @@
       <circle r="26" fill="#16181c" stroke="#2a2d33" stroke-width="4"/></g></svg>
     <div class="deg">0°</div>
     <div class="row"><button class="b brk on">브레이크</button><button class="b hz">비상등</button></div>
-    <div class="k">← → 핸들 · Shift 빠르게 · ↑ 가운데<br>Space 브레이크 · H 비상등 · M 접기</div></div>`;
+    <div class="k">← → 핸들 · Shift 빠르게 · ↑ 가운데<br>↓ 누르는 동안 브레이크 · Space 고정 · H 비상등</div></div>`;
   const $ = s => sh.querySelector(s);
   const rot = $(".rot"), deg = $(".deg"), brk = $(".brk"), hz = $(".hz"), dot = $(".dot"), stt = $(".stt"), panel = $(".p");
 
@@ -58,11 +59,12 @@
     if (typing(e)) return; const k = e.key.toLowerCase();
     if (["arrowleft", "arrowright", "a", "d", "shift"].includes(k)) { st.keys[k] = true; st.center = false; e.preventDefault(); }
     else if (k === "arrowup" || k === "0") { st.center = true; e.preventDefault(); }
+    else if (k === "arrowdown") { if (!e.repeat) { st.held = st.brake; setBrake(true); } e.preventDefault(); }   // 누르는 동안만 밟음, 떼면 원래대로
     else if (k === " ") { setBrake(!st.brake); e.preventDefault(); }
     else if (k === "h") setHaz(!st.haz);
     else if (k === "m") toggle();
   }, true);
-  addEventListener("keyup", e => { st.keys[e.key.toLowerCase()] = false; }, true);
+  addEventListener("keyup", e => { const k = e.key.toLowerCase(); st.keys[k] = false; if (k === "arrowdown" && st.held !== null) { setBrake(st.held); st.held = null; } }, true);
   function setBrake(on) { st.brake = on; brk.classList.toggle("on", on); brk.textContent = on ? "브레이크 밟음" : "브레이크 뗌"; }
   function setHaz(on) { st.haz = on; hz.classList.toggle("on", on); }
   brk.onclick = () => setBrake(!st.brake); hz.onclick = () => setHaz(!st.haz);
