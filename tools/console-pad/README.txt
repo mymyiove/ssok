@@ -20,3 +20,5 @@ Pleos Virtual Console 페이지 안에 띄워 핸들·브레이크·비상등을
 - 방향: Virtual Console 핸들 +값 = 앱 화면 오른쪽(2026-11-03 에뮬레이터 실측, 앱이 STEER_SIGN 으로 맞춤).
 - 기어 D·R 은 앱 화면 레버로(깜빡이는 쓰지 않는다). 실제 기어는 P 그대로.
 - 비상등 신호는 에뮬레이터 2.1.0 이 앱에 넘기지 않으므로 앱 화면 비상등 버튼으로 켠다.
+
+원클릭 준비(윈도우): 에뮬레이터를 켠 뒤 tools\console-pad\demo-start.bat 더블클릭 → APK 설치 · 8088 연결 · 쏙 실행 · Chrome 에 Virtual Console 열기
