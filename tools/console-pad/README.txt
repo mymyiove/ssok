@@ -1,0 +1,21 @@
+쏙 조작판(SSOK PAD) — 본선 시연용 command 앱
+Pleos Virtual Console 페이지 안에 띄워 핸들·브레이크·비상등을 키보드·마우스·게임패드로 연속 조작한다.
+보내는 신호는 Virtual Console 과 같은 HTTP 명령이라, 쏙 APK 는 진짜 차 신호처럼 Vehicle SDK 로 받는다.
+
+준비(노트북)
+1) 에뮬레이터 실행 → adb forward tcp:8088 tcp:8088 → Chrome 으로 http://127.0.0.1:8088 (Virtual Console)
+2) 넣는 방법 둘 중 하나
+   - 북마크: Chrome 북마크를 하나 만들고 URL 칸에 pad-bookmarklet.txt 내용을 통째로 붙여 넣는다 → Virtual Console 탭에서 그 북마크 클릭
+   - 또는 F12 › Console 탭에 pad.js 내용을 붙여 넣고 Enter
+3) 오른쪽 아래에 SSOK PAD 가 뜨고 '차 신호 보내는 중'(초록 점)이면 연결됨
+
+조작(Virtual Console 탭에 포커스가 있어야 키가 먹는다 — 에뮬레이터 창과 나란히 띄워 둔다)
+← → 또는 A D  핸들(누르는 동안 초당 420°, Shift 900°)   ↑ 또는 0  가운데로
+마우스로 핸들 그림 끌기도 된다
+Space  브레이크 밟기/떼기(처음엔 밟은 상태)   H  비상등   M  조작판 접기
+게임패드(있으면): 왼쪽 스틱 = 핸들, 왼쪽/오른쪽 트리거 = 브레이크
+
+주의
+- 방향: Virtual Console 핸들 +값 = 앱 화면 오른쪽(2026-11-03 에뮬레이터 실측, 앱이 STEER_SIGN 으로 맞춤).
+- 기어 D·R 은 앱 화면 레버로(깜빡이는 쓰지 않는다). 실제 기어는 P 그대로.
+- 비상등 신호는 에뮬레이터 2.1.0 이 앱에 넘기지 않으므로 앱 화면 비상등 버튼으로 켠다.
