@@ -220,7 +220,7 @@
     load(sc) { this.sc = sc; this.reset(); }
     reset() {
       const S = this; S.pose = { ...S.sc.start }; S.phase = "READY"; S.hits = 0; S.elapsed = 0; S.trace = []; S.coach = 0; S.stepAt = 0;
-      S.hint = S.sc.coach[0][0]; S.lastV = 0; S.lastReverse = !S.sc.forward; S.travelled = 0;
+      S.hint = S.sc.coach[0][0]; S.lastV = 0; S.rampV = 0; S.lastReverse = !S.sc.forward; S.travelled = 0;
       S.hazard = null; S.hazStats = { total: 0, hit: 0, avoided: 0 }; S.rng = lcg(S.seed);
       S.firstLock = null; S.dirChanges = 0; S.steerFlips = 0; S._lastDir = 0; S._lastSteerSign = 0;
       S.started = false; S.hint = "브레이크 밟고 시작. 비상등 켜고 D"; S.hazLightsEver = false; S.hazLightsBeforeLock = false;
@@ -240,10 +240,17 @@
         origin: o, nrm, pauseLeft: H.pause, life: (2 * lat + 1.0) / H.speed + H.pause, wasStopped: false };
       this.hazStats.total++; this.hint = `${H.emoji} ${H.label}! 멈춰요.`; this.flash = H.label;
     }
+    /** 밟음/뗌 브레이크의 속도 변화(m/s²): 떼면 0 → 0.6 m/s 까지 2초(CREEP_UP 0.3), 밟으면 0.6 → 0 까지 0.4초(BRAKE_DOWN 1.5) */
+    ramp(target, dt) {
+      const S = this, r = S.rampV || 0, up = Math.abs(target) > Math.abs(r) && target * r >= 0;
+      const step = (up ? 0.3 : 1.5) * dt, d = target - r;
+      S.rampV = Math.abs(d) <= step ? target : r + (d > 0 ? step : -step);
+      return S.rampV;
+    }
     tick(inp, dt) {
       const S = this; S.flash = null;
       if (S.phase === "PARKED" || S.phase === "ENDED") return S.snap(inp);
-      if (!inp.gearP) { if (S.hint !== GEAR_HINT) S.hintBeforeGear = S.hint; S.hint = GEAR_HINT; S.lastV = 0; return S.snap(inp); }
+      if (!inp.gearP) { if (S.hint !== GEAR_HINT) S.hintBeforeGear = S.hint; S.hint = GEAR_HINT; S.lastV = 0; S.rampV = 0; return S.snap(inp); }
       if (S.hint === GEAR_HINT) S.hint = S.hintBeforeGear;   // P 로 돌아오면 하던 안내로(시작 전이면 시작 안내, Kotlin gearBlocked 와 같다)
       if (inp.hazardLights) { S.hazLightsEver = true; if (!S.firstLock) S.hazLightsBeforeLock = true; }
       const bd = brakeDepth(inp.brake), braked = bd >= BRAKE_STOP; S.brakeD = bd; S.gearRefused = false;
@@ -251,11 +258,13 @@
       const want = inp.signal === "RIGHT" ? "D" : inp.signal === "LEFT" ? "R" : "N";
       if (want !== S.gear) { if (want === "N" || braked) S.gear = want; else S.gearRefused = true; }
       if (S.gear === "R") S.lastReverse = true; else if (S.gear === "D") S.lastReverse = false;   // 카메라·가이드라인은 들어간 기어를 따른다(R 이면 후방)
-      if (!S.started) { if (braked) { S.started = true; S.hint = S.sc.coach[0][0]; } else { S.lastV = 0; return S.snap(inp); } }
+      if (!S.started) { if (braked) { S.started = true; S.hint = S.sc.coach[0][0]; } else { S.lastV = 0; S.rampV = 0; return S.snap(inp); } }
       // 끝내기 = P 버튼(PM 2026-10-27 "P 가 종료", 멈춘 상태에서만, finish()). 시연(autoPark)만 들어온 뒤 브레이크 + N 이면 저절로 끝.
-      if (S.autoPark && S.inSlot && braked && S.gear === "N") { S.phase = "PARKED"; S.hint = S.doneText(); S.lastV = 0; return S.snap(inp); }   // 서 있으니 0(계기판에 2 km/h 가 남던 것, 에뮬레이터 2026-11-03)
+      if (S.autoPark && S.inSlot && braked && S.gear === "N") { S.phase = "PARKED"; S.hint = S.doneText(); S.lastV = 0; S.rampV = 0; return S.snap(inp); }   // 서 있으니 0(계기판에 2 km/h 가 남던 것, 에뮬레이터 2026-11-03)
       const creep = S.speed * Math.max(0, 1 - bd / BRAKE_STOP);   // 살살 밟으면 느리게
-      const v = S.gear === "D" ? creep : S.gear === "R" ? -creep : 0;
+      const target = S.gear === "D" ? creep : S.gear === "R" ? -creep : 0;
+      // 실차 브레이크는 밟음/뗌 두 값뿐(Pleos SDK, 2026-12-01): 떼면 크리핑까지 서서히, 밟으면 서서히 정지 → 톡톡 끊어 밟아 속도 조절. 깊이(숫자)가 오는 화면 페달은 그대로(GameEngine.ramp 와 같다)
+      const v = typeof inp.brake === "boolean" && inp.source === "pleos" ? S.ramp(target, dt) : (S.rampV = target);
       // 돌발: 움직이는 중 계획된 거리에서 등장, 옆에서 가로질러 간다
       if (S.hazard) {
         const hz = S.hazard; hz.life -= dt;
@@ -267,7 +276,7 @@
         else if (hz.pauseLeft > 0) hz.pauseLeft -= dt;
         else { hz.pos = [hz.pos[0] + hz.vel[0] * dt, hz.pos[1] + hz.vel[1] * dt]; if (S.blocked(hz.pos, hz.r)) hz.life = 0; }   // 건너간 뒤 벽·차에 닿으면 거기서 사라진다(벽 속으로 걸어 들어가지 않게)
         const d = distPoint(body(S.spec, S.pose), hz.pos);
-        if (d <= hz.r + 0.1) { if (v !== 0) { S.hits++; S.hazStats.hit++; S.phase = "HIT"; S.hint = `${hz.emoji} ${hz.label} 충돌! 보이면 바로 브레이크`; S.hazard = null; S.lastV = 0; return S.snap(inp); } }
+        if (d <= hz.r + 0.1) { if (v !== 0) { S.hits++; S.hazStats.hit++; S.phase = "HIT"; S.hint = `${hz.emoji} ${hz.label} 충돌! 보이면 바로 브레이크`; S.hazard = null; S.lastV = 0; S.rampV = 0; return S.snap(inp); } }
         else if (v === 0 && d < 3.0) hz.wasStopped = true;
         if (S.hazard && hz.life <= 0) { S.hazard = null; S.hazStats.avoided++; S.hint = hz.wasStopped ? "잘 멈췄어요. 이어서 가요" : "지나갔어요. 보이면 바로 멈춰요"; S.stepAt = S.elapsed; }
       } else if (v !== 0 && S.hazPlan.length && S.travelled >= S.hazPlan[0].at) S.spawnHazard(S.hazPlan.shift(), v);

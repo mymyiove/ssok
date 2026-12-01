@@ -98,13 +98,22 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
     var hazLightsBeforeLock = false; private set       // 처음 핸들을 끝까지 돌리기 전에 비상등을 켰나(주차 전 알림)
 
     val speed = 0.6  // m/s ≈ 2.2 km/h (주차 속도 고정)
-    companion object { const val BRAKE_STOP = 0.6; /** 깜빡이 레버 = 가상 기어(PM 2026-10-27, 컬럼 레버와 같은 방향): 레버 위(오른쪽) = D · 아래(왼쪽) = R. 종전 왼쪽 = D 는 뒤집었다 */ fun sigOfGear(g: String) = when (g) { "D" -> Signal.RIGHT; "R" -> Signal.LEFT; else -> Signal.OFF } }
+    companion object { const val BRAKE_STOP = 0.6; const val CREEP_UP = 0.3; const val BRAKE_DOWN = 1.5; /** 깜빡이 레버 = 가상 기어(PM 2026-10-27, 컬럼 레버와 같은 방향): 레버 위(오른쪽) = D · 아래(왼쪽) = R. 종전 왼쪽 = D 는 뒤집었다 */ fun sigOfGear(g: String) = when (g) { "D" -> Signal.RIGHT; "R" -> Signal.LEFT; else -> Signal.OFF } }
     val sessionLimitSec = 300.0  // EPS 과부하·드라이 스티어링 고려: 5분
+
+    /** 밟음/뗌 브레이크의 속도 변화(m/s²): 떼면 0 → 크리핑 0.6 m/s 까지 2초, 밟으면 0.6 → 0 까지 0.4초 */
+    private var rampV = 0.0
+    private fun ramp(target: Double, dt: Double): Double {
+        val up = abs(target) > abs(rampV) && target * rampV >= 0
+        val step = (if (up) CREEP_UP else BRAKE_DOWN) * dt; val d = target - rampV
+        rampV = if (abs(d) <= step) target else rampV + (if (d > 0) step else -step)
+        return rampV
+    }
 
     fun load(s: Scenario) { scenario = s; reset() }
     fun reset() {
         pose = scenario.start; phase = Phase.READY; hits = 0; elapsed = 0.0; travelled = 0.0; trace.clear()
-        coachStep = 0; stepAt = 0.0; hint = startHint; started = false; hazLightsBeforeLock = false; lastV = 0.0; lastReverse = !scenario.forward
+        coachStep = 0; stepAt = 0.0; hint = startHint; started = false; hazLightsBeforeLock = false; lastV = 0.0; rampV = 0.0; lastReverse = !scenario.forward
         gear = "N"; inSlot = false; gearRefused = false; brakeD = 1.0
         hazard = null; hazStats.total = 0; hazStats.hit = 0; hazStats.avoided = 0; rng = Lcg(seed); hazPlan.clear()
         firstLock = null; dirChanges = 0; steerFlips = 0; lastDir = 0; lastSteerSign = 0
@@ -128,7 +137,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
     fun tick(vs: VehicleState, dt: Double): GameSnapshot {
         flash = null
         if (phase == Phase.PARKED || phase == Phase.ENDED) return snapshot(vs)
-        if (vs.gear == GearState.OTHER && vs.sourceName == "pleos") { hint = "기어를 P에 두면 계속할 수 있어요"; gearBlocked = true; lastV = 0.0; return snapshot(vs) }   // UNKNOWN(아직 못 읽음)은 막지 않는다
+        if (vs.gear == GearState.OTHER && vs.sourceName == "pleos") { hint = "기어를 P에 두면 계속할 수 있어요"; gearBlocked = true; lastV = 0.0; rampV = 0.0; return snapshot(vs) }   // UNKNOWN(아직 못 읽음)은 막지 않는다
         if (gearBlocked) { gearBlocked = false; hint = if (started) scenario.coach[minOf(coachStep, scenario.coach.size - 1)].text else startHint }   // P 로 돌아오면 안내문도 돌아온다(PC 실측 커밋 ad0f7b7 의 hintBeforeGear 와 같은 뜻, 2026-10-27 합침)
         if (vs.hazardLights && firstLock == null) hazLightsBeforeLock = true
         // 실차 규칙(PM 2026-10-25): 가상 기어 D·R 은 브레이크를 밟고 있어야 들어간다(시프트 록), N 은 언제나. 살살 밟으면 느리게(60% 부터 정지). 들어온 뒤 브레이크 + N 이면 끝.
@@ -136,18 +145,20 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
         val want = when (vs.signal) { Signal.RIGHT -> "D"; Signal.LEFT -> "R"; else -> "N" }
         if (want != gear) { if (want == "N" || braked) gear = want else gearRefused = true }
         if (gear == "R") lastReverse = true else if (gear == "D") lastReverse = false   // 카메라·가이드라인은 들어간 기어를 따른다
-        if (!started) { if (braked) { started = true; hint = scenario.coach.first().text } else { lastV = 0.0; return snapshot(vs) } }
+        if (!started) { if (braked) { started = true; hint = scenario.coach.first().text } else { lastV = 0.0; rampV = 0.0; return snapshot(vs) } }
         // 끝내기 = P 버튼(PM 2026-10-27, 멈춘 상태에서만, finish()). 시연(autoPark)만 들어온 뒤 브레이크 + N 이면 저절로 끝
-        if (autoPark && inSlot && braked && gear == "N") { phase = Phase.PARKED; hint = doneText(); lastV = 0.0; return snapshot(vs) }   // 서 있으니 0(계기판에 2 km/h 가 남던 것, 에뮬레이터 2026-11-03) — sim.js 와 같다
+        if (autoPark && inSlot && braked && gear == "N") { phase = Phase.PARKED; hint = doneText(); lastV = 0.0; rampV = 0.0; return snapshot(vs) }   // 서 있으니 0(계기판에 2 km/h 가 남던 것, 에뮬레이터 2026-11-03) — sim.js 와 같다
         val creep = speed * maxOf(0.0, 1 - bd / BRAKE_STOP)
-        val v = when (gear) { "D" -> creep; "R" -> -creep; else -> 0.0 }
+        val target = when (gear) { "D" -> creep; "R" -> -creep; else -> 0.0 }
+        // 실차 브레이크는 밟음/뗌 두 값뿐(Pleos SDK BrakePedalStatus, 2026-12-01 에뮬레이터 확인): 떼면 크리핑까지 서서히 오르고 밟으면 서서히 선다 → 톡톡 끊어 밟아 속도를 조절(PM 2026-12-01). 강도(brakeDepth)가 오는 화면 페달·시연은 그대로
+        val v = if (vs.brakeDepth == null && vs.sourceName == "pleos") ramp(target, dt) else { rampV = target; target }
         // 돌발: 움직이는 중 계획된 거리에서 등장, 옆에서 가로질러 와 경로 위에 잠깐 선다
         val hz = hazard
         if (hz != null) {
             hz.advance(dt); if (hz.crossed && hz.pauseLeft <= 0 && blocked(hz.pos, hz.type.r)) hz.life = 0.0   // 건너간 뒤 벽·차에 닿으면 사라진다
             val d = model.body(pose).distTo(hz.pos)
             if (d <= hz.type.r + 0.1) {
-                if (v != 0.0) { hits++; hazStats.hit++; phase = Phase.HIT; hint = "${hz.type.emoji} ${hz.type.label} 충돌! 보이면 바로 브레이크"; hazard = null; lastV = 0.0; return snapshot(vs) }
+                if (v != 0.0) { hits++; hazStats.hit++; phase = Phase.HIT; hint = "${hz.type.emoji} ${hz.type.label} 충돌! 보이면 바로 브레이크"; hazard = null; lastV = 0.0; rampV = 0.0; return snapshot(vs) }
             } else if (v == 0.0 && d < 3.0) hz.wasStopped = true
             if (hazard != null && hz.life <= 0) { hazard = null; hazStats.avoided++; hint = if (hz.wasStopped) "잘 멈췄어요. 이어서 가요" else "지나갔어요. 보이면 바로 멈춰요"; stepAt = elapsed }
         } else if (v != 0.0 && hazPlan.isNotEmpty() && travelled >= hazPlan[0].first) spawnHazard(hazPlan.removeAt(0).second, v)

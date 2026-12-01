@@ -33,6 +33,7 @@ echo       Different signature - removing the old SSOK and installing again
 "%ADB%" install "%APK%"
 if errorlevel 1 goto failapk
 :installed
+"%ADB%" shell dumpsys package app.parkingcoach | findstr /c:"versionName"
 
 echo [3/6] Virtual Console port 8088
 "%ADB%" forward tcp:8088 tcp:8088

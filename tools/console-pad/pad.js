@@ -2,7 +2,7 @@
 // 쓰는 법: Virtual Console 을 Chrome 으로 연 뒤 F12 › Console 에 이 파일 내용을 붙여 넣고 Enter(demo-start.bat 이 클립보드에 복사해 둔다). 북마크 방식은 새 Virtual Console 에서 안 된다.
 // 같은 출처(8088)에서 도니 CORS 없이 Virtual Console HTTP 명령을 그대로 쓴다(CLAUDE.md 실측 절차와 같은 명령).
 // 조작: ← → (A D) 핸들 · Shift 빠르게 · ↑ 또는 0 가운데로 · ↓ 누르는 동안 브레이크 · Space 브레이크 밟기/떼기 고정 · H 비상등 · M 조작판 접기 · 마우스로 핸들 끌기 · 게임패드 왼쪽 스틱/트리거
-// 브레이크는 밟음/뗌 두 값뿐이다: 실차 Vehicle SDK(BrakePedalStatus)가 강도를 주지 않아 앱도 밟으면 정지·떼면 크리핑으로만 받는다
+// 브레이크는 밟음/뗌 두 값뿐이다(실차 Vehicle SDK BrakePedalStatus). 앱 1.1.0 부터 떼면 서서히 크리핑까지, 밟으면 서서히 정지 → ↓ 를 톡톡 끊어 눌러 속도를 조절
 (() => {
   if (window.__ssokPad) { window.__ssokPad.toggle(); return; }
   const MAX = 540, RATE = 420, FAST = 900;          // 핸들 ±540°, 키를 누르고 있으면 초당 420°(Shift 900°)
@@ -27,7 +27,7 @@
     .k{margin-top:10px;font-size:11.5px;line-height:1.6;color:#6f737b;text-align:center}
     .mini .w,.mini .row,.mini .k{display:none}.mini{width:180px}
   </style>
-  <div class="p"><div class="h"><b>SSOK PAD 1.1</b><span><i class="dot"></i><span class="stt">연결 확인 중</span></span></div>
+  <div class="p"><div class="h"><b>SSOK PAD 1.2</b><span><i class="dot"></i><span class="stt">연결 확인 중</span></span></div>
     <svg class="w" viewBox="-100 -100 200 200"><g class="rot">
       <circle r="86" fill="none" stroke="#2a2d33" stroke-width="16"/><circle r="86" fill="none" stroke="#3a3d44" stroke-width="2"/>
       <rect x="-9" y="-95" width="18" height="18" rx="4" fill="#d6f22a"/>
@@ -35,7 +35,7 @@
       <circle r="26" fill="#16181c" stroke="#2a2d33" stroke-width="4"/></g></svg>
     <div class="deg">0°</div>
     <div class="row"><button class="b brk on">브레이크</button><button class="b hz">비상등</button></div>
-    <div class="k">← → 핸들 · Shift 빠르게 · ↑ 가운데<br>↓ 누르는 동안 브레이크 · Space 고정 · H 비상등</div></div>`;
+    <div class="k">← → 핸들 · Shift 빠르게 · ↑ 가운데<br>↓ 브레이크(톡톡 = 천천히) · Space 고정 · H 비상등</div></div>`;
   const $ = s => sh.querySelector(s);
   const rot = $(".rot"), deg = $(".deg"), brk = $(".brk"), hz = $(".hz"), dot = $(".dot"), stt = $(".stt"), panel = $(".p");
 
@@ -44,10 +44,15 @@
     try { const r = await fetch(path, { method: "PUT" }); if (!r.ok) throw new Error(r.status); st.ok++; return true; }
     catch (e) { st.fail++; return false; }
   }
+  // 한 번에 하나만 보낸다: 에뮬레이터가 느릴 때 요청이 줄을 서서 지연이 쌓이지 않게, 끝나면 그때의 최신 값만(2026-12-01 노트북 5초 지연)
+  let busy = false;
   async function flush() {
-    const q = `/vehicle/controls?speed=0&accelerator=0&brake=${st.brake ? 100 : 0}&steering=${Math.round(st.steer)}`;
-    if (q !== st.sent) { st.sent = q; await put(q); }
-    if (st.haz !== st.hazSent) { st.hazSent = st.haz; await put(`/vehicle/lights?feature=hazard&value=${st.haz}`); }
+    if (busy) return; busy = true;
+    try {
+      const q = `/vehicle/controls?speed=0&accelerator=0&brake=${st.brake ? 100 : 0}&steering=${Math.round(st.steer)}`;
+      if (q !== st.sent) { st.sent = q; await put(q); }
+      if (st.haz !== st.hazSent) { st.hazSent = st.haz; await put(`/vehicle/lights?feature=hazard&value=${st.haz}`); }
+    } finally { busy = false; }
     const good = st.ok > 0 && st.fail === 0, bad = st.fail > 0;
     dot.className = "dot" + (bad ? " bad" : good ? " on" : ""); stt.textContent = bad ? `보내기 실패 ${st.fail}` : good ? "차 신호 보내는 중" : "연결 확인 중";
   }
