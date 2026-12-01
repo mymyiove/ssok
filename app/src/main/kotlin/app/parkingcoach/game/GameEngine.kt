@@ -12,6 +12,7 @@ import app.parkingcoach.vehicle.Signal
 import app.parkingcoach.vehicle.VehicleState
 import app.parkingcoach.sim.Lcg
 import kotlin.math.abs
+import kotlin.math.exp
 import kotlin.math.roundToInt
 import kotlin.math.cos
 import kotlin.math.sin
@@ -98,15 +99,14 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
     var hazLightsBeforeLock = false; private set       // 처음 핸들을 끝까지 돌리기 전에 비상등을 켰나(주차 전 알림)
 
     val speed = 0.6  // m/s ≈ 2.2 km/h (주차 속도 고정)
-    companion object { const val BRAKE_STOP = 0.6; const val CREEP_UP = 0.3; const val BRAKE_DOWN = 1.5; /** 깜빡이 레버 = 가상 기어(PM 2026-10-27, 컬럼 레버와 같은 방향): 레버 위(오른쪽) = D · 아래(왼쪽) = R. 종전 왼쪽 = D 는 뒤집었다 */ fun sigOfGear(g: String) = when (g) { "D" -> Signal.RIGHT; "R" -> Signal.LEFT; else -> Signal.OFF } }
+    companion object { const val BRAKE_STOP = 0.6; const val CREEP_TAU = 1.0; /** 깜빡이 레버 = 가상 기어(PM 2026-10-27, 컬럼 레버와 같은 방향): 레버 위(오른쪽) = D · 아래(왼쪽) = R. 종전 왼쪽 = D 는 뒤집었다 */ fun sigOfGear(g: String) = when (g) { "D" -> Signal.RIGHT; "R" -> Signal.LEFT; else -> Signal.OFF } }
     val sessionLimitSec = 300.0  // EPS 과부하·드라이 스티어링 고려: 5분
 
-    /** 밟음/뗌 브레이크의 속도 변화(m/s²): 떼면 0 → 크리핑 0.6 m/s 까지 2초, 밟으면 0.6 → 0 까지 0.4초 */
+    /** 밟음/뗌 브레이크(실차 신호)의 속도: 밟으면 바로 정지(돌발 대응, PM 2026-12-01), 떼면 크리핑까지 서서히 — 처음에 붙고 갈수록 완만하게(시정수 CREEP_TAU 1초: 0.3초 0.56 · 1초 1.4 · 2초 1.9 · 3초 2.1 km/h) */
     private var rampV = 0.0
     private fun ramp(target: Double, dt: Double): Double {
-        val up = abs(target) > abs(rampV) && target * rampV >= 0
-        val step = (if (up) CREEP_UP else BRAKE_DOWN) * dt; val d = target - rampV
-        rampV = if (abs(d) <= step) target else rampV + (if (d > 0) step else -step)
+        rampV = if (abs(target) <= abs(rampV) || target * rampV < 0) target   // 느려지거나 방향이 바뀌면 바로
+                else { val n = rampV + (target - rampV) * (1 - exp(-dt / CREEP_TAU)); if (abs(target - n) < 0.005) target else n }
         return rampV
     }
 
@@ -150,7 +150,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
         if (autoPark && inSlot && braked && gear == "N") { phase = Phase.PARKED; hint = doneText(); lastV = 0.0; rampV = 0.0; return snapshot(vs) }   // 서 있으니 0(계기판에 2 km/h 가 남던 것, 에뮬레이터 2026-11-03) — sim.js 와 같다
         val creep = speed * maxOf(0.0, 1 - bd / BRAKE_STOP)
         val target = when (gear) { "D" -> creep; "R" -> -creep; else -> 0.0 }
-        // 실차 브레이크는 밟음/뗌 두 값뿐(Pleos SDK BrakePedalStatus, 2026-12-01 에뮬레이터 확인): 떼면 크리핑까지 서서히 오르고 밟으면 서서히 선다 → 톡톡 끊어 밟아 속도를 조절(PM 2026-12-01). 강도(brakeDepth)가 오는 화면 페달·시연은 그대로
+        // 실차 브레이크는 밟음/뗌 두 값뿐(Pleos SDK BrakePedalStatus, 2026-12-01 에뮬레이터 확인): 밟으면 바로 서고 떼면 크리핑까지 서서히 오른다 → 짧게 떼었다 밟아 속도를 조절(PM 2026-12-01). 강도(brakeDepth)가 오는 화면 페달·시연은 그대로
         val v = if (vs.brakeDepth == null && vs.sourceName == "pleos") ramp(target, dt) else { rampV = target; target }
         // 돌발: 움직이는 중 계획된 거리에서 등장, 옆에서 가로질러 와 경로 위에 잠깐 선다
         val hz = hazard

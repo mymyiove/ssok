@@ -2,7 +2,7 @@
 // 쓰는 법: Virtual Console 을 Chrome 으로 연 뒤 F12 › Console 에 이 파일 내용을 붙여 넣고 Enter(demo-start.bat 이 클립보드에 복사해 둔다). 북마크 방식은 새 Virtual Console 에서 안 된다.
 // 같은 출처(8088)에서 도니 CORS 없이 Virtual Console HTTP 명령을 그대로 쓴다(CLAUDE.md 실측 절차와 같은 명령).
 // 조작: ← → (A D) 핸들 · Shift 빠르게 · ↑ 또는 0 가운데로 · ↓ 누르는 동안 브레이크 · Space 브레이크 밟기/떼기 고정 · H 비상등 · M 조작판 접기 · 마우스로 핸들 끌기 · 게임패드 왼쪽 스틱/트리거
-// 브레이크는 밟음/뗌 두 값뿐이다(실차 Vehicle SDK BrakePedalStatus). 앱 1.1.0 부터 떼면 서서히 크리핑까지, 밟으면 서서히 정지 → ↓ 를 톡톡 끊어 눌러 속도를 조절
+// 브레이크는 밟음/뗌 두 값뿐이다(실차 Vehicle SDK BrakePedalStatus). 앱 1.1.0 부터 밟으면 바로 정지, 떼면 크리핑까지 서서히 → ↓ 를 짧게 떼었다 눌러 조금씩 움직인다
 (() => {
   if (window.__ssokPad) { window.__ssokPad.toggle(); return; }
   const MAX = 540, RATE = 420, FAST = 900;          // 핸들 ±540°, 키를 누르고 있으면 초당 420°(Shift 900°)
@@ -35,7 +35,7 @@
       <circle r="26" fill="#16181c" stroke="#2a2d33" stroke-width="4"/></g></svg>
     <div class="deg">0°</div>
     <div class="row"><button class="b brk on">브레이크</button><button class="b hz">비상등</button></div>
-    <div class="k">← → 핸들 · Shift 빠르게 · ↑ 가운데<br>↓ 브레이크(톡톡 = 천천히) · Space 고정 · H 비상등</div></div>`;
+    <div class="k">← → 핸들 · Shift 빠르게 · ↑ 가운데<br>↓ 브레이크(떼면 서서히 출발) · Space 고정 · H 비상등</div></div>`;
   const $ = s => sh.querySelector(s);
   const rot = $(".rot"), deg = $(".deg"), brk = $(".brk"), hz = $(".hz"), dot = $(".dot"), stt = $(".stt"), panel = $(".p");
 

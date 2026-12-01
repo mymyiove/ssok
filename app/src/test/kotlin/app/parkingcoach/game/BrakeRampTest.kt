@@ -10,7 +10,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 실차 브레이크(밟음/뗌만)로도 속도를 조절할 수 있나: 떼면 서서히 크리핑까지, 밟으면 서서히 정지, 톡톡 끊으면 그 사이 속도 */
+/** 실차 브레이크(밟음/뗌만)로도 속도를 조절할 수 있나: 밟으면 바로 정지, 떼면 서서히 크리핑까지(시정수 1초), 짧게 떼면 조금만 */
 class BrakeRampTest {
     private val dt = 0.02
     private fun car(brake: Boolean, sig: Signal = Signal.RIGHT) = VehicleState(signal = sig, brake = brake, gear = GearState.PARK, sourceName = "pleos")
@@ -19,16 +19,21 @@ class BrakeRampTest {
 
     @Test fun releaseRampsUpToCreep() {
         val e = engine(); run(e, car(true), 0.2)            // 밟고 D
-        val v05 = run(e, car(false), 0.5); val v1 = run(e, car(false), 0.5); val v3 = run(e, car(false), 2.0)
-        assertEquals(0.15, v05, 0.02); assertEquals(0.30, v1, 0.02); assertEquals(e.speed, v3, 1e-9)
+        val v03 = run(e, car(false), 0.3); val v1 = run(e, car(false), 0.7); val v2 = run(e, car(false), 1.0); val v6 = run(e, car(false), 4.0)
+        assertEquals(0.6 * (1 - Math.exp(-0.3)), v03, 0.005); assertEquals(0.6 * (1 - Math.exp(-1.0)), v1, 0.005); assertEquals(0.6 * (1 - Math.exp(-2.0)), v2, 0.005); assertEquals(e.speed, v6, 1e-9)
     }
 
-    @Test fun pressStopsWithinHalfSecondAndTapsHoldMiddleSpeed() {
-        val e = engine(); run(e, car(true), 0.2); run(e, car(false), 3.0)
-        assertEquals(0.0, run(e, car(true), 0.5), 1e-9)   // 0.6 → 0 은 0.4초
-        // 0.5초 떼고 0.1초 밟기를 되풀이하면 크리핑보다 느린 속도에 머문다
-        var peak = 0.0; repeat(10) { peak = maxOf(peak, run(e, car(false), 0.5)); run(e, car(true), 0.1) }
-        assertTrue("톡톡 밟으면 크리핑보다 느려야: $peak", peak < e.speed * 0.6)
+    @Test fun pressStopsAtOnce() {
+        val e = engine(); run(e, car(true), 0.2); run(e, car(false), 6.0)
+        assertEquals("밟은 그 프레임에 서야 한다(돌발)", 0.0, e.tick(car(true), dt).v, 1e-9)
+        val x0 = e.pose.x; val y0 = e.pose.y; run(e, car(true), 0.5); assertEquals(x0, e.pose.x, 1e-9); assertEquals(y0, e.pose.y, 1e-9)
+    }
+
+    @Test fun shortReleaseMovesOnlyAFewCm() {
+        val e = engine(); run(e, car(true), 0.2)
+        val x0 = e.pose.x; val y0 = e.pose.y; run(e, car(false), 0.3); run(e, car(true), 0.1)
+        val d = Math.hypot(e.pose.x - x0, e.pose.y - y0)
+        assertTrue("0.3초 떼면 2~4 cm: $d", d in 0.02..0.04)
     }
 
     @Test fun screenPedalAndDemoKeepDepthModel() {

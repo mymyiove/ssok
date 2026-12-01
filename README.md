@@ -25,7 +25,8 @@ adb shell am start -n app.parkingcoach/.MainActivity
 | SDK | `ai.pleos.playground:Vehicle:2.3.2` + AAOS `GEAR_SELECTION`·`HAZARD_LIGHTS_STATE` |
 | 권한 | `pleos.car.permission.CAR_DRIVE` · `CAR_LIGHTS`, `android.car.permission.CAR_POWERTRAIN` · `CAR_EXTERIOR_LIGHTS` (사전 승인 권한) |
 | 차량 신호 넣기 | `adb forward tcp:8088 tcp:8088` → Virtual Console http://127.0.0.1:8088 |
-| 차량 서비스가 없을 때 | 화면 조작 모드(핸들 끌기 · D/N/R 버튼 · 브레이크 슬라이더) |
+| 브레이크 | 차가 주는 값은 밟음/뗌 둘뿐(Vehicle SDK `BrakePedalStatus`). 밟으면 바로 서고, 떼면 크리핑 속도(2.2 km/h)까지 서서히 오른다(1초에 1.4 km/h). 짧게 떼었다 밟아 조금씩 움직인다 |
+| 차량 서비스가 없을 때 | 화면 조작 모드(핸들 끌기 · D/N/R 버튼 · 브레이크 슬라이더: 누른 깊이 = 강도) |
 | 네트워크·계정 | 없음. 기록은 기기 안에만 |
 
 ```
@@ -34,7 +35,7 @@ node tests/sim.test.mjs         # 15 스테이지 × 3 차종 시연 완주
 ```
 
 ## APK
-`apk/정호준_쏙_release.apk` (release 서명, versionName 1.0.0, 패키지 `app.parkingcoach`)
+`apk/정호준_쏙_release.apk` (release 빌드 · 테스트 키 서명, versionName 1.1.0 · 2026-12-01, 패키지 `app.parkingcoach`). 공모전 접수본은 1.0.0(2026-11-03, git 기록). 1.1.0 에서 바뀐 것: 실차 브레이크를 떼면 서서히 출발.
 
 ## 구조
 ```

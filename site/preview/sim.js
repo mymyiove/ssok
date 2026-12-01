@@ -240,11 +240,11 @@
         origin: o, nrm, pauseLeft: H.pause, life: (2 * lat + 1.0) / H.speed + H.pause, wasStopped: false };
       this.hazStats.total++; this.hint = `${H.emoji} ${H.label}! 멈춰요.`; this.flash = H.label;
     }
-    /** 밟음/뗌 브레이크의 속도 변화(m/s²): 떼면 0 → 0.6 m/s 까지 2초(CREEP_UP 0.3), 밟으면 0.6 → 0 까지 0.4초(BRAKE_DOWN 1.5) */
+    /** 밟음/뗌 브레이크(실차 신호)의 속도: 밟으면 바로 정지, 떼면 크리핑까지 서서히(시정수 1초) — GameEngine.ramp 와 같다 */
     ramp(target, dt) {
-      const S = this, r = S.rampV || 0, up = Math.abs(target) > Math.abs(r) && target * r >= 0;
-      const step = (up ? 0.3 : 1.5) * dt, d = target - r;
-      S.rampV = Math.abs(d) <= step ? target : r + (d > 0 ? step : -step);
+      const S = this, r = S.rampV || 0;
+      if (Math.abs(target) <= Math.abs(r) || target * r < 0) S.rampV = target;
+      else { const n = r + (target - r) * (1 - Math.exp(-dt / 1.0)); S.rampV = Math.abs(target - n) < 0.005 ? target : n; }
       return S.rampV;
     }
     tick(inp, dt) {
@@ -263,7 +263,7 @@
       if (S.autoPark && S.inSlot && braked && S.gear === "N") { S.phase = "PARKED"; S.hint = S.doneText(); S.lastV = 0; S.rampV = 0; return S.snap(inp); }   // 서 있으니 0(계기판에 2 km/h 가 남던 것, 에뮬레이터 2026-11-03)
       const creep = S.speed * Math.max(0, 1 - bd / BRAKE_STOP);   // 살살 밟으면 느리게
       const target = S.gear === "D" ? creep : S.gear === "R" ? -creep : 0;
-      // 실차 브레이크는 밟음/뗌 두 값뿐(Pleos SDK, 2026-12-01): 떼면 크리핑까지 서서히, 밟으면 서서히 정지 → 톡톡 끊어 밟아 속도 조절. 깊이(숫자)가 오는 화면 페달은 그대로(GameEngine.ramp 와 같다)
+      // 실차 브레이크는 밟음/뗌 두 값뿐(Pleos SDK, 2026-12-01): 밟으면 바로 정지, 떼면 크리핑까지 서서히 → 짧게 떼었다 밟아 속도 조절. 깊이(숫자)가 오는 화면 페달은 그대로(GameEngine.ramp 와 같다)
       const v = typeof inp.brake === "boolean" && inp.source === "pleos" ? S.ramp(target, dt) : (S.rampV = target);
       // 돌발: 움직이는 중 계획된 거리에서 등장, 옆에서 가로질러 간다
       if (S.hazard) {
