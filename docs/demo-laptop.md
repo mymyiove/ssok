@@ -43,9 +43,9 @@
 
 ## 6. 매번 시연 준비 (순서)
 1. 다른 프로그램을 모두 닫는다(메신저·브라우저 탭 등). Android Studio 는 에뮬레이터를 켠 뒤 **닫아도 된다**(에뮬레이터는 계속 돈다).
-2. Device Manager › Pleos Connect AVD ▶ → 차 화면이 다 뜰 때까지 기다린다(Cold boot 라 몇 분).
-3. `tools\console-pad\demo-start.bat` 더블클릭 → APK 설치 · `adb forward tcp:8088 tcp:8088` · 쏙 실행 · Chrome 에 `http://127.0.0.1:8088` 열기
-4. Chrome 북마크 **SSOK PAD** 클릭(처음 한 번: 북마크 추가 › URL 칸에 `tools\console-pad\pad-bookmarklet.txt` 내용 통째로 붙여넣기). 오른쪽 아래 SSOK PAD 가 뜨고 **초록 점 "차 신호 보내는 중"** 이면 연결.
+2. `tools\console-pad\emulator-window.bat` 더블클릭 → 켜진 에뮬레이터(Android Studio 안 것 포함)를 끄고 Pleos AVD 를 **독립 창**으로 Cold boot(창 최대화 가능)
+3. 바로 `tools\console-pad\demo-start.bat` 더블클릭 → 부팅 완료까지 기다림 · APK 설치 · `adb forward tcp:8088 tcp:8088` · 쏙 실행 · pad.js 클립보드 복사 · Chrome 에 `http://127.0.0.1:8088`
+4. Chrome Virtual Console 화면에서 **F12 › Console › Ctrl+V, Enter**(처음엔 `allow pasting` 입력 요구가 나올 수 있다). 오른쪽 아래 SSOK PAD 가 뜨고 **초록 점 "차 신호 보내는 중"** 이면 연결. 북마크 방식은 새 Virtual Console 에서 동작하지 않는다.
 5. 화면 배치: 왼쪽 에뮬레이터, 오른쪽 Chrome(Virtual Console + PAD). **Chrome 을 한 번 클릭**해 두어야 키가 먹는다.
 
 ## 7. 동작 확인 체크리스트 (리허설 전에 하나씩)

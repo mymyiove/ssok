@@ -1,30 +1,60 @@
 @echo off
 chcp 65001 >nul
-rem SSOK demo prep: run AFTER the Pleos Connect emulator is up (Android Studio > Device Manager > play).
-rem 1) install the APK  2) forward Virtual Console port  3) start SSOK  4) open Virtual Console in Chrome
+rem SSOK demo step 2: wait for boot, install the submitted APK, forward 8088, start SSOK,
+rem copy SSOK PAD (pad.js) to the clipboard, open the Virtual Console in Chrome.
+rem ASCII only + no ( ) blocks on purpose: avoids cmd UTF-8 / goto offset bugs.
 set ADB=%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe
 if not exist "%ADB%" set ADB=adb
 set HERE=%~dp0
-for %%f in ("%HERE%..\..\apk\*_release.apk") do set APK=%%~ff
+set APK=
+for %%f in ("%HERE%..\..\apk\*_release.apk") do set "APK=%%~ff"
 
 type "%HERE%..\..\VERSION.txt"
 echo.
-echo [1/4] 에뮬레이터 확인
-"%ADB%" devices
-echo [2/4] 쏙 APK 설치
+if not defined APK goto noapk
+
+echo [1/6] Waiting for the emulator to finish booting...
+"%ADB%" wait-for-device
+:waitboot
+"%ADB%" shell getprop sys.boot_completed 2>nul | findstr "1" >nul
+if not errorlevel 1 goto bootdone
+timeout /t 3 >nul
+goto waitboot
+:bootdone
+echo       booted.
+
+echo [2/6] Installing SSOK APK
+copy /y "%APK%" "%TEMP%\ssok-release.apk" >nul
+set "APK=%TEMP%\ssok-release.apk"
 "%ADB%" install -r "%APK%"
-if errorlevel 1 (
-  echo 덮어 설치가 안 돼 예전 쏙을 지우고 다시 설치합니다(다른 서명으로 깔린 경우)
-  "%ADB%" uninstall app.parkingcoach
-  "%ADB%" install "%APK%"
-)
-echo [3/4] Virtual Console 연결(8088)
+if not errorlevel 1 goto installed
+echo       Different signature - removing the old SSOK and installing again
+"%ADB%" uninstall app.parkingcoach
+"%ADB%" install "%APK%"
+if errorlevel 1 goto failapk
+:installed
+
+echo [3/6] Virtual Console port 8088
 "%ADB%" forward tcp:8088 tcp:8088
-echo [4/4] 쏙 실행 + Virtual Console 열기
+
+echo [4/6] Starting SSOK
 "%ADB%" shell am start -n app.parkingcoach/.MainActivity
+
+echo [5/6] Copying SSOK PAD to the clipboard
+powershell -NoProfile -Command "Get-Content -Raw -Encoding UTF8 -LiteralPath '%HERE%pad.js' | Set-Clipboard"
+
+echo [6/6] Opening the Virtual Console in Chrome
 start chrome http://127.0.0.1:8088
 echo.
-echo 이제 Chrome 의 Virtual Console 탭에서 'SSOK PAD' 북마크를 누르세요.
-echo 키보드: ← → 핸들, ↓ 누르는 동안 브레이크, Space 브레이크 고정, ↑ 가운데, H 비상등
-echo (키가 먹으려면 Chrome 창을 한 번 클릭해 두세요)
+type "%HERE%steps-2.txt"
 pause
+exit /b 0
+
+:noapk
+echo [FAIL] No *_release.apk in the apk folder. Do Git Pull again.
+pause
+exit /b 1
+:failapk
+echo [FAIL] SSOK install failed. Send a screenshot of this window.
+pause
+exit /b 1

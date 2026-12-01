@@ -1,5 +1,5 @@
 // 쏙 조작판 — Pleos Virtual Console(127.0.0.1:8088) 페이지 안에 띄워 핸들·브레이크·비상등을 연속으로 보낸다.
-// 쓰는 법: Virtual Console 을 Chrome 으로 연 뒤 북마크(pad-bookmarklet.txt)를 누르거나, F12 › Console 에 이 파일 내용을 붙여 넣고 Enter.
+// 쓰는 법: Virtual Console 을 Chrome 으로 연 뒤 F12 › Console 에 이 파일 내용을 붙여 넣고 Enter(demo-start.bat 이 클립보드에 복사해 둔다). 북마크 방식은 새 Virtual Console 에서 안 된다.
 // 같은 출처(8088)에서 도니 CORS 없이 Virtual Console HTTP 명령을 그대로 쓴다(CLAUDE.md 실측 절차와 같은 명령).
 // 조작: ← → (A D) 핸들 · Shift 빠르게 · ↑ 또는 0 가운데로 · ↓ 누르는 동안 브레이크 · Space 브레이크 밟기/떼기 고정 · H 비상등 · M 조작판 접기 · 마우스로 핸들 끌기 · 게임패드 왼쪽 스틱/트리거
 // 브레이크는 밟음/뗌 두 값뿐이다: 실차 Vehicle SDK(BrakePedalStatus)가 강도를 주지 않아 앱도 밟으면 정지·떼면 크리핑으로만 받는다
