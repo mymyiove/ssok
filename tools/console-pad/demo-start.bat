@@ -7,10 +7,17 @@ if not exist "%ADB%" set ADB=adb
 set HERE=%~dp0
 for %%f in ("%HERE%..\..\apk\*_release.apk") do set APK=%%~ff
 
+type "%HERE%..\..\VERSION.txt"
+echo.
 echo [1/4] 에뮬레이터 확인
 "%ADB%" devices
 echo [2/4] 쏙 APK 설치
 "%ADB%" install -r "%APK%"
+if errorlevel 1 (
+  echo 덮어 설치가 안 돼 예전 쏙을 지우고 다시 설치합니다(다른 서명으로 깔린 경우)
+  "%ADB%" uninstall app.parkingcoach
+  "%ADB%" install "%APK%"
+)
 echo [3/4] Virtual Console 연결(8088)
 "%ADB%" forward tcp:8088 tcp:8088
 echo [4/4] 쏙 실행 + Virtual Console 열기

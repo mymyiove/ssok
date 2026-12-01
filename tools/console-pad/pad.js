@@ -27,7 +27,7 @@
     .k{margin-top:10px;font-size:11.5px;line-height:1.6;color:#6f737b;text-align:center}
     .mini .w,.mini .row,.mini .k{display:none}.mini{width:180px}
   </style>
-  <div class="p"><div class="h"><b>SSOK PAD</b><span><i class="dot"></i><span class="stt">연결 확인 중</span></span></div>
+  <div class="p"><div class="h"><b>SSOK PAD 1.1</b><span><i class="dot"></i><span class="stt">연결 확인 중</span></span></div>
     <svg class="w" viewBox="-100 -100 200 200"><g class="rot">
       <circle r="86" fill="none" stroke="#2a2d33" stroke-width="16"/><circle r="86" fill="none" stroke="#3a3d44" stroke-width="2"/>
       <rect x="-9" y="-95" width="18" height="18" rx="4" fill="#d6f22a"/>
