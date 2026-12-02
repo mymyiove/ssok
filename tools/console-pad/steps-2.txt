@@ -1,8 +1,8 @@
 ===== 이제 Chrome(Virtual Console 화면)에서 =====
- 1. F12 를 누른다
- 2. 열린 창 위쪽 탭에서 Console 을 누른다
- 3. 맨 아래 입력 줄을 클릭하고 Ctrl+V, Enter  (SSOK PAD 코드는 이미 복사돼 있다)
-    - 붙여넣기 경고가 나오면 allow pasting 이라고 치고 Enter → 다시 Ctrl+V, Enter
- 4. 오른쪽 아래 SSOK PAD 에 초록 점 "차 신호 보내는 중" 이면 연결
- 5. F12 를 한 번 더 눌러 창을 닫고, Chrome 화면을 한 번 클릭한 뒤 방향키
+ SSOK PAD 확장을 설치해 두었으면: 오른쪽 아래에 SSOK PAD 가 저절로 떠 있다. 할 일 없음.
+   (처음 한 번 설치: Chrome 주소창 chrome://extensions > 오른쪽 위 '개발자 모드' 켜기
+    > '압축해제된 확장 프로그램을 로드합니다' > 이 폴더의 extension 폴더 선택)
+ 확장이 없으면: F12 > Console 탭 > 입력 줄에 Ctrl+V, Enter  (코드는 이미 복사돼 있다)
+   - 붙여넣기 경고가 나오면 allow pasting 이라고 치고 Enter, 다시 Ctrl+V, Enter
+ 초록 점 "차 신호 보내는 중" 이면 연결. Chrome 화면을 한 번 클릭한 뒤 방향키.
  키: ← → 핸들 · ↓ 누르는 동안 브레이크(떼면 서서히 출발) · Space 브레이크 고정 · ↑ 가운데 · H 비상등

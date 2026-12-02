@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "test": "node tests/sim.test.mjs && node tests/copy-lint.mjs && node tests/ui-copy-lint.mjs",
+    "test": "node tests/sim.test.mjs && node tests/copy-lint.mjs && node tests/ui-copy-lint.mjs && node tests/pad-sync.mjs",
     "test:ui": "node tests/ui-rules.cjs"
   },
   "devDependencies": {
