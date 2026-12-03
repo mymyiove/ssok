@@ -5,3 +5,12 @@
 .dv-wheelWrap{height:320px;margin-bottom:0;overflow:visible}
 .dv-wheel{top:0}
 .dv-turn{top:-64px}
+/* 아래 조작 줄 정리(PM 2026-12-03 "레이아웃만 좀 다듬으면"): 비상등 · P · 브레이크 · 속도를 높이 100 한 줄로, 속도는 줄 안으로, 핸들 280, 화면 이름표는 지시문 아래 왼쪽 */
+.dv-foot{grid-template-columns:280px 100px 100px minmax(0,1fr) auto 112px;grid-template-areas:"w h p b s g"}
+.dv-wheelWrap{height:280px}
+.dv-wheel{width:280px!important;height:280px!important}
+.dv-pedal{height:100px;max-width:none}
+.dv-spd{grid-area:s;position:static;height:100px;border-radius:32px;line-height:100px;padding:0 24px}
+.dv-spd b{font-size:40px}
+.dv-tag{left:24px;right:auto;top:208px;height:40px;line-height:40px;font-size:20px}
+html.real .dv-foot{grid-template-columns:100px 100px minmax(0,1fr) 280px minmax(0,1fr) 112px}
