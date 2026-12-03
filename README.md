@@ -35,7 +35,7 @@ node tests/sim.test.mjs         # 15 스테이지 × 3 차종 시연 완주
 ```
 
 ## APK
-`apk/정호준_쏙_release.apk` (release 빌드 · 테스트 키 서명, versionName 1.3.2 · 2026-12-03, 패키지 `app.parkingcoach`). 공모전 접수본은 1.0.0(2026-11-03, git 기록). 그 뒤 바뀐 것: 실차 브레이크를 떼면 서서히 출발(1.1.0) · 경고음을 크게, 주차 중 음악 줄임(1.2) · 효과음·엔진음을 실제 녹음으로(1.3.0).
+`apk/정호준_쏙_release.apk` (release 빌드 · 테스트 키 서명, versionName 1.4.0 · 2026-12-03, 패키지 `app.parkingcoach`). 공모전 접수본은 1.0.0(2026-11-03, git 기록). 그 뒤 바뀐 것: 실차 브레이크를 떼면 서서히 출발(1.1.0) · 경고음을 크게, 주차 중 음악 줄임(1.2) · 효과음·엔진음을 실제 녹음으로(1.3) · 코치 음성을 녹음 목소리로(1.4.0).
 
 ## 구조
 ```
@@ -54,6 +54,7 @@ docs/     기획서 원본·제출물, 개발 노트(docs/dev-notes.md)
 | Playwright | 시안 검사(개발용) | Apache 2.0 |
 | Asta Sans · Pretendard | 웹 시안 글꼴 | SIL Open Font License 1.1 |
 | 연주곡 3곡(`app/src/main/assets/music`) | 앱 음악 | 팀이 직접 만든 곡 |
+| 코치 음성 105문장(`app/src/main/assets/voice` · `site/preview/voice`) | 앱·웹 시안 안내 음성 | 팀이 ElevenLabs 로 만든 음성(유료 요금제) |
 
 | 효과음 8개(`app/src/main/assets/sfx` · `site/preview/sfx`) | 앱·웹 시안 경고음·조작음·엔진음 | Creative Commons 0 (freesound.org 녹음을 잘라 크기를 맞춤 — 아래) |
 

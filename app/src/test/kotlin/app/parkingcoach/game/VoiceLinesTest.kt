@@ -37,4 +37,24 @@ class VoiceLinesTest {
         f.writeText(m.entries.mapIndexed { i, (t, k) -> "%03d\t%s\t%s".format(i + 1, k, t) }.joinToString("\n") + "\n")
         println("읽는 문장 ${m.size}개"); assertTrue(m.size > 20)
     }
+
+    /** 앱이 읽는 문장은 모두 녹음 목록(tools/voice/lines.tsv)에 있어야 한다 — 숫자가 바뀌는 결과 문장은 고정 문장으로 */
+    @Test fun everySpokenLineIsInTheRecordingList() {
+        val listed = File("../tools/voice/lines.tsv").readLines().drop(1).filter { it.isNotBlank() }.map { Coach.key(it.split("\t")[2]) }.toSet()
+        val miss = collect().keys.map { Coach.fixed(Coach.key(it)) }.filter { it !in listed }
+        assertTrue("녹음 목록에 없는 문장: $miss", miss.isEmpty())
+        for (t in listOf("안녕하세요. 쏙입니다.", "오늘은 어떤 주차를 연습할까요?", "주차, 한 번에, 쏙.", "쏙! 잘 들어갔어요.", "아직이에요. 한 번 더 해 볼까요?", "브레이크를 밟고 변속하세요", "멈춘 뒤 P를 누르세요", "브레이크를 밟고 시작하세요",
+            "주행 중에는 쓸 수 없어요.\n차를 세우고 P 에 두면 이어서 합니다.", "카메라 · 노란선 = 갈 길 · 빨간선 = 0.5 m", "P · 다 되면 멈추고 P")) assertTrue("목록에 없다: $t", Coach.key(t) in listed)
+        org.junit.Assert.assertEquals("쏙!", Coach.fixed(Coach.key("쏙! 2번 부딪혔어요. 리플레이에서 어디서 각을 잘못 잡았나 보세요.")))
+        org.junit.Assert.assertEquals("아직이에요. 조금만 더 맞춰 보세요", Coach.fixed(Coach.key("아직이에요. 옆으로 0.4 m 치우쳤어요.")))
+    }
+    /** 녹음 파일: 목록 앞에서부터 번호대로 있고(assets/voice), 앱 목록(lines.tsv)의 글이 녹음 목록과 같다 */
+    @Test fun recordedClipsMatchTheList() {
+        val dir = File("src/main/assets/voice"); if (!dir.exists()) return
+        val src = File("../tools/voice/lines.tsv").readLines().drop(1).filter { it.isNotBlank() }.map { it.split("\t") }
+        val man = File(dir, "lines.tsv").readLines().filter { it.isNotBlank() }.map { it.split("\t") }
+        assertTrue("녹음이 하나도 없다", man.isNotEmpty())
+        man.forEachIndexed { i, m -> org.junit.Assert.assertEquals(src[i][0], m[0]); org.junit.Assert.assertEquals(src[i][2], m[1]); assertTrue("${m[0]}.mp3 없음", File(dir, "${m[0]}.mp3").length() > 2000) }
+        println("녹음 ${man.size}/${src.size}문장")
+    }
 }
