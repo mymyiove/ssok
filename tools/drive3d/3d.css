@@ -5,12 +5,22 @@
 .dv-wheelWrap{height:320px;margin-bottom:0;overflow:visible}
 .dv-wheel{top:0}
 .dv-turn{top:-64px}
-/* 아래 조작 줄 정리(PM 2026-12-03 "레이아웃만 좀 다듬으면"): 비상등 · P · 브레이크 · 속도를 높이 100 한 줄로, 속도는 줄 안으로, 핸들 280, 화면 이름표는 지시문 아래 왼쪽 */
-.dv-foot{grid-template-columns:280px 100px 100px minmax(0,1fr) auto 112px;grid-template-areas:"w h p b s g"}
+/* 아래 조작 줄(PM 2026-12-03 "핸들 · 기어 · P · 비상등 · 속도계 · 브레이크 순서가 현실적, 브레이크는 작아도"): 왼손 = 핸들과 그 옆 컬럼 기어, 오른쪽 끝 = 브레이크 */
+.dv-foot{grid-template-columns:280px 112px 100px 100px auto minmax(0,1fr) 240px;grid-template-areas:"w g p h s . b"}
 .dv-wheelWrap{height:280px}
 .dv-wheel{width:280px!important;height:280px!important}
 .dv-pedal{height:100px;max-width:none}
 .dv-spd{grid-area:s;position:static;height:100px;border-radius:32px;line-height:100px;padding:0 24px}
 .dv-spd b{font-size:40px}
-.dv-tag{left:24px;right:auto;top:208px;height:40px;line-height:40px;font-size:20px}
-html.real .dv-foot{grid-template-columns:100px 100px minmax(0,1fr) 280px minmax(0,1fr) 112px}
+html.real .dv-foot{grid-template-columns:112px 100px 100px minmax(0,1fr) 280px minmax(0,1fr) auto;grid-template-areas:"g p h l w . s"}
+/* 지금 할 일은 위 줄 안(< 버튼 옆). 진행 점은 뺀다(몇 번째인지는 숫자 칸이 말한다). 앞 유리 이름표는 없앤다(후진 때만 '후방 카메라') */
+.dv-prog{display:none}
+.dv-bar .dv-say{flex:0 1 auto;min-width:0;height:64px;margin:0;max-width:none;border-radius:16px;padding:0 22px 0 16px;gap:12px}
+.dv-bar .dv-say p,.dv-bar .dv-say p.long{font-size:34px;line-height:64px}
+.dv-bar .dv-say p.long{font-size:28px}
+.dv-bar .dv-pic{width:40px;height:40px}.dv-bar .dv-pic svg{width:40px;height:40px}
+.dv-bar .dv-pic:empty{display:none}
+.dv-tag{left:24px;right:auto;top:104px;height:40px;line-height:40px;font-size:20px}
+.dv-tag:empty{display:none}
+.dv-side{top:104px}
+.dv-pedal .cap{font-size:26px;left:20px}.dv-pedal .stop{left:82%}

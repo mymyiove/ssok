@@ -10,7 +10,10 @@ for n in names:
     if base.endswith((".html", ".css", ".js")):
         s = data.decode("utf-8").replace("../redesign/", "../drive3d/")
         if base.endswith(".html") and 'snapC.reverse ? "후방 카메라" : "전방 카메라";' in s:
-            s = rep(s, 'snapC.reverse ? "후방 카메라" : "전방 카메라";', 'snapC.reverse ? "후방 카메라" : (self.SSOK_3D && SSOK_3D.ready ? "앞 유리" : "전방 카메라");', "이름표")
+            s = rep(s, 'snapC.reverse ? "후방 카메라" : "전방 카메라";', 'snapC.reverse ? "후방 카메라" : (self.SSOK_3D && SSOK_3D.ready ? "" : "전방 카메라");', "이름표")
+            # 지금 할 일을 위 줄(< 버튼 줄) 안으로 옮긴다(PM 2026-12-03)
+            say = '      <div class="dv-say"><span class="dv-pic" id="dvPic" aria-hidden="true"></span><p id="dvTxt"></p></div>\n'
+            s = rep(s, say, "", "지시문 원래 자리"); s = rep(s, '        <span class="dv-sp"></span>\n', say + '        <span class="dv-sp"></span>\n', "지시문 새 자리")
         if base.endswith(".html") and '<link rel="stylesheet" href="../drive3d/unify.css">' in s:
             s = rep(s, '<link rel="stylesheet" href="../drive3d/unify.css">', '<link rel="stylesheet" href="../drive3d/unify.css">\n<link rel="stylesheet" href="../drive3d/3d.css">', "3D 판 배치")
         if base.endswith(".html") and '<script src="../drive3d/view.js"></script>' in s:

@@ -696,6 +696,7 @@ body,button,input,select{font-family:var(--font)}
 .views.hud3 .pdw{left:50%!important;right:auto!important;margin-left:-20px;bottom:calc(var(--m) + clamp(52px,12.5vh,120px) + 10px)!important;z-index:3}
 .views.hud3 .radio{position:absolute!important;left:var(--m);bottom:calc(var(--m) + var(--wd) + var(--g));width:clamp(120px,15vw,190px);height:clamp(48px,8.4vh,72px);flex:none!important;z-index:3;background:var(--glass)!important;color:#fff;border:1px solid var(--edge);border-radius:clamp(10px,2vh,18px)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .views.hud3 .radio .rt{color:#fff!important}.views.hud3 .radio .rc button{background:rgba(255,255,255,.1)!important;color:#fff!important;border-color:transparent!important}
+.view .label:empty{display:none}
 .g3stat{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;font-size:clamp(12px,2vh,20px);font-weight:700;color:#fff;background:rgba(17,18,22,.74);border-radius:999px;padding:8px 16px;pointer-events:none}
 .views.hud3 .tiltZ{top:auto!important;right:auto!important;left:calc(var(--m) + var(--wd) + var(--g));bottom:calc(var(--m) + clamp(52px,12.5vh,120px) + 10px)}
 </style>
@@ -1484,7 +1485,7 @@ function frame(now) { if ($("ask").classList.contains("show")) { last = now; req
   const [mw, mh] = fit(mirC); if (mw > 0) V.drawMirror(mirC.getContext("2d"), mw, mh, SSOK, S.spec, snap, S.sc, S.mirSide, mirOpts(S.mirSide, hazOn && blink));
   { const wbx = $("wheelBox"), hh = Math.min(wbx.parentElement.clientHeight, wbx.parentElement.clientWidth); if (hh > 40 && wbx.clientHeight !== hh) { wbx.style.height = wbx.style.width = hh + "px"; } }
   V.drawWheel(wheelC.getContext("2d"), 320, S.steer, { ink: getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#111216", bg: getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#fff" });
-  $("camLabel").textContent = snap.reverse ? "후방 카메라" : (self.SSOK_3D && SSOK_3D.ready ? "앞 유리" : "전방 카메라"); { const kl = $("kindLabel"), kt = S.sc.kind === "parallel" ? "평행 · 후진 주차" : S.sc.kind === "angled" ? "사선 · 전진 주차" : S.sc.forward ? "전진 주차" : "후진 주차"; if (kl.textContent !== kt) kl.textContent = kt; const lx = $("camLabel").offsetLeft + $("camLabel").offsetWidth + 6; if (kl.__lx !== lx) { kl.__lx = lx; kl.style.left = lx + "px"; } }   // 목표(전진/후진)는 기어와 상관없이 늘 보인다(PM 2026-10-27)
+  $("camLabel").textContent = snap.reverse ? "후방 카메라" : (self.SSOK_3D && SSOK_3D.ready ? "" : "전방 카메라"); { const kl = $("kindLabel"), kt = S.sc.kind === "parallel" ? "평행 · 후진 주차" : S.sc.kind === "angled" ? "사선 · 전진 주차" : S.sc.forward ? "전진 주차" : "후진 주차"; if (kl.textContent !== kt) kl.textContent = kt; const lx = $("camLabel").offsetLeft + $("camLabel").offsetWidth + 6; if (kl.__lx !== lx) { kl.__lx = lx; kl.style.left = lx + "px"; } }   // 목표(전진/후진)는 기어와 상관없이 늘 보인다(PM 2026-10-27)
   // 카메라 오른쪽 위 '가상 기어 N · 브레이크' 줄은 뺐다(PM 2026-10-27 "이건 뭐야" — 계기판 P R N D · 속도 · BRAKE 와 겹치는 내부 말)
   if (snap.flash) { $("hazBanner").textContent = `${SSOK.HAZ_TYPES[snap.hazard.type].emoji} ${snap.flash}! 브레이크`; $("hazBanner").classList.add("show"); }
   if (!snap.hazard) $("hazBanner").classList.remove("show");

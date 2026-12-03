@@ -42,12 +42,12 @@
         <div class="dv-prog" id="dvProg" role="img" aria-label="진행"></div>
         <b class="dv-count" id="dvCount"></b>
         <div class="dv-stage" id="dvStage"></div>
+      <div class="dv-say"><span class="dv-pic" id="dvPic" aria-hidden="true"></span><p id="dvTxt"></p></div>
         <span class="dv-sp"></span>
         <button class="dv-tb" id="dvDemo">시연 보기</button>
         <button class="dv-tb" id="dvReset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 12a6.8 6.8 0 1 0 2.2-5M5 3.8V8h4.2"/></svg>다시</button>
         <button class="dv-ib" id="dvMore" aria-label="더 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="f" cx="5" cy="12" r="1.9"/><circle class="f" cx="12" cy="12" r="1.9"/><circle class="f" cx="19" cy="12" r="1.9"/></svg></button>
       </div>
-      <div class="dv-say"><span class="dv-pic" id="dvPic" aria-hidden="true"></span><p id="dvTxt"></p></div>
     </header>
     <div class="dv-views">
       <section class="dv-cam">
@@ -832,7 +832,7 @@ function frame(now) { if ($("ask").classList.contains("show")) { last = now; req
   const [mw, mh] = fit(mirC); if (mw > 0) V.drawMirror(mirC.getContext("2d"), mw, mh, SSOK, S.spec, snap, S.sc, S.mirSide, mirOpts(S.mirSide, hazOn && blink));
   { const wbx = $("wheelBox"), hh = Math.min(wbx.parentElement.clientHeight, wbx.parentElement.clientWidth); if (hh > 40 && wbx.clientHeight !== hh) { wbx.style.height = wbx.style.width = hh + "px"; } }
   V.drawWheel(wheelC.getContext("2d"), 320, S.steer, { ink: "#F7F8FA", bg: "#131417" });
-  $("camLabel").textContent = snapC.reverse ? "후방 카메라" : (self.SSOK_3D && SSOK_3D.ready ? "앞 유리" : "전방 카메라"); { const kl = $("kindLabel"), kt = S.sc.kind === "parallel" ? "평행 · 후진 주차" : S.sc.kind === "angled" ? "사선 · 전진 주차" : S.sc.forward ? "전진 주차" : "후진 주차"; if (kl.textContent !== kt) kl.textContent = kt; const lx = $("camLabel").offsetLeft + $("camLabel").offsetWidth + 6; if (kl.__lx !== lx) { kl.__lx = lx; kl.style.left = lx + "px"; } }   // 목표(전진/후진)는 기어와 상관없이 늘 보인다(PM 2026-10-27)
+  $("camLabel").textContent = snapC.reverse ? "후방 카메라" : (self.SSOK_3D && SSOK_3D.ready ? "" : "전방 카메라"); { const kl = $("kindLabel"), kt = S.sc.kind === "parallel" ? "평행 · 후진 주차" : S.sc.kind === "angled" ? "사선 · 전진 주차" : S.sc.forward ? "전진 주차" : "후진 주차"; if (kl.textContent !== kt) kl.textContent = kt; const lx = $("camLabel").offsetLeft + $("camLabel").offsetWidth + 6; if (kl.__lx !== lx) { kl.__lx = lx; kl.style.left = lx + "px"; } }   // 목표(전진/후진)는 기어와 상관없이 늘 보인다(PM 2026-10-27)
   // 카메라 오른쪽 위 '가상 기어 N · 브레이크' 줄은 뺐다(PM 2026-10-27 "이건 뭐야" — 계기판 P R N D · 속도 · BRAKE 와 겹치는 내부 말)
   if (snap.flash) { $("hazBanner").textContent = `${SSOK.HAZ_TYPES[snap.hazard.type].emoji} ${snap.flash}! 브레이크`; $("hazBanner").classList.add("show"); }
   if (!snap.hazard) $("hazBanner").classList.remove("show");
