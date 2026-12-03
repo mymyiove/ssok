@@ -111,3 +111,15 @@ body{word-break:keep-all}
 .dv-msg,.dv-cam .toast{left:24px;top:208px}
 .dv-foot{left:24px;right:24px;bottom:24px;gap:16px}
 .dv-menuIn{right:24px;top:104px;gap:16px;padding:28px}
+/* 결과 글 칸: 왼쪽 끝 하나(104), 덩어리 사이 24 · 덩어리 안 8 */
+.done .card{row-gap:0}
+.done #doneTitle{margin:0 0 16px;padding:0}
+.done #doneTxt{margin:0 0 8px}
+.done #gaps{margin:0;line-height:1.4}
+.done .rec,.done .name{margin-top:16px}
+.done #review{margin:24px 0 0;padding:24px 0 0;border-top:2px solid var(--line);gap:12px}
+.done #review li,.done #review li.next{padding:0;background:none;border-radius:0}
+.done #review li.next{margin-bottom:12px;line-height:1.3}
+.done #review li.next::before{margin-bottom:8px}
+.done #trace{margin-bottom:24px;height:calc(100% - 24px)}
+.done .rpbar{margin:16px}
