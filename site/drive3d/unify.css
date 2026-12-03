@@ -87,3 +87,152 @@
 body{word-break:keep-all}
 .dv-msg,.dv-cam .toast{background:var(--plate);color:var(--w)}
 .dv-ssok{background:rgba(19,20,23,.86)}
+/* 여백(Pleos 간격 32 · 24 · 16 · 12): 바깥 32, 두 칸 사이 32, 줄 사이 24
+   줄: 제목 32~96 · 고르는 줄 112~184 · 본문 208~874 · 버튼 898~998, 왼쪽 104 · 오른쪽 1252 */
+.dock{padding:32px 0}
+.setup .list{padding:32px 16px 32px 16px;gap:16px}
+.tabs{margin-bottom:8px}
+#stageList{gap:12px}
+.stg{padding:0 28px;gap:20px}
+.setup .pane{padding:32px 32px 0 16px}
+.setup .pane .note{right:32px;top:112px}
+.setup .pane #setupPrev{margin-top:24px}
+.setup .actions{padding:24px 32px 32px 16px;gap:16px}
+.done .card{padding:32px 32px 32px 16px;gap:20px 32px}
+.done .acts{gap:16px;margin-top:4px}
+.done #review{gap:16px;margin-top:16px}
+.done #review li.next{padding:24px 28px}
+.done #doneTitle{line-height:64px}
+/* 운전 화면: 가장자리 24 */
+.dv-top{left:24px;top:24px;right:24px}
+.dv-say{margin-top:16px;padding:0 32px 0 24px}
+.dv-side{right:24px;top:104px;gap:16px}
+.dv-tag{right:364px;top:104px}
+.dv-msg,.dv-cam .toast{left:24px;top:208px}
+.dv-foot{left:24px;right:24px;bottom:24px;gap:16px}
+.dv-menuIn{right:24px;top:104px;gap:16px;padding:28px}
+/* 결과 글 칸: 왼쪽 끝 하나(104), 덩어리 사이 24 · 덩어리 안 8 */
+.done .card{row-gap:0}
+.done #doneTitle{margin:0 0 16px;padding:0}
+.done #doneTxt{margin:0 0 8px}
+.done #gaps{margin:0;line-height:1.4}
+.done .rec,.done .name{margin-top:16px}
+.done #review{margin:24px 0 0;padding:24px 0 0;border-top:2px solid var(--line);gap:12px}
+.done #review li,.done #review li.next{padding:0;background:none;border-radius:0}
+.done #review li.next{margin-bottom:12px;line-height:1.3}
+.done #review li.next::before{margin-bottom:8px}
+.done #trace{margin-bottom:24px;height:calc(100% - 24px)}
+.done .rpbar{margin:16px}
+/* 결과 글 칸: 세로 가운데 */
+.done .card{grid-template-rows:minmax(0,1fr) auto auto auto auto auto auto minmax(0,1fr) auto;grid-template-areas:". c" "t c" "x c" "r c" "g c" "n c" "u c" ". c" "a a"}
+/* 줄바꿈: 낱말 중간에서 끊지 않고, 문장 · 구절 끝에서 */
+p,li,h2,h3,.note{word-break:keep-all;text-wrap:pretty}
+#doneTxt,.done #review li.next,.dv-say p{text-wrap:balance}
+/* 결과: 제목은 왼쪽 메뉴 둘째 칸(연습, 198~282)과 같은 가운데 줄 = 208~272. 홈은 왼쪽 메뉴에 있으므로 아래 버튼에서 뺀다 */
+.done .card{grid-template-rows:176px auto auto auto auto auto auto minmax(0,1fr) auto}
+.done #toMenu{display:none}
+.done .acts .pri,.done .card:has(#next.hidden) #again{flex:0 0 calc((100% - 32px) / 2.2);margin-right:16px}
+/* 메뉴 화면(팁 · 도움말 · 기록 · 거울 · 준비) 공통 틀: 제목 줄 32~96 · 본문 112~ · 아래 998, 왼쪽 104 · 오른쪽 1252 */
+.tips .wrap{padding:32px 32px 32px 16px;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tips h2{height:64px;line-height:64px;font-size:40px;white-space:nowrap}.tips h2 small{margin-left:16px;font-size:24px;color:var(--fg2)}
+.tips .close{display:none}
+.tip{padding:24px;border-radius:24px}
+.tip h3{margin:0 0 8px;gap:12px;font-size:26px;line-height:36px}
+.tip h3 .n{min-width:28px;font-size:22px;color:var(--fg3)}
+.tip p,.tip li{font-size:22px;line-height:1.45}
+.help .wrap{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);height:100%;box-sizing:border-box;grid-template-rows:64px}
+.help .tip{display:flex;flex-direction:column;justify-content:center}
+.tip.ssokcard{background:var(--s1)!important;border:0!important}
+.tip.ssokcard > div{gap:16px!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;margin-top:8px}
+.tip.ssokcard b[style]{color:var(--fg)!important;font-size:36px!important}
+.tip.prepHead{background:none;padding:8px 0 0}.tip.prepHead h3{margin:0}.tip.prepHead .n{display:none}
+.tip.prep{display:flex;flex-direction:column}.tip.prep p{flex:1}
+.tip.prep button{align-self:flex-start;margin-top:16px;min-height:64px;border-radius:16px}
+.tip.prep h3 .ok{font-size:0;width:36px;height:36px}.tip.prep h3 .ok svg{width:22px;height:22px;margin:0;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.tip.prep h3 .ok.on{color:var(--onAccent)}
+/* 기록 */
+.recs .wrap{display:flex;flex-direction:column;height:100%;box-sizing:border-box}
+.recGrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.recGrid section{display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:24px;background:var(--s1);overflow:auto}
+.recGrid h3{margin:0 0 4px;font-size:26px;line-height:36px;font-weight:800}
+.recRow{display:flex;align-items:center;gap:16px;min-height:72px;padding:0 20px;border-radius:16px;background:var(--s2)}
+.recRow .no{flex:none;width:32px;font-size:22px;font-weight:700;color:var(--fg3);font-variant-numeric:tabular-nums}
+.recRow .t{flex:1;min-width:0;font-size:24px;font-weight:700;line-height:1.2}.recRow .t small{display:block;font-size:20px;font-weight:500;color:var(--fg2)}
+.recRow b{flex:none;font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}.recRow b.none{font-size:20px;font-weight:500;color:var(--fg3)}
+/* 거울 맞추기 · 타기 전 준비: 한 화면 전체 */
+.mirprac{align-items:stretch;justify-content:stretch}
+.mirprac .card{flex:1;width:auto;max-height:none;padding:32px 32px 32px 16px;border-radius:0;background:none;grid-template-columns:minmax(0,1fr);grid-template-rows:64px minmax(0,1fr) auto 100px;gap:16px}
+.mirprac h3{grid-column:auto;height:64px;line-height:64px;font-size:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mirprac h3 small{display:inline;margin-left:16px;font-size:24px}
+.mirprac .glass,.prep .glass{aspect-ratio:auto;height:100%;border-radius:32px}
+.mirprac .glass .hand{bottom:16px;padding:8px 20px;border-radius:16px;background:var(--bg);color:var(--fg)}
+.mirprac .chk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.mirprac .chk .it{min-height:72px;padding:0 20px;border-radius:16px;background:var(--s1);font-size:22px;box-sizing:border-box}
+.mirprac .chk .it.ok i{color:var(--onAccent)}
+.mirprac .chk .angle{grid-column:1;align-self:center;font-size:22px}
+.mirprac .chk .pass{grid-column:2/-1;align-self:center;font-size:28px;min-height:40px}
+.mirprac .acts{grid-column:auto;gap:16px;flex-wrap:nowrap;margin-top:8px}
+.mirprac .acts button,.mirprac .acts button.pri{flex:1;height:100px;border-radius:32px;font-size:24px;background:var(--s1);color:var(--fg);font-weight:600}
+.mirprac .acts button.on{background:var(--ink);color:var(--ink-fg)}
+#mpClose{display:none}
+.recRow{flex:1;max-height:148px}
+.mirprac .acts{margin-top:0}.mirprac .card{gap:16px;grid-template-rows:64px minmax(0,1fr) auto 100px}
+.mirprac .chk{margin-bottom:8px}
+/* 초보 팁: 한 화면에 다 들어오게 네 칸 격자 */
+#tips .wrap{grid-template-columns:repeat(4,minmax(0,1fr));height:100%;box-sizing:border-box;grid-template-rows:64px auto auto minmax(0,1fr) minmax(0,1fr)}
+#tips .tip.ssokcard > p:nth-last-of-type(-n+2){display:inline-block;margin:16px 24px 0 0!important}
+#tips .tip:not(.prep):not(.ssokcard):not(.prepHead){grid-column:span 2}
+#tips .tip:has(> svg){display:grid;grid-template-columns:260px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:0 24px;align-items:center}
+#tips .tip:has(> svg) h3{grid-column:1/-1}
+#tips .tip:has(> svg) svg{margin:0;border-radius:16px}#tips .tip svg text{display:none}
+.help .tip{justify-content:flex-start}
+#tips .tip.prep h3{font-size:24px;white-space:nowrap;gap:8px}
+/* 원칙: 누르는 것만 판(면)이고, 누르는 판에는 오른쪽 화살표가 있다. 설명은 판 없이 글과 가는 줄 */
+.chev{flex:none;width:28px;height:28px;margin:0;fill:none;stroke:var(--fg3);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+/* 초보 팁 */
+#tips .wrap{display:flex;flex-direction:column;gap:0;justify-content:space-between}
+#tips h2{flex:none}
+.tp h3{margin:0 0 16px;font-size:28px;line-height:36px;font-weight:800}.tp h3 small{margin-left:12px;font-size:22px;font-weight:500;color:var(--fg2)}
+.tp ol,.tp ul{margin:0;padding:0;list-style:none}
+.tp-ssok ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.tp-ssok li{display:flex;align-items:center;gap:20px;padding:0 24px;border-left:2px solid var(--line)}.tp-ssok li:first-child{padding-left:0;border-left:0}
+.tp-ssok li > b{flex:none;font-size:96px;line-height:1;font-weight:800;letter-spacing:-.04em}
+.tp-ssok strong{display:block;font-size:26px;line-height:32px;font-weight:700;color:var(--fg2)}
+.tp-ssok p{margin:4px 0 0;font-size:22px;line-height:1.35;color:var(--fg)}
+.tp-prep .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+#tips .tip.prep{position:relative;display:flex;flex-direction:row;align-items:center;gap:16px;min-height:128px;padding:0 20px;border-radius:24px;background:var(--s1);box-sizing:border-box}
+#tips .tip.prep .tx{flex:1;min-width:0}
+#tips .tip.prep h4{margin:0 0 4px;font-size:24px;line-height:32px;font-weight:800;white-space:nowrap}
+#tips .tip.prep p{margin:0;font-size:20px;line-height:1.35;color:var(--fg2)}
+#tips .tip.prep .ok{flex:none;margin:0;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--s2);color:var(--fg3);font-size:0}
+#tips .tip.prep .ok.on{background:var(--green);color:var(--onAccent)}
+#tips .tip.prep .ok svg{width:22px;height:22px;margin:0;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#tips .tip.prep button{position:absolute;inset:0;width:100%;height:100%;margin:0;min-height:0;background:transparent;border-radius:24px}
+#tips .tip.prep:active{background:var(--s2)}
+.tp-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+.tp-read .rd{display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px;align-items:center}
+.tp-read svg{display:block;width:100%;height:auto;border-radius:16px}.tp-read svg text{display:none}
+.tp-read li,.hp dd{font-size:22px;line-height:1.45;color:var(--fg2)}.tp-read li{display:flex;align-items:center;gap:12px;padding:6px 0}.tp-read li b,.tp-order b{color:var(--fg);font-weight:700}
+.tp-read li i,.hp dd i{flex:none;display:inline-block;width:32px;height:6px;border-radius:3px;margin-right:10px;vertical-align:middle}
+.tp-read li i.dash{background:repeating-linear-gradient(90deg,#50AAFF 0 8px,transparent 8px 12px)}
+.tp-order ol{display:flex;flex-direction:column;gap:8px}
+.tp-order li{display:flex;align-items:center;gap:16px}
+.tp-order li span{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--fg3);font-size:20px;font-weight:700;color:var(--fg2)}
+.tp-order li p{margin:0;font-size:22px;line-height:1.4;color:var(--fg2)}
+/* 도움말: 세 묶음, 판 없음 */
+.help .wrap{display:flex;flex-direction:column;gap:16px}
+.hp{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px;align-content:start;padding-top:16px}
+.hp h3{margin:0 0 8px;font-size:22px;line-height:32px;font-weight:600;color:var(--fg3)}
+.hp dl{margin:0}.hp dl > div{padding:20px 0;border-top:2px solid var(--line)}
+.hp dt{font-size:28px;line-height:36px;font-weight:800}.hp dd{margin:4px 0 0}
+/* 기록: 줄을 누르면 그 연습으로 */
+.recGrid section{background:none;padding:0;border-radius:0}
+.recGrid h3{font-size:22px;font-weight:600;color:var(--fg3)}
+button.recRow{width:100%;text-align:left;background:var(--s1);border-radius:24px;padding:0 20px 0 24px}
+/* 거울 · 준비의 확인 줄은 설명이라 판 없음 */
+.mirprac .chk .it{background:none;padding:0}
+#tips .tip.prep svg.chev{display:block;width:28px;height:28px;flex:none;margin:0;border-radius:0}
+.tp-read li b{flex:none;white-space:nowrap}.tp-read li{white-space:nowrap}
+.recRow{max-height:none}
+.tp-two{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.tp-read .rd{grid-template-columns:230px minmax(0,1fr);gap:20px}

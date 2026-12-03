@@ -209,48 +209,23 @@
   <div class="overlay tips help" id="help">
     <button class="close" id="helpClose">닫기</button>
     <div class="wrap">
-      <h2>도움말 <small>화면 · 조작 · 결과</small></h2>
-      <div class="tip"><h3><span class="n">1</span>카메라</h3><p><b>노란선</b> 갈 길 · <b>빨간선</b> 0.5 m</p></div>
-      <div class="tip"><h3><span class="n">2</span>어라운드뷰</h3><p><b>점선</b> 들어갈 자리 · <b>삼각</b> 앞코</p></div>
-      <div class="tip"><h3><span class="n">3</span>사이드 미러</h3><p>누르면 반대쪽 · 끌면 각도</p></div>
-      <div class="tip"><h3><span class="n">4</span>계기판</h3><p>속도 · 기어 · 핸들 각도</p></div>
-      <div class="tip"><h3><span class="n">5</span>핸들</h3><p>끌어서 돌리기 · 두 번 누르면 가운데</p></div>
-      <div class="tip"><h3><span class="n">6</span>기어</h3><p><b>브레이크 밟고</b> ▲ D · ▼ R</p></div>
-      <div class="tip"><h3><span class="n">7</span>P</h3><p>다 되면 <b>멈추고 P</b></p></div>
-      <div class="tip"><h3><span class="n">8</span>비상등 · 음악</h3><p>주차 전 비상등 켜기</p></div>
-      <div class="tip"><h3><span class="n">9</span>브레이크</h3><p>왼쪽 살살 · 오른쪽 세게</p></div>
-      <div class="tip"><h3><span class="n">10</span>위 줄 버튼</h3><p>시연 · 다시 · ⋯ 설정</p></div>
-      <div class="tip"><h3><span class="n">11</span>세 모드</h3><p>시연 · 연습 · 점수</p></div>
-      <div class="tip"><h3><span class="n">12</span>타기 전 준비</h3><p>의자 → 핸들 → 거울</p></div>
-      <div class="tip"><h3><span class="n">13</span>기록</h3><p>시간 ÷ 2 + 실수</p></div>
+      <h2>도움말</h2>
+      <div class="hp"><section><h3>화면</h3><dl><div><dt>카메라</dt><dd><i style="background:#FFC224"></i>노란 선 = 내 차가 갈 길<br><i style="background:#FF4339"></i>빨간 선 = 0.5 m</dd></div><div><dt>초록 선</dt><dd><i style="background:#00E074"></i>여기서 멈춤. 초록은 목표와 지금 누를 것</dd></div><div><dt>위에서 본 모습</dt><dd>초록 칸이 들어갈 자리</dd></div><div><dt>사이드 미러</dt><dd>누르면 반대쪽, 끌면 각도</dd></div></dl></section><section><h3>조작</h3><dl><div><dt>핸들</dt><dd>내 차 핸들을 돌려요</dd></div><div><dt>브레이크</dt><dd>밟으면 멈추고, 떼면 천천히 가요</dd></div><div><dt>기어</dt><dd>브레이크를 밟고 위 D, 아래 R</dd></div><div><dt>비상등</dt><dd>주차 전에 먼저 켜요</dd></div><div><dt>P</dt><dd>다 되면 멈추고 P</dd></div></dl></section><section><h3>방식 · 결과</h3><dl><div><dt>위 줄 버튼</dt><dd>시연 보기, 다시, 설정</dd></div><div><dt>세 가지 방식</dt><dd>시연, 연습, 점수</dd></div><div><dt>기록</dt><dd>시간 ÷ 2 + 실수</dd></div></dl></section></div>
     </div>
   </div>
+  <div class="overlay tips recs" id="recs"><div class="wrap"><h2>기록 <small id="recsSub"></small></h2><div class="recGrid" id="recGrid"></div></div></div>
   <div class="overlay tips" id="tips">
     <button class="close" id="tipsClose">닫기</button>
     <div class="wrap">
       <h2>초보 팁</h2>
-      <div class="tip ssokcard" style="grid-column:1/-1;background:linear-gradient(135deg,#0a1a24,#10131a);border-color:#1e4a5a"><h3><span class="n">00</span>쏙 공식 S · S · O · K</h3>
-        <p>SSOK 네 글자가 곧 주차 순서.</p>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
-          <div><b style="color:var(--accentT);font-size:22px;font-family:var(--mono)">S</b> <b>Signal</b><p>비상등을 켜서 주차할 것임을 주변에 알립니다.</p></div>
-          <div><b style="color:var(--accentT);font-size:22px;font-family:var(--mono)">S</b> <b>Stop</b><p>핸들을 돌릴 자리에 멈춥니다.</p></div>
-          <div><b style="color:var(--accentT);font-size:22px;font-family:var(--mono)">O</b> <b>Orbit</b><p>천천히 선회합니다.</p></div>
-          <div><b style="color:var(--accentT);font-size:22px;font-family:var(--mono)">K</b> <b>Keep</b><p>유지하며 선을 맞춰 정지합니다.</p></div>
-        </div><p style="margin:10px 0 0;font-weight:700">쏙하고 들어오면 주차 끝!</p><p style="margin:6px 0 0"><span>정답은 없어요. 내 방법을 찾아요.</span></p></div>
-      <div class="tip prepHead" style="grid-column:1/-1"><h3><span class="n">준비</span>타기 전 준비</h3></div>
-      <div class="tip prep" data-prep="seat"><h3><span class="n">01</span>의자 위치 <i class="ok" id="pkSeat">✓</i></h3>
-        <p>브레이크 끝까지 밟아도 <b>무릎이 살짝 굽게</b></p><button data-prep="seat">해 보기</button></div>
-      <div class="tip prep" data-prep="wheel"><h3><span class="n">02</span>핸들 높이·거리 <i class="ok" id="pkWheel">✓</i></h3>
-        <p><b>손목이 림 위</b>에 닿는 거리</p><button data-prep="wheel">해 보기</button></div>
-      <div class="tip prep" data-prep="room"><h3><span class="n">03</span>룸미러 <i class="ok" id="pkRoom">✓</i></h3>
-        <p><b>뒷유리 전체</b>가 거울 가운데</p><button data-prep="room">해 보기</button></div>
-      <div class="tip prep" data-prep="side"><h3><span class="n">04</span>사이드미러 <i class="ok" id="pkSide">✓</i></h3>
-        <p>후진 땐 <b>뒷바퀴 + 주차선</b></p><button data-prep="side">해 보기</button></div>
-      <div class="tip"><h3><span class="n">05</span>후방카메라 선 읽기</h3>
-        <svg viewBox="0 0 320 120"><rect width="320" height="120" fill="#161a21"/><rect x="20" y="16" width="280" height="88" rx="8" fill="#1b1e25"/><rect x="20" y="52" width="280" height="52" fill="#363942"/><path d="M90 100 Q110 70 150 60" stroke="#ffd228" stroke-width="4" fill="none"/><path d="M230 100 Q210 70 170 60" stroke="#ffd228" stroke-width="4" fill="none"/><path d="M90 100 L100 85 M230 100 L220 85" stroke="#ff4d4d" stroke-width="4"/><path d="M80 100 L110 58 M240 100 L210 58" stroke="#4a9eff" stroke-width="2" stroke-dasharray="5 4"/><line x1="100" y1="88" x2="220" y2="88" stroke="#fff"/><text x="222" y="93" fill="#fff" font-size="12" font-family="IBM Plex Mono">0.5m</text></svg>
-        <ul><li><b>노란선</b> 갈 길</li><li><b>파란 점선</b> 핸들 가운데</li><li><b>빨간선</b> 0.5 m에서 정지</li></ul></div>
-      <div class="tip"><h3><span class="n">06</span>주차 전 순서</h3>
-        <ul><li><b>비상등</b></li><li>D 로 <b>지나치기</b></li><li>멈추고 R, <b>핸들 끝까지</b></li><li>노란선이 칸 안 → 풀기</li><li>사람 보이면 <b>브레이크</b></li></ul></div>
+      <section class="tp tp-ssok"><h3>쏙 공식 <small>SSOK 네 글자가 곧 주차 순서</small></h3>
+        <ol><li><b>S</b><div><strong>Signal</strong><p>비상등을 켜서 주변에 알려요</p></div></li><li><b>S</b><div><strong>Stop</strong><p>핸들을 돌릴 자리에 멈춰요</p></div></li><li><b>O</b><div><strong>Orbit</strong><p>천천히 돌아 들어가요</p></div></li><li><b>K</b><div><strong>Keep</strong><p>선을 맞추고 그대로 서요</p></div></li></ol></section>
+      <section class="tp tp-prep"><h3>타기 전 준비 <small>눌러서 해 보기</small></h3>
+        <div class="row"><div class="tip prep" data-prep="seat"><i class="ok" id="pkSeat"></i><div class="tx"><h4>의자 위치</h4><p>브레이크 끝까지 밟아도 <b>무릎이 살짝 굽게</b></p></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="seat" aria-label="의자 위치 해 보기"></button></div><div class="tip prep" data-prep="wheel"><i class="ok" id="pkWheel"></i><div class="tx"><h4>핸들 높이 · 거리</h4><p><b>손목이 림 위</b>에 닿는 거리</p></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="wheel" aria-label="핸들 높이 · 거리 해 보기"></button></div><div class="tip prep" data-prep="room"><i class="ok" id="pkRoom"></i><div class="tx"><h4>룸미러</h4><p><b>뒷유리 전체</b>가 거울 가운데</p></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="room" aria-label="룸미러 해 보기"></button></div><div class="tip prep" data-prep="side"><i class="ok" id="pkSide"></i><div class="tx"><h4>사이드미러</h4><p>후진 땐 <b>뒷바퀴 + 주차선</b></p></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="side" aria-label="사이드미러 해 보기"></button></div></div></section>
+      <div class="tp-two">
+        <section class="tp tp-read"><h3>후방카메라 선 읽기</h3><div class="rd"><svg viewBox="0 0 320 120"><rect width="320" height="120" fill="#161a21"/><rect x="20" y="16" width="280" height="88" rx="8" fill="#1b1e25"/><rect x="20" y="52" width="280" height="52" fill="#363942"/><path d="M90 100 Q110 70 150 60" stroke="#ffd228" stroke-width="4" fill="none"/><path d="M230 100 Q210 70 170 60" stroke="#ffd228" stroke-width="4" fill="none"/><path d="M90 100 L100 85 M230 100 L220 85" stroke="#ff4d4d" stroke-width="4"/><path d="M80 100 L110 58 M240 100 L210 58" stroke="#4a9eff" stroke-width="2" stroke-dasharray="5 4"/><line x1="100" y1="88" x2="220" y2="88" stroke="#fff"/><text x="222" y="93" fill="#fff" font-size="12" font-family="IBM Plex Mono">0.5m</text></svg><ul><li><i style="background:#FFC224"></i><b>노란 선</b> 내 차가 갈 길</li><li><i class="dash"></i><b>파란 점선</b> 핸들이 가운데일 때</li><li><i style="background:#FF4339"></i><b>빨간 선</b> 0.5 m, 여기서 멈춤</li></ul></div></section>
+        <section class="tp tp-order"><h3>주차 전 순서</h3><ol><li><span>1</span><p><b>비상등</b>을 켜요</p></li><li><span>2</span><p>D로 <b>지나쳐요</b></p></li><li><span>3</span><p>멈추고 R, <b>핸들 끝까지</b></p></li><li><span>4</span><p>노란 선이 칸 안에 오면 <b>풀어요</b></p></li><li><span>5</span><p>사람이 보이면 <b>브레이크</b></p></li></ol></section>
+      </div>
     </div>
   </div>
 
@@ -914,7 +889,21 @@ if (/[?&]real\b/.test(location.search)) document.documentElement.classList.add("
     $("dvSsokGo").onclick = () => { $("dvSsok").classList.remove("show"); $("demoStop").click(); };
     setInterval(() => { if (m) m.querySelectorAll(":scope > button").forEach(b => b.classList.toggle("is-on", /켬$/.test(b.textContent.trim())));
       $("dvSsok").classList.toggle("show", !!S.demo && $("dvTxt").textContent.startsWith("쏙!")); }, 250);
-    const st = $("setupTitle"), fix = () => { const t = st.textContent, mm = /^\[(.+?)\]\s*(.*)$/.exec(t); if (mm && !st.querySelector(".lv")) st.innerHTML = `<span class="lv">${mm[1]}</span><span>${mm[2]}</span>`; }; new MutationObserver(fix).observe(st, { childList: true, characterData: true, subtree: true }); fix(); }
+    const st = $("setupTitle"), fix = () => { const t = st.textContent, mm = /^\[(.+?)\]\s*(.*)$/.exec(t); if (mm && !st.querySelector(".lv")) st.innerHTML = `<span class="lv">${mm[1]}</span><span>${mm[2]}</span>`; }; new MutationObserver(fix).observe(st, { childList: true, characterData: true, subtree: true }); fix();
+    /* 결과 글: 문장 끝 · 가운뎃점에서 줄을 바꾼다 */
+    const brk = () => { $("review").querySelectorAll("li:not([data-br])").forEach(li => { li.dataset.br = 1; li.innerHTML = li.innerHTML.replace(/([.!?]) (?=\S)/g, "$1<br>"); }); const g = $("gaps"); if (g.innerHTML.includes(" · ")) g.innerHTML = g.innerHTML.replace(/ · /g, "<br>"); };
+    new MutationObserver(brk).observe($("review"), { childList: true }); new MutationObserver(brk).observe($("gaps"), { childList: true }); }
+  /* 왼쪽 메뉴: 한 번에 한 화면만. 기록 화면은 연습마다 가장 좋은 기록 */
+  { const OV = { dLb: "recs", dTips: "tips", dMir: "mirprac", dHelp: "help" };
+    const recsDraw = () => { $("recsSub").textContent = S.spec.name; const tiers = [...new Set(SSOK.STAGES.map(st => st.tier))];
+      $("recGrid").innerHTML = tiers.map(t => `<section><h3>${t}</h3>${SSOK.STAGES.filter(st => st.tier === t).map(st => { const b = store.get(`ssok.lb.${st.no}.${S.spec.key}`, [])[0]; return `<button class="recRow" data-i="${SSOK.STAGES.indexOf(st)}"><span class="no">${String(st.no).padStart(2, "0")}</span><span class="t">${KSHORT[st.kind]}<small>${SSOK.stageTitle(st).split(" · ")[1] || ""}</small></span><b class="${b ? "" : "none"}">${b ? b.total.toFixed(1) + "초" : "아직 없음"}</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`; }).join("")}</section>`).join(""); $("recGrid").querySelectorAll(".recRow").forEach(r => r.onclick = () => { const i = +r.dataset.i; S.stageIdx = i; S.tab = SSOK.STAGES[i].tier; $("recs").classList.remove("show"); goHome(); setTimeout(sync, 0); }); };
+    const sync = () => { const on = Object.keys(OV).find(k => $(OV[k]).classList.contains("show")); ["dLb", "dTips", "dMir", "dHelp"].forEach(k => $(k).classList.toggle("cur", k === on)); if (on) ["dHome", "dPlay"].forEach(k => $(k).classList.remove("cur")); else if (!$("dHome").classList.contains("cur") && !$("dPlay").classList.contains("cur")) $(S.running ? "dPlay" : "dHome").classList.add("cur"); };
+    document.querySelector(".dock").addEventListener("click", e => { const btn = e.target.closest("button"); if (!btn) return; if (btn.id === "dSound") return;
+      for (const k in OV) if (k !== btn.id && $(OV[k]).classList.contains("show")) { if (k === "dMir") $("mpClose").onclick(); else $(OV[k]).classList.remove("show"); }
+      if ($("prep").classList.contains("show")) $("prepClose").click();
+      setTimeout(sync, 0); }, true);
+    $("dLb").onclick = () => { const on = !$("recs").classList.contains("show"); if (on) recsDraw(); $("recs").classList.toggle("show", on); };
+    document.querySelectorAll(".tip.prep .ok").forEach(i => { i.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; }); }
 { const m = /[?&]v=([abc])\b/.exec(location.search); if (m) { document.documentElement.classList.add("v", "v-" + m[1]); document.documentElement.dataset.theme = m[1] === "a" ? "light" : "dark"; } }
 let stepsKey = ""; function stepsUi(gs, k) { const key = gs ? k + "/" + gs.map(x => x.ok).join(",") : ""; if (key === stepsKey) return; stepsKey = key;
   $("stepList").innerHTML = gs ? gs.map((x, i) => `<li class="${i < k ? "done" : i === k ? "now" : ""}"><i>${i + 1}</i><b>${x.ok}</b><span>${arrow(x.t)}</span></li>`).join("") : ""; }
@@ -939,7 +928,7 @@ function dvSteps(gs, k) { const key = gs ? k + "/" + gs.length : ""; if (key ===
 const snap0 = () => null; const turns = d => { const a = Math.abs(d); if (a < 15) return "가운데"; const side = d > 0 ? "오른쪽 " : "왼쪽 "; return side + (a >= 520 ? "끝까지" : a < 135 ? "조금" : a < 270 ? "반 바퀴" : a < 450 ? "한 바퀴" : "한 바퀴 반"); };
 const dvOff = document.createElement("canvas"); dvOff.width = dvOff.height = 2000;
 let dvShift = 0;
-function dvTop(_g, _w, _h, K, spec, snap, sc, steer, opts) { const cv = $("tv"), [w, h] = fit(cv); if (w <= 0) return; const rot = snap.pose.h - Math.PI / 2, o = { ...opts, light: false, textRot: -rot, textZ: 1.5, noVig: true, markCol: "#00E074" };
+function dvTop(_g, _w, _h, K, spec, snap, sc, steer, opts) { const cv = $("tv"), [w, h] = fit(cv); if (w <= 0) return; const rot = snap.pose.h - Math.PI / 2, o = { ...opts, light: false, textRot: -rot, textZ: 1.5, noText: true, noVig: true, markCol: "#00E074" };
   const r = V.drawTopView(dvOff.getContext("2d", { willReadFrequently: true }), 2000, 2000, K, spec, snap, sc, steer, o);
   const dx = sc.slot.c[0] - snap.body.c[0], dy = sc.slot.c[1] - snap.body.c[1], lat = dx * Math.sin(snap.pose.h) - dy * Math.cos(snap.pose.h);   // 목표 칸이 내 차 오른쪽(+)인가 왼쪽(-)인가
   dvShift += (Math.max(-1, Math.min(1, lat / 3)) - dvShift) * 0.08;
