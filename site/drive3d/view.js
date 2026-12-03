@@ -27,8 +27,8 @@
   // 3D(preview/view3d.js): 준비되면 장면은 3D, 가이드선·글자는 같은 카메라 값(핀홀)으로 그 위에
   const G3 = () => (typeof self !== "undefined" && self.SSOK_3D && self.SSOK_3D.ready) ? self.SSOK_3D : null;
   const flat3 = (P, hfovDeg, pitchDeg) => Object.assign({}, P, { fish: 0, hfov: hfovDeg * PI / 180 }, pitchDeg ? { pitch: pitchDeg * PI / 180 } : null);
-  const DRIVER = { h: 1.5, pitch: -3 * PI / 180, hfov: 96 * PI / 180, near: 0.15, fish: 0, mirror: false, driver: true };   // 전진 = 운전석 눈(보닛이 보인다, 가이드선 없음)
-  const eye = (spec, p) => [p.x + Math.cos(p.h) * spec.wheelbase * 0.64 - Math.sin(p.h) * 0.37, p.y + Math.sin(p.h) * spec.wheelbase * 0.64 + Math.cos(p.h) * 0.37];
+  const DRIVER = { h: 1.36, pitch: 9 * PI / 180, hfov: 96 * PI / 180, near: 0.15, fish: 0, mirror: false, driver: true };   // 전진 = 보닛 위 눈(왼쪽 운전석 쪽): 띠 위 화면 아래에 보닛 앞머리만 조금, 가이드선 없음
+  const eye = (spec, p) => [p.x + Math.cos(p.h) * spec.wheelbase * 1.12 - Math.sin(p.h) * 0.2, p.y + Math.sin(p.h) * spec.wheelbase * 1.12 + Math.cos(p.h) * 0.2];
   function dash(g, W, H) { const y0 = H * 0.86, y1 = H * 0.8; g.beginPath(); g.moveTo(0, y0); g.bezierCurveTo(W * 0.2, y1, W * 0.55, y1 - H * 0.01, W, y0 - H * 0.03); g.lineTo(W, H); g.lineTo(0, H); g.closePath();
     const bg = g.createLinearGradient(0, y1, 0, H); bg.addColorStop(0, "#23262c"); bg.addColorStop(0.3, "#16181c"); bg.addColorStop(1, "#0b0c0f"); g.fillStyle = bg; g.fill(); }
   function scene3(cam, g, W, H, S, spec, snap, sc, opts) { const G = G3(); if (G && cam.P.fish === 0 && G.render(g, W, H, { pos: cam.c, yaw: cam.yaw, h: cam.P.h, pitch: cam.P.pitch, hfov: cam.P.hfov, mirror: cam.P.mirror }, S, spec, snap, sc, opts)) return; drawScene(cam, g, W, H, S, spec, snap, sc, opts); }   // R 연동 하향 미러(뒷바퀴·주차선)

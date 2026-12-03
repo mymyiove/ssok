@@ -35,6 +35,7 @@ html.real .dv-foot{grid-template-columns:112px 100px 100px minmax(0,1fr) 280px m
 .dv-cam .pdw{right:640px;bottom:290px}
 .dv-tag:empty{display:none}
 .dv-pedal .cap{font-size:26px;left:24px}.dv-pedal .stop{left:82%}
-/* 후진(R) = 화면에 뜨는 후방 카메라: 조작 띠 위쪽에만 그린다 → 가이드선 아래 끝(0.5 m)까지 가리지 않는다. 띠 뒤는 어두운 판 */
-.dv.rev .dv-cam > canvas{left:50%;right:auto;transform:translateX(-50%);width:var(--camW,100%);height:calc(100% - 320px)}   /* 낮은 화면(폰)은 가로를 줄여 세로 시야를 지킨다: 2.3 m ~ 0.5 m 선이 다 들어오게 */
-.dv.rev .dv-cam{background:#0d0e11}
+/* 앞 · 뒤 화면은 늘 조작 띠 위쪽에만 그린다(PM 2026-12-03 "드라이브에서도 검정 박고 보닛만 조금"). 띠 뒤는 어두운 판. 후진은 가이드선 0.5 m 끝까지, 전진은 아래에 보닛 앞머리만.
+   낮은 화면(폰)은 가로를 줄여 세로 시야를 지킨다 */
+.dv .dv-cam > canvas{left:50%;right:auto;transform:translateX(-50%);width:var(--camW,100%);height:calc(100% - 320px)}
+.dv .dv-cam{background:#0d0e11}
