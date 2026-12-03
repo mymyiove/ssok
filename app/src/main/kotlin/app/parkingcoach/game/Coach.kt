@@ -60,6 +60,8 @@ class Coach(private val context: Context) {
     private fun finished() { val n = synchronized(queue) { queue.removeFirstOrNull() }; if (n != null) speakNow(n, false) else try { am.abandonAudioFocusRequest(focus) } catch (e: Exception) {} }
     private fun clipOf(text: String) = clips[fixed(key(text))]
     fun has(text: String) = clipOf(text) != null
+    /** 지금 말하는 중인가(시연이 말을 기다릴 때 본다) */
+    val speakingNow get() = speaking()
     fun say(text: String, urgent: Boolean = false) {
         if (text == last) return
         last = text

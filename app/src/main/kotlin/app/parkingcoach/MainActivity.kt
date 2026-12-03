@@ -82,6 +82,7 @@ class MainActivity : AppCompatActivity() {
     private var vs = VehicleState()
     /** 시연을 시작할 때의 실차 핸들 각도: 여기서 20° 넘게 돌리면 시연이 끝난다 */
     private var demoSteer0 = 0f
+    private var demoHold: VehicleState? = null; private var demoHoldUntil = 0L; private var demoLast: VehicleState? = null; private var demoCapShown = ""; private var lastSpeed = 0.0
     private var sim = true
     private var spec = CarSpec.AVANTE
     private var stageIdx = 0
@@ -226,7 +227,7 @@ class MainActivity : AppCompatActivity() {
         engine = GameEngine(spec, seed = seed); engine.load(sc); engine.autoPark = withDemo   // 사람은 P 로 끝(PM 2026-10-27), 시연만 저절로
         cam.engine = engine; top.engine = engine; mir.engine = engine; top.stopMark = null
         mir.side = if (opt.side == Side.L) -1 else 1; mirAdj.clear(); mir.pitchDeg = null; mir.yawDeg = null; mirLabel()   // 칸 쪽 미러가 먼저(PM 2026-10-27)
-        demo = if (withDemo) DemoDriver(sc, opt, mistake) else null; demoDone = false; demoSteer0 = vs.steeringDeg
+        demo = if (withDemo) DemoDriver(sc, opt, mistake) else null; demoDone = false; demoSteer0 = vs.steeringDeg; demoHold = null; demoLast = null; demoCapShown = ""
         top.ghostPoses = if (mode == "guide" && !withDemo) ghostPoses() else emptyList()   // 실시간 고스트 차(연습 모드)
         v<View>(R.id.demoBar).visibility = if (withDemo) View.VISIBLE else View.GONE; v<TextView>(R.id.demoCap).text = ""
         saved = false; lastScore = null
@@ -384,11 +385,14 @@ class MainActivity : AppCompatActivity() {
             if (!hazOnScreen && vs.hazardLights != lastCarHaz) { lastCarHaz = vs.hazardLights; syncHaz() }
             val d = demo
             if (d != null) { if (!sim && running && abs(vs.steeringDeg - demoSteer0) > 20f) { load(true); inp = input() }   // 실차에서 핸들을 돌리면(시연을 시작할 때 각도에서 20° 넘게 — 처음부터 돌아가 있던 핸들 때문에 시연이 바로 꺼지던 것, 본선 준비 2026-12-03) 시연 끝. 입력은 load 뒤에 다시(시연의 비상등·D 가 한 프레임 새어 연습이 3/7 에서 시작하던 것, 에뮬레이터 2026-11-03)
-                else { val di = d.step(engine, dt); inp = di.copy(signal = if (running) di.signal else Signal.OFF, gear = GearState.PARK)
+                // 시연은 말을 기다린다(PM 2026-12-03 "목소리와 자막 타이밍이 다르다"): 서 있는 동안 자막이 바뀌려는데 앞 문장을 아직 읽는 중이면 그 자리에서 말이 끝날 때까지(최대 5초). 자막 = 지금 읽는 문장. 시안과 같다
+                else if (demoHold != null && coach.speakingNow && now < demoHoldUntil) inp = demoHold!!
+                else { demoHold = null; val di = d.step(engine, dt); val ni = di.copy(signal = if (running) di.signal else Signal.OFF, gear = GearState.PARK); val was = demoLast
+                    if (d.caption != demoCapShown && sound && coach.speakingNow && was != null && lastSpeed == 0.0) { demoHold = was; demoHoldUntil = now + 5000; inp = was } else { inp = ni; demoLast = ni; demoCapShown = d.caption
                     simSteer = di.steeringDeg.toDouble(); simSignal = di.signal; simBrakeD = if (di.brake) 1.0 else 0.0; simHaz = di.hazardLights; brake.set(simBrakeD, di.brake); syncHaz()
                     setT(R.id.demoCap, d.caption)
-                    if (d.done && !demoDone) { demoDone = true; if (d.mistake != null) sfx.hit() else { sfx.parked(); v<TextView>(R.id.demoCap).postDelayed({ if (demo != null) setT(R.id.demoCap, "이제 직접 해 보세요") }, 1200) } } } }
-            val snap = engine.tick(inp, dt)
+                    if (d.done && !demoDone) { demoDone = true; if (d.mistake != null) sfx.hit() else { sfx.parked(); v<TextView>(R.id.demoCap).postDelayed({ if (demo != null) setT(R.id.demoCap, "이제 직접 해 보세요") }, 1200) } } } } }
+            val snap = engine.tick(inp, dt); lastSpeed = snap.v
             if (snap.gearRefused && demo == null) { simSignal = GameEngine.sigOfGear(snap.gear); clusterMsg = "브레이크를 밟고 변속하세요"; clusterMsgUntil = now + 2000; sfx.gear(); coach.sayRecorded("브레이크를 밟고 변속하세요") }
             val steer = inp.steeringDeg.toDouble(); val blink = (now / 400) % 2 == 0L; val hazOn = inp.hazardLights
             cam.snap = snap; cam.steer = steer; cam.guide = guide; cam.invalidate()

@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
 /* 차량 센터 디스플레이(가로) 한 장. Pleos Connect 꼴: 왼쪽 독(앱 메뉴) · 위 상태 바 · 가운데 [좌 미러][카메라][어라운드뷰][우 미러] · 아래 클러스터(핸들·기어·브레이크·비상등).
    폰은 가로로 돌려서 본다(세로면 안내 화면). 웹에서는 차 대신 화면의 핸들(돌려서)·가상 기어(D/N/R)·브레이크·비상등 버튼을 쓴다. */
@@ -1415,9 +1416,13 @@ function frame(now) { if ($("ask").classList.contains("show")) { last = now; req
   if (keys.ArrowLeft || keys.ArrowRight) steerEl.value = Math.round(S.steer);
   tiltApply();
   let inp = { steer: S.steer, signal: S.running ? S.signal : "OFF", brake: S.brakeD, gearP: S.gear === "P", hazardLights: S.hazL };
-  if (S.demo) { const d = S.demo.step(S.eng, dt); inp = { steer: d.steer, signal: S.running ? d.signal : "OFF", brake: d.brake, gearP: true, hazardLights: d.hazardLights }; S.steer = d.steer; steerEl.value = Math.round(d.steer); setSignal(d.signal); setBrakeD(d.brake ? 1 : 0); setHaz(!!d.hazardLights); $("demoCap").textContent = d.caption;
-    if (d.done && !S.demoDone) { S.demoDone = true; if (S.demo.opt.mistake) SFX.hit(); else { SFX.parked(); setTimeout(() => { if (S.demo) $("demoCap").textContent = "이제 직접 해 보세요"; }, 1200); } } }
-  const snap = S.eng.tick(inp, dt);
+  // 시연은 말을 기다린다(PM 2026-12-03 "목소리와 자막 타이밍이 다르다"): 서 있는 동안 자막이 바뀌려는데 앞 문장을 아직 읽는 중이면, 그 자리에서 말이 끝날 때까지 기다렸다가 넘어간다(최대 5초). 자막 = 지금 읽는 문장
+  if (S.demo && S.demoHold && VO.busy && now < S.demoHoldUntil) inp = S.demoHold;
+  else if (S.demo) { S.demoHold = null; const d = S.demo.step(S.eng, dt), ni = { steer: d.steer, signal: S.running ? d.signal : "OFF", brake: d.brake, gearP: true, hazardLights: d.hazardLights };
+    if (d.caption !== (S.demoCapShown || "") && S.sound && VO.busy && S.demoLast && !S.lastV) { S.demoHold = S.demoLast; S.demoHoldUntil = now + 5000; inp = S.demoLast; }
+    else { inp = ni; S.demoLast = ni; S.demoCapShown = d.caption; S.steer = d.steer; steerEl.value = Math.round(d.steer); setSignal(d.signal); setBrakeD(d.brake ? 1 : 0); setHaz(!!d.hazardLights); $("demoCap").textContent = d.caption;
+    if (d.done && !S.demoDone) { S.demoDone = true; if (S.demo.opt.mistake) SFX.hit(); else { SFX.parked(); setTimeout(() => { if (S.demo) $("demoCap").textContent = "이제 직접 해 보세요"; }, 1200); } } } }
+  const snap = S.eng.tick(inp, dt); S.lastV = snap.v;
   if (snap.gearRefused && !S.demo) { S.signal = sigOfGear(snap.gear); setSignal(S.signal); S.clusterMsg = { t: "브레이크를 밟고 변속하세요", until: now + 2000 }; SFX.gear(); sayRec("브레이크를 밟고 변속하세요"); nudge("gblock", "brake"); }
   // 레버 손잡이 각: 가상 기어 쪽으로 부드럽게(디텐트 느낌). 실차 모드는 P 고정
   if (S.lastGear !== snap.gear) { if (snap.gear === "R" && S.lastGear && S.mirDip !== "off") S.clusterMsg = { t: S.mirDip === "both" ? "R 연동 미러 · 양쪽 내림" : "R 연동 미러 · 오른쪽 내림", until: now + 1500 }; S.lastGear = snap.gear; gblock.querySelectorAll("span").forEach(el => el.classList.toggle("on", el.dataset.g === snap.gear)); }
