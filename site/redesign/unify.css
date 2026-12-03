@@ -265,3 +265,10 @@ html.lowH #tips .wrap{justify-content:flex-start;gap:12px}
 .done #gaps{line-height:1.6}
 .done #review{margin-top:32px;padding-top:32px}
 .done #review li{margin-bottom:20px;line-height:1.5}
+/* 결과 화면 세 구역: 위 줄(로고 줄 32~96)은 비움 · 본문 112~812(홈 칸 위 ~ 소리 칸 위) · 아래 버튼 줄 898~998 */
+.done .card{grid-template-rows:80px auto auto auto auto auto auto minmax(0,1fr) auto}
+.done.ok #doneTitle{margin-top:0;line-height:104px}
+.done #trace{margin-top:80px;margin-bottom:86px;height:calc(100% - 166px);min-height:0}
+.done .rpbar{margin:96px 16px 16px}
+html.lowH .done .card{grid-template-rows:0 auto auto auto auto auto auto minmax(0,1fr) auto}
+html.lowH .done #trace{margin-top:0;margin-bottom:16px;height:calc(100% - 16px)}html.lowH .done .rpbar{margin:16px}
