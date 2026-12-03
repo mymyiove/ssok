@@ -38,6 +38,7 @@
       <div class="dv-bar">
         <i data-take="#homeBtn" data-cls="dv-ib"></i>
         <div class="dv-prog" id="dvProg" role="img" aria-label="진행"></div>
+        <b class="dv-count" id="dvCount"></b>
         <div class="dv-stage" id="dvStage"></div>
         <span class="dv-sp"></span>
         <button class="dv-tb" id="dvDemo">시연 보기</button>
@@ -50,12 +51,14 @@
       <section class="dv-cam">
         <i data-take="#cam"></i>
         <div class="dv-tag" id="dvCamTag">후방 카메라</div>
-        <i data-take="#mirBox" data-cls="dv-mir"></i>
         <i data-take="#pdw"></i><i data-take="#hazBanner"></i><i data-take="#toast"></i>
         <i data-take="#rdMsg" data-cls="dv-msg"></i>
         <div class="dv-steer"><span class="k">핸들</span><div class="trk"><i class="zone" id="dvZone"></i><i class="mid"></i><i class="dot" id="dvDot"></i></div><b id="dvSteerTxt">가운데</b></div>
       </section>
-      <section class="dv-tv"><canvas id="tv"></canvas></section>
+      <div class="dv-side">
+        <section class="dv-tv"><canvas id="tv"></canvas></section>
+        <i data-take="#mirBox" data-cls="dv-mir"></i>
+      </div>
     </div>
     <footer class="dv-foot">
       <div class="dv-stat"><span class="dv-lamp" id="dvBrake"><i></i><span>브레이크</span><b>밟음</b></span><span class="dv-spd"><b id="dvKmh">0</b><span>km/h</span></span></div>
@@ -841,12 +844,12 @@ function frame(now) { if ($("ask").classList.contains("show")) { last = now; req
   const hazOn = S.hazL, sigOn = S.signal !== "OFF";
   // 비상등 틱·톡: 조용하게(PM 2026-12-03 "켜졌는지도 모르겠다"). 10-25 에는 크게 내내 울려서 뺐었다. 깜빡이(레버)는 소리 없음
   if (nb && hazOn && S.running && snap.phase !== "PARKED" && snap.phase !== "ENDED") (blink ? SFX.tick : SFX.tock)();
-  const [cw, ch] = fit(camC); V.drawCamera(camC.getContext("2d"), cw, ch, SSOK, S.spec, snap, S.sc, S.steer, { guide: S.guide });
-  const [tw, th] = fit(topC); dvTop(topC.getContext("2d"), tw, th, SSOK, S.spec, snap, S.sc, S.steer, { guide: S.guide, blink: hazOn && blink, light: !isDark(), stopMark: S.guideNow && S.guideNow.k === 2 && S.sc.formulaX !== undefined ? { x: S.sc.formulaX, y: S.sc.start.y } : null, ghostCar: S.mode === "guide" && !S.demo && snap.started && !snap.inSlot && snap.phase !== "PARKED" ? ghostCarNow(snap.pose) : null });
+  const snapC = snap.gear !== "R" && S.guideNow && S.guideNow.k <= 2 && snap.reverse ? { ...snap, reverse: false } : snap; const [cw, ch] = fit(camC); V.drawCamera(camC.getContext("2d"), cw, ch, SSOK, S.spec, snapC, S.sc, S.steer, { guide: S.guide });
+  const [tw, th] = fit(topC); dvTop(topC.getContext("2d"), tw, th, SSOK, S.spec, snapC, S.sc, S.steer, { guide: S.guide, blink: hazOn && blink, light: !isDark(), stopMark: S.guideNow && S.guideNow.k === 2 && S.sc.formulaX !== undefined ? { x: S.sc.formulaX, y: S.sc.start.y } : null, ghostCar: S.mode === "guide" && !S.demo && snap.started && !snap.inSlot && snap.phase !== "PARKED" ? ghostCarNow(snap.pose) : null });
   const [mw, mh] = fit(mirC); if (mw > 0) V.drawMirror(mirC.getContext("2d"), mw, mh, SSOK, S.spec, snap, S.sc, S.mirSide, mirOpts(S.mirSide, hazOn && blink));
   { const wbx = $("wheelBox"), hh = Math.min(wbx.parentElement.clientHeight, wbx.parentElement.clientWidth); if (hh > 40 && wbx.clientHeight !== hh) { wbx.style.height = wbx.style.width = hh + "px"; } }
   V.drawWheel(wheelC.getContext("2d"), 320, S.steer, { ink: getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#111216", bg: getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#fff" });
-  $("camLabel").textContent = snap.reverse ? "후방 카메라" : "전방 카메라"; { const kl = $("kindLabel"), kt = S.sc.kind === "parallel" ? "평행 · 후진 주차" : S.sc.kind === "angled" ? "사선 · 전진 주차" : S.sc.forward ? "전진 주차" : "후진 주차"; if (kl.textContent !== kt) kl.textContent = kt; const lx = $("camLabel").offsetLeft + $("camLabel").offsetWidth + 6; if (kl.__lx !== lx) { kl.__lx = lx; kl.style.left = lx + "px"; } }   // 목표(전진/후진)는 기어와 상관없이 늘 보인다(PM 2026-10-27)
+  $("camLabel").textContent = snapC.reverse ? "후방 카메라" : "전방 카메라"; { const kl = $("kindLabel"), kt = S.sc.kind === "parallel" ? "평행 · 후진 주차" : S.sc.kind === "angled" ? "사선 · 전진 주차" : S.sc.forward ? "전진 주차" : "후진 주차"; if (kl.textContent !== kt) kl.textContent = kt; const lx = $("camLabel").offsetLeft + $("camLabel").offsetWidth + 6; if (kl.__lx !== lx) { kl.__lx = lx; kl.style.left = lx + "px"; } }   // 목표(전진/후진)는 기어와 상관없이 늘 보인다(PM 2026-10-27)
   // 카메라 오른쪽 위 '가상 기어 N · 브레이크' 줄은 뺐다(PM 2026-10-27 "이건 뭐야" — 계기판 P R N D · 속도 · BRAKE 와 겹치는 내부 말)
   if (snap.flash) { $("hazBanner").textContent = `${SSOK.HAZ_TYPES[snap.hazard.type].emoji} ${snap.flash}! 브레이크`; $("hazBanner").classList.add("show"); }
   if (!snap.hazard) $("hazBanner").classList.remove("show");
@@ -911,27 +914,27 @@ const PIC = { haz: '<path d="M12 4 3 19h18z"/><path d="M12 8.5 7 17h10z"/>', gea
   wheel: '<circle cx="12" cy="13" r="8"/><circle cx="12" cy="13" r="2"/><path d="M4.2 12h5.9M13.9 12h5.9M12 15v6"/>', turn: '<circle cx="12" cy="14" r="7"/><circle cx="12" cy="14" r="1.8"/><path d="M5.2 13h5M13.8 13h5M12 15.8V21"/><path d="M7 4.2a10 10 0 0 1 10 0M17 4.2l-3.4-.3M17 4.2l-1.5 3"/>',
   para: '<path d="M5 4v16M19 4v16"/><rect x="9" y="7" width="6" height="10" rx="2"/>', park: '<circle cx="12" cy="12" r="9"/><path d="M10 16.5V8h3a2.6 2.6 0 0 1 0 5.2h-3"/>' };
 const pic = (k, flip) => `<svg viewBox="0 0 24 24"${flip ? ' style="transform:scaleX(-1)"' : ""}>${PIC[k]}</svg>`;
-let dvTarget = null, dvKey = ""; let dvX = false, dvXk = -1, dvXt = "";
+let dvTarget = null, dvKey = ""; let dvX = false, dvXk = -1, dvXt = "", dvWant = "";
 function dvSteps(gs, k) { const key = gs ? k + "/" + gs.length : ""; if (key === dvKey) return; dvKey = key; const P = $("dvProg");
-  if (!gs) { P.innerHTML = ""; dvTarget = null; $("dvPic").innerHTML = pic("fwd"); return; }
-  P.innerHTML = gs.map((x, i) => `<span class="${i < k ? "done" : i === k ? "now" : ""}">${i === k ? i + 1 : ""}</span>`).join("");
-  const st = gs[k], c = st.cond, last = k === gs.length - 1; dvX = c === "X" && k === 2; dvXk = k; dvXt = st.t; dvTarget = c === ">" ? 1 : c === "<" ? -1 : c === "0" ? 0 : null;
+  if (!gs) { P.innerHTML = ""; $("dvCount").textContent = ""; dvTarget = null; dvWant = ""; $("dvPic").innerHTML = pic("fwd"); return; }
+  P.innerHTML = gs.map((x, i) => `<span class="${i < k ? "done" : i === k ? "now" : ""}"></span>`).join(""); $("dvCount").textContent = (k + 1) + " / " + gs.length;
+  const st = gs[k], c = st.cond, last = k === gs.length - 1; dvX = c === "X" && k === 2; dvXk = k; dvXt = st.t; dvWant = k === 0 ? "H" : last ? "P" : /D로|다시 D/.test(st.t) ? "D" : /R\b|R,|R 넣/.test(st.t) ? "R" : ""; dvTarget = c === ">" ? 1 : c === "<" ? -1 : c === "0" ? 0 : null;
   $("dvPic").innerHTML = k === 0 ? pic("haz") : k === 1 ? pic("gear") : last ? pic("park") : c === "X" ? pic("fwd") : c === ">" ? pic("turn") : c === "<" ? pic("turn", true) : c === "0" ? pic("wheel") : c === "A" ? pic("para") : c === "R" || c === "F" ? pic("gear") : pic("turn", /왼쪽/.test(st.t)); }
-const turns = d => { const a = Math.abs(d); if (a < 15) return "가운데"; const side = d > 0 ? "오른쪽 " : "왼쪽 "; return side + (a >= 520 ? "끝까지" : a < 135 ? "조금" : a < 270 ? "반 바퀴" : a < 450 ? "한 바퀴" : "한 바퀴 반"); };
+const snap0 = () => null; const turns = d => { const a = Math.abs(d); if (a < 15) return "가운데"; const side = d > 0 ? "오른쪽 " : "왼쪽 "; return side + (a >= 520 ? "끝까지" : a < 135 ? "조금" : a < 270 ? "반 바퀴" : a < 450 ? "한 바퀴" : "한 바퀴 반"); };
 const dvOff = document.createElement("canvas"); dvOff.width = dvOff.height = 2000;
 let dvShift = 0;
-function dvTop(_g, _w, _h, K, spec, snap, sc, steer, opts) { const cv = $("tv"), [w, h] = fit(cv); if (w <= 0) return; const rot = snap.pose.h - Math.PI / 2, o = { ...opts, light: false, textRot: -rot, textZ: 1.5, noVig: true, markCol: "#FFC224" };
-  const r = V.drawTopView(dvOff.getContext("2d"), 2000, 2000, K, spec, snap, sc, steer, o);
+function dvTop(_g, _w, _h, K, spec, snap, sc, steer, opts) { const cv = $("tv"), [w, h] = fit(cv); if (w <= 0) return; const rot = snap.pose.h - Math.PI / 2, o = { ...opts, light: false, textRot: -rot, textZ: 1.35, noVig: true, markCol: "#00E074" };
+  const r = V.drawTopView(dvOff.getContext("2d", { willReadFrequently: true }), 2000, 2000, K, spec, snap, sc, steer, o);
   const dx = sc.slot.c[0] - snap.body.c[0], dy = sc.slot.c[1] - snap.body.c[1], lat = dx * Math.sin(snap.pose.h) - dy * Math.cos(snap.pose.h);   // 목표 칸이 내 차 오른쪽(+)인가 왼쪽(-)인가
   dvShift += (Math.max(-1, Math.min(1, lat / 3)) - dvShift) * 0.08;
-  const g = cv.getContext("2d"), z = h / (21 * r.scale); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = o.floorOut || "#2e2f34"; g.fillRect(0, 0, w, h);
-  g.save(); g.translate(w * (0.5 - 0.22 * dvShift), h * 0.54); g.rotate(rot); g.scale(z, z); g.translate(-r.X(snap.body.c[0]), -r.Y(snap.body.c[1])); g.drawImage(dvOff, 0, 0); g.restore(); }
+  const g = cv.getContext("2d"), z = h / (16.5 * r.scale); g.setTransform(1, 0, 0, 1, 0, 0); { const og = dvOff.getContext("2d"), px = og.getImageData(r.X(sc._vb.c[0]) | 0, r.Y(sc._vb.c[1] + sc._vb.hy * 0.9) | 0, 1, 1).data; g.fillStyle = `rgb(${px[0]},${px[1]},${px[2]})`; } g.fillRect(0, 0, w, h);
+  g.save(); g.translate(w * (0.5 - 0.24 * dvShift), h * 0.54); g.rotate(rot); g.scale(z, z); g.translate(-r.X(snap.body.c[0]), -r.Y(snap.body.c[1])); g.drawImage(dvOff, 0, 0); g.restore(); }
 { let lt = "", ls = null; const tick = () => {
-    const t = S.demo ? $("demoCap").textContent : dvX && S.guideNow && S.guideNow.k === dvXk && !/[!]/.test($("hintTxt").textContent) && $("hintTxt").textContent === dvXt ? "노란 선까지 천천히 앞으로 가요" : $("hintTxt").textContent; if (t !== lt) { lt = t; const el = $("dvTxt"); el.textContent = t; el.classList.toggle("long", t.length > 19); }
-    $("dvDemo").textContent = S.demo ? "직접 하기" : "시연 보기"; $("dvStage").textContent = $("stageName").textContent; $("dvCamTag").textContent = $("camLabel").textContent;
-    const d = Math.round(S.steer); if (d !== ls) { ls = d; $("dvDot").style.left = (50 + Math.max(-540, Math.min(540, d)) / 540 * 50) + "%"; $("dvSteerTxt").textContent = turns(d); }
+    const t = S.demo ? $("demoCap").textContent : dvX && S.guideNow && S.guideNow.k === dvXk && !/[!]/.test($("hintTxt").textContent) && $("hintTxt").textContent === dvXt ? "초록 선까지 천천히 앞으로 가요" : $("hintTxt").textContent; if (t !== lt) { lt = t; const el = $("dvTxt"); el.textContent = t; el.classList.toggle("long", t.length > 19); }
+    $("dvDemo").textContent = S.demo ? "직접 하기" : "시연 보기"; $("dvStage").textContent = $("stageName").textContent.replace(/^\d+\.\s*/, ""); $("dvCamTag").textContent = $("camLabel").textContent;
+    const d = Math.round(S.steer); if (d !== ls) { ls = d; $("dvDot").style.left = (50 + Math.max(-540, Math.min(540, d)) / 540 * 50) + "%"; } { const g = snap0(); $("gblock").querySelectorAll("span").forEach(el => el.classList.toggle("want", dvWant === el.dataset.g && !el.classList.contains("on"))); $("pBtn").classList.toggle("want", dvWant === "P"); $("hazBtn").classList.toggle("want", dvWant === "H" && !$("hazBtn").classList.contains("on")); }
     const z = $("dvZone"); z.className = "zone" + (dvTarget === null ? "" : dvTarget > 0 ? " r" : dvTarget < 0 ? " l" : " c");
-    const hit = dvTarget !== null && (dvTarget === 0 ? Math.abs(d) < 200 : dvTarget * d > 400); $("dvDot").classList.toggle("hit", hit);
+    const hit = dvTarget !== null && (dvTarget === 0 ? Math.abs(d) < 200 : dvTarget * d > 400); $("dvDot").classList.toggle("hit", hit); $("dvSteerTxt").textContent = dvTarget === null ? turns(d) : hit ? "됐어요" : dvTarget === 0 ? "가운데로 풀어요" : dvTarget > 0 ? "오른쪽으로 더" : "왼쪽으로 더"; $("dvSteerTxt").classList.toggle("ok", hit);
     const on = $("brake").classList.contains("on"), b = $("dvBrake"); b.classList.toggle("on", on); b.lastElementChild.textContent = on ? "밟음" : "뗌"; $("dvKmh").textContent = $("rdKmh").textContent;
     requestAnimationFrame(tick); }; tick(); }
 })();
