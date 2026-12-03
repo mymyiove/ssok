@@ -548,7 +548,7 @@ class MainActivity : AppCompatActivity() {
     // 프레임 루프는 보이는 동안(onStart~onStop). Pleos 는 깜빡이를 켜면 사각지대 카메라 창(CarEvsBlindSpotCameraPreviewActivity)을 띄워
     // 이 앱이 보이는 채로 onPause 된다(에뮬레이터 2.1.0 실측) — onResume/onPause 로 묶으면 D·R 을 넣는 순간 게임이 멈춘다.
     override fun onStart() { super.onStart(); lastFrameNs = 0L; Choreographer.getInstance().postFrameCallback(frame) }
-    override fun onStop() { super.onStop(); Choreographer.getInstance().removeFrameCallback(frame); sfx.engine(false, 0.0) }
+    override fun onStop() { super.onStop(); Choreographer.getInstance().removeFrameCallback(frame); sfx.engineStop() }
     override fun onDestroy() { super.onDestroy(); source.stop(); coach.release(); music.release() }
 
     companion object {
