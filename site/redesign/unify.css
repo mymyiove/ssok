@@ -128,3 +128,7 @@ body{word-break:keep-all}
 /* 줄바꿈: 낱말 중간에서 끊지 않고, 문장 · 구절 끝에서 */
 p,li,h2,h3,.note{word-break:keep-all;text-wrap:pretty}
 #doneTxt,.done #review li.next,.dv-say p{text-wrap:balance}
+/* 결과: 제목은 왼쪽 메뉴 둘째 칸(연습, 198~282)과 같은 가운데 줄 = 208~272. 홈은 왼쪽 메뉴에 있으므로 아래 버튼에서 뺀다 */
+.done .card{grid-template-rows:176px auto auto auto auto auto auto minmax(0,1fr) auto}
+.done #toMenu{display:none}
+.done .acts .pri,.done .card:has(#next.hidden) #again{flex:0 0 calc((100% - 32px) / 2.2);margin-right:16px}
