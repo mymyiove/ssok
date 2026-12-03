@@ -919,7 +919,7 @@ function currentOpt() { if (isCourse() && !S.course) S.course = newCourse(S.stag
 function newSeed() { S.seed = S.stageIdx === DAILY ? daily().seed : S.stageIdx === DAILY3 ? daily().seed * 10 + (S.course ? S.course.i : 0) + 1 : (Math.random() * 1e6 | 0) + 1; }
 
 // ---- 소리(Web Audio, 파일 없음): 깜빡이 틱톡 · 비상등 · 주차 거리 경고 · 돌발 경보 · 충돌 · 완료 차임 ----
-const AU = { ctx: null, pdwNext: 0, revNext: 0 };
+const AU = { ctx: null, pdwNext: 0, revGear: "" };
 function vib(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }   // 폰 진동(소리를 꺼도 경고가 간다)
 // 음성 코치(Web Speech, ko-KR): 코치 문장·시연 자막이 바뀔 때 읽는다. 소리 끄면 같이 꺼짐
 let lastSaid = "";
@@ -1431,7 +1431,7 @@ function frame(now) { if ($("ask").classList.contains("show")) { last = now; req
   $("pdw").querySelectorAll("i").forEach((el, i) => { el.className = near < 0.3 ? "on3" : near < 0.6 && i < 2 ? "on2" : near < 1.2 && i < 1 ? "on1" : ""; });
   if (S.running && near < 1.2 && snap.v !== 0 && now > AU.pdwNext) { if (near < 0.3) SFX.pdwCont(); else SFX.pdw(); vib(near < 0.3 ? 60 : 25); AU.pdwNext = now + (near < 0.3 ? 130 : near < 0.6 ? 300 : 650); }
   // 후진 경고음(띠띠띠): R 로 움직이는 동안 0.65초마다
-  if (S.running && snap.gear === "R" && snap.v !== 0 && now > AU.revNext) { SFX.rev(); AU.revNext = now + 650; }
+  if (S.running && snap.gear === "R" && AU.revGear !== "R") SFX.rev(); AU.revGear = S.running ? snap.gear : "";   // 후진 경고음은 R 에 넣을 때 한 번(PM 2026-12-03 — 내내 울리면 거리 경고음이 안 들린다)
   // 음성 코치: 코치 문장(보일 때)·돌발·시연 자막
   if (S.running) { if (S.demo) say($("demoCap").textContent); else if (snap.hazard && snap.flash) say(`${snap.hazard.label}! 멈춰요`, true); else if (showCoachNow) say(S.guideNow ? S.guideNow.say : (snap.hint === snap.coachText && S.sc.coach[snap.coach] ? S.sc.coach[Math.min(snap.coach, S.sc.coach.length - 1)][2] : snap.hint), snap.phase === "HIT"); }   // 글은 짧게, 말은 문장으로(PM 2026-10-27 "글이랑 말이랑 꼭 똑같을 필요는 없다"): 코치 줄 = text, 음성 = 연습 문장(guide)
   setParking(S.running && snap.gear !== "N" && snap.phase !== "PARKED" && snap.phase !== "ENDED");   // 주차 중엔 음악을 줄여 둔다
