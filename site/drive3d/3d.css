@@ -1,20 +1,23 @@
 /* 3D 판에서만 덮어쓰는 배치(PM 2026-12-03). 오른쪽 기둥(폭 260)은 위 = 미러(하늘 · 천장 자리), 아래 = 어라운드뷰 + 브레이크(보닛 · 계기판 자리) → 가운데 높이의 오른쪽(옆 칸이 보이는 곳)이 빈다 */
 .dv-side{display:contents}
-.dv-mir{position:absolute;right:24px;top:104px;width:260px;height:150px;z-index:2}
-.dv-tv{position:absolute;right:24px;bottom:140px;width:260px;height:250px;z-index:2}
-.dv.short .dv-mir{width:220px;height:126px}.dv.short .dv-tv{width:220px;height:230px}
+/* 자동차답게(PM 2026-12-03): 오른쪽 미러 = 오른쪽 문 거울 자리(계기판 선 바로 위, 오른쪽 끝) · 어라운드뷰 = 센터 화면 자리(아래 줄, 브레이크 왼쪽) · 브레이크 = 오른쪽 끝 */
+.dv-tv{position:absolute;right:190px;bottom:24px;width:240px;height:244px;z-index:3}
+.dv-mir{position:absolute;right:24px;bottom:284px;width:260px;height:150px;z-index:2}
+.dv.short .dv-mir{width:220px;height:126px}
 .dv-wheelWrap{margin-bottom:0;overflow:visible}
 .dv-wheel{top:0}
 .dv-turn{top:-64px}
 /* 아래 조작 줄(PM 2026-12-03 "핸들 · 기어 · P · 비상등 · 속도계 · 브레이크 순서가 현실적, 브레이크는 작아도"): 왼손 = 핸들과 그 옆 컬럼 기어, 오른쪽 끝 = 브레이크 */
-.dv-foot{grid-template-columns:280px 112px 100px 100px minmax(0,1fr) 260px;grid-template-areas:"w g p h . b"}
+.dv-foot{grid-template-columns:280px 112px 100px 100px minmax(0,1fr) 150px;grid-template-areas:"w g p h . b"}
 .dv-wheelWrap{height:280px}
 .dv-wheel{width:280px!important;height:280px!important}
 .dv-pedal{height:100px;max-width:none}
 /* 속도 · 시간 = P · 비상등 바로 위 한 칸(폭 216) */
-.dv-spd{grid-area:auto;position:absolute;left:424px;right:auto;bottom:116px;width:216px;height:64px;padding:0 18px;border-radius:16px;line-height:64px;justify-content:space-between;gap:0}
-.dv-spd > span{display:inline-flex;align-items:baseline;gap:6px}
-.dv-spd b{font-size:32px;min-width:0}
+/* 속도 · 시간 = P · 비상등 위 계기판 한 칸: 윗선을 기어 칸 윗선에 맞춘다(기어 244 − 버튼 100 − 간격 16 = 128) */
+.dv-spd{grid-area:auto;position:absolute;left:424px;right:auto;bottom:116px;width:216px;height:128px;padding:10px 22px;border-radius:24px;line-height:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px}
+.dv-spd > span{display:inline-flex;align-items:baseline;gap:8px;font-size:20px;line-height:1}
+.dv-spd > span:first-child b{font-size:56px;line-height:56px;min-width:0}
+.dv-spd > span:last-child b{font-size:28px;line-height:28px;min-width:0;color:var(--w84)}
 html.real .dv-foot{grid-template-columns:112px 100px 100px minmax(0,1fr) 280px minmax(0,1fr);grid-template-areas:"g p h l w ."}html.real .dv-spd{left:128px;height:64px;line-height:64px;border-radius:16px;padding:0 18px}
 /* 지금 할 일은 위 줄 안(< 버튼 옆). 진행 점은 뺀다(몇 번째인지는 숫자 칸이 말한다). 앞 유리 이름표는 없앤다(후진 때만 '후방 카메라') */
 .dv-prog{display:none}
@@ -27,6 +30,6 @@ html.real .dv-foot{grid-template-columns:112px 100px 100px minmax(0,1fr) 280px m
 /* 경고 · 안내 문구: 위 줄 바로 아래(미러에 가리지 않게). 돌발 경고는 가운데 */
 .dv .hazBanner{left:50%;right:auto;top:104px;transform:translateX(-50%);z-index:4}
 .dv-msg,.dv-cam .toast{left:24px;top:160px}
-.dv-cam .pdw{right:300px;bottom:150px}
+.dv-cam .pdw{right:460px;bottom:40px}
 .dv-tag:empty{display:none}
-.dv-pedal .cap{font-size:26px;left:20px}.dv-pedal .stop{left:82%}
+.dv-pedal .cap{font-size:24px;left:0;right:0}.dv-pedal .stop{left:84%}
