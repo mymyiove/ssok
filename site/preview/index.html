@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="ko">
+<html data-theme="dark" lang="ko">
 <head>
 <meta charset="utf-8">
+<base href="../preview/"><!-- 소리 · 목소리 · sim.js · view.js 는 preview 것을 그대로 쓴다 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>쏙 SSOK</title>
@@ -13,693 +14,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<style>
-/* 차량 센터 디스플레이(가로) 한 장. Pleos Connect 꼴: 왼쪽 독(앱 메뉴) · 위 상태 바 · 가운데 [좌 미러][카메라][어라운드뷰][우 미러] · 아래 클러스터(핸들·기어·브레이크·비상등).
-   폰은 가로로 돌려서 본다(세로면 안내 화면). 웹에서는 차 대신 화면의 핸들(돌려서)·가상 기어(D/N/R)·브레이크·비상등 버튼을 쓴다. */
-:root{
-  --bg:#07080a; --bar:#0d0f13; --line:#1e222a; --fg:#eef0f4; --fg2:#9aa3b2; --fg3:#5e6673;
-  --accent:#00AAD2; --accent2:#002C5F; --haz:#ffb340; --blue:#4a9eff; --red:#ff4d4d; --green:#3ad17c;   /* 현대 스카이 블루 · 액티브 블루 · 비상등 주황 */
-  --font:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
-  color-scheme:dark;
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.4;overflow:hidden;overscroll-behavior:none}
-button,select,input{font:inherit;color:var(--fg);background:#161a21;border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;touch-action:manipulation}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-button.pri{background:var(--accent);color:#03141c;border-color:var(--accent);font-weight:600}
-button.on{background:#27405f;border-color:var(--blue);color:#dbe9ff}
-.ivi{height:100%;display:flex;position:relative}
-/* 왼쪽 독 */
-.dock{width:64px;flex:none;background:var(--bar);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:6px}
-.dock .logo{margin-bottom:8px;line-height:0}.dock .logo svg{width:30px;height:30px;display:block}
-.dock button{width:50px;height:50px;padding:0;border-radius:14px;background:transparent;border:1px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--fg2)}
-.dock button i{font-style:normal;font-size:20px;line-height:1}
-.dock button span{font-size:12px}
-.dock button.cur{background:#161a21;border-color:var(--line);color:var(--fg)}
-.dock .sp{flex:1}
-.main{flex:1;display:flex;flex-direction:column;min-width:0}
-/* 위 상태 바 */
-.top{height:44px;flex:none;display:flex;align-items:center;gap:14px;padding:0 14px;background:var(--bar);border-bottom:1px solid var(--line)}
-.top .brand{font-weight:600;font-size:14px;color:var(--fg2)}
-.top .brand b{color:var(--fg);font-weight:600}
-.top .stageName{flex:1;text-align:left;margin-left:10px;color:var(--fg2);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gearInd{font-family:var(--mono);font-size:14px;letter-spacing:.35em;color:var(--fg3)}
-.gearInd b{color:var(--green);font-weight:600;background:rgba(58,209,124,.14);padding:2px 6px;border-radius:5px;margin-right:-.2em}
-.gearInd.warn b{color:var(--red);background:rgba(255,77,77,.14)}
-.hazInd{font-size:16px;color:#2a3140;line-height:1}
-.hazInd.on{color:var(--haz);text-shadow:0 0 10px rgba(255,179,64,.8)}
-.clock{font-family:var(--mono);font-size:13px;color:var(--fg2);min-width:44px;text-align:right}
-/* 네 화면: 좌 미러 | 카메라 | 탑뷰 | 우 미러 */
-/* 두 줄 배치(PM 2026-10-26, 플레오스 앱 창은 4:3 에 가깝다): 위 줄 = 후방카메라(크게) + 어라운드뷰 · 아래 줄 = 좌 미러 · 핸들 클러스터 · 우 미러. 핸들은 화면을 살짝 가리더라도 크게 */
-.views{flex:1;display:flex;flex-direction:column;gap:6px;padding:6px;min-height:0;background:#000}
-.row1{flex:1.55;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.15fr);gap:6px;min-height:0}
-.row2{flex:1;display:grid;grid-template-columns:minmax(0,0.7fr) minmax(0,2fr) minmax(0,0.7fr);gap:6px;min-height:0}
-.cluster{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0 4px;min-width:0;min-height:0}
-.cluster .panel{display:block;width:100%;height:clamp(52px,11vh,76px);flex:none;position:relative;z-index:1}
-/* 아래 칸(PM 2026-10-26 그림): [핸들(크게)] [기어 레버] [비상등 위 / 브레이크 아래 — 좌에서 우로] */
-.cluster .deck{flex:1;display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:stretch;justify-items:stretch;min-height:0;gap:12px;padding:10px 4px 0}
-.cluster .deck .wheelCol{justify-content:flex-start;align-self:stretch}
-/* 기어(PM 2026-10-27 그림): ▲ 버튼 · 세로 블록 D·N·R(현재 단 흰 글자, 널링 질감) · ▼ 버튼. 끌어도 한 단씩 */
-.cluster .stalk{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:clamp(56px,6vw,84px)}
-.cluster .stalk button{height:34px;padding:0;border-radius:12px;font-size:13px;flex:none}
-.cluster .gblock{flex:1;display:flex;flex-direction:column;justify-content:space-around;align-items:center;border-radius:14px;background:#1b1d22 repeating-linear-gradient(180deg,rgba(255,255,255,.06) 0 2px,transparent 2px 9px);box-shadow:inset 0 2px 0 rgba(255,255,255,.12),inset 0 -3px 0 rgba(0,0,0,.6);touch-action:none;user-select:none;cursor:ns-resize;min-height:0}
-.cluster .gblock span{font-size:clamp(16px,2.4vh,22px);font-weight:800;color:rgba(255,255,255,.28);line-height:1}
-.cluster .gblock span.on{color:#fff;text-shadow:0 0 10px rgba(255,255,255,.6)}
-.cluster .rowTop{flex:5;display:flex;gap:8px;min-height:0}
-.cluster .rowTop .pBtn{flex:none;aspect-ratio:1;height:100%;padding:0;border-radius:14px;font-size:20px;font-weight:800;background:#1b1d22;color:#f4f5f7;border:0;box-shadow:inset 0 2px 0 rgba(255,255,255,.12),inset 0 -3px 0 rgba(0,0,0,.6)}
-.cluster .rowTop .pBtn:active{transform:translateY(1px);filter:brightness(1.25)}
-.cluster .rowTop .pBtn.on{background:#f4f5f7;color:#0a0b0d;box-shadow:inset 0 2px 0 rgba(0,0,0,.08),0 0 0 2px rgba(0,170,210,.5)}
-/* 눌림 상태(PM 2026-10-27 "눌렸을 때 안 눌렸을 때 달라야"): 모든 버튼이 눌리는 동안 살짝 어두워지고 1px 내려앉는다. 기어 블록·페달은 밝아진다 */
-button:active{filter:brightness(.88);transform:translateY(1px)}
-.cluster .gblock:active{filter:brightness(1.2)}.pedal:active{filter:brightness(1.15)}
-.cluster .stalk button:active{background:var(--ink);color:var(--ink-fg)}
-/* 라디오 카드(PM 2026-10-27): 위 제목 줄(재생 중 점 + 곡 이름) · 아래 ⏮ ▶ ⏭ — 한 장 */
-.cluster .radio{flex:1.15;min-width:0;display:flex;flex-direction:column;justify-content:space-between;padding:7px 8px 6px;border-radius:14px;background:var(--card)}
-.cluster .radio .rt{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.cluster .radio .rt .dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--muted)}.cluster .radio .rt .pst{flex:none;font-size:12px;color:var(--muted);line-height:1}.cluster .radio.on .rt .pst{color:var(--green);font-size:12px}.cluster .radio .rt .note{flex:none;color:var(--fg2);font-size:12px}.cluster .radio.on .rt .dot{background:var(--green)}
-.cluster .radio .rt span:last-child{overflow:hidden;text-overflow:ellipsis}
-.cluster .radio .rc{display:flex;gap:4px}
-.cluster .radio .rc button{flex:1;height:26px;padding:0;border-radius:8px;font-size:12px;background:var(--bg)}
-.cluster .radio .rc button.on{background:var(--ink);color:var(--ink-fg);border-color:var(--ink)}
-.cluster .rightCol{display:flex;flex-direction:column;gap:10px;min-width:0}
-.cluster .rightCol .hazBtn{flex:1;min-width:0;height:auto;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:600}
-.cluster .rightCol .hazBtn svg{width:22px;height:22px;flex:none}
-.cluster .wheelCol{--wd:clamp(150px,min(30vh,19vw),280px);position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;min-height:0}
-/* 브레이크 페달: 핸들 아래 가로로 넓은 고무 패드(PM 2026-10-26 '가로로 긴 모양'). 누른 자리 = 강도(왼쪽 살살 · 오른쪽 세게), 채움이 왼쪽부터 */
-.pedal{position:relative;width:100%;flex:5;height:auto;border-radius:12px 12px 14px 14px;background:#1b1d22;box-shadow:inset 0 2px 0 rgba(255,255,255,.14),inset 0 -3px 0 rgba(0,0,0,.6),0 6px 14px rgba(0,0,0,.35);overflow:hidden;z-index:4;touch-action:none;user-select:none;cursor:pointer}
-.pedal .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.22)}
-.pedal .stop{position:absolute;top:0;bottom:0;left:60%;width:2px;background:rgba(255,255,255,.35)}
-.pedal i{position:absolute;left:12px;right:12px;height:2px;background:rgba(255,255,255,.14);border-radius:1px;pointer-events:none}
-.pedal i:nth-of-type(1){top:28%}.pedal i:nth-of-type(2){top:50%}.pedal i:nth-of-type(3){top:72%}
-.pedal .cap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;letter-spacing:.06em;color:#fff;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.6)}
-.pedal.on{box-shadow:inset 0 2px 0 rgba(255,255,255,.14),inset 0 -3px 0 rgba(0,0,0,.6),0 0 0 2px rgba(255,90,90,.55)}
+<link rel="stylesheet" href="../drive3d/redesign.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Asta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="../drive3d/drive.css">
+<link rel="stylesheet" href="../drive3d/unify.css">
+<link rel="stylesheet" href="../drive3d/3d.css">
 
-.view{position:relative;background:#111;border-radius:10px;overflow:hidden;min-height:0}
-.view canvas{display:block;width:100%;height:100%;touch-action:none}
-.view .label{position:absolute;left:10px;top:9px;font-size:12px;letter-spacing:.06em;color:rgba(255,255,255,.75);background:rgba(0,0,0,.45);padding:3px 8px;border-radius:6px;font-family:var(--mono)}
-.view .label i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-right:6px;vertical-align:1px}
-.view .info{position:absolute;right:10px;top:9px;font-size:12px;color:rgba(255,255,255,.7);background:rgba(0,0,0,.45);padding:3px 8px;border-radius:6px;font-family:var(--mono)}
-/* 사이드미러: 실제 거울 유리 비율 17:10(승용차 거울 약 17×10 cm). 기둥 가운데에 거울 하우징, 나머지는 도어·A필러 어둠 */
-.view.mir{background:#0a0b0d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-radius:10px}
-.view.mir .glass{position:relative;width:100%;aspect-ratio:17/10;border-radius:16px 16px 14px 14px;border:3px solid #2a2d35;box-shadow:0 0 0 2px #0e1013,0 10px 24px rgba(0,0,0,.6);overflow:hidden;background:#111}
-.view.mir .glass canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:move}
-.view.mir .label{position:static;transform:none;font-size:12px}
-.view.mir .ratio{font-size:12px;color:var(--fg3);font-family:var(--mono);letter-spacing:.06em}
-#topInfo{top:auto;bottom:9px;right:9px}   /* 어라운드뷰 정보는 아래(위 라벨과 겹치지 않게), 카메라 정보는 위(코치 글과 겹치지 않게) */
-.coach{position:absolute;left:0;right:0;bottom:0;padding:12px 14px 14px;transition:opacity .25s;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.78) 40%);display:flex;align-items:flex-end;gap:10px;pointer-events:none}
-.coach .step{font-family:var(--mono);font-size:12px;color:var(--accentT);background:rgba(0,170,210,.12);border:1px solid rgba(0,170,210,.35);padding:3px 8px;border-radius:999px;white-space:nowrap}
-.coach .txt{font-size:clamp(14px,1.5vw,20px);font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.8);line-height:1.35}
-.coach.haz .txt{color:#ffb3b3}
-.hazBanner{position:absolute;left:50%;top:32%;transform:translateX(-50%);display:none;align-items:center;gap:10px;padding:8px 18px;border-radius:12px;background:rgba(255,60,60,.85);color:#fff;font-size:clamp(16px,2vw,28px);font-weight:700;box-shadow:0 6px 30px rgba(255,60,60,.5);white-space:nowrap;pointer-events:none}
-.hazBanner.show{display:flex;animation:pulse .7s ease-in-out infinite}
-@keyframes pulse{50%{transform:translateX(-50%) scale(1.04);opacity:.85}}
-.demoBar{position:absolute;left:10px;right:10px;top:44px;display:none;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:rgba(0,170,210,.14);border:1px solid rgba(0,170,210,.5);backdrop-filter:blur(4px)}
-.demoBar.show{display:flex}
-.demoBar .tag{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:#03141c;background:var(--accent);padding:3px 8px;border-radius:6px;font-weight:600}
-.demoBar .cap{flex:1;font-size:clamp(13px,1.3vw,17px);font-weight:600;line-height:1.35}
-.demoBar button{padding:6px 10px;font-size:12px}
-.pdw{position:absolute;right:12px;bottom:58px;width:40px;height:34px;pointer-events:none}   /* 주차 거리 경고 = 현대 PDW 꼴 호 세 개 + 작은 차(종전 막대 세 개는 ≡ 메뉴처럼 보였다, PM 2026-10-27) */
-.pdw::after{content:"";position:absolute;left:50%;bottom:0;width:10px;height:6px;margin-left:-5px;border-radius:2px;background:rgba(255,255,255,.55)}
-.pdw i{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);border:3px solid rgba(255,255,255,.14);border-bottom:0;border-radius:999px 999px 0 0;box-sizing:border-box}
-.pdw i:nth-of-type(1){width:14px;height:8px}.pdw i:nth-of-type(2){width:24px;height:13px;bottom:9px}.pdw i:nth-of-type(3){width:34px;height:18px;bottom:11px}
-.pdw i.on1{border-color:#ffd228}.pdw i.on2{border-color:#ff8c2b}.pdw i.on3{border-color:#ff4d4d}
-.timer{position:absolute;left:10px;top:36px;font-family:var(--mono);font-size:clamp(14px,1.6vw,22px);color:rgba(255,255,255,.85);background:rgba(0,0,0,.4);padding:3px 8px;border-radius:8px;pointer-events:none}
-/* 아래 클러스터 바 */
-/* 아래 클러스터(PM 2026-10-25): 왼손 = 핸들(가장 크게, 맨 왼쪽) + 기어, 오른손 = 비상등 + 브레이크(맨 오른쪽). 핸들을 돌리면서 브레이크를 조작한다. */
-.bottom{display:none}
-.wheelBox{position:relative;width:200px;height:200px;margin-top:0;margin-bottom:0;flex:none;cursor:grab;touch-action:none;user-select:none;z-index:3;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
-.wheelBox:active{cursor:grabbing}
-.wheelBox::before{content:"";position:absolute;inset:-26px;border-radius:50%}   /* 그림보다 26px 넓은 터치 영역 — 폰에서 림을 정확히 안 잡아도 돈다 */
-.wheelBox canvas{width:100%;height:100%;display:block}
-.wheelBox .deg{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);font-family:var(--mono);font-size:12px;color:var(--fg2);background:var(--bar);padding:0 4px}
-.gearSel{display:flex;flex-direction:row;gap:4px;align-items:center}
-.top .btns{flex:none;margin-left:auto}
-.gearSel button{width:48px;height:30px;padding:0;font-family:var(--mono);font-weight:600;font-size:14px;border-radius:8px}
-.gearSel button.on{background:rgba(58,209,124,.18);border-color:var(--green);color:var(--green)}
-.gearSel .lbl{font-size:12px;color:var(--fg3);text-align:center;letter-spacing:.08em;margin-right:4px;white-space:nowrap}
-/* 브레이크 = 가로 페달 슬라이더(PM 2026-10-25): 누른 자리가 곧 강도, 왼쪽 약하게 ← → 오른쪽 세게. 누르고 있는 동안만 밟힘, 떼면 0. 60% 선부터 정지. */
-.brakeBar{position:relative;width:100%;max-width:260px;height:64px;flex:1;border-radius:14px;background:#1a1114;border:2px solid #3a2020;overflow:hidden;touch-action:none;user-select:none;cursor:pointer}
-.brakeBar .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#7a2a2a,#ff4d4d);transition:none}
-.brakeBar .stop{position:absolute;top:0;bottom:0;left:60%;width:2px;background:rgba(255,255,255,.35)}
-.brakeBar .stop::after{content:"정지";position:absolute;left:4px;top:3px;font-size:12px;color:rgba(255,255,255,.55);font-family:var(--mono);white-space:nowrap}
-.brakeBar .knob{position:absolute;top:6px;bottom:6px;width:14px;margin-left:-7px;left:0;border-radius:7px;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.4),0 0 14px rgba(255,77,77,.6)}
-.brakeBar .cap{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:12px;white-space:nowrap;color:#ffd0d0;font-weight:600;letter-spacing:.04em;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.8)}
-.brakeBar .cap b{font-family:var(--mono);font-weight:500}
-.brakeBar .ends{position:absolute;left:8px;right:8px;top:5px;display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.5);pointer-events:none}
-.brakeBar.on{border-color:#ff8a8a;box-shadow:0 0 20px rgba(255,77,77,.45)}
-.hazBtn{width:52px;height:52px;border-radius:12px;padding:0;font-size:22px;color:#6b3a10;background:#2a2016;border:2px solid #4a3a20;flex:none}
-.hazBtn.on{background:var(--haz);color:#1a1200;border-color:#ffd38a;box-shadow:0 0 18px rgba(255,179,64,.7)}
-.hazBtn small{display:block;font-size:12px;font-weight:600;line-height:1}
-.ind{display:flex;align-items:center;gap:8px}
-.arrow{font-size:24px;color:#2a3140;transition:color .1s}
-.arrow.on{color:var(--green);text-shadow:0 0 12px rgba(58,209,124,.8)}
-.vals{display:none;grid-template-columns:auto auto;gap:1px 10px;margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--fg2);font-variant-numeric:tabular-nums}
-.vals b{color:var(--fg);font-weight:500}
-.btns{display:flex;gap:4px;flex-wrap:wrap;min-width:0}
-.btns button{padding:5px 8px;font-size:12px}
-/* 보조 입력 서랍 */
-.simdock{flex:none;max-height:0;overflow:hidden;transition:max-height .2s;background:#0a0c10;border-top:1px solid var(--line)}
-.simdock.open{max-height:200px;overflow:auto}
-.simdock .in{display:grid;grid-template-columns:1.3fr 1fr;gap:10px 18px;padding:10px 14px;align-items:start}
-.simdock h4{margin:0 0 6px;font-size:12px;letter-spacing:.08em;color:var(--fg3);font-weight:500;text-transform:uppercase}
-.simdock input[type=range]{width:100%;accent-color:var(--accent);padding:0;background:none;border:0}
-.simdock .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.simdock .keys{color:var(--fg3);font-size:12px;margin-top:6px;line-height:1.7}
-kbd{font-family:var(--mono);font-size:12px;background:#161a21;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 5px;color:var(--fg)}
-/* 오버레이 */
-.overlay{position:absolute;inset:0;left:64px;display:none;background:rgba(5,6,8,.92);backdrop-filter:blur(6px);z-index:5}   /* 왼쪽 독은 덮지 않는다(홈에서도 팁·거울·소리가 눌린다) */
-.overlay.opening,.overlay.rotate{left:0}
-.overlay.show{display:flex}
-.opening{align-items:center;justify-content:center;background:#07080a;z-index:9;cursor:pointer}
-.opening .col{display:flex;flex-direction:column;align-items:center}
-.opening .logo{font-size:clamp(60px,12vw,150px);font-weight:700;letter-spacing:-.04em;line-height:1;animation:pop .9s cubic-bezier(.2,.9,.3,1.2) both}
-.opening .logo b{color:var(--accentT);font-weight:600}
-.opening .word{display:flex;gap:clamp(10px,3vw,28px);margin-top:16px;font-family:var(--mono);font-size:clamp(12px,1.5vw,15px);color:var(--fg2)}
-.opening .word span{opacity:0;animation:fadeUp .5s ease both;text-align:center}
-.opening .word span b{display:block;color:var(--accentT);font-size:1.6em;font-weight:600}
-.opening .word span:nth-child(1){animation-delay:.7s}.opening .word span:nth-child(2){animation-delay:.95s}.opening .word span:nth-child(3){animation-delay:1.2s}.opening .word span:nth-child(4){animation-delay:1.45s}
-.opening .tag{margin-top:22px;color:var(--fg2);font-size:clamp(13px,1.7vw,18px);opacity:0;animation:fadeUp .6s 1.9s ease both}
-.opening .tap{position:absolute;bottom:22px;left:0;right:0;text-align:center;color:var(--fg3);font-size:12px;opacity:0;animation:fadeUp .6s 2.4s ease both}
-@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
-@keyframes fadeUp{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
-/* 가로 안내 */
-.rotate{z-index:20;align-items:center;justify-content:center;text-align:center;background:#07080a;flex-direction:column;gap:14px;padding:24px}
-.rotate .ph{width:54px;height:96px;border:3px solid var(--fg2);border-radius:10px;animation:turn 1.6s ease-in-out infinite}
-@keyframes turn{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
-.rotate h3{margin:0;font-size:20px}.rotate p{margin:0;color:var(--fg2);font-size:13px}
-/* 홈 */
-.setup{align-items:stretch}
-.setup .list{width:min(40%,460px);flex:none;overflow:auto;padding:16px 12px 16px 16px;border-right:1px solid var(--line)}
-.setup .list h2{margin:0 0 4px;font-size:20px}
-.setup .list p{margin:0 0 10px;color:var(--fg2);font-size:12px}
-.setup .tier{margin:12px 0 4px;font-size:12px;letter-spacing:.1em;color:var(--fg3);font-weight:500}
-.stg{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 12px;margin:4px 0;background:#10131a;border:1px solid var(--line);border-radius:10px}
-.stg.sel{border-color:var(--accent);background:rgba(0,170,210,.08)}
-.stg .no{font-family:var(--mono);color:var(--accentT);min-width:26px}
-.stg .t{flex:1;font-size:13px}
-.stg .ok{color:var(--green);font-size:12px;font-family:var(--mono)}
-.setup .pane{flex:1;display:flex;flex-direction:column;gap:12px;padding:20px 22px 92px;overflow:auto;min-width:0}
-.setup .pane h3{margin:0;font-size:clamp(18px,2.4vw,28px);line-height:1.25;text-wrap:balance}
-.setup .pane .note{color:var(--fg2);font-size:13px;line-height:1.6}
-.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.opts label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--fg2)}
-.seg{display:flex;gap:6px;flex-wrap:wrap}
-.seg button{padding:7px 12px}
-.lb{background:#10131a;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.lb h4{margin:0 0 6px;font-size:12px;letter-spacing:.08em;color:var(--fg3);font-weight:500}
-.lb table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px}
-.lb td{padding:3px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
-.lb td.r{text-align:right}
-.lb .empty{color:var(--fg3);font-size:12px}
-.setup .actions{position:absolute;right:22px;bottom:18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;z-index:2;padding:8px 10px;border-radius:14px;background:rgba(13,15,19,.85);border:1px solid var(--line);backdrop-filter:blur(6px)}
-.setup .actions .pri{font-size:16px;padding:12px 24px;border-radius:12px}
-/* 팁 */
-.tips{align-items:stretch}
-.tips .wrap{flex:1;overflow:auto;padding:20px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;align-content:start}
-.tips h2{grid-column:1/-1;margin:0;font-size:22px}
-.tips h2 small{color:var(--fg2);font-size:13px;font-weight:400;margin-left:10px}
-.tip{background:#10131a;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.tip h3{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:8px}
-.tip h3 .n{font-family:var(--mono);color:var(--accentT);font-size:12px}
-.tip svg{display:block;width:100%;height:auto;border-radius:8px;margin:0 0 10px}
-.tip p,.tip li{color:var(--fg2);font-size:13px;line-height:1.6;margin:0}
-.tip ul{margin:0;padding-left:18px}
-.tip b{color:var(--fg);font-weight:600}
-.tip.ssokcard,.tip.ssokcard h3,.tip.ssokcard b,.tip.ssokcard p{color:#eef0f4}.tip.ssokcard p span{color:#9aa3b2 !important}  /* 쏙 공식 카드는 늘 검정 바탕 — 라이트에서도 흰 글자 */
-.tips .close{position:absolute;right:16px;top:12px}
-/* 거울 맞추기 연습 */
-.mirprac{align-items:center;justify-content:center}
-.mirprac .card{width:min(900px,96%);max-height:96%;overflow:auto;background:#10131a;border:1px solid var(--line);border-radius:16px;padding:16px 20px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(220px,1fr);gap:16px}
-.mirprac h3{grid-column:1/-1;margin:0;font-size:20px}
-.mirprac h3 small{color:var(--fg2);font-size:13px;font-weight:400;margin-left:10px}
-.mirprac .glass{position:relative;width:100%;aspect-ratio:17/10;border-radius:18px;border:4px solid #2a2d35;box-shadow:0 0 0 2px #0e1013,0 12px 30px rgba(0,0,0,.6);overflow:hidden;background:#111;touch-action:none;cursor:grab}
-.mirprac .glass canvas{position:absolute;inset:0;width:100%;height:100%}
-.mirprac .glass .hand{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-size:12px;color:rgba(255,255,255,.7);background:rgba(0,0,0,.5);padding:3px 8px;border-radius:6px;white-space:nowrap;pointer-events:none}
-.mirprac .chk{display:flex;flex-direction:column;gap:8px}
-.mirprac .chk .it{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:#161a21;border:1px solid var(--line);font-size:13px}
-.mirprac .chk .it i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#2a2f3a;color:var(--fg3);font-size:13px;flex:none}
-.mirprac .chk .it.ok{border-color:var(--green)}.mirprac .chk .it.ok i{background:var(--green);color:#06200f}
-.mirprac .chk .angle{font-family:var(--mono);font-size:12px;color:var(--fg2)}
-.mirprac .chk .pass{font-size:15px;font-weight:600;color:var(--green);min-height:22px}
-.mirprac .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-@media (max-height:520px){.mirprac .card{grid-template-columns:1fr 1fr;padding:10px 12px;gap:10px}.mirprac h3{font-size:16px}}
-/* 결과 */
-.done{align-items:center;justify-content:center}
-.done .card{width:min(820px,94%);max-height:94%;overflow:auto;background:#10131a;border:1px solid var(--line);border-radius:16px;padding:18px 22px}
-.done h3{margin:0 0 4px;font-size:22px}
-.done p{margin:0 0 10px;color:var(--fg2);font-size:13px}
-.done .rec{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:2px 0 8px}
-.done .rec .big{font-family:var(--mono);font-size:40px;font-weight:500;line-height:1}
-.done .rec .big small{font-size:16px;color:var(--fg2)}
-.done .rec .pen{font-family:var(--mono);font-size:12px;color:var(--fg2)}
-.done .rec .clean{font-size:12px;color:#1a1200;background:var(--green);padding:3px 8px;border-radius:999px;font-weight:600}
-.done ul{margin:0 0 10px;padding-left:20px;line-height:1.55;font-size:13px}
-.done canvas{display:block;width:100%;aspect-ratio:16/8;max-height:240px;border-radius:8px;background:#111}
-.done .rpbar{display:flex;align-items:center;gap:8px;margin:6px 0 0;font-size:12px;color:var(--fg2)}
-.done .rpbar button{padding:5px 10px;font-size:12px}
-.done .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
-.done .name{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}
-.done .name input{width:110px;font-family:var(--mono);text-transform:uppercase;padding:6px 10px}
-.hidden{display:none!important}
-/* 낮은 가로 화면(폰 가로 390~430 높이) */
-@media (max-height:520px){
-  .top{height:36px}.wheelBox{width:132px;height:132px;margin-top:-36px}.brakeBar{max-width:160px;height:48px}.row1{flex:1.25}.cluster{gap:6px;padding:0 4px}.cluster .stack{gap:3px}.brakeBar .ends{display:none}.brakeBar .cap .x{display:none}.brakeBar .stop::after{display:none}.hazBtn{width:44px;height:44px;font-size:18px}
-  .view.mir .ratio{display:none}#camInfo{display:none}
-  .gearSel button{width:40px;height:22px;font-size:12px}.gearSel .lbl{display:none}.btns button{padding:4px 7px;font-size:12px}.cluster .panel{height:44px}.cluster .deck{gap:6px;padding-top:4px}.cluster .rightCol{gap:4px}.cluster .rightCol .hazBtn{font-size:12px}.cluster .stalk{width:44px;gap:3px}.cluster .stalk button{height:24px;font-size:12px}.cluster .gblock span{font-size:13px}.cluster .rowTop{gap:4px}.cluster .rowTop .pBtn{font-size:14px}.cluster .radio{padding:3px 5px}.cluster .radio .rt{font-size:12px}.cluster .radio .rc button{height:18px;font-size:12px}.pedal .cap{font-size:12px}.pedal i{display:none}.pedal .cap{font-size:12px}.stalk .gearSel button{width:32px;height:24px}.stalk .ptip{width:20px;height:20px;font-size:12px}.top .stageName{display:none}
-  .view.mir .label{font-size:12px;padding:2px 6px}
-  .dock{width:52px}.dock button{width:42px;height:42px}.overlay{left:52px}.overlay.opening,.overlay.rotate{left:0}.dock button span{display:none}.dock .logo{font-size:16px}
-  .views{gap:3px;padding:3px}.wheelBox .deg{font-size:12px}.view .label{font-size:12px;padding:2px 6px}.view .info{font-size:12px}.timer{font-size:12px;top:30px}
-  .coach{padding:8px 10px 10px}.coach .txt{font-size:13px}.coach .step{font-size:12px}
-  .setup .pane{padding:12px 14px 70px;gap:8px}.setup .pane h3{font-size:17px}.setup .pane #setupPrev{display:none}
-  .setup .actions{bottom:10px;right:12px}.done .card{padding:12px 16px}.done canvas{max-height:150px}.done .rec .big{font-size:30px}
-}
-
-/* ===== 플레오스 심플 테마(PM 2026-10-26 "플레오스 메인처럼 개 심플하게"): 흰 바탕 · 검정 글자 · 얇은 선 아이콘 · 둥근 카드 · 여백. 위 규칙을 덮어쓴다 ===== */
-:root{--bg:#ffffff;--bar:#ffffff;--line:#e6e8ec;--fg:#111216;--fg2:#5f6775;--fg3:#6f7682;--accent:#00AAD2;--blue:#00AAD2;--green:#1f9d55;--red:#e5484d;--panel:#f3f4f6;--ink:#111216;--ink-fg:#ffffff;--card:#eceef2;--pill:rgba(255,255,255,.92);--pill2:rgba(255,255,255,.9);--muted:#c3c7cf;--muted2:#dfe2e7;--amber:#f0b429;color-scheme:light;
-  --font:"Pretendard","Pretendard Variable",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--mono:"Pretendard",system-ui,sans-serif}
-html,body{background:var(--bg);color:var(--fg)}
-button,select,input{background:var(--bg);border:1px solid var(--line);color:var(--fg);border-radius:999px;box-shadow:none}
-button.pri{background:var(--ink);color:var(--ink-fg);border-color:var(--ink)}
-button.on{background:var(--ink);color:var(--ink-fg);border-color:var(--ink)}
-.dock{background:var(--bg);border-right:1px solid var(--line);gap:4px}
-.dock .logo{color:var(--ink);font-size:22px}
-.dock button{color:var(--fg3);border-radius:14px;gap:3px}
-.dock button i{display:block;width:22px;height:22px}
-.dock button i svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.dock button span{font-size:12px}
-.dock button.cur{background:var(--panel);border-color:transparent;color:var(--ink)}
-.dock button.off{color:var(--fg3)}
-.top{background:var(--bg);border-bottom:1px solid var(--line);height:48px}
-.top .brand{color:var(--fg);font-size:15px}.top .brand b{font-weight:800;margin-right:6px}
-.top .stageName{color:var(--fg2)}
-.gearInd{color:var(--muted);letter-spacing:.45em;font-size:15px;font-weight:500}
-.gearInd b{color:var(--ink-fg);background:var(--ink);padding:1px 6px;border-radius:4px;margin-right:0}
-.gearInd.warn b{background:var(--red);color:#fff}
-.hazInd{color:var(--muted2)}.hazInd.on{color:var(--amber);text-shadow:none}
-.clock{color:var(--fg);font-weight:500}
-.views{background:var(--bg);gap:12px;padding:12px 14px 10px}
-.row1,.row2{gap:12px}
-.view{background:var(--card);border-radius:18px}
-.view .label{top:12px;left:12px;background:var(--pill);color:var(--ink);font-family:var(--font);letter-spacing:0;font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px}
-.view .label i{display:none}
-/* 돌발 경고는 카메라 오른쪽 위: 가운데 위는 다가오는 사람·카트를 가렸고(2026-10-28), 왼쪽 위는 실차에서 깜빡이를 켜면 뜨는 사각지대 카메라 창에 덮였다(에뮬레이터 2026-11-03) */
-.view.cam .hazBanner{left:auto;right:12px;top:clamp(40px,6.5vh,52px);transform:none;font-size:clamp(12px,2vh,16px);padding:clamp(4px,.8vh,7px) clamp(10px,1.6vh,14px)}
-.view.cam .hazBanner.show{animation:hzp .7s ease-in-out infinite}@keyframes hzp{50%{opacity:.75}}
-.tiltZ{position:absolute;right:12px;top:12px;z-index:4;border:0;background:var(--pill);color:var(--ink);font-family:var(--font);font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;min-height:32px}.tiltZ.hidden{display:none}
-.view .info{background:var(--pill2);color:var(--fg2);font-family:var(--font);letter-spacing:0;border-radius:999px;padding:5px 10px;font-size:12px}
-#topInfo{bottom:12px;right:12px}
-.timer{display:none}   /* 시간은 클러스터 TIME 으로(PM 2026-10-26) */
-.view.mir{background:transparent;gap:0;position:relative;transition:transform .18s ease}
-.gaps{margin:4px 0 0;font-size:13px;color:var(--fg)}.gaps b{font-weight:700}.gaps small{color:var(--fg2)}
-.view.mir .glass{border:0;box-shadow:0 2px 10px rgba(0,0,0,.12);border-radius:18px;background:var(--card);aspect-ratio:auto;height:100%;width:100%}
-.view.mir .label{position:absolute;top:12px;left:12px}
-.coach{background:linear-gradient(180deg,transparent,var(--bg) 45%);padding:16px 14px 14px}
-.coach .step{background:var(--ink);color:var(--ink-fg);border:0;font-family:var(--font);font-weight:600;font-size:12px;padding:4px 9px}
-.coach .txt{color:var(--ink);text-shadow:none;font-weight:600}
-.coach.haz .txt{color:var(--red)}
-.hazBanner{background:var(--red);box-shadow:0 6px 24px rgba(229,72,77,.35)}
-.demoBar{background:var(--pill);border:1px solid var(--line);backdrop-filter:none}
-.demoBar .tag{background:var(--ink);color:var(--ink-fg)}
-.demoBar .cap{color:var(--ink)}
-.pdw i{border-color:rgba(255,255,255,.22)}
-.toast{background:var(--ink);color:var(--ink-fg);border:0}
-.cluster{padding:0 6px}
-.wheelBox{filter:none}
-.wheelBox .deg{color:var(--fg2);background:transparent;font-family:var(--font)}
-.gearSel button{width:44px;height:34px;border-radius:10px;border:0;background:transparent;color:var(--muted);font-family:var(--font);font-size:16px;font-weight:600}
-.gearSel button.on{background:var(--ink);color:var(--ink-fg);border:0}
-.arrow{color:var(--muted2)}.arrow.on{color:var(--green);text-shadow:none}
-.brakeBar{background:var(--card);border:0;border-radius:999px;height:52px}
-.brakeBar .fill{background:var(--ink);border-radius:999px 0 0 999px}
-.brakeBar .stop{background:rgba(0,0,0,.18)}.brakeBar .stop::after{color:var(--fg2);top:-14px;font-family:var(--font)}
-.brakeBar .knob{background:var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.35);width:12px;margin-left:-6px;top:8px;bottom:8px}
-.brakeBar .cap{color:var(--fg);font-weight:600;text-shadow:none;bottom:auto;top:50%;transform:translateY(-50%);mix-blend-mode:difference;color:#fff}
-.brakeBar .cap b{font-family:var(--font)}
-.brakeBar .ends{display:none}.brakeBar .cap .x{display:none}
-.brakeBar.on{border:0;box-shadow:none}
-.hazBtn{width:44px;height:44px;border-radius:14px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
-.hazBtn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
-.hazBtn.on{background:var(--amber);border-color:var(--amber);color:var(--ink);box-shadow:none}
-.btns button{border-radius:999px;font-size:13px;padding:6px 12px;min-height:36px}.btns button.more{display:none}.btns.open button.more{display:inline-block}#moreBtn{min-width:36px;padding:6px 8px;letter-spacing:.1em}
-.simdock{background:var(--panel);border-top:1px solid var(--line)}.simdock h4,.simdock .keys{color:var(--fg2)}
-
-/* 첫 진입 화면 안내: 스포트라이트(구멍 밖은 box-shadow 로 어둡게) + 말풍선 */
-.tour{position:absolute;inset:0;left:64px;display:none;z-index:30;overflow:hidden}
-.tour.show{display:block}
-.spot{position:absolute;border-radius:18px;box-shadow:0 0 0 4000px rgba(0,0,0,.62),0 0 0 3px var(--accent);transition:left .45s cubic-bezier(.2,.8,.2,1),top .45s cubic-bezier(.2,.8,.2,1),width .45s cubic-bezier(.2,.8,.2,1),height .45s cubic-bezier(.2,.8,.2,1);pointer-events:none}
-.bubF .tourX{background:none;border:0;color:var(--fg2);padding:6px 4px;font-size:12px;font-weight:500}   /* 건너뛰기는 말풍선 안 왼쪽(상단 줄 ⋯·시계와 겹쳤다, 검수 2026-10-27) */
-.bubble{position:absolute;width:300px;background:var(--bg);color:var(--fg);border-radius:16px;padding:14px 16px 12px;box-shadow:0 16px 48px rgba(0,0,0,.4);transition:left .45s cubic-bezier(.2,.8,.2,1),top .45s cubic-bezier(.2,.8,.2,1);z-index:2}
-.bubble b{display:block;font-size:16px;margin-bottom:4px}.bubble>span{display:block;font-size:13px;color:var(--fg2);line-height:1.45}
-.bubF{display:flex;align-items:center;justify-content:space-between;margin-top:10px}.bubF i{display:flex;gap:5px}.bubF i s{width:6px;height:6px;border-radius:50%;background:var(--muted2);text-decoration:none}.bubF i s.on{background:var(--accent)}
-.bubF button{border-radius:999px;padding:6px 14px;font-size:13px}.bubF button.pri{background:var(--ink);color:var(--ink-fg);border-color:var(--ink)}
-@media (max-height:520px){.bubble{width:220px;padding:8px 10px}.bubble b{font-size:13px}.bubble>span{font-size:12px}}
-.help .tip p b{color:var(--fg)}
-@media (max-height:520px){.tourCard ol{grid-template-columns:1fr;font-size:12px}.tourCard{padding:10px 12px}}
-/* 오버레이(홈·결과·팁·거울·오프닝) */
-.overlay{background:var(--bg);backdrop-filter:none}
-.overlay.opening{background:var(--bg)}.opening .logo{color:var(--ink)}.opening .logo b{color:var(--accentT)}.opening .word span b{color:var(--accentT)}.opening .tag,.opening .tap{color:var(--fg2)}
-.setup .list{background:var(--bg);border-right:1px solid var(--line)}
-.setup .tier{color:var(--fg3)}
-.stg{background:var(--bg);border:1px solid var(--line);border-radius:14px;color:var(--fg)}
-.stg.sel{background:var(--ink);border-color:var(--ink);color:var(--ink-fg)}.stg.sel .no,.stg.sel .ok{color:var(--ink-fg)}
-.stg .no{color:var(--fg3);font-family:var(--font);font-weight:600;min-width:32px}
-.stg .ok{color:var(--green);font-family:var(--font)}
-.seg button{border-radius:999px}
-.lb{background:var(--panel);border:0;border-radius:14px}.lb table{font-family:var(--font)}.lb td{border-bottom-color:#e6e8ec}
-.setup .actions .pri{border-radius:999px}
-.tip{background:var(--panel);border:0;border-radius:16px}
-.tip h3 .n{color:var(--accentT)}
-.done .card,.mirprac .card{background:var(--bg);border:1px solid var(--line);border-radius:22px;box-shadow:0 12px 40px rgba(0,0,0,.12)}
-.done p,.done .rec .pen,.done .rpbar{color:var(--fg2)}
-.done .rec .big{font-family:var(--font);font-weight:700}
-.done .rec .clean{background:var(--green);color:#fff}
-.done canvas{background:var(--card)}
-.done .name input{font-family:var(--font);border-radius:10px}
-.mirprac .glass{border:0;border-radius:16px;background:var(--card)}
-.mirprac .it{color:var(--fg2)}.mirprac .it.ok{color:var(--green)}
-.rotate .ph{border-color:var(--ink)}
-
-
-/* 다크 변형: 차의 낮/밤 설정(prefers-color-scheme)을 따르고, ⋯ › 다크 로 손으로도 바꾼다. 앱은 AAOS 야간 모드(values-night)로 같은 값 */
-:root[data-theme="dark"],:root:not([data-theme="light"]) .is-dark-probe{}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101216;--bar:#101216;--line:#262932;--fg:#eef0f4;--fg2:#9aa3b2;--fg3:#8b93a1;--panel:#1a1d24;--ink:#f2f3f5;--ink-fg:#111216;--card:#1a1d24;--pill:rgba(16,18,22,.86);--pill2:rgba(16,18,22,.8);--muted:#3a3f4b;--muted2:#2a2f3a;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#101216;--bar:#101216;--line:#262932;--fg:#eef0f4;--fg2:#9aa3b2;--fg3:#8b93a1;--panel:#1a1d24;--ink:#f2f3f5;--ink-fg:#111216;--card:#1a1d24;--pill:rgba(16,18,22,.86);--pill2:rgba(16,18,22,.8);--muted:#3a3f4b;--muted2:#2a2f3a;color-scheme:dark}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-
-/* ===== 2026-10-27 PM: 미러 하나(칸 쪽 기본, 탭하면 반대쪽) · 핸들은 아래 줄 전체 높이 · 크기는 화면 높이를 따른다(반응형) ===== */
-.row2{grid-template-columns:minmax(0,2.9fr) minmax(0,1fr)}
-.cluster{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:clamp(8px,1.6vh,14px);row-gap:clamp(4px,1.2vh,10px);padding:0 clamp(2px,.6vh,6px);align-items:stretch}
-.cluster .wheelCol{grid-row:1/3;grid-column:1;justify-content:center;align-self:stretch;height:100%}
-.cluster .panel{grid-column:2;grid-row:1;height:clamp(38px,10vh,76px)}
-.cluster .deck{grid-column:2;grid-row:2;grid-template-columns:auto minmax(0,1fr);gap:clamp(6px,1.5vh,12px);padding:0}
-.wheelBox{margin:0}
-.cluster .stalk{width:clamp(38px,6vh,84px);gap:clamp(3px,.7vh,6px)}
-.cluster .stalk button{height:clamp(20px,4.5vh,34px);font-size:clamp(12px,1.7vh,13px);border-radius:clamp(8px,1.6vh,12px)}
-.cluster .gblock{border-radius:clamp(10px,1.9vh,14px)}.cluster .gblock span{font-size:clamp(12px,2.6vh,22px)}
-.cluster .rightCol{gap:clamp(4px,1.3vh,10px)}.cluster .rowTop{gap:clamp(4px,1vh,8px)}
-.cluster .rowTop .pBtn{font-size:clamp(14px,2.7vh,20px);border-radius:clamp(10px,1.9vh,14px)}
-.cluster .rightCol .hazBtn{font-size:clamp(12px,1.8vh,13px);gap:clamp(12px,1vh,12px);border-radius:clamp(10px,1.9vh,14px);padding:0 6px}
-.cluster .rightCol .hazBtn svg{width:clamp(16px,3vh,22px);height:clamp(16px,3vh,22px)}
-.cluster .radio{padding:clamp(3px,.9vh,7px) clamp(4px,1vh,8px) clamp(3px,.8vh,6px);border-radius:clamp(10px,1.9vh,14px)}
-.cluster .radio .rt{font-size:clamp(12px,1.5vh,12px)}.cluster .radio .rc button{height:clamp(20px,3.6vh,26px);font-size:clamp(12px,1.6vh,12px)}
-.pedal{border-radius:clamp(8px,1.6vh,12px) clamp(8px,1.6vh,12px) clamp(10px,1.9vh,14px) clamp(10px,1.9vh,14px)}.pedal .cap{font-size:clamp(16px,2.4vh,18px)}
-.dock{width:clamp(48px,7vh,64px)}.dock button{width:clamp(38px,6vh,50px);height:clamp(38px,6vh,50px)}.dock .logo{font-size:clamp(16px,2.8vh,22px)}.dock button i,.dock button i svg{width:clamp(18px,3vh,22px);height:clamp(18px,3vh,22px)}
-.overlay{left:clamp(48px,7vh,64px)}.overlay.opening,.overlay.rotate{left:0}
-.top{height:clamp(36px,6.5vh,48px)}
-.views{gap:clamp(4px,1.4vh,12px);padding:clamp(4px,1.4vh,12px) clamp(6px,1.6vh,14px) clamp(4px,1.2vh,10px)}.row1,.row2{gap:clamp(4px,1.4vh,12px)}
-.view .label{font-size:clamp(12px,1.6vh,12px);padding:clamp(12px,.6vh,12px) clamp(6px,1.3vh,11px)}.view .info{font-size:clamp(12px,1.5vh,12px)}
-.view.mir .glass{aspect-ratio:auto;height:100%;width:100%}
-.mirSw{position:absolute;right:10px;top:9px;z-index:2;height:auto;padding:clamp(2px,.6vh,5px) clamp(6px,1.3vh,10px);font-size:clamp(12px,1.6vh,12px);font-weight:600;border-radius:999px;background:var(--pill);border:1px solid var(--line);color:var(--fg)}
-.demoBar{top:clamp(30px,6vh,44px);padding:clamp(4px,1vh,8px) clamp(8px,1.5vh,12px);gap:clamp(6px,1.2vh,10px)}.demoBar .cap{font-size:clamp(12px,1.9vh,17px);line-height:1.3}.demoBar .tag{font-size:clamp(12px,1.3vh,12px)}.demoBar button{padding:clamp(3px,.8vh,6px) clamp(8px,1.3vh,10px);font-size:clamp(12px,1.6vh,12px)}
-.coach{padding:clamp(6px,1.4vh,12px) clamp(8px,1.8vh,14px) clamp(8px,1.8vh,14px);gap:clamp(6px,1.2vh,10px)}.coach .txt{font-size:clamp(16px,2.1vh,20px);line-height:1.3}.coach .step{font-size:clamp(12px,1.5vh,12px)}
-/* 아주 높은 창(플레오스 창 1440 높이 등): 조작부가 끝없이 커지지 않게 상한, 남는 자리는 가운데로 */
-.cluster .deck{align-items:center}.cluster .rightCol{justify-content:center;height:100%}
-.cluster .rowTop{max-height:clamp(44px,12vh,120px)}.pedal{max-height:clamp(40px,14vh,150px)}
-.cluster .stalk{max-height:clamp(120px,40vh,300px);align-self:center;height:100%}
-@media (max-height:520px){.row1{flex:1}.row2{flex:1.3}.cluster .radio .rt{display:none}.cluster .radio .rc{height:100%}.cluster .radio .rc button{height:100%}.pedal i{display:none}}
-
-/* ===== A안(PM 2026-10-27 그림): 핸들 (간격) 기어 기둥 (간격) 조작부[계기판 / P · 비상등 · 라디오 / 페달] | 미러. 미러 폭 = 어라운드뷰 폭, 묶음 사이 넉넉히 ===== */
-.row1{grid-template-columns:minmax(0,2.4fr) minmax(0,1fr)}
-.row2{grid-template-columns:minmax(0,2.4fr) minmax(0,1fr)}
-.cluster{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.35fr);grid-template-rows:minmax(0,1fr);column-gap:clamp(18px,4vw,48px);row-gap:0;padding:0 clamp(4px,1vw,12px);align-items:stretch}
-.cluster .wheelCol{grid-row:1;grid-column:1;justify-content:center;align-items:center;height:100%}
-.cluster .stalkCol{grid-column:2;grid-row:1;display:flex;flex-direction:column;height:100%;width:clamp(60px,7.5vh,96px)}
-.cluster .stalk{width:100%;height:100%;max-height:none;gap:clamp(4px,1vh,8px);align-self:stretch}
-.cluster .stalk button{height:clamp(28px,6vh,46px);font-size:clamp(12px,2vh,16px);border-radius:clamp(10px,1.8vh,14px)}
-.cluster .gblock span{font-size:clamp(18px,4vh,34px)}
-.cluster .ctl{grid-column:3;grid-row:1;display:flex;flex-direction:column;gap:clamp(6px,1.4vh,12px);min-width:0;max-width:440px;width:100%;justify-self:start;height:100%}
-.cluster .panel{grid-column:auto;grid-row:auto;width:100%;height:clamp(44px,12vh,88px);flex:none}
-.cluster .deck{grid-column:auto;grid-row:auto;display:flex;flex-direction:column;flex:1;min-height:0;padding:0;align-items:stretch;gap:0}
-.cluster .rightCol{width:100%;height:100%;justify-content:stretch;gap:clamp(6px,1.4vh,12px)}
-.cluster .rowTop{flex:1;max-height:clamp(44px,10vh,84px);width:100%}
-.cluster .rightCol .hazBtn{flex:0 0 clamp(96px,15vh,150px)}
-.cluster .radio{flex:1}
-.pedal{flex:1;max-height:clamp(44px,12vh,96px);width:100%}
-
-/* ===== 조작부 질감(PM 2026-10-27 "그림판 같다 — 플레오스 심플에 맞추되 적당히 개선"): 실물 스위치 느낌의 차콜 재질, 계기판 검정 유리와 한 톤. 핸들은 view.js drawWheelFlat ===== */
-.wheelBox{filter:drop-shadow(0 10px 16px rgba(0,0,0,.18))}
-.cluster .stalk{background:linear-gradient(180deg,#2d3038,#1a1c21);border-radius:clamp(12px,2.2vh,18px);padding:clamp(4px,.9vh,7px);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.6),0 10px 18px rgba(0,0,0,.22)}
-.cluster .stalk button{background:linear-gradient(180deg,#3b3f48,#25282f);color:#e6e8ec;border:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 0 rgba(0,0,0,.55)}
-.cluster .stalk button:active{background:linear-gradient(180deg,#25282f,#1a1c21);color:#fff}
-.cluster .gblock{background:#0c0d10 repeating-linear-gradient(180deg,rgba(255,255,255,.055) 0 2px,transparent 2px 8px);box-shadow:inset 0 3px 8px rgba(0,0,0,.85),inset 0 0 0 1px rgba(255,255,255,.05)}
-.cluster .gblock span{color:rgba(255,255,255,.22)}.cluster .gblock span.on{color:#fff;text-shadow:0 0 12px rgba(255,255,255,.55)}
-.cluster .rowTop .pBtn{background:linear-gradient(180deg,#30343c,#1a1c21);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -3px 0 rgba(0,0,0,.6),0 6px 12px rgba(0,0,0,.22);text-shadow:0 1px 2px rgba(0,0,0,.6)}
-.cluster .rowTop .pBtn.on{background:linear-gradient(180deg,#ffffff,#e6e8ec);color:#0a0b0d;text-shadow:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12),0 0 0 2px rgba(0,170,210,.55)}
-.cluster .rightCol .hazBtn{background:linear-gradient(180deg,#30343c,#1a1c21);border:0;color:#e6e8ec;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -3px 0 rgba(0,0,0,.6),0 6px 12px rgba(0,0,0,.22)}
-.cluster .rightCol .hazBtn svg{stroke:#ff5a5a;stroke-width:2}
-.cluster .rightCol .hazBtn.on{background:linear-gradient(180deg,#ffc14d,#f0a500);color:#1a1200;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -3px 0 rgba(0,0,0,.25),0 0 18px rgba(255,179,64,.65)}
-.cluster .rightCol .hazBtn.on svg{stroke:#1a1200}
-.cluster .rightCol .hazBtn:active,.cluster .stalk button:active{transform:translateY(1px)}
-.view .label.kind{background:var(--accent);color:#03141c;font-weight:700}   /* 목표 알약: 카메라 라벨 오른쪽(자리는 JS 가 라벨 폭으로) */
-.cluster .radio{background:#0a0b0d;color:#f4f5f7;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 12px 20px -14px rgba(255,255,255,.18)}
-.cluster .radio .rt{color:#f4f5f7}.cluster .radio .rt .note{color:#8d93a0}.cluster .radio .pst{color:#8d93a0}
-.cluster .radio .rc button{background:rgba(255,255,255,.1);color:#f4f5f7;border:0}.cluster .radio .rc button.on,.cluster .radio .rc button:active{background:#f4f5f7;color:#0a0b0d}
-.pedal{background:#1d2025 repeating-linear-gradient(180deg,rgba(255,255,255,.07) 0 2px,rgba(0,0,0,.18) 2px 3px,transparent 3px 9px);border:3px solid #3a3e47;box-shadow:inset 0 2px 0 rgba(255,255,255,.1),inset 0 -4px 0 rgba(0,0,0,.6),0 10px 18px rgba(0,0,0,.26)}
-.pedal i{display:none}
-.pedal .fill{background:linear-gradient(90deg,rgba(255,255,255,.1),rgba(255,255,255,.26))}
-.pedal .hint{position:absolute;top:50%;transform:translateY(-50%);font-size:clamp(12px,1.6vh,12px);font-weight:600;letter-spacing:.04em;color:rgba(255,255,255,.28);pointer-events:none}.pedal .hint.l{left:clamp(10px,1.6vh,14px)}.pedal .hint.r{right:clamp(10px,1.6vh,14px)}   /* 왼쪽 약하게 · 오른쪽 강하게(흐리게, PM 2026-10-27) */
-.pedal .stop{background:rgba(255,255,255,.5)}
-.pedal.on{box-shadow:inset 0 2px 0 rgba(255,255,255,.1),inset 0 -4px 0 rgba(0,0,0,.6),0 0 0 2px rgba(255,90,90,.6),0 10px 18px rgba(0,0,0,.26)}
-
-/* 알림 통로(PM 2026-10-27): 시연 자막도 코치와 같은 자리(카메라 아래), 경보 배너는 위쪽 라벨 줄 가운데 — 돌발 인물을 가리지 않게 */
-.demoBar{top:auto;bottom:clamp(8px,1.8vh,14px);left:clamp(8px,1.8vh,14px);right:clamp(8px,1.8vh,14px)}
-.coach.off{display:none}
-/* 폰: 헤더 안의 안내 줄 · 시연 줄(한 줄, 넘치면 줄임표) */
-.top .stageName.hudHide{display:none!important}
-body.hudTop .top .coach,body.hudTop .top .demoBar{position:static;flex:1;min-width:0;margin:0 0 0 10px;padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:0;align-items:center;gap:8px}
-body.hudTop .top .coach .txt,body.hudTop .top .demoBar .cap{font-size:15px;font-weight:700;line-height:1.2;color:var(--fg);text-shadow:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
-body.hudTop .top .coach.haz .txt{color:var(--red)}
-body.hudTop .top .coach .step{flex:none}body.hudTop .top .demoBar .tag{flex:none}body.hudTop .top .demoBar button{flex:none}
-.hazBanner{top:clamp(8px,1.6vh,12px);transform:translateX(-50%);padding:clamp(4px,1vh,8px) clamp(10px,2vh,18px);font-size:clamp(12px,2.2vh,18px)}
-.rotate .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-
-/* 모드(PM 2026-10-27): 시연 · 연습 · 점수. 상단 바 칩, 연습 결과는 기록 칸 숨김 */
-.modeChip{flex:none;font-size:clamp(12px,1.6vh,12px);font-weight:700;padding:3px 9px;border-radius:999px;background:var(--panel);color:var(--fg2)}
-.modeChip.guide{background:var(--accent);color:#03141c}.modeChip.score{background:var(--ink);color:var(--ink-fg)}.modeChip.demo{background:var(--panel);color:var(--fg2)}
-.done.guide .rec,.done.guide .name{display:none}
-#coachBtn{display:none}
-
-/* 타기 전 준비(PM 2026-10-27): 팁 카드에 ✓ 상태 + [해 보기]. 독의 '거울' 버튼은 팁 안으로 들어가 숨김 */
-.tip.prep{position:relative}.tip.prep h3 .ok{font-style:normal;margin-left:auto;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--panel);color:var(--fg3);font-size:13px}.tip.prep h3 .ok.on{background:var(--green);color:#fff}
-.tip.prep button{margin-top:10px;padding:8px 14px;font-size:13px}
-.prep .glass{aspect-ratio:16/9;background:var(--card)}
-#dMir{display:none}
-.mirprac .chk .it{background:var(--panel);border-color:var(--line);color:var(--fg2)}.mirprac .chk .it i{background:var(--bg);color:var(--fg3);border:1px solid var(--line)}.mirprac .chk .it.ok{background:var(--panel);border-color:var(--green);color:var(--fg)}.mirprac .chk .it.ok i{background:var(--green);color:#fff;border-color:var(--green)}
-
-/* ===== PM 2026-10-28 "헤더 빡빡 · 조작부 오밀조밀 · 브레이크 더 크게 · 글자 최소화" ===== */
-.top{height:clamp(44px,8vh,56px)}
-.btns button{min-height:0;height:clamp(28px,5.4vh,36px);padding:0 clamp(10px,1.8vh,14px)}#moreBtn{min-width:clamp(28px,5.4vh,36px);padding:0 8px}
-.view .label{padding:clamp(3px,.7vh,6px) clamp(8px,1.4vh,12px)}
-.cluster .ctl{gap:clamp(10px,2vh,20px);min-height:0}.cluster .deck,.cluster .rightCol{min-height:0}
-.cluster .rightCol{gap:clamp(10px,2vh,20px);justify-content:space-between}   /* 브레이크 아래 끝 = 기어 기둥 아래 끝(PM 2026-10-28), 남는 높이는 사이로 */
-.cluster .rowTop{flex:0 0 auto;height:clamp(40px,9vh,84px);max-height:none;gap:clamp(8px,1.6vh,12px)}
-.pedal{flex:1 1 0;max-height:clamp(64px,26vh,340px);min-height:40px}
-.pedal .hint{display:block;font-size:clamp(12px,1.8vh,16px);color:rgba(255,255,255,.3)}   /* 약 · 강 흐리게(웹에서 어디를 누를지, PM 2026-10-28) */
-
-/* 홈(PM 2026-10-28): 로고 · 쏙 SSOK · 오른쪽 제목 = 한 줄(로고 가운데 25px), 스테이지 줄은 아이콘 + 짧은 이름 */
-.setup .list{padding-top:10px}.setup .pane{padding-top:10px}
-.setup .list h2{height:30px;line-height:30px;margin:0 0 6px;font-size:20px}
-.setup .pane h3{min-height:30px;line-height:30px;font-size:clamp(17px,2.2vw,24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-wrap:nowrap}
-.stg .sico{width:40px;height:28px;flex:none;color:var(--fg2)}.stg .sico.flip{transform:scaleX(-1)}
-.stg.sel .sico{color:var(--ink-fg)}
-.stg .hzs{display:inline-flex;gap:1px;color:#ff8a3d;flex:none}.stg .hz{width:11px;height:16px}
-.stg .t{font-size:14px;font-weight:600}
-.setup .actions button{display:inline-flex;align-items:center;gap:6px}.setup .actions svg{width:18px;height:18px;flex:none}
-.lb h4{display:flex;align-items:center;gap:6px}.lb h4 svg{width:16px;height:16px;flex:none;color:#e0a100}
-.opts label.carRow{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px}.opts .carIco{width:26px;height:18px;color:var(--fg2);flex:none}
-
-/* ===== 오프닝(PM 2026-10-28): 숏폼 클로징과 같은 말 · 같은 아이콘, 가로 화면용 2.4초 ===== */
-.overlay.opening{background:var(--bg);color:var(--ink);display:none;align-items:center;justify-content:center;overflow:hidden}
-.overlay.opening.show{display:flex}
-.opening .op1{display:flex;align-items:center;gap:clamp(32px,7vw,140px);animation:opOut .3s 1.3s cubic-bezier(.4,0,.2,1) forwards}
-.opening .lines{font-weight:800;letter-spacing:-.03em;line-height:1.08;font-size:clamp(44px,13vh,170px)}
-.opening .lines>div{opacity:0;transform:translateY(18px);animation:opIn .38s cubic-bezier(.2,.8,.2,1) both}
-.opening .l1{animation-delay:.05s!important}.opening .l2{animation-delay:.3s!important}
-.opening .l3{color:var(--accentT);animation:opPop .5s .62s cubic-bezier(.2,1.4,.4,1) both!important}.opening .l3 i{font-style:normal}
-.opening .slot{height:clamp(150px,50vh,560px);width:auto;color:var(--ink);overflow:visible}
-.opening .slot .car{transform:translateY(-190px);animation:opPark .66s .08s cubic-bezier(.5,0,.2,1) both}
-.opening .slot .ping{opacity:0;transform-origin:60px 88px;animation:opPing .6s .74s ease-out forwards}
-.opening .op2{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1.4vh,12px);opacity:0;animation:opIn2 .45s 1.55s cubic-bezier(.2,.8,.2,1) both}
-.opening .op2 .ico svg{width:clamp(84px,24vh,240px);height:auto;display:block;border-radius:22%;box-shadow:0 14px 34px rgba(0,0,0,.22)}
-.opening .op2 .ico{animation:opSpin .6s 1.55s cubic-bezier(.2,1.3,.4,1) both}
-.opening .op2 .nm{font-weight:800;font-size:clamp(26px,7vh,76px);letter-spacing:-.02em}.opening .op2 .nm b{color:var(--accentT)}
-.opening .op2 .sub{color:var(--fg2);font-size:clamp(13px,2.6vh,26px);font-weight:600}
-.opening.leave{animation:opFade .35s ease both}
-@keyframes opIn{to{opacity:1;transform:none}}
-@keyframes opPop{0%{opacity:0;transform:scale(.4)}60%{opacity:1;transform:scale(1.18)}100%{opacity:1;transform:scale(1)}}
-@keyframes opPark{0%{transform:translateY(-190px)}100%{transform:translateY(0)}}
-@keyframes opPing{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(4.2)}}
-@keyframes opOut{to{opacity:0;transform:scale(.92);filter:blur(4px)}}
-@keyframes opIn2{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@keyframes opSpin{from{transform:scale(.5)}to{transform:none}}
-@keyframes opFade{to{opacity:0}}
-@media (prefers-reduced-motion:reduce){.opening .op1{display:none}.opening .op2{opacity:1}}
-
-/* 소리 켬/끔이 그림으로 보이게(PM 2026-10-28): 끄면 스피커 ✕ + 흐리게 — 폰은 글자가 숨어 그림만 보인다 */
-#dSound .mute{display:none}#dSound.off .on{display:none}#dSound.off .mute{display:block}
-#dSound.off{color:var(--fg3);opacity:.75}
-
-.nudge{animation:nudge .36s ease}
-@keyframes nudge{0%,100%{transform:none}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
-.pedal.needIt{animation:needIt .5s ease 2}
-@keyframes needIt{50%{box-shadow:0 0 0 4px rgba(255,90,90,.9),0 0 22px rgba(255,90,90,.6)}}
-#dFull .out{display:none}#dFull.fs .in{display:none}#dFull.fs .out{display:block}
-
-/* 확인창: 가운데 흰 카드 · 제목 한 줄 · 설명 한 줄 · [취소][확인(주 버튼)] */
-.overlay.ask{left:0;z-index:20;background:rgba(10,12,16,.45);display:none;align-items:center;justify-content:center}
-.overlay.ask.show{display:flex}
-.ask .card{background:var(--bg);color:var(--fg);border-radius:18px;padding:22px 22px 18px;width:min(360px,calc(100% - 32px));box-shadow:0 20px 50px rgba(0,0,0,.3);animation:askIn .18s ease both}
-.ask h3{margin:0 0 6px;font-size:18px}.ask p{margin:0 0 18px;color:var(--fg2);font-size:14px}
-.ask .acts{display:flex;gap:10px}.ask .acts button{flex:1;height:44px;border-radius:999px;font-size:15px;font-weight:600}
-@keyframes askIn{from{opacity:0;transform:scale(.96)}}
-
-/* ===== 화면 규칙(docs/rules.md, PM 2026-10-28) ===== */
-/* C2 대비: 글자용 하늘색은 밝은 화면에서 한 단 짙게(흰 바탕 4.5:1 이상), 면·그림은 브랜드 하늘색 그대로 */
-:root{--accentT:#00AAD2}
-:root:not([data-theme="dark"]){--accentT:#00708E;--fg3:#646b77}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accentT:#00AAD2;--fg3:#8b93a1}}
-:root[data-theme="dark"]{--accentT:#00AAD2;--fg3:#8b93a1}
-/* C3 누름 영역 64(차 화면 1280×720 기준 이상에서만, 폰 시연은 면제). 보이는 모양을 키우거나, 겹치지 않는 쪽으로 누름 영역만 넓힌다 */
-@media (min-width:1200px) and (min-height:680px){
-  .dock{width:80px}.overlay{left:80px}.overlay.opening,.overlay.rotate,.overlay.ask{left:0}
-  .dock button{width:64px;height:64px}
-  .top{height:76px}
-  .btns button{height:64px;min-width:64px;padding:0 18px;font-size:15px}#moreBtn{min-width:64px}
-  .btns{display:flex;gap:10px}
-  .mirSw{position:absolute}.mirSw::after{content:"";position:absolute;inset:-20px -8px}
-  .view.mir{overflow:visible}
-  .cluster .stalkCol{width:80px}.cluster .stalk button{height:64px}
-  .cluster .gblock span{font-size:clamp(18px,3vh,30px)}
-  .cluster .rowTop{height:64px}
-  .cluster .rowTop .pBtn{width:64px;height:64px}
-  .stg{min-height:64px;margin:6px 0}
-  .cluster .ctl,.cluster .rightCol{gap:12px}
-  .opts .seg button{height:64px;min-width:72px;padding:0 18px;font-size:15px}
-  .opts .seg{gap:6px}
-  .setup .actions button{height:64px;padding:0 22px}.setup .actions{gap:14px}
-  #helpClose,#tipsClose{height:64px;min-width:72px}
-  .tip button,.tips button{min-height:64px;padding:0 20px}
-}
-
-/* ===== 음악 위젯(PM 2026-10-28 "진짜 음악 플레이어처럼, 이전처럼 세 버튼"): 앨범 칸 + 제목 · 재생 막대 · ⏮ ▶ ⏭(▶ 는 흰 동그라미). 누름 영역 64 규칙 예외(부가 기능) ===== */
-.cluster .radio{display:flex;flex-direction:column;justify-content:space-between;gap:clamp(2px,.5vh,5px);padding:clamp(5px,.9vh,9px) clamp(8px,1.2vh,12px);background:linear-gradient(180deg,#16181d,#0a0b0d)}
-.cluster .radio .rt{display:flex;align-items:center;gap:8px;font-size:clamp(12px,1.7vh,14px);font-weight:700;color:#f4f5f7;min-width:0}
-.cluster .radio .rt .art{flex:none;width:clamp(16px,2.6vh,24px);height:clamp(16px,2.6vh,24px);border-radius:5px;display:grid;place-items:center;font-size:clamp(12px,1.6vh,14px);color:#fff;background:linear-gradient(135deg,#00AAD2,#1f6fff)}
-.cluster .radio .rt .pst{display:none}
-.cluster .radio .rt #mTitle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cluster .radio .mbar{height:3px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden;flex:none}.cluster .radio .mbar i{display:block;height:100%;width:0;background:#f4f5f7;border-radius:2px}
-.cluster .radio .rc{display:flex;align-items:center;justify-content:space-around;gap:4px;flex:1;min-height:0}
-.cluster .radio .rc button{flex:1;height:100%;max-height:44px;min-height:24px;padding:0;border:0;border-radius:10px;background:transparent;color:#d6dae2;display:grid;place-items:center}
-.cluster .radio .rc button svg{width:clamp(16px,2.6vh,22px);height:clamp(16px,2.6vh,22px)}
-.cluster .radio .rc button:active{background:rgba(255,255,255,.12);color:#fff}
-.cluster .radio .rc #mPlay{flex:none;aspect-ratio:1;height:100%;max-height:40px;width:auto;border-radius:50%;background:#f4f5f7;color:#0a0b0d}
-.cluster .radio .rc #mPlay svg{width:55%;height:55%}
-.cluster .radio.on .rt .art{animation:artPulse 1.6s ease-in-out infinite}@keyframes artPulse{50%{filter:brightness(1.35)}}
-@media (max-height:520px){.cluster .radio .rt,.cluster .radio .mbar{display:none}.cluster .radio{padding:4px}.cluster .radio .rc button{max-height:none}.cluster .radio .rc #mPlay{max-height:none}}
-
-/* ===== PM 2026-10-28 PC 검수 6건 ===== */
-/* 6 글꼴: Pleos 시스템 글꼴 Asta Sans(Google Fonts, 한글 · 300~800 가변) */
-:root{--font:"Asta Sans","Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--mono:"Asta Sans",system-ui,sans-serif}
-body,button,input,select{font-family:var(--font)}
-/* 3 정렬: 위 줄 높이(--topH)와 화면 위 여백(--vpad)을 한 값으로 — 로고 가운데 = 위 줄 가운데, 홈 버튼 위 끝 = 카메라 카드 위 끝 */
-:root{--topH:clamp(44px,8vh,56px);--vpad:clamp(4px,1.4vh,12px)}
-@media (min-width:1200px) and (min-height:680px){:root{--topH:76px}}
-.top{height:var(--topH)}
-.views{padding-top:var(--vpad)}
-.dock{padding-top:0;gap:clamp(4px,.8vh,8px)}
-.dock .logo{height:var(--topH);display:flex;align-items:center;justify-content:center;margin:0;flex:none}
-.dock #dHome{margin-top:calc(var(--vpad) - clamp(4px,.8vh,8px))}
-/* 4 스테이지 제목: 크고 진하게 */
-.top .stageName{display:block!important;font-size:clamp(14px,1.9vh,18px);font-weight:700;color:var(--fg);letter-spacing:-.01em}
-.modeChip{font-size:clamp(12px,1.6vh,14px);padding:4px 11px}
-/* 1 코치 줄: 흰 그라데이션 대신 카메라 안에 떠 있는 유리 막대(테두리 선명) */
-.coach{left:clamp(8px,1.2vh,14px);right:clamp(8px,1.2vh,14px);bottom:clamp(8px,1.2vh,14px);border-radius:14px;background:rgba(255,255,255,.9);backdrop-filter:blur(12px) saturate(1.4);-webkit-backdrop-filter:blur(12px) saturate(1.4);border:1px solid rgba(0,0,0,.06);box-shadow:0 8px 24px rgba(0,0,0,.18);align-items:center;padding:clamp(8px,1.2vh,12px) clamp(10px,1.4vh,16px)}
-:root[data-theme="dark"] .coach{background:rgba(16,18,22,.86);border-color:rgba(255,255,255,.1)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .coach{background:rgba(16,18,22,.86);border-color:rgba(255,255,255,.1)}}
-.coach .txt{font-size:clamp(16px,2.3vh,24px);font-weight:700}
-/* 2 넓은 PC: 핸들 · 기어 · 조작부가 화면 따라 커진다(브레이크와 미러 사이 빈칸 없앰) */
-.cluster{grid-template-columns:minmax(0,1fr) auto minmax(0,1.5fr)}
-.cluster .wheelCol{--wd:clamp(150px,min(34vh,22vw),440px)}
-.cluster .ctl{max-width:min(760px,100%);justify-self:stretch}
-.cluster .panel{height:clamp(44px,12vh,120px)}
-@media (min-width:1200px) and (min-height:680px){
-  .cluster .stalkCol{width:clamp(80px,8vh,112px)}
-  .cluster .rowTop{height:clamp(64px,8vh,96px)}.cluster .rowTop .pBtn{width:auto;height:100%;aspect-ratio:1}
-  .cluster .rightCol .hazBtn{flex:0 0 clamp(110px,16vh,190px);font-size:clamp(13px,1.8vh,18px)}
-}
-/* 5 결과 화면: 넓으면 두 칸(왼쪽 기록 · 평가 / 오른쪽 큰 다시 보기), 글자 크게, 버튼 64 */
-.done .card{width:min(1240px,calc(100% - 48px));max-height:calc(100% - 32px);padding:clamp(18px,3vh,36px) clamp(20px,3vw,44px);display:grid;grid-template-columns:1fr;gap:clamp(8px,1.4vh,14px)}
-.done h3{font-size:clamp(26px,4.2vh,44px);font-weight:800;letter-spacing:-.02em;margin:0}
-.done p{font-size:clamp(14px,1.9vh,18px);margin:0}
-.done .gaps{font-size:clamp(14px,1.8vh,17px)}
-.done .rec .big{font-size:clamp(48px,9vh,96px);font-weight:800;letter-spacing:-.03em}
-.done .rec .big small{font-size:.35em}
-.done .rec .pen{font-size:clamp(13px,1.7vh,16px)}
-.done .rec .clean{font-size:clamp(13px,1.7vh,16px);padding:5px 12px}
-.done ul{font-size:clamp(15px,2vh,19px);line-height:1.6;margin:0;padding-left:1.2em}
-.done canvas{max-height:none;aspect-ratio:16/10;border-radius:14px}
-.done .rpbar{font-size:clamp(13px,1.6vh,15px)}.done .rpbar button{padding:8px 14px;font-size:clamp(13px,1.7vh,16px)}
-.done .name input{font-size:clamp(14px,1.8vh,17px);padding:8px 12px;width:140px}
-/* 버튼은 제목 줄 오른쪽 위에 모음(PM 2026-10-28), 주 버튼(다음)이 맨 오른쪽. 다시 보기는 궤적 위에 그대로 */
-.done .card{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t a"}.done .card>*{grid-column:1/-1}.done .card>#doneTitle{grid-area:t}.done .card>.acts{grid-area:a;grid-column:auto}
-.done .acts{gap:10px;margin:0;justify-content:flex-end;align-self:center;flex-wrap:nowrap}.done .acts button{font-size:clamp(14px,1.9vh,18px);padding:0 clamp(16px,2vw,26px);height:clamp(44px,6.5vh,64px);border-radius:999px}
-@media (min-width:1000px) and (min-height:560px){
-  .done .card{grid-template-columns:minmax(300px,.85fr) minmax(0,1.15fr);grid-template-areas:"t a" "x c" "g c" "r c" "n c" "u c";grid-template-rows:auto auto auto auto auto 1fr;column-gap:clamp(24px,3vw,44px);align-items:start}
-  .done .card>*{grid-column:auto}.done #doneTitle{grid-area:t}.done #doneTxt{grid-area:x}.done .gaps{grid-area:g}.done .rec{grid-area:r}.done .name{grid-area:n}.done #review{grid-area:u}
-  .done #trace{grid-area:c;align-self:stretch;height:100%;min-height:clamp(300px,52vh,640px);aspect-ratio:auto}
-  .done .rpbar{grid-area:c;align-self:start;justify-self:end;margin:12px 12px 0 0;width:max-content;background:transparent;padding:0}.done .rpbar button{background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,.14)}
-  .done .acts{grid-area:a}
-}
-@media (max-height:520px){.done canvas{aspect-ratio:auto;height:170px}.done .rec .big{font-size:40px}.done h3{font-size:22px}}
-
-/* ===== HUD 배치(2026-12-03, PM "화면을 다 채우고 · 한 손 핸들 한 손 브레이크 · 기어는 세로 컬럼"): 카메라가 가득, 조작부는 그 위에 뜬다.
-   왼쪽 아래 핸들(왼손) · 오른쪽 아래 브레이크 + 그 왼쪽 세로 기어(오른손) · 가운데 아래 계기판 · 오른쪽 위 어라운드뷰와 미러 · 가운데 위 지금 할 일 ===== */
-.views.hud3{position:relative!important;display:block!important;padding:0!important;background:#0b0c0f!important;overflow:hidden;
-  --m:clamp(8px,1.8vh,16px);--g:clamp(6px,1.2vh,12px);--tw:clamp(110px,min(22vw,30vh),300px);--wd:clamp(120px,min(44vh,24vw),330px);--mid:calc(100% - 2*var(--m) - var(--wd) - var(--pw) - var(--sw) - 3*var(--g));--pnw:min(520px,var(--mid));
-  --bh:clamp(150px,34vh,310px);--ph:calc(var(--bh)*.54);--rh:calc(var(--bh) - var(--ph) - var(--g));--pw:clamp(150px,25vw,340px);--sw:clamp(64px,7vw,96px);
-  --glass:rgba(17,18,22,.74);--edge:rgba(255,255,255,.12)}
-.views.hud3 .row1,.views.hud3 .row2,.views.hud3 .cluster,.views.hud3 .ctl,.views.hud3 .deck,.views.hud3 .rightCol,.views.hud3 .rowTop{display:contents!important}
-.views.hud3 .view.cam{position:absolute!important;inset:0!important;border-radius:0!important;background:#0b0c0f!important}
-.views.hud3 .view.topv,.views.hud3 .view.mir{position:absolute!important;right:var(--m)!important;width:var(--tw)!important;z-index:3;border-radius:clamp(12px,2.2vh,22px)!important;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 1px var(--edge);transform:none}
-.views.hud3 .view.topv{top:var(--m)!important;height:var(--tw)!important}
-.views.hud3 .view.mir{top:calc(var(--m) + var(--tw) + var(--g))!important;height:calc(var(--tw)*.6)!important;display:block!important;background:#0b0c0f!important}
-.views.hud3 .view.mir .glass{position:absolute;inset:0;width:auto!important;height:auto!important;border-radius:0!important;box-shadow:none!important}
-.views.hud3 .view .label{top:clamp(6px,1.2vh,12px)!important;left:clamp(6px,1.2vh,12px)!important;font-size:clamp(12px,2vh,20px)!important;font-weight:700!important;padding:clamp(3px,.7vh,7px) clamp(8px,1.5vh,14px)!important;background:#16181d!important;color:#fff!important;border-radius:999px!important}
-.views.hud3 .view.cam>.label{top:var(--m)!important;left:var(--m)!important}
-.views.hud3 .view.cam>.label.kind{top:calc(var(--m) + clamp(26px,4.4vh,44px))!important;left:var(--m)!important;background:var(--accent)!important;color:#03141c!important}
-.views.hud3 .mirSw{font-size:clamp(12px,1.8vh,18px)!important;top:clamp(6px,1.2vh,12px)!important;right:clamp(6px,1.2vh,12px)!important;background:#16181d!important;color:#fff!important;border-color:var(--edge)!important}
-@media (min-height:600px){.views.hud3 .stalkCol .stalk button{height:64px!important}.views.hud3 .mirSw{min-width:64px;min-height:64px}}
-/* 지금 할 일(코치) · 시연 자막: 가운데 위, 가장 큰 글자 */
-.views.hud3 .coach,.views.hud3 .demoBar{position:absolute!important;top:var(--m)!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%);width:max-content;max-width:calc(100% - 2*var(--tw) - 4*var(--m))!important;
-  background:var(--glass)!important;border:1px solid var(--edge)!important;border-radius:clamp(14px,2.6vh,26px)!important;padding:clamp(6px,1.4vh,14px) clamp(10px,2.2vh,22px)!important;gap:clamp(8px,1.4vh,14px)!important;align-items:center!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.4);z-index:3}
-.views.hud3 .coach .txt,.views.hud3 .demoBar .cap{font-size:clamp(15px,3.3vh,34px)!important;font-weight:800!important;line-height:1.25!important;color:#fff!important;text-shadow:none!important;letter-spacing:-.01em;flex:0 1 auto}
-.views.hud3 .coach.haz .txt{color:#ffb3b3!important}
-.views.hud3 .coach .step,.views.hud3 .demoBar .tag{font-size:clamp(12px,2.1vh,22px)!important;font-weight:800!important;padding:clamp(3px,.6vh,7px) clamp(8px,1.3vh,14px)!important;border-radius:999px!important;background:#FFC224!important;color:#131417!important;border:0!important;flex:none;letter-spacing:0!important}
-.views.hud3 .demoBar button{font-size:clamp(12px,2vh,20px)!important;padding:clamp(4px,1vh,10px) clamp(10px,1.8vh,18px)!important;flex:none;min-height:clamp(32px,6.4vh,64px)}
-.views.hud3 .hazBanner{top:calc(var(--m) + clamp(48px,9.5vh,96px))!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;font-size:clamp(14px,3vh,30px)!important;padding:clamp(6px,1.2vh,12px) clamp(12px,2.4vh,24px)!important;z-index:3}
-/* 왼손: 핸들 */
-.views.hud3 .wheelCol{position:absolute!important;left:var(--m);bottom:var(--m);width:var(--wd)!important;height:var(--wd)!important;z-index:4;display:block!important}
-.views.hud3 .wheelBox{width:100%!important;height:100%!important;margin:0!important;filter:drop-shadow(0 12px 22px rgba(0,0,0,.55))!important}
-/* 오른손: 브레이크(오른쪽 끝) · 그 위 P 와 비상등 · 그 왼쪽 세로 컬럼 기어 */
-.views.hud3 .pedal{position:absolute!important;right:var(--m);bottom:var(--m);width:var(--pw)!important;height:var(--ph)!important;max-height:none!important;min-height:0!important;flex:none!important;z-index:4;border-radius:clamp(12px,2.2vh,22px)!important}
-.views.hud3 .pedal .cap{font-size:clamp(15px,2.8vh,28px)!important}.views.hud3 .pedal .hint{font-size:clamp(12px,2vh,20px)!important}
-.views.hud3 .pBtn{position:absolute!important;right:calc(var(--m) + var(--pw) - var(--rh));bottom:calc(var(--m) + var(--ph) + var(--g));width:var(--rh)!important;height:var(--rh)!important;aspect-ratio:auto!important;z-index:4;font-size:clamp(18px,3.4vh,34px)!important;border-radius:clamp(12px,2.2vh,22px)!important}
-.views.hud3 .hazBtn{position:absolute!important;right:var(--m);bottom:calc(var(--m) + var(--ph) + var(--g));width:calc(var(--pw) - var(--rh) - var(--g))!important;height:var(--rh)!important;flex:none!important;z-index:4;font-size:clamp(13px,2.4vh,24px)!important;border-radius:clamp(12px,2.2vh,22px)!important;gap:clamp(6px,1.2vh,12px)!important}
-.views.hud3 .hazBtn svg{width:clamp(18px,3.2vh,32px)!important;height:clamp(18px,3.2vh,32px)!important}
-.views.hud3 .stalkCol{position:absolute!important;right:calc(var(--m) + var(--pw) + var(--g));bottom:var(--m);width:var(--sw)!important;height:var(--bh)!important;z-index:4;display:flex!important}
-.views.hud3 .stalk{width:100%!important;height:100%!important;max-height:none!important}
-.views.hud3 .stalk button{height:clamp(30px,6.4vh,64px)!important;font-size:clamp(12px,2.2vh,22px)!important}
-.views.hud3 .gblock span{font-size:clamp(18px,3.6vh,36px)!important}
-/* 가운데 아래: 계기판(속도 · 핸들 각도 · 시간) — 내 차 범퍼가 보이는 자리 */
-.views.hud3 .panel{position:absolute!important;left:calc(var(--m) + var(--wd) + var(--g) + (var(--mid) - var(--pnw))/2);bottom:var(--m);width:var(--pnw)!important;height:clamp(52px,12.5vh,120px)!important;z-index:3;border-radius:clamp(12px,2.2vh,22px);box-shadow:0 10px 30px rgba(0,0,0,.45)}
-.views.hud3 .pdw{left:50%!important;right:auto!important;margin-left:-20px;bottom:calc(var(--m) + clamp(52px,12.5vh,120px) + 10px)!important;z-index:3}
-.views.hud3 .radio{position:absolute!important;left:var(--m);bottom:calc(var(--m) + var(--wd) + var(--g));width:clamp(120px,15vw,190px);height:clamp(48px,8.4vh,72px);flex:none!important;z-index:3;background:var(--glass)!important;color:#fff;border:1px solid var(--edge);border-radius:clamp(10px,2vh,18px)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.views.hud3 .radio .rt{color:#fff!important}.views.hud3 .radio .rc button{background:rgba(255,255,255,.1)!important;color:#fff!important;border-color:transparent!important}
-.view .label:empty{display:none}
-.g3stat{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;font-size:clamp(12px,2vh,20px);font-weight:700;color:#fff;background:rgba(17,18,22,.74);border-radius:999px;padding:8px 16px;pointer-events:none}
-.views.hud3 .tiltZ{top:auto!important;right:auto!important;left:calc(var(--m) + var(--wd) + var(--g));bottom:calc(var(--m) + clamp(52px,12.5vh,120px) + 10px)}
-</style>
 </head>
 <body>
 <div class="ivi" id="ivi">
@@ -709,31 +29,76 @@ body,button,input,select{font-family:var(--font)}
     <button id="dPlay" class="cur" title="연습"><i><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg></i><span>연습</span></button>
     <button id="dLb" title="기록"><i><svg viewBox="0 0 24 24"><path d="M6 4v16M6 4h11l-2 3.5 2 3.5H6"/></svg></i><span>기록</span></button>
     <button id="dTips" title="초보 팁"><i><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.8.7 1.5 1.5 1.5 2.1h4c0-.6.7-1.4 1.5-2.1A6 6 0 0 0 12 3z"/></svg></i><span>팁</span></button>
-    <button id="dMir" title="거울 맞추기"><i><svg viewBox="0 0 24 24"><path d="M4 9.5c0-1.4 1.1-2.5 2.5-2.5h11c1.4 0 2.5 1.1 2.5 2.5v5c0 1.4-1.1 2.5-2.5 2.5h-11A2.5 2.5 0 0 1 4 14.5zM9 17v3"/></svg></i><span>거울</span></button>
+    <button id="dMir" title="거울 맞추기"><i><svg viewBox="0 0 24 24"><path d="M3 6v12M3 12h4M7 8.2C7 6.4 8.4 5 10.2 5h7.3C19.4 5 21 6.6 21 8.5c0 4.8-2.6 10.5-7 10.5h-3.8A3.2 3.2 0 0 1 7 15.8z"/></svg></i><span>거울</span></button>
     <div class="sp"></div>
     <button id="dSound" title="소리"><i><svg class="on" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><svg class="mute" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4zM16 9.5l5 5M21 9.5l-5 5"/></svg></i><span>소리</span></button>
     <button id="dHelp" title="도움말"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 17h.01"/></svg></i><span>도움말</span></button>
     <button id="dFull" title="전체 화면"><i><svg class="in" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="out" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></i><span>전체</span></button>
   </nav>
+  <div class="dv" id="dv">
+    <header class="dv-top">
+      <div class="dv-bar">
+        <i data-take="#homeBtn" data-cls="dv-ib"></i>
+        <div class="dv-prog" id="dvProg" role="img" aria-label="진행"></div>
+        <b class="dv-count" id="dvCount"></b>
+        <div class="dv-stage" id="dvStage"></div>
+      <div class="dv-say"><span class="dv-pic" id="dvPic" aria-hidden="true"></span><p id="dvTxt"></p></div>
+        <span class="dv-sp"></span>
+        <button class="dv-tb" id="dvDemo">시연 보기</button>
+        <button class="dv-tb" id="dvReset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 12a6.8 6.8 0 1 0 2.2-5M5 3.8V8h4.2"/></svg>다시</button>
+        <button class="dv-ib" id="dvMore" aria-label="더 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="f" cx="5" cy="12" r="1.9"/><circle class="f" cx="12" cy="12" r="1.9"/><circle class="f" cx="19" cy="12" r="1.9"/></svg></button>
+      </div>
+    </header>
+    <div class="dv-views">
+      <section class="dv-cam">
+        <i data-take="#cam"></i>
+        <div class="dv-tag" id="dvCamTag">후방 카메라</div>
+        <i data-take="#pdw"></i><i data-take="#hazBanner"></i><i data-take="#toast"></i>
+        <i data-take="#rdMsg" data-cls="dv-msg"></i>
+      </section>
+      <div class="dv-side">
+        <section class="dv-tv"><canvas id="tv"></canvas></section>
+        <i data-take="#mirBox" data-cls="dv-mir"></i>
+      </div>
+    </div>
+    <footer class="dv-foot">
+      <div class="dv-wheelWrap"><b class="dv-turn" id="dvSteerTxt"></b><i data-take="#wheelBox" data-cls="dv-wheel"></i></div>
+      <i data-take="#hazBtn" data-cls="dv-haz"></i>
+      <i data-take="#pBtn" data-cls="dv-p"></i>
+      <i data-take="#gblock" data-cls="dv-gear"></i>
+      <i data-take="#brake" data-cls="dv-pedal"></i>
+      <span class="dv-lamp" id="dvBrake"><i></i><span>브레이크</span><b>밟음</b></span>
+      <span class="dv-spd"><span><b id="dvKmh">0</b><span>km/h</span></span><span><b id="dvSec">0.0</b><span>s</span></span></span>
+      <div hidden><i id="dvZone"></i><i id="dvDot"></i></div>
+    </footer>
+    <div class="dv-ssok" id="dvSsok"><b>쏙!</b><p>이제 직접 해 보세요</p><button id="dvSsokGo">직접 하기</button></div>
+    <div class="dv-menu" id="dvMenu"><i data-take=".moreMenu" data-cls="dv-menuIn"></i></div>
+  </div>
   <div class="main">
     <header class="top">
-      <span class="modeChip" id="modeChip">연습</span><div class="stageName" id="stageName"></div>
+      <button id="homeBtn" class="back" title="홈으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 8 12l6.5 7"/></svg>홈</button>
+      <div class="say"><div class="where"><span class="modeChip" id="modeChip">연습</span><div class="stageName" id="stageName"></div></div>
+        <div class="coach" id="coach"><span class="step" id="step">1/4</span><span class="txt" id="hintTxt"></span></div>
+        <div class="demoBar" id="demoBar"><span class="tag">시연</span><span class="cap" id="demoCap"></span><button id="demoStop">직접 하기</button></div></div>
       <div class="btns" id="btns">
         <button id="demoBtn">시연 보기</button><!-- 모드 칩 '시연' 옆에 같은 글자 버튼이 있어 이름을 홈과 맞춤(2026-10-27) -->
         <button id="hintBtn" class="hidden">힌트</button>
         <button id="reset">다시</button>
         <button id="moreBtn" title="더 보기">⋯</button>
-        <button id="coachBtn" class="more">코치 켬</button>
+        <div class="moreMenu"><button id="mSound">소리 켬</button><button id="mHelp">도움말</button><button id="coachBtn" class="more">코치 켬</button>
         <button id="guideBtn" class="on more">가이드라인</button>
         <button id="toggleSim" class="more hidden">보조 ▾</button><!-- 옛 보조 입력 서랍: 조작부가 다 있어 숨김(PM 2026-10-27 중복 정리) -->
         <button id="themeBtn" class="more">다크</button>
         <button id="tourBtn" class="more">화면 안내</button>
         <button id="tiltBtn" class="more hidden" title="폰을 운전대처럼: 좌우로 돌리면 핸들, 앞으로 기울이면 출발, 뒤로 당기면 브레이크">기울기</button>
         <button id="dipBtn" class="more" title="후진(R)할 때 사이드 미러를 내려 뒷바퀴·주차선을 보여 주는 R 연동 미러">R 미러 양쪽</button>
+      <div class="radio" title="음악(연주곡): 코치 음성·경고음이 나올 땐 작아집니다"><div class="rt"><span class="art" aria-hidden="true">♪</span><span class="pst" id="mDot"></span><span id="mTitle">음악 꺼짐</span></div><div class="rc"><button id="mPrev" title="이전 곡"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M19 5.5v13L9 12z" fill="currentColor"/></svg></button><button id="mPlay" title="재생 / 정지"></button><button id="mNext" title="다음 곡"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 5.5v13L15 12z" fill="currentColor"/></svg></button></div></div></div>
       </div>
       <div class="clock" id="clock"></div>
+      <div class="stepBar" id="stepBar" aria-hidden="true"></div>
     </header>
 
+    <ol class="stepList" id="stepList"></ol>
     <main class="views">
       <div class="row1">
       <section class="view cam">
@@ -744,8 +109,6 @@ body,button,input,select{font-family:var(--font)}
         <div class="hazBanner" id="hazBanner"></div>
         <button class="tiltZ hidden" id="tiltZ" title="지금 쥔 자세를 가운데로">📱 0° 맞춤</button>
         <div class="toast" id="toast"></div>
-        <div class="demoBar" id="demoBar"><span class="tag">시연</span><span class="cap" id="demoCap"></span><button id="demoStop">직접 하기</button></div>
-        <div class="coach" id="coach"><span class="step" id="step">1/4</span><span class="txt" id="hintTxt"></span></div>
       </section>
       <section class="view topv">
         <canvas id="top"></canvas>
@@ -754,18 +117,19 @@ body,button,input,select{font-family:var(--font)}
       </div>
       <div class="row2">
       <section class="cluster">
-        <div class="wheelCol"><div class="wheelBox" id="wheelBox" title="돌려서 조향 · 두 번 누르면 가운데"><canvas id="wheelIcon" width="320" height="320"></canvas></div></div><audio id="bgm" preload="none"></audio>
+        <div class="wheelCol"><div class="wheelBox" id="wheelBox" title="돌려서 조향 · 두 번 누르면 가운데"><canvas id="wheelIcon" width="320" height="320"></canvas><svg class="arc" id="arc" viewBox="0 0 240 150" aria-hidden="true"><path class="trk" d="M24 126A96 96 0 0 1 216 126"/><path class="mid" d="M120 22v16"/><g id="arcN"><path class="ndl" d="M120 12V50"/></g><text id="arcT" x="120" y="122" text-anchor="middle">0°</text></svg></div></div><audio id="bgm" preload="none"></audio>
         <div class="stalkCol"><div class="stalk" title="기어: ▲ 한 번 = D 쪽 한 단 · ▼ = R 쪽 한 단, 블록을 끌어도 됨 (브레이크를 밟은 채)"><button id="gUp" title="위로(D 쪽)">▲</button><div class="gblock" id="gblock"><span data-g="D">D</span><span data-g="N" class="on">N</span><span data-g="R">R</span></div><button id="gDn" title="아래로(R 쪽)">▼</button></div></div>
         <div class="ctl">
         <canvas class="panel" id="panel" title="클러스터: 핸들 각도 · 속도 · 시간 · 깜빡이"></canvas>
+        <div class="gauge"><div class="g"><small>속도</small><b id="rdKmh">0</b><i>km/h</i></div><div class="g"><small>핸들</small><b id="rdSteer">0°</b></div><div class="g gt"><small>시간</small><b id="rdTime">0.0</b><i>초</i></div><div class="gmsg" id="rdMsg"></div></div>
         <div class="deck">
           <div class="rightCol">
             <div class="rowTop">
               <button class="pBtn" id="pBtn" title="P = 주차 끝. 멈춘 뒤 누르면 결과">P</button>
               <button class="hazBtn" id="hazBtn" title="비상등"><svg viewBox="0 0 24 24"><path d="M12 4 3 19h18z"/><path d="M12 8.5 7 17h10z"/></svg><span>비상등</span></button>
-              <div class="radio" title="음악(연주곡): 코치 음성·경고음이 나올 땐 작아집니다"><div class="rt"><span class="art" aria-hidden="true">♪</span><span class="pst" id="mDot"></span><span id="mTitle">음악 꺼짐</span></div><div class="rc"><button id="mPrev" title="이전 곡"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M19 5.5v13L9 12z" fill="currentColor"/></svg></button><button id="mPlay" title="재생 / 정지"></button><button id="mNext" title="다음 곡"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 5.5v13L15 12z" fill="currentColor"/></svg></button></div></div>
+              
             </div>
-            <div class="pedal on" id="brake" title="브레이크 페달: 누른 자리가 강도(왼쪽 살살 · 오른쪽 세게) · 정지선 넘겨 밟고 떼면 고정 · 왼쪽 톡 = 풀림"><div class="fill" id="brakeFill" style="width:100%"></div><div class="stop"></div><i></i><i></i><i></i><div class="cap" id="brakeCap">BRAKE 100%</div><span class="hint l">약</span><span class="hint r">강</span></div>
+            <div class="pedal on" id="brake" title="브레이크 페달: 누른 자리가 강도(왼쪽 살살 · 오른쪽 세게) · 정지선 넘겨 밟고 떼면 고정 · 왼쪽 톡 = 풀림"><div class="fill" id="brakeFill" style="width:100%"></div><div class="stop"></div><i></i><i></i><i></i><div class="cap" id="brakeCap">브레이크 100%</div><span class="hint l">약</span><span class="hint r">강</span></div>
           </div>
         </div>
         </div>
@@ -812,7 +176,8 @@ body,button,input,select{font-family:var(--font)}
   <!-- 홈 -->
   <div class="overlay setup" id="setup">
     <div class="list">
-      <h2>쏙 <span style="color:var(--accentT)">SSOK</span></h2>
+      <h2>쏙 <span>SSOK</span></h2>
+      <div class="tabs" id="tierTabs"></div>
       
       <div id="stageList"></div>
     </div>
@@ -820,7 +185,7 @@ body,button,input,select{font-family:var(--font)}
       <h3 id="setupTitle"></h3>
       <div class="note" id="setupNote"></div>
       <div class="opts"><label class="carRow" title="내 차"><svg class="carIco" viewBox="0 0 26 18" aria-hidden="true"><path d="M3 11l2.2-5.2A2 2 0 0 1 7 4.5h12a2 2 0 0 1 1.8 1.3L23 11v4H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7.5" cy="15" r="2" fill="currentColor"/><circle cx="18.5" cy="15" r="2" fill="currentColor"/></svg><div class="seg" id="carSeg"><button data-v="AVANTE" class="on">아반떼</button><button data-v="GRANDEUR">그랜저</button><button data-v="TUCSON">투싼</button></div></label></div>
-      <canvas id="setupPrev" style="width:100%;max-width:520px;aspect-ratio:16/9;border-radius:10px;background:#111"></canvas>
+      <canvas id="setupPrev"></canvas>
       <div class="opts" id="freeOpts" style="display:none">
         <label>유형<select id="fKind"></select></label>
         <label>난이도<select id="fTier"></select></label>
@@ -844,48 +209,20 @@ body,button,input,select{font-family:var(--font)}
   <div class="overlay tips help" id="help">
     <button class="close" id="helpClose">닫기</button>
     <div class="wrap">
-      <h2>도움말 <small>화면 · 조작 · 결과</small></h2>
-      <div class="tip"><h3><span class="n">1</span>카메라</h3><p><b>노란선</b> 갈 길 · <b>빨간선</b> 0.5 m</p></div>
-      <div class="tip"><h3><span class="n">2</span>어라운드뷰</h3><p><b>점선</b> 들어갈 자리 · <b>삼각</b> 앞코</p></div>
-      <div class="tip"><h3><span class="n">3</span>사이드 미러</h3><p>누르면 반대쪽 · 끌면 각도</p></div>
-      <div class="tip"><h3><span class="n">4</span>계기판</h3><p>속도 · 기어 · 핸들 각도</p></div>
-      <div class="tip"><h3><span class="n">5</span>핸들</h3><p>끌어서 돌리기 · 두 번 누르면 가운데</p></div>
-      <div class="tip"><h3><span class="n">6</span>기어</h3><p><b>브레이크 밟고</b> ▲ D · ▼ R</p></div>
-      <div class="tip"><h3><span class="n">7</span>P</h3><p>다 되면 <b>멈추고 P</b></p></div>
-      <div class="tip"><h3><span class="n">8</span>비상등 · 음악</h3><p>주차 전 비상등 켜기</p></div>
-      <div class="tip"><h3><span class="n">9</span>브레이크</h3><p>왼쪽 살살 · 오른쪽 세게</p></div>
-      <div class="tip"><h3><span class="n">10</span>위 줄 버튼</h3><p>시연 · 다시 · ⋯ 설정</p></div>
-      <div class="tip"><h3><span class="n">11</span>세 모드</h3><p>시연 · 연습 · 점수</p></div>
-      <div class="tip"><h3><span class="n">12</span>타기 전 준비</h3><p>의자 → 핸들 → 거울</p></div>
-      <div class="tip"><h3><span class="n">13</span>기록</h3><p>시간 ÷ 2 + 실수</p></div>
+      <h2>초보 팁 <span class="seg2"><button data-tab="tips">주차 요령</button><button data-tab="help" class="on">화면 보는 법</button></span></h2>
+      <div class="hp"><section class="hp-cam"><h3>후방 카메라 선</h3><svg viewBox="0 0 320 120"><rect width="320" height="120" fill="#161a21"/><rect x="20" y="16" width="280" height="88" rx="8" fill="#1b1e25"/><rect x="20" y="52" width="280" height="52" fill="#363942"/><path d="M90 100 Q110 70 150 60" stroke="#ffd228" stroke-width="4" fill="none"/><path d="M230 100 Q210 70 170 60" stroke="#ffd228" stroke-width="4" fill="none"/><path d="M90 100 L100 85 M230 100 L220 85" stroke="#ff4d4d" stroke-width="4"/><path d="M80 100 L110 58 M240 100 L210 58" stroke="#4a9eff" stroke-width="2" stroke-dasharray="5 4"/><line x1="100" y1="88" x2="220" y2="88" stroke="#fff"/><text x="222" y="93" fill="#fff" font-size="12" font-family="IBM Plex Mono">0.5m</text></svg><ul><li><i style="background:#FFC224"></i><b>노란 선</b> 내 차가 갈 길</li><li><i class="dash"></i><b>파란 점선</b> 핸들이 가운데일 때</li><li><i style="background:#FF4339"></i><b>빨간 선</b> 0.5 m, 여기서 멈춤</li><li><i style="background:#00E074"></i><b>초록 선</b> 여기까지 가서 멈춤</li></ul></section><section><h3>조작</h3><dl><div><dt>핸들</dt><dd>내 차 핸들을 돌려요</dd></div><div><dt>브레이크</dt><dd>밟으면 멈추고, 떼면 천천히 가요</dd></div><div><dt>기어</dt><dd>브레이크를 밟고 위 D, 아래 R</dd></div><div><dt>비상등</dt><dd>주차 전에 먼저 켜요</dd></div><div><dt>P</dt><dd>다 되면 멈추고 P</dd></div></dl></section><section><h3>화면 · 방식</h3><dl><div><dt>위에서 본 모습</dt><dd>초록 칸이 들어갈 자리</dd></div><div><dt>사이드미러</dt><dd>누르면 반대쪽, 끌면 각도</dd></div><div><dt>위 줄 버튼</dt><dd>시연 보기, 다시, 설정</dd></div><div><dt>세 가지 방식</dt><dd>시연, 연습, 점수</dd></div><div><dt>점수</dt><dd>걸린 시간과 실수로 매겨요</dd></div></dl></section></div>
     </div>
   </div>
+  <div class="overlay tips recs" id="recs"><div class="wrap"><h2>기록 <small id="recsSub"></small></h2><div class="recGrid" id="recGrid"></div></div></div>
   <div class="overlay tips" id="tips">
     <button class="close" id="tipsClose">닫기</button>
     <div class="wrap">
-      <h2>초보 팁</h2>
-      <div class="tip ssokcard" style="grid-column:1/-1;background:linear-gradient(135deg,#0a1a24,#10131a);border-color:#1e4a5a"><h3><span class="n">00</span>쏙 공식 S · S · O · K</h3>
-        <p>SSOK 네 글자가 곧 주차 순서.</p>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
-          <div><b style="color:var(--accentT);font-size:22px;font-family:var(--mono)">S</b> <b>Signal</b><p>비상등을 켜서 주차할 것임을 주변에 알립니다.</p></div>
-          <div><b style="color:var(--accentT);font-size:22px;font-family:var(--mono)">S</b> <b>Stop</b><p>핸들을 돌릴 자리에 멈춥니다.</p></div>
-          <div><b style="color:var(--accentT);font-size:22px;font-family:var(--mono)">O</b> <b>Orbit</b><p>천천히 선회합니다.</p></div>
-          <div><b style="color:var(--accentT);font-size:22px;font-family:var(--mono)">K</b> <b>Keep</b><p>유지하며 선을 맞춰 정지합니다.</p></div>
-        </div><p style="margin:10px 0 0;font-weight:700">쏙하고 들어오면 주차 끝!</p><p style="margin:6px 0 0"><span>정답은 없어요. 내 방법을 찾아요.</span></p></div>
-      <div class="tip prepHead" style="grid-column:1/-1"><h3><span class="n">준비</span>타기 전 준비</h3></div>
-      <div class="tip prep" data-prep="seat"><h3><span class="n">01</span>의자 위치 <i class="ok" id="pkSeat">✓</i></h3>
-        <p>브레이크 끝까지 밟아도 <b>무릎이 살짝 굽게</b></p><button data-prep="seat">해 보기</button></div>
-      <div class="tip prep" data-prep="wheel"><h3><span class="n">02</span>핸들 높이·거리 <i class="ok" id="pkWheel">✓</i></h3>
-        <p><b>손목이 림 위</b>에 닿는 거리</p><button data-prep="wheel">해 보기</button></div>
-      <div class="tip prep" data-prep="room"><h3><span class="n">03</span>룸미러 <i class="ok" id="pkRoom">✓</i></h3>
-        <p><b>뒷유리 전체</b>가 거울 가운데</p><button data-prep="room">해 보기</button></div>
-      <div class="tip prep" data-prep="side"><h3><span class="n">04</span>사이드미러 <i class="ok" id="pkSide">✓</i></h3>
-        <p>후진 땐 <b>뒷바퀴 + 주차선</b></p><button data-prep="side">해 보기</button></div>
-      <div class="tip"><h3><span class="n">05</span>후방카메라 선 읽기</h3>
-        <svg viewBox="0 0 320 120"><rect width="320" height="120" fill="#161a21"/><rect x="20" y="16" width="280" height="88" rx="8" fill="#1b1e25"/><rect x="20" y="52" width="280" height="52" fill="#363942"/><path d="M90 100 Q110 70 150 60" stroke="#ffd228" stroke-width="4" fill="none"/><path d="M230 100 Q210 70 170 60" stroke="#ffd228" stroke-width="4" fill="none"/><path d="M90 100 L100 85 M230 100 L220 85" stroke="#ff4d4d" stroke-width="4"/><path d="M80 100 L110 58 M240 100 L210 58" stroke="#4a9eff" stroke-width="2" stroke-dasharray="5 4"/><line x1="100" y1="88" x2="220" y2="88" stroke="#fff"/><text x="222" y="93" fill="#fff" font-size="12" font-family="IBM Plex Mono">0.5m</text></svg>
-        <ul><li><b>노란선</b> 갈 길</li><li><b>파란 점선</b> 핸들 가운데</li><li><b>빨간선</b> 0.5 m에서 정지</li></ul></div>
-      <div class="tip"><h3><span class="n">06</span>주차 전 순서</h3>
-        <ul><li><b>비상등</b></li><li>D 로 <b>지나치기</b></li><li>멈추고 R, <b>핸들 끝까지</b></li><li>노란선이 칸 안 → 풀기</li><li>사람 보이면 <b>브레이크</b></li></ul></div>
+      <h2>초보 팁 <span class="seg2"><button data-tab="tips" class="on">주차 요령</button><button data-tab="help">화면 보는 법</button></span></h2>
+      <section class="tp tp-ssok"><h3>쏙 공식</h3>
+        <ol><li><b>S</b><div><strong>Signal</strong><p>비상등을 켜서 주변에 알려요</p></div></li><li><b>S</b><div><strong>Stop</strong><p>핸들을 돌릴 자리에 멈춰요</p></div></li><li><b>O</b><div><strong>Orbit</strong><p>천천히 돌아 들어가요</p></div></li><li><b>K</b><div><strong>Keep</strong><p>선을 맞추고 그대로 서요</p></div></li></ol></section>
+      <section class="tp tp-prep"><h3>타기 전 준비</h3>
+        <div class="row"><div class="tip prep" data-prep="seat"><i class="ok" id="pkSeat"></i><div class="tx"><h4>의자 위치</h4><p>무릎이 살짝 굽게</p></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="seat" aria-label="의자 위치 해 보기"></button></div><div class="tip prep" data-prep="wheel"><i class="ok" id="pkWheel"></i><div class="tx"><h4>핸들 높이 · 거리</h4><p>손목이 핸들 위에</p></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="wheel" aria-label="핸들 높이 · 거리 해 보기"></button></div><div class="tip prep" data-prep="room"><i class="ok" id="pkRoom"></i><div class="tx"><h4>룸미러</h4><p>뒷유리가 한가운데</p></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="room" aria-label="룸미러 해 보기"></button></div><div class="tip prep" data-prep="side"><i class="ok" id="pkSide"></i><div class="tx"><h4>사이드미러</h4><p>뒷바퀴와 주차선</p></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="side" aria-label="사이드미러 해 보기"></button></div></div></section>
+      <section class="tp tp-order"><h3>주차 전 순서</h3><ol><li><span>1</span><p><b>비상등</b>을 켜요</p></li><li><span>2</span><p>D로 <b>지나쳐요</b></p></li><li><span>3</span><p>멈추고 R, <b>핸들 끝까지</b></p></li><li><span>4</span><p>노란 선이 칸 안에 오면 <b>풀어요</b></p></li><li><span>5</span><p>사람이 보이면 <b>브레이크</b></p></li></ol></section>
     </div>
   </div>
 
@@ -901,15 +238,15 @@ body,button,input,select{font-family:var(--font)}
         <div class="angle" id="prepAngle"></div>
         <div class="pass" id="prepPass"></div>
       </div>
-      <div class="acts"><button id="prepTabSeat" class="on">의자·핸들</button><button id="prepTabRoom">룸미러</button><button id="prepTabSide">사이드미러</button><button id="prepShuffle">섞기</button><button id="prepClose" class="pri">닫기</button></div>
+      <div class="acts"><button id="prepTabSeat" class="on">의자 · 핸들</button><button id="prepTabRoom">룸미러</button><button id="prepTabSide">사이드미러</button><button id="prepShuffle">섞기</button><button id="prepClose" class="pri">닫기</button></div>
     </div>
   </div>
 
   <!-- 거울 맞추기 -->
   <div class="overlay mirprac" id="mirprac">
     <div class="card">
-      <h3>거울 맞추기 <small>오른쪽 사이드미러를 끌어서 각도를 맞춰 보세요. 뒷바퀴와 주차선이 같이 보이면 통과</small></h3>
-      <div class="glass" id="mpGlass"><canvas id="mpCanvas"></canvas><div class="hand">← → 바깥·안쪽 · ↑ ↓ 위·아래</div></div>
+      <h3>거울 맞추기 <small>거울을 끌어 뒷바퀴와 주차선이 보이게</small></h3>
+      <div class="glass" id="mpGlass"><canvas id="mpCanvas"></canvas><div class="hand">좌우로 끌면 바깥 · 안쪽, 위아래로 끌면 위 · 아래</div></div>
       <div class="chk">
         <div class="it" id="mp1"><i>1</i><span>차체가 안쪽 1/4~1/5 만 보여요</span></div>
         <div class="it" id="mp2"><i>2</i><span>뒷바퀴가 보여요(거울을 아래로)</span></div>
@@ -931,8 +268,8 @@ body,button,input,select{font-family:var(--font)}
       <div class="name"><span style="color:var(--fg2);font-size:12px">이름</span><input id="nameIn" maxlength="8" placeholder="HJ"><button id="saveRec">기록 저장</button><span id="saveMsg" style="color:var(--fg3);font-size:12px"></span></div>
       <ul id="review"></ul>
       <canvas id="trace"></canvas>
-      <div class="rpbar"><button id="rpPlay">▶ 다시 보기</button></div>
-      <div class="acts"><button id="toMenu">홈</button><button id="again">다시</button><button id="againNew">새 상황</button><button id="toScore" class="hidden">점수 모드로</button><button id="next" class="pri">다음 ▶</button></div>
+      <div class="rpbar"><button id="rpPlay">다시 보기</button></div>
+      <div class="acts"><button id="toMenu">홈</button><button id="again">다시</button><button id="againNew">새 상황</button><button id="toScore" class="hidden">점수 모드로</button><button id="next" class="pri">다음</button></div>
     </div>
   </div>
 </div>
@@ -940,7 +277,7 @@ body,button,input,select{font-family:var(--font)}
 <script src="sim.js"></script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <script type="module" src="view3d.js"></script>
-<script src="view.js"></script>
+<script src="../drive3d/view.js"></script>
 <script>
 (() => {
 const SSOK = window.SSOK, V = window.SSOK_VIEW, $ = id => document.getElementById(id);
@@ -1055,16 +392,23 @@ function stgIcon(st) {
 }
 const PERSON = `<svg class="hz" viewBox="0 0 12 18" aria-hidden="true"><circle cx="6" cy="3" r="2.4" fill="currentColor"/><path d="M6 6.5v6M6 8.5l-3.5 3M6 8.5l3.5 3M6 12.5l-3 5M6 12.5l3 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>`;
 const hazIcons = st => st.hazards ? `<span class="hzs" title="돌발 ${st.hazards}회">${PERSON.repeat(st.hazards)}</span>` : "";
+const TABS = ["오늘", "초급", "중급", "고급", "코스"];
+function tabOf(idx) { return idx === DAILY || idx === DAILY3 ? "오늘" : idx === COURSE || idx === FREE ? "코스" : SSOK.STAGES[idx].tier; }
 function renderList() {
-  const el = $("stageList"); let html = ""; let lastTier = "";
-  { const dy = daily(), st = SSOK.STAGES[dy.idx], best = store.get(`ssok.lb.daily.${dy.key}.${S.spec.key}`, [])[0];
-    html += `<div class="tier">오늘의 상황 · ${dy.label}</div><button class="stg ${S.stageIdx === DAILY ? "sel" : ""}" data-i="daily"><span class="no">오늘</span>${stgIcon(st)}<span class="t">${KSHORT[st.kind]}</span>${hazIcons(st)}<span class="ok">${best ? best.total.toFixed(1) + " s" : ""}</span></button>`; }
-  { const best = store.get(`ssok.lb.daily3.${daily().key}.${S.spec.key}`, [])[0]; html += `<button class="stg ${S.stageIdx === DAILY3 ? "sel" : ""}" data-i="daily3"><span class="no">오늘 3</span><span class="t">초 · 중 · 고</span><span class="ok">${best ? best.total.toFixed(1) + " s" : ""}</span></button>`; }
-  SSOK.STAGES.forEach((st, i) => { if (st.tier !== lastTier) { html += `<div class="tier">${st.tier}</div>`; lastTier = st.tier; }
-    const best = store.get(`ssok.lb.${st.no}.${S.spec.key}`, [])[0];
-    html += `<button class="stg ${S.stageIdx === i ? "sel" : ""}" data-i="${i}"><span class="no">${String(st.no).padStart(2, "0")}</span>${stgIcon(st)}<span class="t">${KSHORT[st.kind]}</span>${hazIcons(st)}<span class="ok">${best ? best.total.toFixed(1) + " s" : (cleared[st.no] ? "✓" : "")}</span></button>`; });
-  { const best = store.get(`ssok.lb.course.${S.spec.key}`, [])[0]; html += `<div class="tier">졸업 코스</div><button class="stg ${S.stageIdx === COURSE ? "sel" : ""}" data-i="course"><span class="no">졸업</span><span class="t">초 · 중 · 고 연속</span><span class="ok">${best ? best.total.toFixed(1) + " s" : ""}</span></button>`; }
-  html += `<div class="tier">자유 연습</div><button class="stg ${S.stageIdx === FREE ? "sel" : ""}" data-i="free"><span class="no">자유</span><span class="t">직접 고르기</span></button>`;
+  if (!S.tab) S.tab = tabOf(S.stageIdx);
+  const tb = $("tierTabs"); tb.innerHTML = TABS.map(t => `<button class="${t === S.tab ? "on" : ""}" data-t="${t}">${t}</button>`).join("");
+  tb.querySelectorAll("button").forEach(x => x.onclick = () => { S.tab = x.dataset.t; renderList(); });
+  const el = $("stageList"); let html = "";
+  const row = (key, sel, no, icon, name, sub, hz, best) => `<button class="stg ${sel ? "sel" : ""}" data-i="${key}"><span class="no">${no}</span>${icon}<span class="t">${name}${sub ? `<small>${sub}</small>` : ""}</span>${hz}<span class="ok">${best}</span></button>`;
+  const sec = v => v ? v.total.toFixed(1) + "초" : "";
+  if (S.tab === "오늘") { const dy = daily(), st = SSOK.STAGES[dy.idx];
+    html += row("daily", S.stageIdx === DAILY, "오늘", stgIcon(st), KSHORT[st.kind], dy.label, hazIcons(st), sec(store.get(`ssok.lb.daily.${dy.key}.${S.spec.key}`, [])[0]));
+    html += row("daily3", S.stageIdx === DAILY3, "오늘 3", "", "초 · 중 · 고", "세 개 이어서", "", sec(store.get(`ssok.lb.daily3.${dy.key}.${S.spec.key}`, [])[0]));
+  } else if (S.tab === "코스") {
+    html += row("course", S.stageIdx === COURSE, "졸업", "", "초 · 중 · 고 연속", "", "", sec(store.get(`ssok.lb.course.${S.spec.key}`, [])[0]));
+    html += row("free", S.stageIdx === FREE, "자유", "", "직접 고르기", "", "", "");
+  } else SSOK.STAGES.forEach((st, i) => { if (st.tier !== S.tab) return; const best = store.get(`ssok.lb.${st.no}.${S.spec.key}`, [])[0];
+    html += row(i, S.stageIdx === i, String(st.no).padStart(2, "0"), stgIcon(st), KSHORT[st.kind], (SSOK.stageTitle(st).split(" · ")[1] || ""), hazIcons(st), best ? sec(best) : (cleared[st.no] ? "✓" : "")); });
   el.innerHTML = html;
   el.querySelectorAll(".stg").forEach(b => b.onclick = () => { const idx = b.dataset.i === "free" ? FREE : b.dataset.i === "daily" ? DAILY : b.dataset.i === "course" ? COURSE : b.dataset.i === "daily3" ? DAILY3 : +b.dataset.i;
     if ((idx === COURSE || idx === DAILY3) && S.stageIdx !== idx) S.course = newCourse(idx);
@@ -1124,7 +468,7 @@ $("helpClose").onclick = () => $("help").classList.remove("show");
 window.addEventListener("resize", () => { if ($("tour").classList.contains("show")) tourStep(tourI); });
 function goHome() { sayStop(); S.running = false; S.demo = null; $("demoBar").classList.remove("show"); $("done").classList.remove("show"); $("tips").classList.remove("show"); $("setup").classList.add("show"); setDock("dHome"); renderList(); renderSetupPane(); }
 function setDock(id) { ["dHome", "dPlay", "dLb", "dTips", "dMir"].forEach(k => $(k).classList.toggle("cur", k === id)); }
-$("dHome").onclick = () => guard(goHome)(); $("dLb").onclick = () => guard(() => { goHome(); const lb = document.querySelector(".lb"), pane = document.querySelector(".setup .pane"); if (lb && pane) pane.scrollTo({ top: Math.max(0, lb.offsetTop - 24), behavior: "smooth" }); window.scrollTo(0, 0); setDock("dLb"); })();
+$("dHome").onclick = () => guard(goHome)(); 
 $("dPlay").onclick = () => { if ($("setup").classList.contains("show")) { load(false); start(); } else { $("tips").classList.remove("show"); setDock("dPlay"); } };
 $("dTips").onclick = () => { $("tips").classList.toggle("show"); setDock($("tips").classList.contains("show") ? "dTips" : (S.running ? "dPlay" : "dHome")); };
 // 거울 맞추기: 중급 양옆 차 상황의 공식 자리(R)에서 오른쪽 미러. 끌어서 pitch(아래)·yaw(바깥)를 바꾼다. 통과 = 차체 1/5 · 뒷바퀴 · 주차선 셋 다
@@ -1164,7 +508,7 @@ window.drawPrep = function drawPrep() { const cv = $("prepCanvas"), [Wc, Hc] = f
     const ox = -PP.mx * 1.6, oy = -PP.my * 1.4; g.fillStyle = "#8fa3c8"; g.beginPath(); g.moveTo(mx - 70 + ox, my - 22 + oy); g.lineTo(mx + 70 + ox, my - 22 + oy); g.lineTo(mx + 86 + ox, my + 16 + oy); g.lineTo(mx - 86 + ox, my + 16 + oy); g.closePath(); g.fill();
     g.fillStyle = "#1a2838"; g.fillRect(mx - 102, my + 16 + oy, 204, 60); g.fillStyle = "rgba(255,255,255,.08)"; g.fillRect(mx - 102, my - 28, 204, 14); g.restore();
     const ok = Math.abs(PP.mx) < 9 && Math.abs(PP.my) < 7; $("pp1").classList.toggle("ok", ok); $("pp2").classList.toggle("ok", ok); $("prepAngle").textContent = `거울 좌우 ${PP.mx > 0 ? "+" : ""}${Math.round(PP.mx)} · 위아래 ${PP.my > 0 ? "+" : ""}${Math.round(PP.my)}`;
-    $("prepPass").textContent = ok ? "✓ 룸미러 됐어요" : ""; prepMark("room", ok); return; }
+    $("prepPass").textContent = ok ? "룸미러 됐어요" : ""; prepMark("room", ok); return; }
   const G = prepGeom(), u = G.u;
   // 실내: 바닥 · 앞유리 · 대시보드 · 계기판 · 페달
   g.fillStyle = card; g.fillRect(0, 0, 640, 360); g.fillStyle = dark ? "#262932" : "#d9dbe0"; g.fillRect(0, 300, 640, 60);
@@ -1178,7 +522,7 @@ window.drawPrep = function drawPrep() { const cv = $("prepCanvas"), [Wc, Hc] = f
   g.strokeStyle = seat; g.lineWidth = 30; g.beginPath(); g.moveTo(bx0, by0); g.lineTo(bx1, by1); g.stroke();
   g.lineWidth = 24; g.beginPath(); g.moveTo(bx1 + 6, by1 - 10); g.lineTo(bx1 + 12, by1 - 34); g.stroke();
   g.fillStyle = seat; g.beginPath(); g.roundRect(G.sx - 62, 226, 112, 28, 12); g.fill(); g.fillStyle = seat2; g.beginPath(); g.roundRect(G.sx - 48, 250, 86, 34, 6); g.fill(); g.fillStyle = seat; g.fillRect(G.sx - 70, 284, 130, 8); g.fillRect(G.sx - 40, 292, 10, 8); g.fillRect(G.sx + 20, 292, 10, 8);   // 시트 받침 + 레일
-  g.fillStyle = dim; g.font = "600 11px Pretendard, sans-serif"; g.textAlign = "center"; g.fillText("◀ 의자 ▶", G.sx - 6, 320);
+  g.fillStyle = dim; g.font = "600 11px Pretendard, sans-serif"; g.textAlign = "center"; g.fillText("의자", G.sx - 6, 320);
   // 핸들: 기둥 + 옆에서 본 림
   { const A = [116, 192], mx = A[0] + (G.W[0] - A[0]) * 0.42, my = A[1] + (G.W[1] - A[1]) * 0.42;   // 기둥은 대시보드 몸통 안(A)에서 나와 핸들까지 이어진다(PM 2026-10-27 "떠 있는 것 같다" — 종전엔 허공에서 끝났다)
     g.strokeStyle = dark ? "#30343d" : "#4a4f5b"; g.lineWidth = 22; g.lineCap = "round"; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(mx, my); g.stroke();   // 기둥 덮개(굵게)
@@ -1207,7 +551,7 @@ window.drawPrep = function drawPrep() { const cv = $("prepCanvas"), [Wc, Hc] = f
   if (G.reach) ring(G.K, 0.42 * u, G.okKnee); ring([G.HT[0] - 4, G.HT[1] - 1], 0.4 * u, G.okReach);                                                                                   // 판정 고리(무릎 · 손)                                                                                                          // 판정 점(무릎 · 손목)
   $("pp1").classList.toggle("ok", G.okKnee); $("pp2").classList.toggle("ok", G.okReach); $("pp3").classList.toggle("ok", G.okView);
   $("prepAngle").textContent = !G.reach ? "의자가 너무 뒤, 페달에 발이 안 닿아요" : `무릎 굽힘 ${Math.round(G.bend)}°` + (G.da > 2.5 * u - 1 ? " · 핸들이 멀어요" : G.da < 2.5 * u - 10 ? " · 핸들이 가까워요" : " · 팔 거리 좋아요") + (!G.okView ? (G.W[1] + G.R >= G.K[1] - 6 ? " · 핸들이 무릎에 닿아요" : " · 계기판이 가려요") : "");
-  $("prepPass").textContent = G.okKnee && G.okReach && G.okView ? "✓ 의자·핸들 됐어요" : ""; prepMark("seat", G.okKnee); prepMark("wheel", G.okReach && G.okView); }
+  $("prepPass").textContent = G.okKnee && G.okReach && G.okView ? "의자 · 핸들 됐어요" : ""; prepMark("seat", G.okKnee); prepMark("wheel", G.okReach && G.okView); }
 { const cv = $("prepCanvas"); const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 640 / r.width, (e.clientY - r.top) * 640 / r.width]; };
   cv.addEventListener("pointerdown", e => { e.preventDefault(); const [x, y] = pt(e); cv.setPointerCapture(e.pointerId);
     if (PP.tab === "room") PP.drag = { k: "mir", x, y, mx: PP.mx, my: PP.my }; else { const G = prepGeom(); PP.drag = Math.hypot(x - G.W[0], y - G.W[1]) < 60 ? { k: "wheel", x, y, wx: PP.wx, wy: PP.wy } : { k: "seat", x, y, seat: PP.seat }; } });
@@ -1224,7 +568,7 @@ function mirPracOpen() { if (!MP.sc) { const opt = SSOK.STAGES[5]; MP.sc = SSOK.
 function drawMirPrac() { const cv = $("mpCanvas"), [W, H] = fit(cv); if (W <= 0) return; V.drawMirror(cv.getContext("2d"), W, H, SSOK, S.spec, MP.snap, MP.sc, 1, { pitchDeg: MP.pitch, yawDeg: MP.yaw, noBcw: true });
   const body = MP.yaw >= 12 && MP.yaw <= 26, wheel = MP.pitch >= 11 && MP.pitch <= 24, line = MP.pitch >= 9 && MP.yaw <= 28; prepMark("side", body && wheel && line);
   $("mp1").classList.toggle("ok", body); $("mp2").classList.toggle("ok", wheel); $("mp3").classList.toggle("ok", line);
-  $("mpAngle").textContent = `아래로 ${MP.pitch.toFixed(0)}° · 바깥으로 ${MP.yaw.toFixed(0)}°`; $("mpPass").textContent = body && wheel && line ? "✓ 주차 각도 완성. 뒷바퀴와 주차선이 같이 보여요" : MP.pitch < 11 ? "거울을 더 아래로(↓ 끌기)" : MP.yaw > 26 ? "거울을 안쪽으로(← 끌기), 차체가 보여야 거리감이 생겨요" : MP.yaw < 12 ? "거울을 바깥으로(→ 끌기), 차체가 너무 많이 보여요" : ""; }
+  $("mpAngle").textContent = `아래로 ${MP.pitch.toFixed(0)}° · 바깥으로 ${MP.yaw.toFixed(0)}°`; $("mpPass").classList.toggle("ok", !!(body && wheel && line)); $("mpPass").textContent = body && wheel && line ? "주차 각도 완성. 뒷바퀴와 주차선이 같이 보여요" : MP.pitch < 11 ? "거울을 더 아래로 끌어요" : MP.yaw > 26 ? "거울을 안쪽으로 끌어요. 차체가 보여야 거리감이 생겨요" : MP.yaw < 12 ? "거울을 바깥으로 끌어요. 차체가 너무 많이 보여요" : ""; }
 { const gl = $("mpGlass"); gl.addEventListener("pointerdown", e => { MP.drag = { x: e.clientX, y: e.clientY, p: MP.pitch, w: MP.yaw }; gl.setPointerCapture(e.pointerId); });
   gl.addEventListener("pointermove", e => { if (!MP.drag) return; MP.yaw = Math.max(0, Math.min(45, MP.drag.w + (e.clientX - MP.drag.x) * 0.12)); MP.pitch = Math.max(-5, Math.min(30, MP.drag.p + (e.clientY - MP.drag.y) * 0.12)); });
   gl.addEventListener("pointerup", () => MP.drag = null); gl.addEventListener("pointercancel", () => MP.drag = null); }
@@ -1270,7 +614,7 @@ function setSignal(v) { if (S.signal !== v) SFX.gear(); S.signal = v; }
 function setBrake(on) { setBrakeD(on ? 1 : 0, on); }
 function setBrakeD(d, latch) { S.brakeD = Math.max(0, Math.min(1, d)); S.brake = S.brakeD >= 0.6; S.brakeLatch = !!latch && S.brakeD >= 0.6;
   const b = $("brake"), pct = Math.round(S.brakeD * 100); b.classList.toggle("on", S.brakeD >= 0.6); $("brakeFill").style.width = pct + "%";
-  $("brakeCap").textContent = S.brakeD > 0 ? `BRAKE ${pct}%` : "BRAKE"; }   // '· 고정' 글자 뺌(PM 2026-10-28)
+  $("brakeCap").textContent = S.brakeD > 0 ? `브레이크 ${pct}%` : "브레이크"; }   // '· 고정' 글자 뺌(PM 2026-10-28)
 function setHaz(on) { S.hazL = on; $("hazBtn").classList.toggle("on", on); }
 function userInput() { if (S.demo) load(true); }
 // 컬럼 레버: 손잡이를 위로 끌면 D 쪽, 아래로 R 쪽으로 한 단씩(디텐트 26px). 탭은 위 = D · 아래 = R · 가운데 = N. 실차 모드(P 고정)는 돌아가지 않는다
@@ -1347,8 +691,8 @@ function modeChip() { const c = $("modeChip"); if (!c) return; c.textContent = S
 /** 연습하기 모드(PM 2026-10-27): 한 단계씩 시키고 한 것을 확인하면 다음. 앞 2단계(비상등 · D) + 공식 단계(엔진 coach) + 마지막(멈추고 P) */
 function guideSteps(snap) { const c = S.sc.coach, n = c.length, out = [];
   if (S.hazL) S.gd.haz = true; if (snap.gear === "D") S.gd.d = true;
-  out.push({ t: "비상등을 켜요", say: "비상등을 켜 보세요", ok: "비상등", done: S.gd.haz }); out.push({ t: "브레이크 밟고 ▲ 한 번, D", say: "브레이크를 밟은 채 위 버튼을 한 번 눌러 D 를 넣어요", ok: "D", done: S.gd.d });
-  for (let i = 0; i < n; i++) { const t = c[i][2] || c[i][0]; out.push({ t, say: t.replace(/\([^)]*\)/g, ""), ok: c[i][3] || t.split(/[.,—(]/)[0].trim(), done: S.gd.d && snap.coach > i }); }   // 연습 문장(~해 보세요)은 코치 문장과 다르다(PM 2026-10-27), 음성도 같은 글
+  out.push({ t: "비상등을 켜요", say: "비상등을 켜 보세요", ok: "비상등", done: S.gd.haz }); out.push({ t: "브레이크 밟고 기어를 D로", say: "브레이크를 밟은 채 위 버튼을 한 번 눌러 D 를 넣어요", ok: "D", done: S.gd.d });
+  for (let i = 0; i < n; i++) { const t = c[i][2] || c[i][0]; out.push({ t, say: t.replace(/\([^)]*\)/g, ""), ok: c[i][3] || t.split(/[.,—(]/)[0].trim(), cond: c[i][1], done: S.gd.d && snap.coach > i }); }   // 연습 문장(~해 보세요)은 코치 문장과 다르다(PM 2026-10-27), 음성도 같은 글
   out.push({ t: "다 되면 멈추고 P", say: "다 들어왔으면 멈추고 P 를 눌러요", ok: "P", done: snap.phase === "PARKED" || snap.phase === "ENDED" });
   return out; }
 $("demoBtn").onclick = () => guard(() => { load(true, true); start(); })();
@@ -1357,7 +701,7 @@ $("car").onchange = e => { S.spec = SSOK.SPECS[e.target.value]; $("carSeg").quer
 $("moreBtn").onclick = () => { $("btns").classList.toggle("open"); };
 const isDark = () => document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
 $("dipBtn").onclick = () => { const o = ["both", "right", "off"]; S.mirDip = o[(o.indexOf(S.mirDip) + 1) % 3]; store.set("ssok.mirDip", S.mirDip); $("dipBtn").textContent = "R 미러 " + DIP_L[S.mirDip]; }; $("dipBtn").textContent = "R 미러 " + DIP_L[S.mirDip];
-function applyTheme(t) { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; $("themeBtn").textContent = isDark() ? "라이트" : "다크"; }
+function applyTheme(t) { t = "dark"; document.documentElement.dataset.theme = t; $("themeBtn").textContent = isDark() ? "라이트" : "다크"; }
 applyTheme(store.get("ssok.theme", null));
 $("themeBtn").onclick = () => { const t = isDark() ? "light" : "dark"; store.set("ssok.theme", t); applyTheme(t); };
 $("toggleSim").onclick = () => { const o = $("simdock").classList.toggle("open"); $("toggleSim").textContent = o ? "보조 ▴" : "보조 ▾"; };
@@ -1396,18 +740,21 @@ let wasParked = false;
 function showDone() { const eng = S.eng, hz = eng.hazStats, sc0 = eng.score(); let sc = sc0; $("done").classList.add("show"); sayRec(eng.phase === "ENDED" ? "아직이에요. 한 번 더 해 볼까요?" : eng.hits === 0 ? "쏙! 한 번도 부딪히지 않았어요." : "쏙! 잘 들어갔어요.", true); const guide = S.mode === "guide"; $("done").classList.toggle("guide", guide); $("toScore").classList.toggle("hidden", !guide);
   const ended = eng.phase === "ENDED";   // P 를 눌렀지만 칸에 못 들어감 — 기록 없음, 왜 아닌지만
   ["recClean", "recRank", "recPen"].forEach(id => $(id).classList.toggle("hidden", ended)); $("nameIn").parentElement.classList.toggle("hidden", ended); $("next").classList.toggle("hidden", ended);
-  if (!eng.inSlot) $("gaps").innerHTML = ""; else { const g = eng.gaps(); $("gaps").innerHTML = `내려서 보면 <b>왼쪽 ${g.left.cm} cm</b> <small>${g.left.what}</small> · <b>오른쪽 ${g.right.cm} cm</b> <small>${g.right.what}</small> · <b>${g.end.label} ${g.end.cm} cm</b> <small>${g.end.what}</small>`; }
-  if (ended) { S.lastScore = null; $("doneTitle").textContent = "아직이에요"; $("doneTxt").textContent = eng.hint.replace(/^아직이에요\. /, "") + ` · ${eng.elapsed.toFixed(1)} s`; $("recBig").innerHTML = `${eng.elapsed.toFixed(1)}<small> s</small>`;
-    $("review").innerHTML = ["칸에 완전히 들어가 나란해졌을 때 P 를 누르세요.", ...eng.review()].map(t => `<li>${t}</li>`).join(""); RP.trace = eng.trace.slice(); RP.ghost = ghostPath(); RP.dur = RP.trace.length ? RP.trace[RP.trace.length - 1].t : 0; RP.t0 = performance.now(); return; }
+  if (!eng.inSlot) $("gaps").innerHTML = ""; else { const g = eng.gaps(); $("gaps").innerHTML = `<span class="lb2">내려서 보면</span>왼쪽 ${g.left.cm} cm, 오른쪽 ${g.right.cm} cm, ${g.end.label} ${g.end.cm} cm`; }
+  if (ended) { $("done").classList.remove("ok"); S.lastScore = null; $("doneTitle").textContent = "아직이에요"; $("doneTxt").textContent = eng.inSlot ? "칸 안에서 아직 비뚤어요" : "칸에 다 들어가기 전에 P를 눌렀어요"; $("gaps").innerHTML = eng.hint.replace(/^아직이에요\. /, ""); $("recBig").innerHTML = `${eng.elapsed.toFixed(1)}<small> s</small>`;
+    $("review").innerHTML = ["칸에 완전히 들어가 나란해졌을 때 P를 눌러요", ...eng.review().filter(t => !/한 번에 들어갔/.test(t))].map((t, i) => `<li${i ? "" : ' class="next"'}>${t}</li>`).join(""); RP.trace = eng.trace.slice(); RP.ghost = ghostPath(); RP.dur = RP.trace.length ? RP.trace[RP.trace.length - 1].t : 0; RP.t0 = performance.now(); return; }
   SFX.parked();
   if (isCourse()) { const c = S.course; c.sum += sc0.total; c.pen += sc0.pen; c.clean = c.clean && sc0.clean; const last = c.i >= 2;
     sc = last ? { ...sc0, total: c.sum, pen: c.pen, drive: c.sum - c.pen, clean: c.clean, corrections: sc0.corrections } : sc0;
-    $("next").textContent = last ? (S.stageIdx === DAILY3 ? "다시 ▶" : "새 코스 ▶") : `다음 ${c.i + 2}/3`; $("saveRec").classList.toggle("hidden", !last); $("nameIn").classList.toggle("hidden", !last); }
-  else { $("next").textContent = "다음 ▶"; $("saveRec").classList.remove("hidden"); $("nameIn").classList.remove("hidden"); }
+    $("next").textContent = last ? (S.stageIdx === DAILY3 ? "다시" : "새 코스") : `다음 ${c.i + 2}/3`; $("saveRec").classList.toggle("hidden", !last); $("nameIn").classList.toggle("hidden", !last); }
+  else { $("next").textContent = "다음"; $("saveRec").classList.remove("hidden"); $("nameIn").classList.remove("hidden"); }
   S.lastScore = sc;
   const T = eng.trace, rev = T.filter(p => p.v < 0).length;
   $("doneTitle").textContent = isCourse() && S.course.i >= 2 ? (sc.clean ? (S.stageIdx === DAILY3 ? "오늘 3개 끝! 클린" : "졸업! 클린") : (S.stageIdx === DAILY3 ? "오늘 3개 끝!" : "졸업!")) : isCourse() ? `${S.course.i + 1}/3 쏙` : sc.clean ? "쏙! 클린" : (eng.hits === 0 && hz.hit === 0 ? "쏙!" : "쏙! 들어갔지만 부딪혔어요");
-  $("doneTxt").textContent = `${eng.sc.title} · 충돌 ${eng.hits}회` + (hz.total ? ` · 돌발 멈춤 ${hz.avoided}/${hz.total} · 사고 ${hz.hit}` : "") + (sc.corrections ? ` · 보정 ${sc.corrections}회` : "");
+  { const dt = $("doneTitle"), full = dt.textContent, big = /^쏙!/.test(full); $("done").classList.toggle("ok", big); if (big) dt.textContent = "쏙!";
+    const head = !big ? "" : sc.clean ? "실수 없이 한 번에 들어갔어요" : eng.hits === 0 && hz.hit === 0 ? "한 번도 부딪히지 않았어요" : "들어갔지만 부딪혔어요";
+    const sub = [eng.sc.title.replace(/^\d+\.\s*/, "").replace(/\[(.+?)\]\s*/, "$1 ").replace(/ · /g, ", "), `충돌 ${eng.hits}회`].concat(hz.total ? [`돌발 멈춤 ${hz.avoided}/${hz.total}`, `사고 ${hz.hit}`] : [], sc.corrections ? [`보정 ${sc.corrections}회`] : []).join(" · ");
+    $("doneTxt").innerHTML = (head ? head : "") + `<small>${sub}</small>`; }
   $("recBig").innerHTML = `${sc.total.toFixed(1)}<small> s</small>` + (isCourse() ? `<small style="margin-left:10px;color:var(--fg2)">${S.course.i >= 2 ? "3개 합계" : "누적 " + S.course.sum.toFixed(1) + " s"}</small>` : "");
   const parts = [`충돌 ${eng.hits}×5`]; if (hz.hit) parts.push(`사고 ${hz.hit}×15`); if (sc.noHazLights) parts.push("비상등 안 켬 +2");
   $("recPen").textContent = `시간 ${sc.elapsed.toFixed(1)} ÷ 2 = ${sc.drive.toFixed(1)}` + (sc.pen ? ` + 실수 ${sc.pen.toFixed(0)} (${parts.join(" · ")})` : "") + (sc.align ? ` + 정렬 ${sc.align.toFixed(1)} (각 ${sc.angDeg}° · 치우침 ${sc.offCm} cm)` : " · 정렬 완벽");
@@ -1452,7 +799,7 @@ function tiltApply() { if (!TILT.on || !TILT.ref || S.demo) return;
 async function tiltSet(on) { if (on && typeof DeviceMotionEvent.requestPermission === "function") { try { if (await DeviceMotionEvent.requestPermission() !== "granted") { toast("기울기 센서를 허락해야 써요"); return; } } catch (e) { toast("기울기 센서를 쓸 수 없어요"); return; } }
   TILT.on = on; TILT.ref = null; TILT.g = null; $("tiltBtn").textContent = on ? "기울기 켬" : "기울기"; $("tiltBtn").classList.toggle("on", on); $("tiltZ").classList.toggle("hidden", !on);
   if (on) toast("돌리면 핸들, 앞뒤로 출발·정지"); else setBrakeD(1, true); }
-if (TILT.ok) { $("tiltBtn").classList.remove("hidden"); if (matchMedia("(pointer:coarse)").matches) $("tiltBtn").classList.remove("more"); }   // 폰에서는 기울기 조작을 위 줄에 바로(PM 2026-12-03)
+if (TILT.ok) $("tiltBtn").classList.remove("hidden");
 $("tiltBtn").onclick = () => tiltSet(!TILT.on); $("tiltZ").onclick = () => { tiltZero(); toast("가운데를 다시 잡았어요"); };
 // 폰(가로 높이 520 이하): 안내 줄 · 시연 줄을 카메라 위가 아니라 맨 위 헤더(스테이지 이름 자리)로 — 카메라 아래 25~30% 를 덮어 0.5·1 m 선이 가려졌다(PM 2026-10-28 A안). 차 화면은 그대로.
 const HUD = { q: matchMedia("(max-height: 520px)"), top: false };
@@ -1480,12 +827,12 @@ function frame(now) { if ($("ask").classList.contains("show")) { last = now; req
   const hazOn = S.hazL, sigOn = S.signal !== "OFF";
   // 비상등 틱·톡: 조용하게(PM 2026-12-03 "켜졌는지도 모르겠다"). 10-25 에는 크게 내내 울려서 뺐었다. 깜빡이(레버)는 소리 없음
   if (nb && hazOn && S.running && snap.phase !== "PARKED" && snap.phase !== "ENDED") (blink ? SFX.tick : SFX.tock)();
-  const [cw, ch] = fit(camC); V.drawCamera(camC.getContext("2d"), cw, ch, SSOK, S.spec, snap, S.sc, S.steer, { guide: S.guide });
-  const [tw, th] = fit(topC); V.drawTopView(topC.getContext("2d"), tw, th, SSOK, S.spec, snap, S.sc, S.steer, { guide: S.guide, blink: hazOn && blink, light: !isDark(), stopMark: S.guideNow && S.guideNow.k === 2 && S.sc.formulaX !== undefined ? { x: S.sc.formulaX, y: S.sc.start.y } : null, ghostCar: S.mode === "guide" && !S.demo && snap.started && !snap.inSlot && snap.phase !== "PARKED" ? ghostCarNow(snap.pose) : null });
+  const snapC = snap.gear !== "R" && S.guideNow && S.guideNow.k <= 2 && snap.reverse ? { ...snap, reverse: false } : snap; const [cw, ch] = fit(camC); const dvStop = S.guideNow && S.guideNow.k === 2 && S.sc.formulaX !== undefined ? (() => { const bp = SSOK.bumper(S.spec, snap.pose, false); return { x: S.sc.formulaX - 0.15 + Math.hypot(bp[0] - snap.pose.x, bp[1] - snap.pose.y), y: S.sc.start.y }; })() : null; V.drawCamera(camC.getContext("2d"), cw, ch, SSOK, S.spec, snapC, S.sc, S.steer, { guide: S.guide, stopMark: dvStop });
+  const [tw, th] = fit(topC); dvTop(topC.getContext("2d"), tw, th, SSOK, S.spec, snapC, S.sc, S.steer, { guide: S.guide, blink: hazOn && blink, light: false, stopMark: dvStop, ghostCar: S.mode === "guide" && !S.demo && snap.started && !snap.inSlot && snap.phase !== "PARKED" ? ghostCarNow(snap.pose) : null });
   const [mw, mh] = fit(mirC); if (mw > 0) V.drawMirror(mirC.getContext("2d"), mw, mh, SSOK, S.spec, snap, S.sc, S.mirSide, mirOpts(S.mirSide, hazOn && blink));
   { const wbx = $("wheelBox"), hh = Math.min(wbx.parentElement.clientHeight, wbx.parentElement.clientWidth); if (hh > 40 && wbx.clientHeight !== hh) { wbx.style.height = wbx.style.width = hh + "px"; } }
-  V.drawWheel(wheelC.getContext("2d"), 320, S.steer, { ink: getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#111216", bg: getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#fff" });
-  $("camLabel").textContent = snap.reverse ? "후방 카메라" : (self.SSOK_3D && SSOK_3D.ready ? "" : "전방 카메라"); { const kl = $("kindLabel"), kt = S.sc.kind === "parallel" ? "평행 · 후진 주차" : S.sc.kind === "angled" ? "사선 · 전진 주차" : S.sc.forward ? "전진 주차" : "후진 주차"; if (kl.textContent !== kt) kl.textContent = kt; const lx = $("camLabel").offsetLeft + $("camLabel").offsetWidth + 6; if (kl.__lx !== lx) { kl.__lx = lx; kl.style.left = lx + "px"; } }   // 목표(전진/후진)는 기어와 상관없이 늘 보인다(PM 2026-10-27)
+  V.drawWheel(wheelC.getContext("2d"), 320, S.steer, { ink: "#F7F8FA", bg: "#131417" });
+  $("camLabel").textContent = snapC.reverse ? "후방 카메라" : (self.SSOK_3D && SSOK_3D.ready ? "" : "전방 카메라"); { const kl = $("kindLabel"), kt = S.sc.kind === "parallel" ? "평행 · 후진 주차" : S.sc.kind === "angled" ? "사선 · 전진 주차" : S.sc.forward ? "전진 주차" : "후진 주차"; if (kl.textContent !== kt) kl.textContent = kt; const lx = $("camLabel").offsetLeft + $("camLabel").offsetWidth + 6; if (kl.__lx !== lx) { kl.__lx = lx; kl.style.left = lx + "px"; } }   // 목표(전진/후진)는 기어와 상관없이 늘 보인다(PM 2026-10-27)
   // 카메라 오른쪽 위 '가상 기어 N · 브레이크' 줄은 뺐다(PM 2026-10-27 "이건 뭐야" — 계기판 P R N D · 속도 · BRAKE 와 겹치는 내부 말)
   if (snap.flash) { $("hazBanner").textContent = `${SSOK.HAZ_TYPES[snap.hazard.type].emoji} ${snap.flash}! 브레이크`; $("hazBanner").classList.add("show"); }
   if (!snap.hazard) $("hazBanner").classList.remove("show");
@@ -1498,7 +845,7 @@ function frame(now) { if ($("ask").classList.contains("show")) { last = now; req
   if (S.mode === "guide" && !S.demo && S.running) { const gs = guideSteps(snap); let k = gs.findIndex(x => !x.done); if (k < 0) k = gs.length - 1;
     if (S.gd.lastStep >= 0 && k > S.gd.lastStep) { S.clusterMsg = { t: "✓ " + gs[S.gd.lastStep].ok, until: now + 1400 }; SFX.gear(); }
     if (k !== S.gd.lastStep && S.coach === "hint") S.hintUntil = Math.max(S.hintUntil, now + 2500);   // 새 단계는 2.5초 보여 주고 사라진다
-    const alert = snap.hazard || snap.phase === "HIT"; S.gd.lastStep = k; S.guideNow = { k, n: gs.length, t: alert ? snap.hint : gs[k].t, say: alert ? snap.hint : gs[k].say }; } else S.guideNow = null;
+    const alert = snap.hazard || snap.phase === "HIT"; S.gd.lastStep = k; S.guideNow = { k, n: gs.length, t: alert ? snap.hint : gs[k].t, say: alert ? snap.hint : gs[k].say }; stepsUi(gs, k); dvSteps(gs, k); } else { S.guideNow = null; (stepsUi(null, 0), dvSteps(null, 0)); }
   // 주차 거리 경고: 8방향 센서 중 진행 방향 쪽(후진 = 뒤 3 + 옆 2, 전진 = 앞 3 + 옆 2) 최소 거리 → 막대·소리·진동. 0.3 m 안은 연속음
   const sens = V.sensors(SSOK, S.spec, snap, S.sc), use = sens.filter(x => snap.reverse ? x.du <= 0 : x.du >= 0), near = Math.min(9, ...use.map(x => x.d));
   $("pdw").querySelectorAll("i").forEach((el, i) => { el.className = near < 0.3 ? "on3" : near < 0.6 && i < 2 ? "on2" : near < 1.2 && i < 1 ? "on1" : ""; });
@@ -1510,9 +857,12 @@ function frame(now) { if ($("ask").classList.contains("show")) { last = now; req
   setParking(S.running && snap.gear !== "N" && snap.phase !== "PARKED" && snap.phase !== "ENDED");   // 주차 중엔 음악을 줄여 둔다
   engUpdate(S.running && snap.started && snap.phase !== "PARKED" && snap.phase !== "ENDED", Math.abs(snap.v) * 3.6);
   const [pw, phh] = fit(panelC); if (pw > 0) V.drawCluster(panelC.getContext("2d"), pw, phh, { kmh: Math.abs(snap.v) * 3.6, gear: S.gear === "P" ? snap.gear === "N" && !snap.started ? "P" : snap.gear : snap.gear, realP: S.gear === "P", sigL: hazOn && blink, sigR: hazOn && blink,   /* 화살표 = 깜빡이·비상등. S.signal 은 기어 통로라 쓰지 않는다(PM 2026-11-03 기어는 화면 레버) */ brakeD: S.brakeD, latch: S.brakeLatch, steer: S.steer, elapsed: snap.elapsed, hits: snap.hits, src: "sim", msg: S.clusterMsg && now < S.clusterMsg.until ? S.clusterMsg.t : "" });
-  $("timer").textContent = snap.elapsed.toFixed(1) + " s" + (snap.hits ? ` +${snap.hits * 5}` : "");
+  $("timer").textContent = snap.elapsed.toFixed(1) + " s" + (snap.hits ? ` +${snap.hits * 5}` : ""); { const e = $("dvSec"); if (e) e.textContent = snap.elapsed.toFixed(1); }
+  { const k = String(Math.round(Math.abs(snap.v) * 3.6)), t = snap.elapsed.toFixed(1) + (snap.hits ? " +" + snap.hits * 5 : ""), d = Math.round(S.steer) + "°", m = S.clusterMsg && now < S.clusterMsg.until ? S.clusterMsg.t : "";
+    if ($("rdKmh").textContent !== k) $("rdKmh").textContent = k; if ($("rdTime").textContent !== t) $("rdTime").textContent = t; if ($("rdSteer").textContent !== d) $("rdSteer").textContent = d;
+    const e = $("rdMsg"); if (e.textContent !== m) { e.textContent = m; e.classList.toggle("show", !!m); } $("hazBtn").classList.toggle("blink", hazOn && blink); }
   $("coach").style.opacity = showCoachNow ? "1" : "0"; $("stageName").classList.toggle("hudHide", HUD.top && (showCoachNow || !!S.demo));
-  if (S.guideNow) { $("step").textContent = `${S.guideNow.k + 1}/${S.guideNow.n}`; $("hintTxt").textContent = S.guideNow.t; }
+  if (S.guideNow) { $("step").textContent = `${S.guideNow.k + 1}/${S.guideNow.n}`; $("hintTxt").textContent = arrow(S.guideNow.t); }
   else { const stepNames = SSOK_STEPS[snap.coachN]; $("step").textContent = snap.phase === "PARKED" ? "쏙 완료" : snap.inSlot ? "K Keep" : stepNames ? stepNames[Math.min(snap.coach, snap.coachN - 1)] : `${Math.min(snap.coach, snap.coachN - 1) + 1}/${snap.coachN}`; $("hintTxt").textContent = snap.hint; }
   const d = new Date(); $("clock").textContent = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
   const parkedNow = snap.phase === "PARKED" || snap.phase === "ENDED"; if (parkedNow && !wasParked && !S.demo) showDone(); wasParked = parkedNow;
@@ -1520,9 +870,83 @@ function frame(now) { if ($("ask").classList.contains("show")) { last = now; req
   if ($("mirprac").classList.contains("show")) drawMirPrac();
   requestAnimationFrame(frame); }
 
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+
 newSeed(); renderList(); load(true); renderSetupPane(); $("setup").classList.add("show"); setDock("dHome"); checkRotate(); requestAnimationFrame(frame);
 window.__ssok = S; window.__ssokAu = AU; window.__ssokEng = ENG;   // 테스트용(Playwright)
+// ---- 개편안 덧붙임: 운전 화면의 홈 버튼 · 더 보기 안 소리/도움말 · 단계 막대 ----
+$("homeBtn").onclick = () => $("dHome").click();
+{ const ms = $("mSound"), sync = () => { ms.textContent = $("dSound").classList.contains("off") ? "소리 끔" : "소리 켬"; ms.classList.toggle("on", !$("dSound").classList.contains("off")); };
+  ms.onclick = () => { $("dSound").click(); sync(); }; sync(); new MutationObserver(sync).observe($("dSound"), { attributes: true, attributeFilter: ["class"] });
+  $("mHelp").onclick = () => { $("btns").classList.remove("open"); $("dHelp").click(); }; }
+{ const st = $("step"), bar = $("stepBar"); let key = ""; const draw = () => { const m = /^(\d+)\/(\d+)$/.exec(st.textContent.trim()); const k = m ? m[1] + "/" + m[2] : ""; if (k === key) return; key = k;
+    bar.innerHTML = m ? Array.from({ length: +m[2] }, (_, i) => `<i class="${i < +m[1] - 1 ? "done" : i === +m[1] - 1 ? "now" : ""}"></i>`).join("") : ""; };
+  new MutationObserver(draw).observe(st, { childList: true, characterData: true, subtree: true }); draw(); }
+if (/[?&]real\b/.test(location.search)) document.documentElement.classList.add("real");
+  /* 작은 화면(폰 시험): 1284 폭 · 720 높이 기준으로 통째로 줄인다 */
+  { const ivi = $("ivi"), zfit = () => { const z = Math.min(innerWidth / 1284, innerHeight / 1030);   // 어느 화면에서나 차 화면(1284×1030) 그대로 줄이거나 키운다
+      ivi.style.cssText = `position:fixed;left:${Math.round((innerWidth - 1284 * z) / 2)}px;top:${Math.round((innerHeight - 1030 * z) / 2)}px;width:1284px;height:1030px;transform-origin:0 0;transform:scale(${z})`; }; zfit(); addEventListener("resize", zfit); }
+  /* 더 보기 창: 제목 · 닫기, 켜진 것은 흰 면 */
+  { const m = document.querySelector(".moreMenu"); if (m) { const h = document.createElement("div"); h.className = "dv-menuHd"; h.innerHTML = '<span>설정</span><button aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>'; m.prepend(h); h.querySelector("button").onclick = () => $("dvMenu").classList.remove("open"); }
+    $("dvSsokGo").onclick = () => { $("dvSsok").classList.remove("show"); $("demoStop").click(); };
+    setInterval(() => { if (m) m.querySelectorAll(":scope > button").forEach(b => b.classList.toggle("is-on", /켬$/.test(b.textContent.trim())));
+      $("dvSsok").classList.toggle("show", !!S.demo && $("dvTxt").textContent.startsWith("쏙!")); }, 250);
+    const st = $("setupTitle"), fix = () => { const t = st.textContent, mm = /^\[(.+?)\]\s*(.*)$/.exec(t); if (mm && !st.querySelector(".lv")) st.innerHTML = `<span class="lv">${mm[1]}</span><span>${mm[2]}</span>`; }; new MutationObserver(fix).observe(st, { childList: true, characterData: true, subtree: true }); fix();
+    /* 결과 글: 문장 끝 · 가운뎃점에서 줄을 바꾼다 */
+    const brk = () => { $("review").querySelectorAll("li:not([data-br])").forEach(li => { li.dataset.br = 1; li.innerHTML = li.innerHTML.replace(/([.!?]) (?=\S)/g, "$1<br>"); }); const g = $("gaps"); if (g.innerHTML.includes(" · ")) g.innerHTML = g.innerHTML.replace(/ · /g, "<br>"); };
+    new MutationObserver(brk).observe($("review"), { childList: true }); new MutationObserver(brk).observe($("gaps"), { childList: true }); }
+  /* 왼쪽 메뉴: 한 번에 한 화면만. 기록 화면은 연습마다 가장 좋은 기록 */
+  { const OV = { dLb: "recs", dTips: "tips", dMir: "mirprac", dHelp: "help" };
+    const recsDraw = () => { $("recsSub").textContent = S.spec.name; const tiers = [...new Set(SSOK.STAGES.map(st => st.tier))];
+      if (!SSOK.STAGES.some(st => store.get(`ssok.lb.${st.no}.${S.spec.key}`, [])[0])) { $("recGrid").classList.add("none"); $("recGrid").innerHTML = `<div class="recNone"><h4>아직 기록이 없어요</h4><p>점수 모드 기록이 여기에 남아요.</p><button class="pri" id="recGo">연습 고르기</button></div>`; $("recGo").onclick = () => { $("recs").classList.remove("show"); goHome(); setTimeout(sync, 0); }; return; } $("recGrid").classList.remove("none");
+      $("recGrid").innerHTML = tiers.map(t => `<section><h3>${t}</h3>${SSOK.STAGES.filter(st => st.tier === t).map(st => { const b = store.get(`ssok.lb.${st.no}.${S.spec.key}`, [])[0]; return `<button class="recRow" data-i="${SSOK.STAGES.indexOf(st)}"><span class="no">${String(st.no).padStart(2, "0")}</span><span class="t">${KSHORT[st.kind]}<small>${SSOK.stageTitle(st).split(" · ")[1] || ""}</small></span><b class="${b ? "" : "none"}">${b ? b.total.toFixed(1) + "초" : "아직 없음"}</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`; }).join("")}</section>`).join(""); $("recGrid").querySelectorAll(".recRow").forEach(r => r.onclick = () => { const i = +r.dataset.i; S.stageIdx = i; S.tab = SSOK.STAGES[i].tier; $("recs").classList.remove("show"); goHome(); setTimeout(sync, 0); }); };
+    document.querySelectorAll(".seg2 button").forEach(b => b.onclick = () => { ["tips", "help"].forEach(id => $(id).classList.toggle("show", id === b.dataset.tab)); sync(); });
+    const sync = () => { const on = Object.keys(OV).find(k => $(OV[k]).classList.contains("show")); ["dLb", "dTips", "dMir", "dHelp"].forEach(k => $(k).classList.toggle("cur", k === on)); if (on) ["dHome", "dPlay"].forEach(k => $(k).classList.remove("cur")); else if (!$("dHome").classList.contains("cur") && !$("dPlay").classList.contains("cur")) $(S.running ? "dPlay" : "dHome").classList.add("cur");  if (on === "dHelp" || $("prep").classList.contains("show")) { document.querySelectorAll(".dock .cur").forEach(e => e.classList.remove("cur")); $("dTips").classList.add("cur"); } };
+    document.querySelector(".dock").addEventListener("click", e => { const btn = e.target.closest("button"); if (!btn) return; if (btn.id === "dSound") return;
+      for (const k in OV) if (k !== btn.id && $(OV[k]).classList.contains("show")) { if (k === "dMir") $("mpClose").onclick(); else $(OV[k]).classList.remove("show"); }
+      if ($("prep").classList.contains("show")) $("prepClose").click();
+      setTimeout(sync, 0); }, true);
+    document.addEventListener("click", () => setTimeout(sync, 0));
+    setInterval(sync, 400);
+    setInterval(() => { const gb = $("guideBtn"), t = "가이드라인 " + (gb.classList.contains("on") ? "켬" : "끔"); if (gb.textContent !== t) gb.textContent = t; }, 400);
+    $("dLb").onclick = () => { const on = !$("recs").classList.contains("show"); if (on) recsDraw(); $("recs").classList.toggle("show", on); };
+    document.querySelectorAll(".tip.prep .ok").forEach(i => { i.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; }); }
+{ const m = /[?&]v=([abc])\b/.exec(location.search); if (m) { document.documentElement.classList.add("v", "v-" + m[1]); document.documentElement.dataset.theme = m[1] === "a" ? "light" : "dark"; } }
+let stepsKey = ""; function stepsUi(gs, k) { const key = gs ? k + "/" + gs.map(x => x.ok).join(",") : ""; if (key === stepsKey) return; stepsKey = key;
+  $("stepList").innerHTML = gs ? gs.map((x, i) => `<li class="${i < k ? "done" : i === k ? "now" : ""}"><i>${i + 1}</i><b>${x.ok}</b><span>${arrow(x.t)}</span></li>`).join("") : ""; }
+function arrow(t) { return document.documentElement.classList.contains("v") ? t.replace(/▲/g, "◀").replace(/▼/g, "▶") : t; }
+{ const n = $("arcN"), t = $("arcT"); let last = null; const tick = () => { const d = Math.round(S.steer); if (d !== last) { last = d; n.setAttribute("transform", `rotate(${Math.max(-90, Math.min(90, d / 6))} 120 126)`); t.textContent = d + "°"; } requestAnimationFrame(tick); }; tick(); }   // 실차 모드 배치 미리 보기(핸들 · 페달 그림을 줄이고 카메라를 키운다)
+
+// ───── 새 운전 화면(drive.html): 옛 조작 요소를 새 자리로 옮기고, 새 표시를 그린다 ─────
+document.querySelectorAll("#dv [data-take]").forEach(ph => { const el = document.querySelector(".main " + ph.dataset.take); if (!el) return; if (ph.dataset.cls) el.className = ph.dataset.cls + (el.classList.contains("on") ? " on" : ""); ph.replaceWith(el); });
+$("dvDemo").onclick = () => (S.demo ? $("demoStop") : $("demoBtn")).click(); $("dvReset").onclick = () => $("reset").click();
+$("dvMore").onclick = () => $("dvMenu").classList.toggle("open"); $("dvMenu").addEventListener("click", e => { if (e.target === $("dvMenu")) $("dvMenu").classList.remove("open"); });
+const PIC = { haz: '<path d="M12 4 3 19h18z"/><path d="M12 8.5 7 17h10z"/>', gear: '<circle cx="12" cy="6.5" r="3.2"/><path d="M12 9.7V15M5.5 20.5a6.5 5.5 0 0 1 13 0z"/>', fwd: '<path d="M12 20V5M6 11l6-6 6 6"/>',
+  wheel: '<circle cx="12" cy="13" r="8"/><circle cx="12" cy="13" r="2"/><path d="M4.2 12h5.9M13.9 12h5.9M12 15v6"/>', turn: '<circle cx="12" cy="14" r="7"/><circle cx="12" cy="14" r="1.8"/><path d="M5.2 13h5M13.8 13h5M12 15.8V21"/><path d="M7 4.2a10 10 0 0 1 10 0M17 4.2l-3.4-.3M17 4.2l-1.5 3"/>',
+  para: '<path d="M5 4v16M19 4v16"/><rect x="9" y="7" width="6" height="10" rx="2"/>', park: '<circle cx="12" cy="12" r="9"/><path d="M10 16.5V8h3a2.6 2.6 0 0 1 0 5.2h-3"/>' };
+const pic = (k, flip) => `<svg viewBox="0 0 24 24"${flip ? ' style="transform:scaleX(-1)"' : ""}>${PIC[k]}</svg>`;
+let dvTarget = null, dvKey = ""; let dvX = false, dvXk = -1, dvXt = "", dvWant = "";
+function dvSteps(gs, k) { const key = gs ? k + "/" + gs.length : ""; if (key === dvKey) return; dvKey = key; const P = $("dvProg");
+  if (!gs) { P.innerHTML = ""; $("dvCount").textContent = ""; dvTarget = null; dvWant = ""; $("dvPic").innerHTML = pic("fwd"); return; }
+  P.innerHTML = gs.map((x, i) => `<span class="${i < k ? "done" : i === k ? "now" : ""}"></span>`).join(""); $("dvCount").textContent = (k + 1) + " / " + gs.length;
+  const st = gs[k], c = st.cond, last = k === gs.length - 1; dvX = c === "X" && k === 2; dvXk = k; dvXt = st.t; dvWant = k === 0 ? "H" : last ? "P" : /D로|다시 D/.test(st.t) ? "D" : /R\b|R,|R 넣/.test(st.t) ? "R" : ""; dvTarget = c === ">" ? 1 : c === "<" ? -1 : c === "0" ? 0 : null;
+  $("dvPic").innerHTML = k === 0 ? pic("haz") : k === 1 ? pic("gear") : last ? pic("park") : c === "X" ? pic("fwd") : c === ">" ? pic("turn") : c === "<" ? pic("turn", true) : c === "0" ? pic("wheel") : c === "A" ? pic("para") : c === "R" || c === "F" ? pic("gear") : pic("turn", /왼쪽/.test(st.t)); }
+const snap0 = () => null; const turns = d => { const a = Math.abs(d); if (a < 15) return "가운데"; const side = d > 0 ? "오른쪽 " : "왼쪽 "; return side + (a >= 520 ? "끝까지" : a < 135 ? "조금" : a < 270 ? "반 바퀴" : a < 450 ? "한 바퀴" : "한 바퀴 반"); };
+const dvOff = document.createElement("canvas"); dvOff.width = dvOff.height = 2000;
+let dvShift = 0;
+function dvTop(_g, _w, _h, K, spec, snap, sc, steer, opts) { const cv = $("tv"), [w, h] = fit(cv); if (w <= 0) return; const rot = snap.pose.h - Math.PI / 2, o = { ...opts, light: false, textRot: -rot, textZ: 1.5, noText: true, noVig: true, markCol: "#00E074" };
+  const r = V.drawTopView(dvOff.getContext("2d", { willReadFrequently: true }), 2000, 2000, K, spec, snap, sc, steer, o);
+  const dx = sc.slot.c[0] - snap.body.c[0], dy = sc.slot.c[1] - snap.body.c[1], lat = dx * Math.sin(snap.pose.h) - dy * Math.cos(snap.pose.h);   // 목표 칸이 내 차 오른쪽(+)인가 왼쪽(-)인가
+  dvShift += (Math.max(-1, Math.min(1, lat / 3)) - dvShift) * 0.08;
+  const g = cv.getContext("2d"), z = h / (16.5 * r.scale); g.setTransform(1, 0, 0, 1, 0, 0); { const og = dvOff.getContext("2d"), px = og.getImageData(r.X(sc._vb.c[0]) | 0, r.Y(sc._vb.c[1] + sc._vb.hy * 0.9) | 0, 1, 1).data; g.fillStyle = `rgb(${px[0]},${px[1]},${px[2]})`; } g.fillRect(0, 0, w, h);
+  g.save(); g.translate(w * (0.5 - 0.24 * dvShift), h * 0.54); g.rotate(rot); g.scale(z, z); g.translate(-r.X(snap.body.c[0]), -r.Y(snap.body.c[1])); g.drawImage(dvOff, 0, 0); g.restore(); }
+{ let lt = "", ls = null; const tick = () => {
+    const t = S.demo ? $("demoCap").textContent : dvX && S.guideNow && S.guideNow.k === dvXk && !/[!]/.test($("hintTxt").textContent) && $("hintTxt").textContent === dvXt ? "초록 선까지 천천히 앞으로 가요" : $("hintTxt").textContent; if (t !== lt) { lt = t; const el = $("dvTxt"); el.textContent = t; el.classList.toggle("long", t.length > 19); }
+    $("dvDemo").textContent = S.demo ? "직접 하기" : "시연 보기"; $("dvStage").textContent = $("stageName").textContent.replace(/^\d+\.\s*/, ""); $("dvCamTag").textContent = $("camLabel").textContent; { const dv = $("dv"); dv.classList.toggle("rev", /후방/.test($("camLabel").textContent)); dv.classList.toggle("wide", innerWidth / innerHeight >= 2); dv.style.setProperty("--camW", Math.min(dv.clientWidth, (dv.clientHeight - 320) * 2.2) + "px"); }
+    const d = Math.round(S.steer); if (d !== ls) { ls = d; $("dvDot").style.left = (50 + Math.max(-540, Math.min(540, d)) / 540 * 50) + "%"; } { const g = snap0(); $("gblock").querySelectorAll("span").forEach(el => el.classList.toggle("want", dvWant === el.dataset.g && !el.classList.contains("on"))); $("pBtn").classList.toggle("want", dvWant === "P"); $("hazBtn").classList.toggle("want", dvWant === "H" && !$("hazBtn").classList.contains("on")); }
+    const z = $("dvZone"); z.className = "zone" + (dvTarget === null ? "" : dvTarget > 0 ? " r" : dvTarget < 0 ? " l" : " c");
+    const hit = dvTarget !== null && (dvTarget === 0 ? Math.abs(d) < 200 : dvTarget * d > 400); $("dvDot").classList.toggle("hit", hit); $("dvSteerTxt").textContent = dvTarget === null ? turns(d) : hit ? "됐어요" : dvTarget === 0 ? "가운데로 풀어요" : dvTarget > 0 ? "오른쪽으로 더" : "왼쪽으로 더"; $("dvSteerTxt").classList.toggle("ok", hit); $("dvSteerTxt").classList.toggle("show", dvTarget !== null);
+    const on = $("brake").classList.contains("on"), b = $("dvBrake"); b.classList.toggle("on", on); b.lastElementChild.textContent = on ? "밟음" : "뗌"; $("dvKmh").textContent = $("rdKmh").textContent;
+    requestAnimationFrame(tick); }; tick(); }
 })();
 </script>
 </body>

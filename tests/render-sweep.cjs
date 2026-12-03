@@ -6,7 +6,7 @@ const { chromium } = require("playwright"), http = require("http"), fs = require
 const ROOT = path.join(__dirname, "..", "site"), TMP = path.join(ROOT, "preview", `__cap_${process.pid}.html`), OUT = process.argv[2] || "sweep";
 const CARS = (process.argv[3] || "AVANTE") === "all" ? ["AVANTE", "GRANDEUR", "TUCSON"] : [process.argv[3] || "AVANTE"], STEP = +(process.argv[4] || 2), ONLY = process.argv[5] ? process.argv[5].split(",").map(n => +n - 1) : null, MIS = process.argv[6] === "mis";
 fs.mkdirSync(OUT, { recursive: true });
-fs.writeFileSync(TMP, fs.readFileSync(path.join(ROOT, "preview", "index.html"), "utf8").replace("const ENG = { nodes: null };", "const ENG = { nodes: null }; window.__ssok = S; window.SSOK = SSOK; window.__V = V;"));
+fs.writeFileSync(TMP, fs.readFileSync(path.join(ROOT, "preview", "classic.html"), "utf8").replace("const ENG = { nodes: null };", "const ENG = { nodes: null }; window.__ssok = S; window.SSOK = SSOK; window.__V = V;"));
 const T = { ".html": "text/html", ".js": "text/javascript", ".svg": "image/svg+xml" };
 const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0])); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": T[path.extname(f)] || "application/octet-stream" }); r.end(d); }); });
 (async () => {

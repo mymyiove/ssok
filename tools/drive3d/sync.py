@@ -12,6 +12,9 @@ for n in names:
         if base.endswith(".html") and 'snapC.reverse ? "후방 카메라" : "전방 카메라";' in s:
             s = rep(s, 'snapC.reverse ? "후방 카메라" : "전방 카메라";', 'snapC.reverse ? "후방 카메라" : (self.SSOK_3D && SSOK_3D.ready ? "" : "전방 카메라");', "이름표")
             s = rep(s, '$("dvCamTag").textContent = $("camLabel").textContent;', '$("dvCamTag").textContent = $("camLabel").textContent; { const dv = $("dv"); dv.classList.toggle("rev", /후방/.test($("camLabel").textContent)); dv.classList.toggle("wide", innerWidth / innerHeight >= 2); dv.style.setProperty("--camW", Math.min(dv.clientWidth, (dv.clientHeight - 320) * 2.2) + "px"); }', "후진 표시")
+            # 앱과 같은 어두운 화면 하나로(PM 2026-12-04 "웹앱도 이 버전으로"): 기기 테마와 상관없이 dark
+            s = rep(s, 'function applyTheme(t) { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;', 'function applyTheme(t) { t = "dark"; document.documentElement.dataset.theme = t;', "어두운 화면 고정")
+            s = s.replace("<html", '<html data-theme="dark"', 1) if '<html data-theme' not in s else s
             # 시간을 속도 옆에 늘 보이게(PM 2026-12-03 "시간은 어디 갔어")
             s = rep(s, '<span class="dv-spd"><b id="dvKmh">0</b><span>km/h</span></span>', '<span class="dv-spd"><span><b id="dvKmh">0</b><span>km/h</span></span><span><b id="dvSec">0.0</b><span>s</span></span></span>', "시간 칸")
             s = rep(s, '''$("timer").textContent = snap.elapsed.toFixed(1) + " s" + (snap.hits ? ` +${snap.hits * 5}` : "");''', '''$("timer").textContent = snap.elapsed.toFixed(1) + " s" + (snap.hits ? ` +${snap.hits * 5}` : ""); { const e = $("dvSec"); if (e) e.textContent = snap.elapsed.toFixed(1); }''', "시간 값")
@@ -43,3 +46,5 @@ for n in names:
         data = s.encode("utf-8")
     (OUT / base).write_bytes(data); print("→", OUT / base, len(data))
 (OUT / "3d.css").write_bytes(pathlib.Path("tools/drive3d/3d.css").read_bytes())
+# 웹앱 정본(PM 2026-12-04): /preview/ 가 곧 새 화면. 종전 화면은 site/preview/classic.html 로 남긴다(시뮬 테스트가 그것을 쓴다)
+pathlib.Path("site/preview/index.html").write_bytes((OUT / "drive.html").read_bytes())

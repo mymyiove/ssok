@@ -2,7 +2,7 @@
 // 글자 수는 공백·문장부호를 뺀 글자(한글·영문·숫자)만 센다. 시안(site/preview)을 재고, 앱은 같은 표를 쓴다.
 //   코치 문장 ≤ 22 · 연습 문장 ≤ 24 · 완료 이름 ≤ 8 · 화면 안내 말풍선 ≤ 36 · 도움말 카드 ≤ 60 · 팁 카드 ≤ 60 · 홈 설명 ≤ 34 · 글자 크기 하한 12px
 import { readFileSync } from "node:fs";
-const html = readFileSync(new URL("../site/preview/index.html", import.meta.url), "utf8");
+const html = readFileSync(new URL("../site/preview/classic.html", import.meta.url), "utf8");
 const mod = { exports: {} }; new Function("module", "exports", readFileSync(new URL("../site/preview/sim.js", import.meta.url), "utf8"))(mod, mod.exports); const S = mod.exports;
 const LIM = { coach: 22, guide: 24, ok: 8, tour: 20, help: 24, tip: 36, what: 16 };
 const count = t => (String(t).replace(/<[^>]+>/g, " ").match(/[가-힣A-Za-z0-9]/g) || []).length;

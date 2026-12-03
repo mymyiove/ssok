@@ -9,7 +9,7 @@ const srv = process.argv[2] ? null : http.createServer((q, r) => { let f = path.
 let URL = process.argv[2];
 const SKIP_LABEL = /^(BRAKE|[0-9.]+ s|⋯|▲|▼|⏮|⏭|▶|⏸|P|오늘|오늘 3|졸업|자유)/;   // 상태 글·기호·번호 칸
 (async () => {
-  if (srv) { await new Promise(ok => srv.listen(0, "127.0.0.1", ok)); URL = `http://127.0.0.1:${srv.address().port}/preview/`; }
+  if (srv) { await new Promise(ok => srv.listen(0, "127.0.0.1", ok)); URL = `http://127.0.0.1:${srv.address().port}/preview/classic.html`; }
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); const bad = [];
   await p.goto(URL); await p.waitForTimeout(500); await p.evaluate(() => { const o = document.getElementById("opening"); if (o.classList.contains("show")) o.click(); });   /* 시작 화면은 2초 뒤 저절로 닫힌다: 아직 떠 있을 때만 누른다 */ await p.waitForTimeout(500);
   const scan = async name => { const r = await p.evaluate(() => {
