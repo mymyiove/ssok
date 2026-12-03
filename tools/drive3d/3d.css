@@ -61,3 +61,6 @@ html.real .dv-foot{grid-template-columns:112px 100px 100px minmax(0,1fr) 280px m
 .dv.wide .dv-mir{right:24px;bottom:386px;width:240px;height:140px}
 .dv.wide .dv-turn{top:auto;bottom:8px}
 .dv.wide .dv-cam .pdw{right:320px;bottom:24px}
+/* 낮은 창(설계 높이 720 근처)에서도 홈 목록 다섯 줄이 잘리지 않게: 줄이 남는 높이를 나눠 갖고 더 줄어들 수 있다 */
+#stageList{flex:1;min-height:0}
+.stg{flex:1 1 0;min-height:64px}
