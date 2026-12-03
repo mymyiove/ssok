@@ -39,7 +39,7 @@ class CameraView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
         val rev = s.reverse; val pose = s.pose; val spec = e.model.spec; val sc = e.scenario
         val cam = Scene.Cam(e.model.bumper(pose, rev), if (rev) pose.heading + Math.PI else pose.heading, if (rev) Scene.REAR else Scene.FRONT, W, H)
         Scene.drawScene(cam, c, W, H, spec, s, sc, ownBody = false, blink = false)
-        if (guide) {
+        if (guide && rev) {   // 가이드선 · 거리 눈금은 후진(R)에서만 — 실차도 후방 카메라에만 나온다(PM 2026-12-04 "드라이브인데 왜 눈금이")
             // 가이드는 바닥 선이라 벽·차를 만나면 거기서 끊는다(낮은 연석은 가리지 않는다) — view.js drawCamera 와 같다
             // 카메라에서 바닥점까지 시선이 장애물 상자를 지나면 그 점도 가려진다(차 옆 바닥을 지나는 선이 차 몸통 위에 그려지던 것, 에뮬레이터 2026-11-03) — view.js sight 와 같다
             val eye = e.model.bumper(pose, rev)

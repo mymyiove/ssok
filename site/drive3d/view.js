@@ -330,7 +330,7 @@
     const pr = (st, range, n, col, lw, dash) => { const [L, R] = S.path(spec, pose, st, rev, range, n); strokeSegs(g, cam.path(cut(L), 0.01), col, lw, dash); strokeSegs(g, cam.path(cut(R), 0.01), col, lw, dash); };
     if (opts.stopMark) { const m = opts.stopMark, segs = cam.path([[m.x, m.y - 2.6], [m.x, m.y + 2.6]], 0.01); strokeSegs(g, segs, "#00E074", W / 70);
       if (segs.length) { let x0 = 1e9, x1 = -1e9, y = 0, n = 0; for (const sg of segs) for (const p of sg) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y += p[1]; n++; } const cx = Math.max(W * 0.2, Math.min(W * 0.6, (x0 + x1) / 2)), cy = y / n - W / 60; g.font = `800 ${Math.round(W / 30)}px 'Asta Sans', system-ui, sans-serif`; g.textAlign = "center"; g.lineJoin = "round"; g.lineWidth = Math.max(4, W / 200); g.strokeStyle = "rgba(10,12,16,.8)"; g.strokeText("여기서 멈춤", cx, cy); g.fillStyle = "#00E074"; g.fillText("여기서 멈춤", cx, cy); g.textAlign = "left"; } }
-    if (opts.guide !== false && !P.driver) {
+    if (opts.guide !== false && rev) {
       pr(0, 3.0, 2, "rgba(80,170,255,.95)", W / 320, [W / 90, W / 140]); pr(steer, 2.5, 30, "#ffd228", W / 120); pr(steer, 0.5, 6, "#ff4d4d", W / 120);
       const [a, b] = rev ? S.rearCorners(spec, pose) : S.frontCorners(spec, pose), dir = rev ? -1 : 1;
       g.font = `700 ${Math.round(W / 34)}px 'Asta Sans', system-ui, sans-serif`; g.fillStyle = "rgba(255,255,255,.92)";
