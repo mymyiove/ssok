@@ -68,7 +68,7 @@
       <i data-take="#gblock" data-cls="dv-gear"></i>
       <i data-take="#brake" data-cls="dv-pedal"></i>
       <span class="dv-lamp" id="dvBrake"><i></i><span>브레이크</span><b>밟음</b></span>
-      <span class="dv-spd"><b id="dvKmh">0</b><span>km/h</span></span>
+      <span class="dv-spd"><span><b id="dvKmh">0</b><span>km/h</span></span><span><b id="dvSec">0.0</b><span>s</span></span></span>
       <div hidden><i id="dvZone"></i><i id="dvDot"></i></div>
     </footer>
     <div class="dv-ssok" id="dvSsok"><b>쏙!</b><p>이제 직접 해 보세요</p><button id="dvSsokGo">직접 하기</button></div>
@@ -857,7 +857,7 @@ function frame(now) { if ($("ask").classList.contains("show")) { last = now; req
   setParking(S.running && snap.gear !== "N" && snap.phase !== "PARKED" && snap.phase !== "ENDED");   // 주차 중엔 음악을 줄여 둔다
   engUpdate(S.running && snap.started && snap.phase !== "PARKED" && snap.phase !== "ENDED", Math.abs(snap.v) * 3.6);
   const [pw, phh] = fit(panelC); if (pw > 0) V.drawCluster(panelC.getContext("2d"), pw, phh, { kmh: Math.abs(snap.v) * 3.6, gear: S.gear === "P" ? snap.gear === "N" && !snap.started ? "P" : snap.gear : snap.gear, realP: S.gear === "P", sigL: hazOn && blink, sigR: hazOn && blink,   /* 화살표 = 깜빡이·비상등. S.signal 은 기어 통로라 쓰지 않는다(PM 2026-11-03 기어는 화면 레버) */ brakeD: S.brakeD, latch: S.brakeLatch, steer: S.steer, elapsed: snap.elapsed, hits: snap.hits, src: "sim", msg: S.clusterMsg && now < S.clusterMsg.until ? S.clusterMsg.t : "" });
-  $("timer").textContent = snap.elapsed.toFixed(1) + " s" + (snap.hits ? ` +${snap.hits * 5}` : "");
+  $("timer").textContent = snap.elapsed.toFixed(1) + " s" + (snap.hits ? ` +${snap.hits * 5}` : ""); { const e = $("dvSec"); if (e) e.textContent = snap.elapsed.toFixed(1); }
   { const k = String(Math.round(Math.abs(snap.v) * 3.6)), t = snap.elapsed.toFixed(1) + (snap.hits ? " +" + snap.hits * 5 : ""), d = Math.round(S.steer) + "°", m = S.clusterMsg && now < S.clusterMsg.until ? S.clusterMsg.t : "";
     if ($("rdKmh").textContent !== k) $("rdKmh").textContent = k; if ($("rdTime").textContent !== t) $("rdTime").textContent = t; if ($("rdSteer").textContent !== d) $("rdSteer").textContent = d;
     const e = $("rdMsg"); if (e.textContent !== m) { e.textContent = m; e.classList.toggle("show", !!m); } $("hazBtn").classList.toggle("blink", hazOn && blink); }
