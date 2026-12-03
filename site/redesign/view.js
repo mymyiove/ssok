@@ -404,7 +404,7 @@
   }
 
   // 개편 시안: 어라운드뷰를 내 차 고정 · 앞이 위로 돌려 그릴 때 글자만 바로 세운다(opts.textRot)
-  function ft(g, opts, s, x, y) { if (!opts || !opts.textRot) return g.fillText(s, x, y); g.save(); g.translate(x, y); g.rotate(opts.textRot); if (opts.textZ) g.scale(opts.textZ, opts.textZ); g.fillText(s, 0, 0); g.restore(); }
+  function ft(g, opts, s, x, y) { if (opts && opts.noText) return; if (!opts || !opts.textRot) return g.fillText(s, x, y); g.save(); g.translate(x, y); g.rotate(opts.textRot); if (opts.textZ) g.scale(opts.textZ, opts.textZ); g.fillText(s, 0, 0); g.restore(); }
   function drawTopView(g, W, H, S, spec, snap, sc, steer, opts) {
     // 보이는 범위 = 장면 범위 + 시작 자세(차가 출발할 때 어라운드뷰 밖으로 잘리던 것). 장면마다 한 번 재서 고정(흔들리지 않게)
     if (!sc._vb) { let x0 = sc.bounds.c[0] - sc.bounds.hx, x1 = sc.bounds.c[0] + sc.bounds.hx, y0 = sc.bounds.c[1] - sc.bounds.hy, y1 = sc.bounds.c[1] + sc.bounds.hy;
@@ -476,12 +476,12 @@
     const { X, Y, scale } = drawTopView(g, W, H, S, spec, snap, sc, tp.steer, { guide: false, pdw: false, light, ghost: false });
     const line = (pts, col, lw, dash) => { if (pts.length < 2) return; g.beginPath(); pts.forEach((p, k) => k ? g.lineTo(X(p.x), Y(p.y)) : g.moveTo(X(p.x), Y(p.y))); g.setLineDash(dash || []); g.strokeStyle = col; g.lineWidth = lw; g.lineCap = "round"; g.lineJoin = "round"; g.stroke(); g.setLineDash([]); };
     if (ghost && ghost.length) line(ghost, light ? "rgba(30,34,40,.7)" : "rgba(255,255,255,.75)", Math.max(2, 0.08 * scale), [8, 7]);
-    line(trace.slice(0, i + 1).map(t => t.pose).filter(Boolean), "rgba(80,170,255,.95)", Math.max(2.5, 0.1 * scale));
+    line(trace.slice(0, i + 1).map(t => t.pose).filter(Boolean), "#FFC224", Math.max(2.5, 0.1 * scale));
     // 아래 글(시간 · 핸들 / 범례)은 알약 바탕 위에: 벽 띠와 겹쳐 읽히지 않던 것(2026-10-28)
     const fs = Math.max(20, W / 30); g.font = `600 ${fs}px 'Asta Sans', system-ui, sans-serif`; g.textBaseline = "middle";
     const pill = (txt, x, right, col) => { const w = g.measureText(txt).width + fs * 1.1, h = fs * 1.8, x0 = right ? x - w : x, y0 = H - 8 - h; g.fillStyle = light ? "rgba(255,255,255,.88)" : "rgba(16,18,22,.82)"; g.beginPath(); if (g.roundRect) g.roundRect(x0, y0, w, h, h / 2); else g.rect(x0, y0, w, h); g.fill(); g.fillStyle = col; g.textAlign = "left"; g.fillText(txt, x0 + fs * 0.55, y0 + h / 2); };
     pill(`${tp.t.toFixed(1)} s · 핸들 ${tp.steer >= 0 ? "+" : ""}${Math.round(tp.steer)}°`, 8, false, light ? "#14161b" : "#f4f5f7");
-    pill("실선 내가 간 길 · 점선 본보기", W - 8, true, light ? "#3a3f48" : "#c9ced8"); g.textBaseline = "alphabetic"; g.textAlign = "left";
+    pill("노란 선 내가 간 길 · 점선 본보기", W - 8, true, light ? "#3a3f48" : "#c9ced8"); g.textBaseline = "alphabetic"; g.textAlign = "left";
   }
 
   /** 핸들 아이콘(요즘 현대 핸들): 더블 D컷 림(디 올 뉴 아반떼) · 9시·3시·6시 3스포크(더 뉴 투싼) · 가로 허브에 모스 부호 H 점 네 개 · 12시 파란 점(가운데 표시) */

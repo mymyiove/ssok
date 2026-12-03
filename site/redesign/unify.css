@@ -87,3 +87,27 @@
 body{word-break:keep-all}
 .dv-msg,.dv-cam .toast{background:var(--plate);color:var(--w)}
 .dv-ssok{background:rgba(19,20,23,.86)}
+/* 여백(Pleos 간격 32 · 24 · 16 · 12): 바깥 32, 두 칸 사이 32, 줄 사이 24
+   줄: 제목 32~96 · 고르는 줄 112~184 · 본문 208~874 · 버튼 898~998, 왼쪽 104 · 오른쪽 1252 */
+.dock{padding:32px 0}
+.setup .list{padding:32px 16px 32px 16px;gap:16px}
+.tabs{margin-bottom:8px}
+#stageList{gap:12px}
+.stg{padding:0 28px;gap:20px}
+.setup .pane{padding:32px 32px 0 16px}
+.setup .pane .note{right:32px;top:112px}
+.setup .pane #setupPrev{margin-top:24px}
+.setup .actions{padding:24px 32px 32px 16px;gap:16px}
+.done .card{padding:32px 32px 32px 16px;gap:20px 32px}
+.done .acts{gap:16px;margin-top:4px}
+.done #review{gap:16px;margin-top:16px}
+.done #review li.next{padding:24px 28px}
+.done #doneTitle{line-height:64px}
+/* 운전 화면: 가장자리 24 */
+.dv-top{left:24px;top:24px;right:24px}
+.dv-say{margin-top:16px;padding:0 32px 0 24px}
+.dv-side{right:24px;top:104px;gap:16px}
+.dv-tag{right:364px;top:104px}
+.dv-msg,.dv-cam .toast{left:24px;top:208px}
+.dv-foot{left:24px;right:24px;bottom:24px;gap:16px}
+.dv-menuIn{right:24px;top:104px;gap:16px;padding:28px}
