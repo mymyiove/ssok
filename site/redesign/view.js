@@ -320,6 +320,8 @@
     const hitOn = (p, q) => { const n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 0.05)); for (let i = 1; i <= n; i++) { const t = i / n, r = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; if (blocked(r)) return r; } return null; };
     const cut = pts => { for (let k = 1; k < pts.length; k++) { const h = hitOn(pts[k - 1], pts[k]); if (h) return [...pts.slice(0, k), h]; } return pts; };
     const pr = (st, range, n, col, lw, dash) => { const [L, R] = S.path(spec, pose, st, rev, range, n); strokeSegs(g, cam.path(cut(L), 0.01), col, lw, dash); strokeSegs(g, cam.path(cut(R), 0.01), col, lw, dash); };
+    if (opts.stopMark) { const m = opts.stopMark, segs = cam.path([[m.x, m.y - 2.6], [m.x, m.y + 2.6]], 0.01); strokeSegs(g, segs, "#00E074", W / 70);
+      if (segs.length) { let x0 = 1e9, x1 = -1e9, y = 0, n = 0; for (const sg of segs) for (const p of sg) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y += p[1]; n++; } const cx = Math.max(W * 0.2, Math.min(W * 0.6, (x0 + x1) / 2)), cy = y / n - W / 60; g.font = `800 ${Math.round(W / 30)}px 'Asta Sans', system-ui, sans-serif`; g.textAlign = "center"; g.lineJoin = "round"; g.lineWidth = Math.max(4, W / 200); g.strokeStyle = "rgba(10,12,16,.8)"; g.strokeText("여기서 멈춤", cx, cy); g.fillStyle = "#00E074"; g.fillText("여기서 멈춤", cx, cy); g.textAlign = "left"; } }
     if (opts.guide !== false) {
       pr(0, 3.0, 2, "rgba(80,170,255,.95)", W / 320, [W / 90, W / 140]); pr(steer, 2.5, 30, "#ffd228", W / 120); pr(steer, 0.5, 6, "#ff4d4d", W / 120);
       const [a, b] = rev ? S.rearCorners(spec, pose) : S.frontCorners(spec, pose), dir = rev ? -1 : 1;
@@ -330,8 +332,8 @@
     if (sc.env === "rain") drawRain(g, W, H); if (sc.env === "night") drawNight(g, W, H);
     // 내 차 범퍼(실제 후방·전방 카메라처럼 화면 아래에 둥글게 걸린다): 벽·차 앞에 바짝 섰을 때도 '내 차가 여기 있다'는 기준이 된다(2026-10-28)
     { const y0 = H * 0.8, y1 = H * 0.85; g.beginPath(); g.moveTo(0, y0); g.quadraticCurveTo(W / 2, y1 + (y1 - y0), W, y0); g.lineTo(W, H); g.lineTo(0, H); g.closePath();
-      const bg = g.createLinearGradient(0, y0, 0, H); bg.addColorStop(0, "#2a4f9e"); bg.addColorStop(0.45, "#16295a"); bg.addColorStop(1, "#0b1430"); g.fillStyle = bg; g.fill();
-      g.beginPath(); g.moveTo(0, y0); g.quadraticCurveTo(W / 2, y1 + (y1 - y0), W, y0); g.strokeStyle = "rgba(170,200,255,.55)"; g.lineWidth = Math.max(1.5, W / 500); g.stroke(); }
+      const bg = g.createLinearGradient(0, y0, 0, H); bg.addColorStop(0, "#232838"); bg.addColorStop(0.45, "#191c26"); bg.addColorStop(1, "#131417"); g.fillStyle = bg; g.fill();
+      g.beginPath(); g.moveTo(0, y0); g.quadraticCurveTo(W / 2, y1 + (y1 - y0), W, y0); g.strokeStyle = "rgba(255,255,255,.3)"; g.lineWidth = Math.max(1.5, W / 500); g.stroke(); }
     const vg = g.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, H * 0.95); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.55)"); g.fillStyle = vg; g.fillRect(0, 0, W, H);
     g.globalAlpha = 0.07; g.fillStyle = noise(g); g.fillRect(0, 0, W, H); g.globalAlpha = 1;
   }
@@ -456,7 +458,7 @@
       for (const sn of sens) { const lv = pdwLevel(sn.d), ang = Math.atan2(sn.p[1] - b.c[1], sn.p[0] - b.c[0]), base = Math.hypot(sn.p[0] - b.c[0], sn.p[1] - b.c[1]);
         for (let k = 1; k <= 3; k++) { const rr = (base + 0.12 + k * 0.2) * scale; g.beginPath(); g.arc(X(b.c[0]), Y(b.c[1]), rr, -(ang + 0.14), -(ang - 0.14)); g.strokeStyle = k <= lv ? PDW_COL[lv] : PAL.pdw0; g.lineWidth = Math.max(2, 0.1 * scale); g.lineCap = "round"; g.stroke(); } } }
     if (opts.stopMark) { const m = opts.stopMark, x = X(m.x); g.setLineDash([6, 5]); g.strokeStyle = (opts.markCol || "#00AAD2"); g.lineWidth = Math.max(2, 0.06 * scale); g.beginPath(); g.moveTo(x, Y(m.y + 2.4)); g.lineTo(x, Y(m.y - 2.4)); g.stroke(); g.setLineDash([]);
-      g.font = `600 ${Math.max(11, 0.45 * scale)}px Pretendard, sans-serif`; g.textAlign = "center"; g.fillStyle = (opts.markCol || "#00AAD2"); ft(g, opts, opts.textRot ? "멈춤" : "여기서 멈춤", x, Y(m.y + 2.4) - (opts.textRot ? 1.1 * scale : 6)); g.textAlign = "left"; }   // 연습 모드: 핸들을 돌릴 자리
+      g.font = `600 ${Math.max(11, 0.45 * scale)}px Pretendard, sans-serif`; g.textAlign = "center"; g.fillStyle = (opts.markCol || "#00AAD2"); if (!opts.textRot) ft(g, opts, opts.textRot ? "멈춤" : "여기서 멈춤", x, Y(m.y + 2.4) - (opts.textRot ? 1.1 * scale : 6)); g.textAlign = "left"; }   // 연습 모드: 핸들을 돌릴 자리
     if (snap.hazard) { const hz = snap.hazard, x = X(hz.pos[0]), y = Y(hz.pos[1]), rr = Math.max(8, (hz.r + 0.12) * scale);
       g.beginPath(); g.arc(x, y, rr * 1.6, 0, 7); g.fillStyle = "rgba(255,70,70,.28)"; g.fill();                                      // 경고 테
       if (hz.type === "cart") { g.fillStyle = "#d7dae0"; g.strokeStyle = "#ff4646"; g.lineWidth = 2; g.beginPath(); g.rect(x - rr * 0.9, y - rr * 0.6, rr * 1.8, rr * 1.2); g.fill(); g.stroke(); }
@@ -476,10 +478,10 @@
     if (ghost && ghost.length) line(ghost, light ? "rgba(30,34,40,.7)" : "rgba(255,255,255,.75)", Math.max(2, 0.08 * scale), [8, 7]);
     line(trace.slice(0, i + 1).map(t => t.pose).filter(Boolean), "rgba(80,170,255,.95)", Math.max(2.5, 0.1 * scale));
     // 아래 글(시간 · 핸들 / 범례)은 알약 바탕 위에: 벽 띠와 겹쳐 읽히지 않던 것(2026-10-28)
-    const fs = Math.max(12, W / 46); g.font = `600 ${fs}px 'Asta Sans', system-ui, sans-serif`; g.textBaseline = "middle";
+    const fs = Math.max(20, W / 30); g.font = `600 ${fs}px 'Asta Sans', system-ui, sans-serif`; g.textBaseline = "middle";
     const pill = (txt, x, right, col) => { const w = g.measureText(txt).width + fs * 1.1, h = fs * 1.8, x0 = right ? x - w : x, y0 = H - 8 - h; g.fillStyle = light ? "rgba(255,255,255,.88)" : "rgba(16,18,22,.82)"; g.beginPath(); if (g.roundRect) g.roundRect(x0, y0, w, h, h / 2); else g.rect(x0, y0, w, h); g.fill(); g.fillStyle = col; g.textAlign = "left"; g.fillText(txt, x0 + fs * 0.55, y0 + h / 2); };
     pill(`${tp.t.toFixed(1)} s · 핸들 ${tp.steer >= 0 ? "+" : ""}${Math.round(tp.steer)}°`, 8, false, light ? "#14161b" : "#f4f5f7");
-    pill("── 내 궤적   ┈┈ 공식 궤적", W - 8, true, light ? "#3a3f48" : "#c9ced8"); g.textBaseline = "alphabetic"; g.textAlign = "left";
+    pill("실선 내가 간 길 · 점선 본보기", W - 8, true, light ? "#3a3f48" : "#c9ced8"); g.textBaseline = "alphabetic"; g.textAlign = "left";
   }
 
   /** 핸들 아이콘(요즘 현대 핸들): 더블 D컷 림(디 올 뉴 아반떼) · 9시·3시·6시 3스포크(더 뉴 투싼) · 가로 허브에 모스 부호 H 점 네 개 · 12시 파란 점(가운데 표시) */
