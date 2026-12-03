@@ -1,0 +1,26 @@
+Pleos 공식 디자인 자료 (2026-12-04 확인 — 지금 판 2.1.5)
+출처: Pleos Connect UI Design Guide › Download Design Resources
+  https://document.pleos.ai/en/docs/connect/guide/docs-design/Introduction/intro#download-design-resources
+파일(Figma 에서 '가져오기'로 연다. 저장소에는 넣지 않는다):
+  디자인 에셋(색·글자·버튼·탭·토스트·팝업·스위치 등 부품, 2026-10-16 내보냄)
+    https://document.pleos.ai/img/Pleos_Connect_design_assets_215.fig
+  디스플레이 가이드(화면 구성·상태 바·주행 정보·창 크기, "Pleos Connect display guide 2.1.5", 2026-09-30 내보냄)
+    https://document.pleos.ai/img/Pleos_Connect_display_guide_215.fig
+  글꼴 Asta Sans  https://fonts.google.com/specimen/Asta+Sans
+  로딩 애니메이션  https://document.pleos.ai/en/assets/files/Loading-a564bf9ddfbe2fa3c9640ec7708d9e1d.zip
+
+파일에서 읽어 낸 것(이름과 색 값. 크기 숫자는 Figma 에서 열어야 보인다):
+  색(회색 단계)  #FFFFFF · #F7F8FA · #EDEEF2 · #E0E1E6 · #C7C9CE · #A4A8AE · #686A72 · #44464E · #313236 · #1D1E21 · #131417
+  색(투명 단계)  #131417 5·10·20·30·40·50 % / #FFFFFF 5·10·20·30·40·50 %, 글자용 84·64·32 %
+  색(뜻이 있는 색) 파랑 #0064FF · #0082FF / 빨강 #FE3D16 · #FF4C28 · #F62E24 · #FF4339 / 초록 #02C265 · #00E074 · #32B957 · #3BD665 / 노랑 #FFC224 / 주황 #FF8A00 / 보라 #5A46FA · #6A57FF
+  색 이름       background_primary · background_secondary · background_popup · color_surface_container · color_surface_accent
+               text primary/secondary/tertiary/quaternary (dark · light) · icon 같은 네 단계 · color_divider
+               color_regulation_blue/red/green/orange · color_button_basic_enabled/pressed/disabled · button_filled_* · button_switch_*
+  글자 단계     Headline (Large·Medium·Small) / Title (Large·Medium·Small) / Body (Large·Medium·Small) / Label (Medium·Small), 굵기 Normal·Strong·Extra_Strong
+               크기는 font/size_sp/level1~17 변수(값은 Figma 에서). 가이드 본문: 최소 12sp, 18~20px 이면 안전, 실제 픽셀 최소 18px
+  모서리        Radius/xs · m · l · circle, radius level2~9 · max
+  그림자        Level1 (0,6,24, 8%) · Level2 (0,8,32,16% + 0,2,2,8%) · Level3 (0,20,40,24% + 0,2,4,20%)
+  아이콘        48px, 24 그리드, Filled / Outlined
+  부품          Button(basic·filled·switch, large·medium·small, icon·circle) · Tabs(Box·Line) · Toast(최대 너비 792, 글 712, 옆·아래 여백 24) · Popup · Dropdown · Switch · Checkbox · Radio · Spinner · Text Field · Keypad · Controller(slider) · Bar · Widget
+  화면          connect-s · connect-l · connect-w · connect-waterfall, 해상도 2560×1440 · 1920×1080 · 3840×1440 · 3840×850
+               표준형 크기 17 · 14.6 · 12.9 인치(Display Layout 문서)
