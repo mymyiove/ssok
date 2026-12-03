@@ -120,9 +120,9 @@ class PleosWindowTest {
     @Test fun mirror_tap_drag_doubleTap() {
         val (_, a) = open(); layout(a)
         val mir = a.findViewById<MirrorView>(R.id.mir); val label = a.findViewById<TextView>(R.id.mirLabel); val sw = a.findViewById<Button>(R.id.mirSw)
-        assertEquals("1번(오른쪽 칸)은 오른쪽 미러가 먼저", 1, mir.side); assertEquals("오른쪽 미러", label.text.toString()); assertEquals("‹ 왼쪽", sw.text.toString())
+        assertEquals("1번(오른쪽 칸)은 오른쪽 미러가 먼저", 1, mir.side); assertEquals("오른쪽 미러", label.text.toString()); assertEquals("왼쪽 미러로", sw.contentDescription.toString())
         val cx = mir.width / 2f; val cy = mir.height / 2f
-        click(mir, cx, cy); assertEquals("한 번 누르면 반대쪽", -1, mir.side); assertEquals("왼쪽 미러", label.text.toString()); assertEquals("오른쪽 ›", sw.text.toString())
+        click(mir, cx, cy); assertEquals("한 번 누르면 반대쪽", -1, mir.side); assertEquals("왼쪽 미러", label.text.toString()); assertEquals("오른쪽 미러로", sw.contentDescription.toString())
         frames(10); Thread.sleep(350)   // 두 번 누름 창(300ms) 밖으로
         tap(mir, cx, cy, MotionEvent.ACTION_DOWN); tap(mir, cx - 80, cy + 60, MotionEvent.ACTION_MOVE); tap(mir, cx - 80, cy + 60, MotionEvent.ACTION_UP)
         assertEquals("끌어도 쪽은 그대로", -1, mir.side); assertNotNull("끌면 각도(yaw)", mir.yawDeg); assertNotNull("끌면 각도(pitch)", mir.pitchDeg)

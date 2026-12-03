@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 반대쪽 미러로(양방향 화살표): 어두운 동그란 판 위 흰 선 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+  <path android:fillColor="#E61C1D21" android:pathData="M24,2 A22,22 0 1 1 23.99,2 Z"/>
+  <path android:pathData="M14,19 H33 M28.5,14.5 L33,19 M34,29 H15 M19.5,33.5 L15,29" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000"/>
+</vector>

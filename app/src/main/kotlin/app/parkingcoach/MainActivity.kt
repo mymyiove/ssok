@@ -177,7 +177,7 @@ class MainActivity : AppCompatActivity() {
         val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT); lp.bottomMargin = (12 * d).toInt(); b.layoutParams = lp
         val no = TextView(this); no.text = title; no.setTextColor(col(if (sel) R.color.inkFg else R.color.fg3)); no.textSize = 26f; no.typeface = android.graphics.Typeface.DEFAULT_BOLD; no.minWidth = (64 * d).toInt()
         b.addView(no)
-        if (st != null) { val ic = StageIconView(this, st, col(if (sel) R.color.inkFg else R.color.fg2)); val ilp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT); ilp.rightMargin = (20 * d).toInt(); ic.layoutParams = ilp; ic.scaleX = 1.6f; ic.scaleY = 1.6f; b.addView(ic) }
+        if (st != null) { val ic = StageIconView(this, st, col(if (sel) R.color.inkFg else R.color.fg2)); val ilp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT); ilp.leftMargin = (22 * d).toInt(); ilp.rightMargin = (40 * d).toInt(); ic.layoutParams = ilp; ic.scaleX = 2.3f; ic.scaleY = 2.3f; b.addView(ic) }
         val tc = LinearLayout(this); tc.orientation = LinearLayout.VERTICAL; tc.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         val t = TextView(this); t.text = sub; t.textSize = 28f; t.typeface = android.graphics.Typeface.DEFAULT_BOLD; t.setTextColor(col(if (sel) R.color.inkFg else R.color.fg)); tc.addView(t)
         val sub2 = st?.title?.substringAfter("·", "")?.trim().orEmpty()   // 아래 작은 글: 옆 차 없음 · 양옆 차 …
@@ -271,7 +271,7 @@ class MainActivity : AppCompatActivity() {
     private fun tourClose() { coach.stop(); tour.visibility = View.GONE; prefs.edit().putBoolean("tourSeen", true).apply() }
     private fun goHome() { running = false; demo = null; v<View>(R.id.dock).visibility = View.VISIBLE; v<View>(R.id.lbBox).visibility = View.GONE; v<View>(R.id.preview).visibility = View.VISIBLE; v<View>(R.id.demoBar).visibility = View.GONE; done.visibility = View.GONE; tips.visibility = View.GONE; mirprac.visibility = View.GONE; prep.visibility = View.GONE; setup.visibility = View.VISIBLE; setDock(R.id.dHome); renderList(); renderSetupPane() }
     // ---- 미러 하나(PM 2026-10-27): 탭 = 반대쪽, 각도는 쪽마다 ----
-    private fun mirLabel() { setT(R.id.mirLabel, if (mir.side > 0) "오른쪽 미러" else "왼쪽 미러"); v<Button>(R.id.mirSw).text = if (mir.side > 0) "‹ 왼쪽" else "오른쪽 ›" }
+    private fun mirLabel() { setT(R.id.mirLabel, if (mir.side > 0) "오른쪽 미러" else "왼쪽 미러"); v<Button>(R.id.mirSw).contentDescription = if (mir.side > 0) "왼쪽 미러로" else "오른쪽 미러로" }
     private fun mirFlip() { mirAdj[mir.side] = mir.pitchDeg to mir.yawDeg; mir.side = -mir.side; val a = mirAdj[mir.side]; mir.pitchDeg = a?.first; mir.yawDeg = a?.second; mirLabel(); sfx.gear() }
     /** 두 번 누름 = 원위치: 첫 탭이 이미 반대쪽으로 넘겼으니 소리 없이 되돌리고, 끌어 둔 이쪽 각도를 지운다(종전엔 넘어간 쪽만 지워져 끌어 둔 각도가 남고 화면은 반대쪽에 머물렀다 — 2026-10-27) */
     private fun mirReset() { mir.side = -mir.side; mirAdj.remove(mir.side); mir.pitchDeg = null; mir.yawDeg = null; mirLabel(); toast("미러 원위치") }
@@ -451,8 +451,8 @@ class MainActivity : AppCompatActivity() {
             run { val over = setup.visibility == View.VISIBLE || tips.visibility == View.VISIBLE || help.visibility == View.VISIBLE || prep.visibility == View.VISIBLE || mirprac.visibility == View.VISIBLE || done.visibility == View.VISIBLE
                 val want = if (over) View.VISIBLE else View.GONE; val dk = v<View>(R.id.dock); if (dk.visibility != want) dk.visibility = want }   // 위 줄 안이라 자리를 비운다(종전: 투명)
             val steps = if (snap.coachCount == 5) STEPS5 else STEPS4; val gn = guideNow
-            setT(R.id.step, if (gn != null) "${gn.k + 1}/${gn.n}" else if (snap.phase == Phase.PARKED) "쏙 완료" else if (snap.inSlot) "K Keep" else steps.getOrElse(min(snap.coachStep, snap.coachCount - 1)) { "${min(snap.coachStep, snap.coachCount - 1) + 1}/${snap.coachCount}" })
-            setT(R.id.hintTxt, gn?.t ?: snap.hint); val hc = if (snap.hazard != null) 0xFFFF9C9C.toInt() else 0xFFFFFFFF.toInt();   /* 위 줄은 늘 어두운 판: 흰 글자(돌발은 연한 빨강) */ if (v<TextView>(R.id.hintTxt).currentTextColor != hc) v<TextView>(R.id.hintTxt).setTextColor(hc)
+            setT(R.id.step, if (gn != null) "${gn.k + 1}/${gn.n}" else if (snap.phase == Phase.PARKED || snap.inSlot) "${snap.coachCount}/${snap.coachCount}" else "${min(snap.coachStep, snap.coachCount - 1) + 1}/${snap.coachCount}")   // 점수 모드도 숫자로(종전 S Signal · K Keep 은 뜻을 알 수 없었다, PM 2026-12-04)
+            if (snap.hazard == null) setT(R.id.hintTxt, gn?.t ?: snap.hint); val hc = 0xFFFFFFFF.toInt();   /* 돌발 경고는 카메라 위 빨간 판 한 곳에서만(PM 2026-12-04) — 그동안 위 줄은 하던 일을 그대로 보인다 */   /* 위 줄은 늘 어두운 판: 흰 글자(돌발은 연한 빨강) */ if (v<TextView>(R.id.hintTxt).currentTextColor != hc) v<TextView>(R.id.hintTxt).setTextColor(hc)
             val cal = Calendar.getInstance(); setT(R.id.clock, "%02d:%02d".format(cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE)))
             run { val block = !sim && (vs.gear == GearState.OTHER || vs.driving); v<View>(R.id.gate).visibility = if (block) View.VISIBLE else View.GONE
                 if (vs.driving != wasDriving) { wasDriving = vs.driving; if (vs.driving) { v<TextView>(R.id.gate).text = "주행 중에는 쓸 수 없어요.\n차를 세우고 P 에 두면 이어서 합니다."; if (music.playing) music.toggle(); sfx.engine(false, 0.0); coach.stop(); if (sound) coach.sayRecorded("주행 중에는 쓸 수 없어요. 차를 세우고 P 에 두면 이어서 합니다.") } else v<TextView>(R.id.gate).text = GATE_P } }
@@ -510,7 +510,7 @@ class MainActivity : AppCompatActivity() {
         v<Button>(R.id.coachBtn).setOnClickListener { val order = listOf("on", "hint", "off"); coachMode = order[(order.indexOf(coachMode) + 1) % 3]; syncCoachUi() }
         v<Button>(R.id.guideBtn).setOnClickListener { guide = !guide; v<Button>(R.id.guideBtn).setBackgroundResource(if (guide) R.drawable.bg_btn_on else R.drawable.bg_btn); v<Button>(R.id.guideBtn).setTextColor(col(if (guide) R.color.inkFg else R.color.fg)) }
         // ⋯ = 자주 안 쓰는 버튼(코치 모드·가이드라인)을 펼친다(시안 #btns.open)
-        v<Button>(R.id.moreBtn).setOnClickListener { more = !more; for (id in listOf(R.id.guideBtn, R.id.dipBtn, R.id.tourBtn)) v<View>(id).visibility = if (more) View.VISIBLE else View.GONE; v<Button>(R.id.moreBtn).setBackgroundResource(if (more) R.drawable.bg_btn_on else R.drawable.bg_btn); v<Button>(R.id.moreBtn).setTextColor(col(if (more) R.color.inkFg else R.color.fg)) }
+        v<Button>(R.id.moreBtn).setOnClickListener { more = !more; v<View>(R.id.moreMenu).visibility = if (more) View.VISIBLE else View.GONE; for (id in listOf(R.id.guideBtn, R.id.dipBtn, R.id.tourBtn)) v<View>(id).visibility = if (more) View.VISIBLE else View.GONE; v<Button>(R.id.moreBtn).setBackgroundResource(if (more) R.drawable.bg_btn_on else R.drawable.bg_btn); v<Button>(R.id.moreBtn).setTextColor(col(if (more) R.color.inkFg else R.color.fg)) }
         v<Button>(R.id.resetBtn).setOnClickListener { load(true) }
         // 카메라 화면을 끌어도 핸들(시뮬)
         var camDrag: FloatArray? = null
