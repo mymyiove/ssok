@@ -56,6 +56,6 @@ class BrakeBarView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
         pText.textSize = 26 * d; pText.isFakeBoldText = true; pText.clearShadowLayer(); pText.color = if (on) Color.WHITE else Scene.rgba(255, 255, 255, 0.32)
         if (interactive) { pText.textAlign = Paint.Align.LEFT; c.drawText("BRAKE", 24 * d, H / 2 + pText.textSize * 0.35f, pText) } else { pText.textAlign = Paint.Align.CENTER; c.drawText("BRAKE", W / 2, H / 2 + pText.textSize * 0.35f, pText) }
         pText.color = Color.WHITE
-        if (interactive && depth > 0) { pText.textSize = 24 * d; pText.isFakeBoldText = true; pText.textAlign = Paint.Align.RIGHT; c.drawText("${Math.round(depth * 100)}%", W - 20 * d, cy + pText.textSize * 0.35f, pText); pText.textAlign = Paint.Align.CENTER }
+        if (interactive && depth > 0) { pText.textSize = 24 * d; pText.isFakeBoldText = true; pText.textAlign = Paint.Align.RIGHT; c.drawText("${Math.round(depth * 100)}%", W - 20 * d, H / 2 + pText.textSize * 0.35f, pText); pText.textAlign = Paint.Align.CENTER }
     }
 }
