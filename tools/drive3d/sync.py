@@ -21,7 +21,7 @@ for n in names:
   const G3 = () => (typeof self !== "undefined" && self.SSOK_3D && self.SSOK_3D.ready) ? self.SSOK_3D : null;
   const flat3 = (P, hfovDeg, pitchDeg) => Object.assign({}, P, { fish: 0, hfov: hfovDeg * PI / 180 }, pitchDeg ? { pitch: pitchDeg * PI / 180 } : null);
   const DRIVER = { h: 1.5, pitch: -3 * PI / 180, hfov: 96 * PI / 180, near: 0.15, fish: 0, mirror: false, driver: true };   // 전진 = 운전석 눈(보닛이 보인다, 가이드선 없음)
-  const eye = (spec, p) => [p.x + Math.cos(p.h) * spec.wheelbase * 0.64, p.y + Math.sin(p.h) * spec.wheelbase * 0.64];
+  const eye = (spec, p) => [p.x + Math.cos(p.h) * spec.wheelbase * 0.64 - Math.sin(p.h) * 0.37, p.y + Math.sin(p.h) * spec.wheelbase * 0.64 + Math.cos(p.h) * 0.37];
   function dash(g, W, H) { const y0 = H * 0.86, y1 = H * 0.8; g.beginPath(); g.moveTo(0, y0); g.bezierCurveTo(W * 0.2, y1, W * 0.55, y1 - H * 0.01, W, y0 - H * 0.03); g.lineTo(W, H); g.lineTo(0, H); g.closePath();
     const bg = g.createLinearGradient(0, y1, 0, H); bg.addColorStop(0, "#23262c"); bg.addColorStop(0.3, "#16181c"); bg.addColorStop(1, "#0b0c0f"); g.fillStyle = bg; g.fill(); }
   function scene3(cam, g, W, H, S, spec, snap, sc, opts) { const G = G3(); if (G && cam.P.fish === 0 && G.render(g, W, H, { pos: cam.c, yaw: cam.yaw, h: cam.P.h, pitch: cam.P.pitch, hfov: cam.P.hfov, mirror: cam.P.mirror }, S, spec, snap, sc, opts)) return; drawScene(cam, g, W, H, S, spec, snap, sc, opts); }""", "3D 연결")
