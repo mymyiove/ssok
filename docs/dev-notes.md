@@ -163,3 +163,9 @@ tests/ui-copy-lint.mjs   `node tests/ui-copy-lint.mjs` — **앱 화면 글자 �
 - 폰(터치)에서는 '기울기' 버튼을 위 줄에 바로 보인다. 3D 를 불러오는 동안·못 쓸 때는 카메라 가운데에 한 줄('3D 불러오는 중' · '3D 꺼짐 · 이유').
 - tests/ui-rules.cjs: 시작 화면은 2초 뒤 저절로 닫히므로 떠 있을 때만 누르게(3D 로 페이지 준비가 늦어져 클릭이 닫힌 뒤에 갔다).
 - 남은 것: 위 줄(제목·버튼)과 왼쪽 독은 종전 모양 · 홈·시작 화면 · 핸들·기어 3D 재질 · 앱(Kotlin) 적용.
+
+## 새 배치 + 3D 판 (2026-12-03, PM "둘이 따로: 저쪽은 배치 + 2D, 여기는 3D, 뭐가 나을지는 봐야")
+- 배치는 다른 세션(브랜치 claude/ssok-redesign, site/redesign)이 만든다. 여기서는 그 배치에 3D 장면만 끼운 판을 `site/drive3d/` 에 만든다: `git fetch origin claude/ssok-redesign && python3 tools/drive3d/sync.py`. 손으로 고치지 않는다(저쪽이 바뀌면 다시 돌린다).
+- 끼우는 것: view3d.js 모듈 불러오기, view.js 사본에 3D 연결 6줄, 카메라 아래 범퍼 띠 삭제. 그 밖은 저쪽 그대로.
+- 비교 주소: 2D = 저쪽 브랜치의 site/redesign/drive.html · 3D = https://ssok-parking.pages.dev/drive3d/drive.html
+- 종전 화면(site/preview)에서는 파란 범퍼 띠만 뺐고 화면 가득 배치(hud3)는 껐다. 3D 핸들·기어 시안은 버림(PM: 기어는 종전처럼).

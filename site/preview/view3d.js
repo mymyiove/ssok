@@ -62,11 +62,11 @@ function build(S, spec, sc) {
   scene.environment = envTex; scene.environmentIntensity = under ? 0.6 : night ? 0.22 : rain ? 0.55 : 0.8;
   // 바닥: 지하 = 초록 에폭시(매끈) · 밖 = 아스팔트. 얼룩·타이어 자국은 한 번 그린 무늬를 되풀이
   const r = rnd(7);
-  const floorT = tex(1024, 1024, (g, w, h) => { const base = under ? [74, 89, 84] : night ? [58, 60, 66] : rain ? [51, 54, 60] : [78, 80, 85], amp = under ? 5 : 16;
+  const floorT = tex(1024, 1024, (g, w, h) => { const base = under ? [74, 89, 84] : night ? [58, 60, 66] : rain ? [51, 54, 60] : [78, 80, 85], amp = under ? 5 : 8;
     const im = g.createImageData(w, h), d = im.data; for (let i = 0; i < d.length; i += 4) { const n = (r() - 0.5) * amp * 2; d[i] = base[0] + n; d[i + 1] = base[1] + n; d[i + 2] = base[2] + n; d[i + 3] = 255; } g.putImageData(im, 0, 0);
     for (let i = 0; i < 60; i++) { const x = r() * w, y = r() * h, rr = 40 + r() * 160, dark = r() < 0.6, gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, dark ? "rgba(0,0,0,.10)" : "rgba(255,255,255,.06)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); }
     g.globalAlpha = under ? 0.07 : 0.05; g.strokeStyle = "#0c0c0c"; g.lineWidth = 7; for (let i = 0; i < 7; i++) { g.beginPath(); const x = r() * w; g.moveTo(x, 0); g.bezierCurveTo(x + 120 * r(), h * 0.3, x - 120 * r(), h * 0.6, x + 60, h); g.stroke(); } }, 1);
-  floorT.repeat.set(ex / 5, ey / 5);
+  floorT.repeat.set(ex / (under ? 5 : 2), ey / (under ? 5 : 2));
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(ex * 2, ey * 2), new THREE.MeshStandardMaterial({ map: floorT, roughness: under ? 0.42 : rain ? 0.25 : 0.9, metalness: 0, envMapIntensity: under ? 0.75 : rain ? 1.2 : 0.4 }));
   floor.rotation.x = -Math.PI / 2; floor.position.set(cx, 0, -cy); floor.receiveShadow = true; scene.add(floor);
   // 주차선(옆 칸) · 목표 칸(더 밝게) · 목표 표식 · 완료 색

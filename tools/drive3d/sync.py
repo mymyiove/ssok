@@ -1,0 +1,27 @@
+"""저쪽(브랜치 claude/ssok-redesign, site/redesign)의 새 배치에 3D 장면을 끼운 판을 site/drive3d 에 만든다.
+쓰는 법: git fetch origin claude/ssok-redesign && python3 tools/drive3d/sync.py   (배치가 바뀌면 다시 돌린다. site/drive3d 는 손으로 고치지 않는다)"""
+import subprocess, pathlib, re
+SRC = "origin/claude/ssok-redesign"; OUT = pathlib.Path("site/drive3d"); OUT.mkdir(parents=True, exist_ok=True)
+names = subprocess.check_output(["git", "ls-tree", "-r", "--name-only", SRC, "site/redesign"], text=True).split()
+def rep(s, a, b, what):
+    assert s.count(a) == 1, f"{what}: 찾는 줄이 {s.count(a)}번 나온다 — 저쪽 코드가 바뀌었다"; return s.replace(a, b)
+for n in names:
+    data = subprocess.check_output(["git", "show", f"{SRC}:{n}"]); base = pathlib.Path(n).name
+    if base.endswith((".html", ".css", ".js")):
+        s = data.decode("utf-8").replace("../redesign/", "../drive3d/")
+        if base.endswith(".html") and '<script src="../drive3d/view.js"></script>' in s:
+            s = rep(s, '<script src="../drive3d/view.js"></script>', '<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>\n<script type="module" src="view3d.js"></script>\n<script src="../drive3d/view.js"></script>', "3D 모듈")
+        if base == "view.js":
+            s = rep(s, "  const SIDE_DOWN = Object.assign({}, SIDE, { pitch: 15 * PI / 180 });", """  const SIDE_DOWN = Object.assign({}, SIDE, { pitch: 15 * PI / 180 });
+  // 3D(preview/view3d.js): 준비되면 장면은 3D, 가이드선·글자는 같은 카메라 값(핀홀)으로 그 위에
+  const G3 = () => (typeof self !== "undefined" && self.SSOK_3D && self.SSOK_3D.ready) ? self.SSOK_3D : null;
+  const flat3 = (P, hfovDeg, pitchDeg) => Object.assign({}, P, { fish: 0, hfov: hfovDeg * PI / 180 }, pitchDeg ? { pitch: pitchDeg * PI / 180 } : null);
+  function scene3(cam, g, W, H, S, spec, snap, sc, opts) { const G = G3(); if (G && cam.P.fish === 0 && G.render(g, W, H, { pos: cam.c, yaw: cam.yaw, h: cam.P.h, pitch: cam.P.pitch, hfov: cam.P.hfov, mirror: cam.P.mirror }, S, spec, snap, sc, opts)) return; drawScene(cam, g, W, H, S, spec, snap, sc, opts); }""", "3D 연결")
+            s = rep(s, "const rev = snap.reverse, pose = snap.pose, P = rev ? REAR : FRONT;", "const rev = snap.reverse, pose = snap.pose, P = G3() ? flat3(rev ? REAR : FRONT, 104, 26) : rev ? REAR : FRONT;", "카메라 값")
+            s = rep(s, "    drawScene(cam, g, W, H, S, spec, snap, sc, { ownBody: false });", "    scene3(cam, g, W, H, S, spec, snap, sc, { ownBody: false });", "카메라 장면")
+            s = rep(s, "const P = opts && opts.pitchDeg !== undefined ? Object.assign({}, SIDE, { pitch: rad(opts.pitchDeg) }) : (dipHere ? SIDE_DOWN : SIDE);", "const P0 = opts && opts.pitchDeg !== undefined ? Object.assign({}, SIDE, { pitch: rad(opts.pitchDeg) }) : (dipHere ? SIDE_DOWN : SIDE), P = G3() ? flat3(P0, 70) : P0;", "미러 값")
+            s = rep(s, "    drawScene(cam, g, W, H, S, spec, snap, sc, { ownBody: true, ownSide: side, blink: opts && opts.blink });", "    scene3(cam, g, W, H, S, spec, snap, sc, { ownBody: true, ownSide: side, blink: opts && opts.blink });", "미러 장면")
+            # 카메라 아래 범퍼 띠를 뺀다(PM 2026-12-03)
+            a = s.index("    // 내 차 범퍼(실제 후방·전방 카메라처럼"); b = s.index("    const vg = g.createRadialGradient(", a); s = s[:a] + s[b:]
+        data = s.encode("utf-8")
+    (OUT / base).write_bytes(data); print("→", OUT / base, len(data))
