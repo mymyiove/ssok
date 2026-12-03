@@ -338,3 +338,4 @@ html.lowH .mirprac .chk{margin-bottom:8px}
 .tp-ssok li > b{font-size:96px}
 #prepPass{color:var(--accentT)}
 .recGrid.none{align-items:flex-start;padding-top:16px}
+#tips .tip.prep p{white-space:nowrap;text-wrap:initial}#tips .tip.prep{min-height:128px}
