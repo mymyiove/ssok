@@ -2,8 +2,10 @@
 .dv-side{display:contents}
 /* 자동차답게(PM 2026-12-03): 오른쪽 미러 = 오른쪽 문 거울 자리(계기판 선 바로 위, 오른쪽 끝) · 어라운드뷰 = 센터 화면 자리(아래 줄, 브레이크 왼쪽) · 브레이크 = 오른쪽 끝 */
 /* 아래 줄 한 띠(높이 244, 윗선 = 기어 윗선): … 계기판 | 어라운드뷰(가로 320) | 오른쪽 열(폭 260) = 미러 128 위 + 브레이크 100 아래 */
-.dv-tv{position:absolute;right:300px;bottom:24px;width:304px;height:244px;z-index:3}
-.dv-mir{position:absolute;right:24px;bottom:140px;width:260px;height:128px;z-index:3}
+.dv-tv{position:absolute;right:300px;bottom:24px;width:304px;height:280px;z-index:3}
+.dv-mir{position:absolute;right:24px;bottom:140px;width:260px;height:164px;z-index:3}
+/* 띠 높이 280 = 핸들 윗선(PM 2026-12-03): 기어 칸 88×3 + 안쪽 여백 */
+.dv-gear span{height:88px}
 .dv-wheelWrap{margin-bottom:0;overflow:visible}
 .dv-wheel{top:0}
 .dv-turn{top:-64px}
@@ -14,9 +16,9 @@
 .dv-pedal{height:100px;max-width:none}
 /* 속도 · 시간 = P · 비상등 바로 위 한 칸(폭 216) */
 /* 속도 · 시간 = P · 비상등 위 계기판 한 칸: 윗선을 기어 칸 윗선에 맞춘다(기어 244 − 버튼 100 − 간격 16 = 128) */
-.dv-spd{grid-area:auto;position:absolute;left:424px;right:auto;bottom:116px;width:216px;height:128px;padding:10px 22px;border-radius:24px;line-height:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px}
+.dv-spd{grid-area:auto;position:absolute;left:424px;right:auto;bottom:116px;width:216px;height:164px;padding:10px 22px;border-radius:24px;line-height:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px}
 .dv-spd > span{display:inline-flex;align-items:baseline;gap:8px;font-size:20px;line-height:1}
-.dv-spd > span:first-child b{font-size:56px;line-height:56px;min-width:0}
+.dv-spd > span:first-child b{font-size:64px;line-height:64px;min-width:0}
 .dv-spd > span:last-child b{font-size:28px;line-height:28px;min-width:0;color:var(--w84)}
 html.real .dv-foot{grid-template-columns:112px 100px 100px minmax(0,1fr) 280px minmax(0,1fr);grid-template-areas:"g p h l w ."}html.real .dv-spd{left:128px;height:64px;line-height:64px;border-radius:16px;padding:0 18px}
 /* 지금 할 일은 위 줄 안(< 버튼 옆). 진행 점은 뺀다(몇 번째인지는 숫자 칸이 말한다). 앞 유리 이름표는 없앤다(후진 때만 '후방 카메라') */
@@ -33,3 +35,6 @@ html.real .dv-foot{grid-template-columns:112px 100px 100px minmax(0,1fr) 280px m
 .dv-cam .pdw{right:640px;bottom:290px}
 .dv-tag:empty{display:none}
 .dv-pedal .cap{font-size:26px;left:24px}.dv-pedal .stop{left:82%}
+/* 후진(R) = 화면에 뜨는 후방 카메라: 조작 띠 위쪽에만 그린다 → 가이드선 아래 끝(0.5 m)까지 가리지 않는다. 띠 뒤는 어두운 판 */
+.dv.rev .dv-cam > canvas{left:50%;right:auto;transform:translateX(-50%);width:var(--camW,100%);height:calc(100% - 320px)}   /* 낮은 화면(폰)은 가로를 줄여 세로 시야를 지킨다: 2.3 m ~ 0.5 m 선이 다 들어오게 */
+.dv.rev .dv-cam{background:#0d0e11}

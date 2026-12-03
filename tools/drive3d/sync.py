@@ -11,6 +11,7 @@ for n in names:
         s = data.decode("utf-8").replace("../redesign/", "../drive3d/")
         if base.endswith(".html") and 'snapC.reverse ? "후방 카메라" : "전방 카메라";' in s:
             s = rep(s, 'snapC.reverse ? "후방 카메라" : "전방 카메라";', 'snapC.reverse ? "후방 카메라" : (self.SSOK_3D && SSOK_3D.ready ? "" : "전방 카메라");', "이름표")
+            s = rep(s, '$("dvCamTag").textContent = $("camLabel").textContent;', '$("dvCamTag").textContent = $("camLabel").textContent; { const dv = $("dv"); dv.classList.toggle("rev", /후방/.test($("camLabel").textContent)); dv.style.setProperty("--camW", Math.min(dv.clientWidth, (dv.clientHeight - 320) * 2.2) + "px"); }', "후진 표시")
             # 시간을 속도 옆에 늘 보이게(PM 2026-12-03 "시간은 어디 갔어")
             s = rep(s, '<span class="dv-spd"><b id="dvKmh">0</b><span>km/h</span></span>', '<span class="dv-spd"><span><b id="dvKmh">0</b><span>km/h</span></span><span><b id="dvSec">0.0</b><span>s</span></span></span>', "시간 칸")
             s = rep(s, '''$("timer").textContent = snap.elapsed.toFixed(1) + " s" + (snap.hits ? ` +${snap.hits * 5}` : "");''', '''$("timer").textContent = snap.elapsed.toFixed(1) + " s" + (snap.hits ? ` +${snap.hits * 5}` : ""); { const e = $("dvSec"); if (e) e.textContent = snap.elapsed.toFixed(1); }''', "시간 값")
@@ -31,7 +32,7 @@ for n in names:
   function dash(g, W, H) { const y0 = H * 0.86, y1 = H * 0.8; g.beginPath(); g.moveTo(0, y0); g.bezierCurveTo(W * 0.2, y1, W * 0.55, y1 - H * 0.01, W, y0 - H * 0.03); g.lineTo(W, H); g.lineTo(0, H); g.closePath();
     const bg = g.createLinearGradient(0, y1, 0, H); bg.addColorStop(0, "#23262c"); bg.addColorStop(0.3, "#16181c"); bg.addColorStop(1, "#0b0c0f"); g.fillStyle = bg; g.fill(); }
   function scene3(cam, g, W, H, S, spec, snap, sc, opts) { const G = G3(); if (G && cam.P.fish === 0 && G.render(g, W, H, { pos: cam.c, yaw: cam.yaw, h: cam.P.h, pitch: cam.P.pitch, hfov: cam.P.hfov, mirror: cam.P.mirror }, S, spec, snap, sc, opts)) return; drawScene(cam, g, W, H, S, spec, snap, sc, opts); }""", "3D 연결")
-            s = rep(s, "const rev = snap.reverse, pose = snap.pose, P = rev ? REAR : FRONT;", "const rev = snap.reverse, pose = snap.pose, P = G3() ? (rev ? flat3(REAR, 104, 26) : DRIVER) : rev ? REAR : FRONT;", "카메라 값")
+            s = rep(s, "const rev = snap.reverse, pose = snap.pose, P = rev ? REAR : FRONT;", "const rev = snap.reverse, pose = snap.pose, P = G3() ? (rev ? flat3(REAR, 104, Math.max(31, Math.min(45, 70 - Math.atan(Math.tan(52 * PI / 180) * H / W) * 180 / PI))) : DRIVER) : rev ? REAR : FRONT;", "카메라 값")
             s = rep(s, "const pos = S.bumper(spec, pose, rev), cam =", "const pos = P.driver ? eye(spec, pose) : S.bumper(spec, pose, rev), cam =", "운전석 눈")
             s = rep(s, "    if (opts.guide !== false) {\n      pr(0, 3.0, 2,", "    if (opts.guide !== false && !P.driver) {\n      pr(0, 3.0, 2,", "전진 가이드선")
             s = rep(s, "    drawScene(cam, g, W, H, S, spec, snap, sc, { ownBody: false });", "    scene3(cam, g, W, H, S, spec, snap, sc, { ownBody: !!P.driver, driver: !!P.driver });", "카메라 장면")
