@@ -23,10 +23,9 @@ class SfxSynthTest {
         for (k in SfxSynth.KEYS) {
             val x = SfxSynth.render(k); val l = SfxSynth.loudness(x); val peak = x.maxOf { abs(it) }
             println("%-7s 크기 %.1f dBFS · 꼭대기 %.2f · 길이 %.2f초".format(k, db(l, 1.0), peak, x.size / SfxSynth.RATE.toDouble()))
-            assertTrue("$k 넘침 $peak", peak <= 0.951)
+            assertTrue("$k 넘침 $peak", peak <= 0.97)
             assertTrue("$k 처음·끝이 0 에서 시작해야(딸깍 잡음): ${x.first()} ${x.last()}", abs(x.first()) < 0.02 && abs(x.last()) < 0.02)
-            if (peak < 0.949) assertEquals("$k 크기", 0.0, db(l, SfxSynth.level(k)), 0.1)      // 꼭대기에 걸리지 않았으면 목표 그대로
-            else assertTrue("$k 꼭대기에 걸려도 목표에서 2 dB 안", db(l, SfxSynth.level(k)) > -2.0)
+            assertEquals("$k 크기", 0.0, db(l, SfxSynth.level(k)), 0.3)
             val p = SfxSynth.pcm(k); wav(File(dir, "$k.wav"), p, SfxSynth.RATE); all += p.toList(); repeat(SfxSynth.RATE * 6 / 10) { all += 0 }
         }
         wav(File(dir, "all.wav"), all.toShortArray(), SfxSynth.RATE)

@@ -13,12 +13,13 @@ import kotlin.math.sqrt
  * 종전: 네모·톱니파에 4~25% 크기라 삑삑거리고 음악(55%)에 묻혔다. 지금:
  *  - 음색: 사인 + 약한 배음(차 경고음 같은 맑은 톤) · 종 소리(완료·후진) · 낮은 '쿵'과 짧은 잡음(충돌·기어·핸들 끝). 처음과 끝을 부드럽게(딸깍 잡음 없음).
  *  - 크기: 경고음(거리 경고·후진·돌발·충돌)과 완료음은 들리는 크기(40 ms 창 RMS 최댓값)를 WARN 으로 똑같이 — 실차의 '경고 음량' 하나와 같다. 조작음(기어·P·핸들 끝)은 누를 때마다 나므로 4 dB 아래.
- *  - 엔진음: 작은 스피커(노트북·TV)에서도 들리게 배음을 더 남기고(저역 통과 480 Hz~) 4.4배.
+ *  - 엔진음: 작은 스피커(노트북·TV)에서도 들리게 배음을 더 남기고(저역 통과 480 Hz~) 7.5배.
  */
 object SfxSynth {
     const val RATE = 44100
-    const val WARN = 0.28       // 경고음 RMS(40 ms 창) ≈ −11 dBFS: 평소 음악(55%)보다 조금 크고, 주차 중 줄인 음악(20%)보다 15 dB 쯤 크다
-    const val FEEDBACK = 0.177  // 조작음 = WARN − 4 dB
+    const val WARN = 0.45       // 경고음 RMS(40 ms 창) ≈ −7 dBFS: 넘치기 직전까지(PM 2026-12-03 "커도 된다, 문제는 작은 것"). 평소 음악(55%)보다 확실히 크다
+    private const val KNEE = 0.6
+    const val FEEDBACK = 0.284  // 조작음 = WARN − 4 dB
 
     private class Part(val f: Double, val dur: Double, val at: Double = 0.0, val vol: Double = 1.0, val f2: Double = f,
                        val bell: Boolean = false, val noise: Double = 0.0, val harm: DoubleArray = SOFT)
@@ -70,17 +71,20 @@ object SfxSynth {
                 val k = s0 + i; if (k < n) buf[k] += w * p.vol * a * d * e
             }
         }
-        // 들리는 크기를 목표에 맞추고, 꼭대기가 넘치면 그만큼만 낮춘다
-        val l = loudness(buf); var g = if (l > 0) level(key) / l else 0.0
-        val peak = buf.maxOf { abs(it) }; if (peak * g > 0.95) g = 0.95 / peak
-        for (i in buf.indices) buf[i] *= g
-        return buf
+        // 들리는 크기를 목표에 맞춘다. 꼭대기가 넘치는 소리(쿵·종)는 0.6 위만 부드럽게 눌러(무릎) 크기를 지킨다 — 세 번 되풀이해 목표에 붙인다
+        val out = DoubleArray(n); var g = 1.0
+        repeat(4) {
+            for (i in buf.indices) { val v = buf[i] * g; val a = abs(v); out[i] = if (a <= KNEE) v else (if (v > 0) 1 else -1) * (KNEE + (0.97 - KNEE) * kotlin.math.tanh((a - KNEE) / (0.97 - KNEE))) }
+            val l = loudness(out); if (l > 0) g *= level(key) / l
+        }
+        for (i in buf.indices) { val v = buf[i] * g; val a = abs(v); out[i] = if (a <= KNEE) v else (if (v > 0) 1 else -1) * (KNEE + (0.97 - KNEE) * kotlin.math.tanh((a - KNEE) / (0.97 - KNEE))) }
+        return out
     }
     fun pcm(key: String): ShortArray { val x = render(key); return ShortArray(x.size) { (x[it].coerceIn(-1.0, 1.0) * 32767).toInt().toShort() } }
 
     /** 엔진음(이어 붙이는 합성): 시동 때 부릉 한 번 → 낮은 울림, 속도에 따라 조금 올라감 */
     class Engine {
-        companion object { const val RATE = 22050; const val GAIN = 7.0; fun lowpass(kmh: Double) = 480 + kmh * 35 }
+        companion object { const val RATE = 22050; const val GAIN = 12.0; fun lowpass(kmh: Double) = 480 + kmh * 35 }
         private val ph = DoubleArray(4); private val det = doubleArrayOf(1.0, 1.00405, 0.99712)
         private var f = 42.0; var g = 0.0; private set
         private var lp = 480.0; private var y = 0.0; private var t = 0.0
