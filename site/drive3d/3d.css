@@ -42,18 +42,22 @@ html.real .dv-foot{grid-template-columns:112px 100px 100px minmax(0,1fr) 280px m
 
 /* ===== 납작한 화면(가로가 세로의 2배 이상 = 폰 가로) 전용 배치(PM 2026-12-03): 왼쪽 = 핸들 + 기어, 그 위에 속도·P·비상등 / 가운데 = 화면만 / 오른쪽 = 미러 · 어라운드뷰 · 브레이크.
    차 화면(Pleos)과 노트북은 위의 '아래 띠' 배치 그대로 ===== */
-.dv.wide .dv-cam > canvas{left:456px;right:auto;transform:none;width:calc(100% - 764px);height:100%}
+.dv.wide .dv-cam > canvas{left:328px;right:auto;transform:none;width:calc(100% - 616px);height:100%}
 .dv.wide .dv-foot{display:block;height:0}
 .dv.wide .dv-foot > *{position:absolute}
+/* 왼쪽 = 핸들 폭(280) 한 기둥: 핸들, 그 위 기어(가로 D N R — 낮은 화면이라 눕혔다), 그 위 P · 비상등 · 속도 */
 .dv.wide .dv-wheelWrap{left:0;bottom:0;width:280px;height:280px}
-.dv.wide .dv-gear{left:296px;bottom:0}
-.dv.wide .dv-spd{left:0;bottom:296px;width:192px;height:100px;padding:8px 18px;gap:4px;border-radius:24px}
-.dv.wide .dv-spd > span:first-child b{font-size:44px;line-height:44px}
-.dv.wide .dv-spd > span:last-child b{font-size:24px;line-height:24px}
-.dv.wide .dv-p{left:208px;bottom:296px;width:92px;height:100px}
-.dv.wide .dv-haz{left:316px;bottom:296px;width:92px;height:100px}
-.dv.wide .dv-pedal{right:0;bottom:0;width:260px;height:100px}
-.dv.wide .dv-tv{right:24px;bottom:140px;width:260px;height:230px}
-.dv.wide .dv-mir{right:24px;bottom:386px;width:260px;height:150px}
+.dv.wide .dv-gear{left:0;bottom:296px;width:280px;flex-direction:row;justify-content:space-between}
+.dv.wide .dv-gear span{width:84px;height:76px}
+.dv.wide .dv-p{left:0;bottom:404px;width:76px;height:100px}
+.dv.wide .dv-haz{left:88px;bottom:404px;width:76px;height:100px}
+.dv.wide .dv-spd{left:176px;bottom:404px;width:104px;height:100px;padding:8px 12px;gap:4px;border-radius:24px}
+.dv.wide .dv-spd > span{font-size:16px;gap:4px}
+.dv.wide .dv-spd > span:first-child b{font-size:40px;line-height:40px}
+.dv.wide .dv-spd > span:last-child b{font-size:22px;line-height:22px}
+/* 오른쪽 = 폭 240 한 기둥: 미러 · 어라운드뷰 · 브레이크 */
+.dv.wide .dv-pedal{right:0;bottom:0;width:240px;height:100px}
+.dv.wide .dv-tv{right:24px;bottom:140px;width:240px;height:230px}
+.dv.wide .dv-mir{right:24px;bottom:386px;width:240px;height:140px}
 .dv.wide .dv-turn{top:auto;bottom:8px}
-.dv.wide .dv-cam .pdw{right:340px;bottom:24px}
+.dv.wide .dv-cam .pdw{right:320px;bottom:24px}
