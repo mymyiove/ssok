@@ -323,3 +323,18 @@ html.lowH .mirprac .chk{margin-bottom:8px}
 .mirprac .chk{margin-bottom:8px}
 #tips .tip.prep p{text-wrap:balance}
 #recs h2{justify-content:flex-start}
+/* 비평 반영 */
+.recNone h4{margin:0 0 12px 32px;font-size:40px;line-height:1.2;font-weight:800}
+.recs .wrap{position:relative}
+.recNone button{position:absolute;left:16px;bottom:32px}
+.done.ok #review li:first-child::before{content:"다음엔 이렇게";display:block;margin-bottom:8px;font-size:20px;font-weight:600;color:var(--fg2)}
+.done #gaps .lb2{display:block;font-size:20px;font-weight:600;color:var(--fg2)}
+.done #gaps{color:var(--fg)}.done #gaps small{color:var(--fg2);font-size:20px}
+/* 초록은 주 버튼 · 성공 · 통과만. 아직 할 일은 흰 글 */
+.mirprac .chk .pass{color:var(--fg)}.mirprac .chk .pass.ok,.mirprac .chk .pass.done{color:var(--accentT)}
+/* 타기 전 준비 판: 글이 깨지지 않게 체크는 됐을 때만 */
+#tips .tip.prep .ok:not(.on){display:none}
+#tips .tip.prep{padding:0 24px 0 32px}
+.tp-ssok li > b{font-size:96px}
+#prepPass{color:var(--accentT)}
+.recGrid.none{align-items:flex-start;padding-top:16px}
