@@ -187,3 +187,52 @@ p,li,h2,h3,.note{word-break:keep-all;text-wrap:pretty}
 #tips .tip:has(> svg) svg{margin:0;border-radius:16px}#tips .tip svg text{display:none}
 .help .tip{justify-content:flex-start}
 #tips .tip.prep h3{font-size:24px;white-space:nowrap;gap:8px}
+/* 원칙: 누르는 것만 판(면)이고, 누르는 판에는 오른쪽 화살표가 있다. 설명은 판 없이 글과 가는 줄 */
+.chev{flex:none;width:28px;height:28px;margin:0;fill:none;stroke:var(--fg3);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+/* 초보 팁 */
+#tips .wrap{display:flex;flex-direction:column;gap:0;justify-content:space-between}
+#tips h2{flex:none}
+.tp h3{margin:0 0 16px;font-size:28px;line-height:36px;font-weight:800}.tp h3 small{margin-left:12px;font-size:22px;font-weight:500;color:var(--fg2)}
+.tp ol,.tp ul{margin:0;padding:0;list-style:none}
+.tp-ssok ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.tp-ssok li{display:flex;align-items:center;gap:20px;padding:0 24px;border-left:2px solid var(--line)}.tp-ssok li:first-child{padding-left:0;border-left:0}
+.tp-ssok li > b{flex:none;font-size:96px;line-height:1;font-weight:800;letter-spacing:-.04em}
+.tp-ssok strong{display:block;font-size:26px;line-height:32px;font-weight:700;color:var(--fg2)}
+.tp-ssok p{margin:4px 0 0;font-size:22px;line-height:1.35;color:var(--fg)}
+.tp-prep .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+#tips .tip.prep{position:relative;display:flex;flex-direction:row;align-items:center;gap:16px;min-height:128px;padding:0 20px;border-radius:24px;background:var(--s1);box-sizing:border-box}
+#tips .tip.prep .tx{flex:1;min-width:0}
+#tips .tip.prep h4{margin:0 0 4px;font-size:24px;line-height:32px;font-weight:800;white-space:nowrap}
+#tips .tip.prep p{margin:0;font-size:20px;line-height:1.35;color:var(--fg2)}
+#tips .tip.prep .ok{flex:none;margin:0;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--s2);color:var(--fg3);font-size:0}
+#tips .tip.prep .ok.on{background:var(--green);color:var(--onAccent)}
+#tips .tip.prep .ok svg{width:22px;height:22px;margin:0;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#tips .tip.prep button{position:absolute;inset:0;width:100%;height:100%;margin:0;min-height:0;background:transparent;border-radius:24px}
+#tips .tip.prep:active{background:var(--s2)}
+.tp-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+.tp-read .rd{display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px;align-items:center}
+.tp-read svg{display:block;width:100%;height:auto;border-radius:16px}.tp-read svg text{display:none}
+.tp-read li,.hp dd{font-size:22px;line-height:1.45;color:var(--fg2)}.tp-read li{display:flex;align-items:center;gap:12px;padding:6px 0}.tp-read li b,.tp-order b{color:var(--fg);font-weight:700}
+.tp-read li i,.hp dd i{flex:none;display:inline-block;width:32px;height:6px;border-radius:3px;margin-right:10px;vertical-align:middle}
+.tp-read li i.dash{background:repeating-linear-gradient(90deg,#50AAFF 0 8px,transparent 8px 12px)}
+.tp-order ol{display:flex;flex-direction:column;gap:8px}
+.tp-order li{display:flex;align-items:center;gap:16px}
+.tp-order li span{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--fg3);font-size:20px;font-weight:700;color:var(--fg2)}
+.tp-order li p{margin:0;font-size:22px;line-height:1.4;color:var(--fg2)}
+/* 도움말: 세 묶음, 판 없음 */
+.help .wrap{display:flex;flex-direction:column;gap:16px}
+.hp{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px;align-content:start;padding-top:16px}
+.hp h3{margin:0 0 8px;font-size:22px;line-height:32px;font-weight:600;color:var(--fg3)}
+.hp dl{margin:0}.hp dl > div{padding:20px 0;border-top:2px solid var(--line)}
+.hp dt{font-size:28px;line-height:36px;font-weight:800}.hp dd{margin:4px 0 0}
+/* 기록: 줄을 누르면 그 연습으로 */
+.recGrid section{background:none;padding:0;border-radius:0}
+.recGrid h3{font-size:22px;font-weight:600;color:var(--fg3)}
+button.recRow{width:100%;text-align:left;background:var(--s1);border-radius:24px;padding:0 20px 0 24px}
+/* 거울 · 준비의 확인 줄은 설명이라 판 없음 */
+.mirprac .chk .it{background:none;padding:0}
+#tips .tip.prep svg.chev{display:block;width:28px;height:28px;flex:none;margin:0;border-radius:0}
+.tp-read li b{flex:none;white-space:nowrap}.tp-read li{white-space:nowrap}
+.recRow{max-height:none}
+.tp-two{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.tp-read .rd{grid-template-columns:230px minmax(0,1fr);gap:20px}
