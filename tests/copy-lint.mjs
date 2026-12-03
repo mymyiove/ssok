@@ -11,7 +11,7 @@ let fails = 0; const bad = (m) => { fails++; console.log("  ✗ " + m); };
 const blocks = [...html.matchAll(/<(header|section)\b[^>]*id="([^"]+)"[\s\S]*?<\/\1>/g)];
 for (const b of blocks) {
   const id = b[2], h = b[0]; const total = count(h);
-  const isGrid = /class="(grid|formula|tiers|sigs|nums|brand)"/.test(h);
+  const isGrid = /class="(grid|formula|tiers|sigs|nums|brand)"/.test(h) || /class="faq[ "]/.test(h);   // FAQ = 접힌 질문 목록(누른 것만 펼쳐진다): 카드 격자와 같은 한도(PM 2026-12-04 FAQ 에 질문 추가)
   const lim = isGrid ? LIM.grid : LIM.section;
   const t = pick(h, /<h[12][^>]*>([\s\S]*?)<\/h[12]>/g).map(count), subs = pick(h, /<p class="sub">([\s\S]*?)<\/p>/g).map(count);
   const cards = pick(h, /<div class="(?:tile(?: img)?|f|num|sig|tier|chip|bcard)"[^>]*>([\s\S]*?)(?=<div class="(?:tile(?: img)?|f|num|sig|tier|chip|bcard)"|<div class="story|<p class="fin|<\/section>)/g).map(count);
