@@ -27,6 +27,12 @@
   // 3D(view3d.js, WebGL)가 준비되면 장면은 3D 로 그리고, 가이드선·글자는 같은 카메라 값(핀홀: 어안 0)으로 그 위에 얹는다 → 선이 바닥에 맞는다
   const G3 = () => (typeof self !== "undefined" && self.SSOK_3D && self.SSOK_3D.ready) ? self.SSOK_3D : null;
   const flat3 = (P, hfovDeg, pitchDeg) => Object.assign({}, P, { fish: 0, hfov: hfovDeg * PI / 180 }, pitchDeg ? { pitch: pitchDeg * PI / 180 } : null);
+  // 전진 = 운전석에서 앞유리로 보는 눈(보닛이 아래에 보인다, 가이드선 없음). 후진 = 후방 카메라(PM 2026-12-03 "전방인데 후방 카메라 같은 선이 왜 · 앞이면 보닛이 나와야")
+  const DRIVER = { h: 1.44, pitch: 6 * PI / 180, hfov: 78 * PI / 180, near: 0.15, fish: 0, mirror: false, driver: true };
+  const eye = (spec, p) => [p.x + Math.cos(p.h) * spec.wheelbase * 0.5 - Math.sin(p.h) * 0.4, p.y + Math.sin(p.h) * spec.wheelbase * 0.5 + Math.cos(p.h) * 0.4];   // 왼쪽 운전석
+  /** 운전석 눈일 때 화면 아래: 계기판 위쪽 윤곽(어두운 면 한 장) — 그 위로 3D 보닛이 보인다 */
+  function dash(g, W, H) { const y0 = H * 0.86, y1 = H * 0.8; g.beginPath(); g.moveTo(0, y0); g.bezierCurveTo(W * 0.2, y1, W * 0.55, y1 - H * 0.01, W, y0 - H * 0.03); g.lineTo(W, H); g.lineTo(0, H); g.closePath();
+    const bg = g.createLinearGradient(0, y1, 0, H); bg.addColorStop(0, "#23262c"); bg.addColorStop(0.3, "#16181c"); bg.addColorStop(1, "#0b0c0f"); g.fillStyle = bg; g.fill(); }
   function scene3(cam, g, W, H, S, spec, snap, sc, opts) { const G = G3(); if (G && cam.P.fish === 0 && G.render(g, W, H, { pos: cam.c, yaw: cam.yaw, h: cam.P.h, pitch: cam.P.pitch, hfov: cam.P.hfov, mirror: cam.P.mirror }, S, spec, snap, sc, opts)) return; drawScene(cam, g, W, H, S, spec, snap, sc, opts); }
 
   class Camera {
@@ -310,9 +316,9 @@
 
   /** 후방/전방 카메라 화면 전체(가이드라인·거리 표시·범퍼·비네트·노이즈) */
   function drawCamera(g, W, H, S, spec, snap, sc, steer, opts) {
-    const rev = snap.reverse, pose = snap.pose, P = G3() ? flat3(rev ? REAR : FRONT, 104, 28) : rev ? REAR : FRONT;
-    const pos = S.bumper(spec, pose, rev), cam = new Camera(S, pos, rev ? pose.h + PI : pose.h, P, W, H);
-    scene3(cam, g, W, H, S, spec, snap, sc, { ownBody: false });
+    const rev = snap.reverse, pose = snap.pose, P = G3() ? (rev ? flat3(REAR, 104, 28) : DRIVER) : rev ? REAR : FRONT;
+    const pos = P.driver ? eye(spec, pose) : S.bumper(spec, pose, rev), cam = new Camera(S, pos, rev ? pose.h + PI : pose.h, P, W, H);
+    scene3(cam, g, W, H, S, spec, snap, sc, { ownBody: !!P.driver, driver: !!P.driver });
     // 가이드는 바닥에 그린 선이라 벽·차를 만나면 거기서 끊는다(벽에 칠한 것처럼 보이던 것, 2026-10-28)
     // 카메라에서 바닥점까지 시선이 장애물 상자를 지나면 그 점도 가려진다(차 옆 바닥을 지나는 선이 차 몸통 위에 그려지던 것, 에뮬레이터 2026-11-03)
     const sight = (b, p) => { const c = Math.cos(b.h), s = Math.sin(b.h), L = q => [(q[0] - b.c[0]) * c + (q[1] - b.c[1]) * s, -(q[0] - b.c[0]) * s + (q[1] - b.c[1]) * c];
@@ -324,7 +330,7 @@
     const hitOn = (p, q) => { const n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 0.05)); for (let i = 1; i <= n; i++) { const t = i / n, r = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; if (blocked(r)) return r; } return null; };
     const cut = pts => { for (let k = 1; k < pts.length; k++) { const h = hitOn(pts[k - 1], pts[k]); if (h) return [...pts.slice(0, k), h]; } return pts; };
     const pr = (st, range, n, col, lw, dash) => { const [L, R] = S.path(spec, pose, st, rev, range, n); strokeSegs(g, cam.path(cut(L), 0.01), col, lw, dash); strokeSegs(g, cam.path(cut(R), 0.01), col, lw, dash); };
-    if (opts.guide !== false) {
+    if (opts.guide !== false && !P.driver) {
       pr(0, 3.0, 2, "rgba(80,170,255,.95)", W / 320, [W / 90, W / 140]); pr(steer, 2.5, 30, "#ffd228", W / 190); pr(steer, 0.5, 6, "#ff4d4d", W / 190);
       const [a, b] = rev ? S.rearCorners(spec, pose) : S.frontCorners(spec, pose), dir = rev ? -1 : 1;
       g.font = `${Math.round(W / 46)}px 'Asta Sans', system-ui, sans-serif`; g.fillStyle = "rgba(255,255,255,.92)";

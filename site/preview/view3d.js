@@ -37,7 +37,7 @@ function paint(hex) { if (!paintCache.has(hex)) paintCache.set(hex, new THREE.Me
 const GLASS = new THREE.MeshPhysicalMaterial({ color: 0x0b0e11, metalness: 0.3, roughness: 0.05, transparent: true, opacity: 0.88, envMapIntensity: 1.5 });
 /** 차 한 대: OBB(b.c · b.h · b.hx · b.hy)에 길이·폭을 맞춘다 → 보이는 차와 부딪히는 상자가 같다 */
 function makeCar(kind, hex) { const M = MODELS[kind], grp = new THREE.Group();
-  for (const p of M.parts) { const mesh = new THREE.Mesh(p.geo, p.kind === "paint" ? paint(hex) : p.kind === "glass" ? GLASS : p.m); mesh.castShadow = true; mesh.receiveShadow = p.kind !== "glass"; grp.add(mesh); }
+  for (const p of M.parts) { const mesh = new THREE.Mesh(p.geo, p.kind === "paint" ? paint(hex) : p.kind === "glass" ? GLASS : p.m); mesh.castShadow = true; mesh.receiveShadow = p.kind !== "glass"; mesh.userData.cabin = p.kind === "glass"; grp.add(mesh); }
   grp.userData.M = M; return grp; }
 function placeCar(grp, b) { const M = grp.userData.M, L = b.hx * 2, sW = (b.hy * 2) / (M.width * L); grp.scale.set(L, L, L * sW); grp.position.set(b.c[0], 0, -b.c[1]); grp.rotation.y = b.h; }
 
@@ -137,13 +137,14 @@ API.render = function (g, W, H, C, S, spec, snap, sc, opts) {
   try {
     if (!cur || cur.sc !== sc || cur.env !== (API.env || sc.env || "underground")) { if (cur) cur.scene.traverse(o => { if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); }); cur = build(S, spec, sc); }
     const own = opts && (opts.ownSide || opts.ownBody); cur.own.visible = !!own; if (own) placeCar(cur.own, snap.body);
+    const drv = !!(opts && opts.driver); if (cur.drv !== drv) { cur.drv = drv; cur.own.children.forEach(m => { if (m.userData.cabin) m.visible = !drv; }); }   // 운전석 눈: 유리·실내는 숨기고 보닛·기둥만
     cur.doneMesh.visible = snap.phase === "PARKED";
     const hz = snap.hazard; cur.hz.visible = !!hz;
     if (hz) { if (cur.hzType !== hz.type) { buildHazard(cur.hz, hz); cur.hzType = hz.type; } cur.hz.position.set(hz.pos[0], 0, -hz.pos[1]); cur.hz.rotation.y = snap.pose.h + Math.PI / 2;
       const moving = !hz.wasStopped || (hz.pauseLeft !== undefined && hz.pauseLeft <= 0), sw = moving ? Math.sin(performance.now() / 150) * 0.55 : 0.08;
       (cur.hz.userData.legs || []).forEach((l, i) => l.rotation.z = (i ? -1 : 1) * sw); (cur.hz.userData.arms || []).forEach((a, i) => a.rotation.z = (i ? 1 : -1) * sw * 0.8); }
     const cv = R.domElement; if (cv.width < W || cv.height < H) R.setSize(Math.max(cv.width, W), Math.max(cv.height, H), false);
-    cam.fov = 2 * Math.atan(Math.tan(C.hfov / 2) * H / W) * 180 / Math.PI; cam.aspect = W / H; cam.updateProjectionMatrix();
+    cam.near = 0.08; cam.fov = 2 * Math.atan(Math.tan(C.hfov / 2) * H / W) * 180 / Math.PI; cam.aspect = W / H; cam.updateProjectionMatrix();
     cam.position.set(C.pos[0], C.h, -C.pos[1]); const cp = Math.cos(C.pitch);
     cam.up.set(0, 1, 0); cam.lookAt(C.pos[0] + Math.cos(C.yaw) * cp, C.h - Math.sin(C.pitch), -(C.pos[1] + Math.sin(C.yaw) * cp));
     const stamp = Math.floor(t0 / 30); R.shadowMap.needsUpdate = stamp !== shadowStamp; shadowStamp = stamp;   // 그림자는 프레임에 한 번
