@@ -339,3 +339,13 @@ html.lowH .mirprac .chk{margin-bottom:8px}
 #prepPass{color:var(--accentT)}
 .recGrid.none{align-items:flex-start;padding-top:16px}
 #tips .tip.prep p{white-space:nowrap;text-wrap:initial}#tips .tip.prep{min-height:128px}
+/* 홈: 흰 면은 작은 고르기(메뉴 · 탭 · 차종)에만. 고른 연습 카드는 한 단계 밝은 면 + 흰 글, 주인공은 초록 버튼 */
+:root,:root[data-theme="light"]{--sel:#D3D6DC}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sel:#3B3E46}}
+:root[data-theme="dark"],.dv{--sel:#3B3E46}
+.stg.sel{background:var(--sel);color:var(--fg)}
+.stg.sel .no,.stg.sel .sico,.stg.sel .ok{color:var(--fg)}.stg.sel .t small{color:var(--fg2)}
+/* 글 줄이기: 겹치는 안내는 한 번만 */
+.setup .note{display:none}
+.mirprac .glass .hand{display:none}
+.done #review li:nth-child(n+3){display:none}

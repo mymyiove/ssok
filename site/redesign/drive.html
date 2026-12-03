@@ -217,9 +217,9 @@
     <button class="close" id="tipsClose">닫기</button>
     <div class="wrap">
       <h2>초보 팁 <span class="seg2"><button data-tab="tips" class="on">주차 요령</button><button data-tab="help">화면 보는 법</button></span></h2>
-      <section class="tp tp-ssok"><h3>쏙 공식 <small>SSOK 네 글자가 곧 주차 순서</small></h3>
+      <section class="tp tp-ssok"><h3>쏙 공식</h3>
         <ol><li><b>S</b><div><strong>Signal</strong><p>비상등을 켜서 주변에 알려요</p></div></li><li><b>S</b><div><strong>Stop</strong><p>핸들을 돌릴 자리에 멈춰요</p></div></li><li><b>O</b><div><strong>Orbit</strong><p>천천히 돌아 들어가요</p></div></li><li><b>K</b><div><strong>Keep</strong><p>선을 맞추고 그대로 서요</p></div></li></ol></section>
-      <section class="tp tp-prep"><h3>타기 전 준비 <small>눌러서 해 보기</small></h3>
+      <section class="tp tp-prep"><h3>타기 전 준비</h3>
         <div class="row"><div class="tip prep" data-prep="seat"><i class="ok" id="pkSeat"></i><div class="tx"><h4>의자 위치</h4><p>무릎이 살짝 굽게</p></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="seat" aria-label="의자 위치 해 보기"></button></div><div class="tip prep" data-prep="wheel"><i class="ok" id="pkWheel"></i><div class="tx"><h4>핸들 높이 · 거리</h4><p>손목이 핸들 위에</p></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="wheel" aria-label="핸들 높이 · 거리 해 보기"></button></div><div class="tip prep" data-prep="room"><i class="ok" id="pkRoom"></i><div class="tx"><h4>룸미러</h4><p>뒷유리가 한가운데</p></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="room" aria-label="룸미러 해 보기"></button></div><div class="tip prep" data-prep="side"><i class="ok" id="pkSide"></i><div class="tx"><h4>사이드미러</h4><p>뒷바퀴와 주차선</p></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="side" aria-label="사이드미러 해 보기"></button></div></div></section>
       <section class="tp tp-order"><h3>주차 전 순서</h3><ol><li><span>1</span><p><b>비상등</b>을 켜요</p></li><li><span>2</span><p>D로 <b>지나쳐요</b></p></li><li><span>3</span><p>멈추고 R, <b>핸들 끝까지</b></p></li><li><span>4</span><p>노란 선이 칸 안에 오면 <b>풀어요</b></p></li><li><span>5</span><p>사람이 보이면 <b>브레이크</b></p></li></ol></section>
     </div>
@@ -244,7 +244,7 @@
   <!-- 거울 맞추기 -->
   <div class="overlay mirprac" id="mirprac">
     <div class="card">
-      <h3>거울 맞추기 <small>오른쪽 사이드미러를 끌어서 각도를 맞춰 보세요. 뒷바퀴와 주차선이 같이 보이면 통과</small></h3>
+      <h3>거울 맞추기 <small>거울을 끌어 뒷바퀴와 주차선이 보이게</small></h3>
       <div class="glass" id="mpGlass"><canvas id="mpCanvas"></canvas><div class="hand">좌우로 끌면 바깥 · 안쪽, 위아래로 끌면 위 · 아래</div></div>
       <div class="chk">
         <div class="it" id="mp1"><i>1</i><span>차체가 안쪽 1/4~1/5 만 보여요</span></div>
@@ -737,7 +737,7 @@ let wasParked = false;
 function showDone() { const eng = S.eng, hz = eng.hazStats, sc0 = eng.score(); let sc = sc0; $("done").classList.add("show"); sayRec(eng.phase === "ENDED" ? "아직이에요. 한 번 더 해 볼까요?" : eng.hits === 0 ? "쏙! 한 번도 부딪히지 않았어요." : "쏙! 잘 들어갔어요.", true); const guide = S.mode === "guide"; $("done").classList.toggle("guide", guide); $("toScore").classList.toggle("hidden", !guide);
   const ended = eng.phase === "ENDED";   // P 를 눌렀지만 칸에 못 들어감 — 기록 없음, 왜 아닌지만
   ["recClean", "recRank", "recPen"].forEach(id => $(id).classList.toggle("hidden", ended)); $("nameIn").parentElement.classList.toggle("hidden", ended); $("next").classList.toggle("hidden", ended);
-  if (!eng.inSlot) $("gaps").innerHTML = ""; else { const g = eng.gaps(); $("gaps").innerHTML = `<span class="lb2">내려서 보면</span><b>왼쪽 ${g.left.cm} cm</b> <small>${g.left.what}</small> · <b>오른쪽 ${g.right.cm} cm</b> <small>${g.right.what}</small> · <b>${g.end.label} ${g.end.cm} cm</b> <small>${g.end.what}</small>`; }
+  if (!eng.inSlot) $("gaps").innerHTML = ""; else { const g = eng.gaps(); $("gaps").innerHTML = `<span class="lb2">내려서 보면</span>왼쪽 ${g.left.cm} cm, 오른쪽 ${g.right.cm} cm, ${g.end.label} ${g.end.cm} cm`; }
   if (ended) { $("done").classList.remove("ok"); S.lastScore = null; $("doneTitle").textContent = "아직이에요"; $("doneTxt").textContent = eng.inSlot ? "칸 안에서 아직 비뚤어요" : "칸에 다 들어가기 전에 P를 눌렀어요"; $("gaps").innerHTML = eng.hint.replace(/^아직이에요\. /, ""); $("recBig").innerHTML = `${eng.elapsed.toFixed(1)}<small> s</small>`;
     $("review").innerHTML = ["칸에 완전히 들어가 나란해졌을 때 P를 눌러요", ...eng.review().filter(t => !/한 번에 들어갔/.test(t))].map((t, i) => `<li${i ? "" : ' class="next"'}>${t}</li>`).join(""); RP.trace = eng.trace.slice(); RP.ghost = ghostPath(); RP.dur = RP.trace.length ? RP.trace[RP.trace.length - 1].t : 0; RP.t0 = performance.now(); return; }
   SFX.parked();
@@ -880,7 +880,8 @@ $("homeBtn").onclick = () => $("dHome").click();
   new MutationObserver(draw).observe(st, { childList: true, characterData: true, subtree: true }); draw(); }
 if (/[?&]real\b/.test(location.search)) document.documentElement.classList.add("real");
   /* 작은 화면(폰 시험): 1284 폭 · 720 높이 기준으로 통째로 줄인다 */
-  { const dv = $("dv"), zfit = () => { const z = Math.min(1, innerWidth / 1284, innerHeight / 720); dv.style.zoom = z; dv.classList.toggle("short", innerHeight / z < 900); document.querySelectorAll(".dock, .overlay:not(.rotate)").forEach(e => e.style.zoom = z); document.documentElement.classList.toggle("lowH", innerHeight / z < 900); }; zfit(); addEventListener("resize", zfit); }
+  { const ivi = $("ivi"), zfit = () => { const z = Math.min(innerWidth / 1284, innerHeight / 1030);   // 어느 화면에서나 차 화면(1284×1030) 그대로 줄이거나 키운다
+      ivi.style.cssText = `position:fixed;left:${Math.round((innerWidth - 1284 * z) / 2)}px;top:${Math.round((innerHeight - 1030 * z) / 2)}px;width:1284px;height:1030px;transform-origin:0 0;transform:scale(${z})`; }; zfit(); addEventListener("resize", zfit); }
   /* 더 보기 창: 제목 · 닫기, 켜진 것은 흰 면 */
   { const m = document.querySelector(".moreMenu"); if (m) { const h = document.createElement("div"); h.className = "dv-menuHd"; h.innerHTML = '<span>설정</span><button aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>'; m.prepend(h); h.querySelector("button").onclick = () => $("dvMenu").classList.remove("open"); }
     $("dvSsokGo").onclick = () => { $("dvSsok").classList.remove("show"); $("demoStop").click(); };
@@ -893,7 +894,7 @@ if (/[?&]real\b/.test(location.search)) document.documentElement.classList.add("
   /* 왼쪽 메뉴: 한 번에 한 화면만. 기록 화면은 연습마다 가장 좋은 기록 */
   { const OV = { dLb: "recs", dTips: "tips", dMir: "mirprac", dHelp: "help" };
     const recsDraw = () => { $("recsSub").textContent = S.spec.name; const tiers = [...new Set(SSOK.STAGES.map(st => st.tier))];
-      if (!SSOK.STAGES.some(st => store.get(`ssok.lb.${st.no}.${S.spec.key}`, [])[0])) { $("recGrid").classList.add("none"); $("recGrid").innerHTML = `<div class="recNone"><h4>아직 기록이 없어요</h4><p>점수 모드로 주차를 끝내고 기록을 저장하면<br>연습마다 가장 좋은 기록이 여기에 남아요.</p><button class="pri" id="recGo">연습 고르기</button></div>`; $("recGo").onclick = () => { $("recs").classList.remove("show"); goHome(); setTimeout(sync, 0); }; return; } $("recGrid").classList.remove("none");
+      if (!SSOK.STAGES.some(st => store.get(`ssok.lb.${st.no}.${S.spec.key}`, [])[0])) { $("recGrid").classList.add("none"); $("recGrid").innerHTML = `<div class="recNone"><h4>아직 기록이 없어요</h4><p>점수 모드 기록이 여기에 남아요.</p><button class="pri" id="recGo">연습 고르기</button></div>`; $("recGo").onclick = () => { $("recs").classList.remove("show"); goHome(); setTimeout(sync, 0); }; return; } $("recGrid").classList.remove("none");
       $("recGrid").innerHTML = tiers.map(t => `<section><h3>${t}</h3>${SSOK.STAGES.filter(st => st.tier === t).map(st => { const b = store.get(`ssok.lb.${st.no}.${S.spec.key}`, [])[0]; return `<button class="recRow" data-i="${SSOK.STAGES.indexOf(st)}"><span class="no">${String(st.no).padStart(2, "0")}</span><span class="t">${KSHORT[st.kind]}<small>${SSOK.stageTitle(st).split(" · ")[1] || ""}</small></span><b class="${b ? "" : "none"}">${b ? b.total.toFixed(1) + "초" : "아직 없음"}</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`; }).join("")}</section>`).join(""); $("recGrid").querySelectorAll(".recRow").forEach(r => r.onclick = () => { const i = +r.dataset.i; S.stageIdx = i; S.tab = SSOK.STAGES[i].tier; $("recs").classList.remove("show"); goHome(); setTimeout(sync, 0); }); };
     document.querySelectorAll(".seg2 button").forEach(b => b.onclick = () => { ["tips", "help"].forEach(id => $(id).classList.toggle("show", id === b.dataset.tab)); sync(); });
     const sync = () => { const on = Object.keys(OV).find(k => $(OV[k]).classList.contains("show")); ["dLb", "dTips", "dMir", "dHelp"].forEach(k => $(k).classList.toggle("cur", k === on)); if (on) ["dHome", "dPlay"].forEach(k => $(k).classList.remove("cur")); else if (!$("dHome").classList.contains("cur") && !$("dPlay").classList.contains("cur")) $(S.running ? "dPlay" : "dHome").classList.add("cur");  if (on === "dHelp" || $("prep").classList.contains("show")) { document.querySelectorAll(".dock .cur").forEach(e => e.classList.remove("cur")); $("dTips").classList.add("cur"); } };
