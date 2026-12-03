@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 운전 화면 판(낮·밤 같은 색: 카메라 위 · 조작 띠) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+  <solid android:color="#FF1C1D21"/>
+  <corners android:radius="32dp"/>
+</shape>

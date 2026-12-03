@@ -69,11 +69,7 @@ class CameraView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
                     pOut.textSize = pText.textSize; pOut.strokeWidth = max(3f, W / 260); c.drawText("${d}m", tx, ty, pOut); c.drawText("${d}m", tx, ty, pText) } }   // 글자 테두리: 흰 주차선 위에서도 읽히게
         }
         if (sc.env == "rain") Scene.drawRain(c, W, H); if (sc.env == "night") Scene.drawNight(c, W, H)
-        // 내 차 범퍼(실제 카메라처럼 화면 아래에 둥글게): 벽·차 앞에 바짝 섰을 때도 '내 차가 여기' 기준
-        run { val y0 = H * 0.8f; val y1 = H * 0.85f; bumpPath.reset(); bumpPath.moveTo(0f, y0); bumpPath.quadTo(W / 2, y1 + (y1 - y0), W, y0); bumpPath.lineTo(W, H); bumpPath.lineTo(0f, H); bumpPath.close()
-            if (bumpH != H) { bumpH = H; bumpSh = LinearGradient(0f, y0, 0f, H, intArrayOf(Color.rgb(42, 79, 158), Color.rgb(22, 41, 90), Color.rgb(11, 20, 48)), floatArrayOf(0f, 0.45f, 1f), Shader.TileMode.CLAMP) }   // 크기가 바뀔 때만 새로
-            pBump.shader = bumpSh; c.drawPath(bumpPath, pBump); pBump.shader = null
-            bumpPath.reset(); bumpPath.moveTo(0f, y0); bumpPath.quadTo(W / 2, y1 + (y1 - y0), W, y0); pEdge.strokeWidth = max(1.5f, W / 500); c.drawPath(bumpPath, pEdge) }
+        // 화면 아래 파란 범퍼 띠는 뺐다(PM 2026-12-03, 웹 시안과 같다): 빨간 0.5 m 구간이 내 차 끝을 알려 준다
         Scene.vignette(c, W, H, H * 0.45f, H * 0.95f, 0.55)
         Scene.noiseOver(c, W, H, 0.07)
     }

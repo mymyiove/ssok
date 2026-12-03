@@ -4,9 +4,79 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg" android:clipChildren="false">
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:baselineAligned="false" android:clipChildren="false">
-        <!-- 독 -->
-        <LinearLayout android:id="@+id/dock" android:layout_width="64dp" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_horizontal" android:background="@color/bg" android:paddingTop="12dp" android:paddingBottom="10dp">
+    <!-- 운전 화면(2026-12-03 새 배치, 웹 시안 site/drive3d 와 같은 구성 · 3D 없이): 위 줄 = ‹ · 지금 할 일 · 시연/다시/⋯, 가운데 = 카메라(조작 띠 위쪽에만), 아래 띠 280 = 핸들(표시) · 기어 · 계기판 + P·비상등 · 어라운드뷰 · 미러 위 브레이크 아래.
+         낮·밤 상관없이 어두운 바탕(#0D0E11) + 판(#1C1D21). 독은 홈·결과에서만 보인다(운전 중에는 ‹ 로 나간다) -->
+    <LinearLayout android:id="@+id/drive" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="#FF0D0E11" android:padding="24dp" android:clipChildren="false" android:clipToPadding="false">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="64dp" android:orientation="horizontal" android:gravity="center_vertical" android:baselineAligned="false">
+            <Button android:id="@+id/backBtn" android:text="‹" android:contentDescription="홈" android:textSize="36sp" android:textColor="#FFFFFF" android:background="@drawable/bg_dv_plate" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:layout_width="64dp" android:layout_height="64dp"/>
+            <LinearLayout android:id="@+id/coach" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/bg_dv_plate" android:paddingLeft="18dp" android:paddingRight="22dp" android:layout_width="wrap_content" android:layout_height="64dp" android:layout_marginLeft="12dp">
+                <TextView android:id="@+id/step" android:textColor="#A3FFFFFF" android:textSize="26sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="16dp"/>
+                <TextView android:id="@+id/hintTxt" android:textColor="#FFFFFF" android:textSize="34sp" android:textStyle="bold" android:singleLine="true" android:ellipsize="end" android:maxWidth="640dp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/demoBar" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/bg_dv_plate" android:paddingLeft="18dp" android:paddingRight="8dp" android:layout_width="wrap_content" android:layout_height="64dp" android:layout_marginLeft="12dp" android:visibility="gone">
+                <TextView android:text="시연" android:textColor="#A3FFFFFF" android:textSize="26sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="16dp"/>
+                <TextView android:id="@+id/demoCap" android:textColor="#FFFFFF" android:textSize="34sp" android:textStyle="bold" android:singleLine="true" android:ellipsize="end" android:maxWidth="560dp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+                <Button android:id="@+id/demoStop" android:text="직접 하기" android:textSize="24sp" android:textStyle="bold" android:textColor="#131417" android:background="@drawable/bg_btn_on" android:backgroundTint="#FFFFFF" android:minWidth="0dp" android:minHeight="0dp" android:paddingLeft="18dp" android:paddingRight="18dp" android:layout_width="wrap_content" android:layout_height="48dp" android:layout_marginLeft="12dp"/>
+            </LinearLayout>
+            <View android:id="@+id/topSp" android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1"/>
+            <TextView android:id="@+id/modeChip" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+            <TextView android:id="@+id/stageName" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+            <Button android:id="@+id/demoBtn" android:text="시연 보기" android:textSize="26sp" android:textStyle="bold" android:textColor="#FFFFFF" android:background="@drawable/bg_dv_plate" android:minWidth="0dp" android:minHeight="0dp" android:paddingLeft="22dp" android:paddingRight="22dp" android:layout_width="wrap_content" android:layout_height="64dp" android:layout_marginLeft="12dp"/>
+            <Button android:id="@+id/hintBtn" android:text="힌트" android:textSize="26sp" android:textStyle="bold" android:textColor="#FFFFFF" android:background="@drawable/bg_dv_plate" android:minWidth="0dp" android:minHeight="0dp" android:paddingLeft="22dp" android:paddingRight="22dp" android:layout_width="wrap_content" android:layout_height="64dp" android:layout_marginLeft="12dp" android:visibility="gone"/>
+            <Button android:id="@+id/resetBtn" android:text="다시" android:textSize="26sp" android:textStyle="bold" android:textColor="#FFFFFF" android:background="@drawable/bg_dv_plate" android:minWidth="0dp" android:minHeight="0dp" android:paddingLeft="22dp" android:paddingRight="22dp" android:layout_width="wrap_content" android:layout_height="64dp" android:layout_marginLeft="12dp"/>
+            <Button android:id="@+id/coachBtn" android:text="코치 켬" android:textSize="26sp" android:textStyle="bold" android:textColor="#FFFFFF" android:background="@drawable/bg_dv_plate" android:minWidth="0dp" android:minHeight="0dp" android:paddingLeft="22dp" android:paddingRight="22dp" android:layout_width="wrap_content" android:layout_height="64dp" android:layout_marginLeft="12dp" android:visibility="gone"/>
+            <Button android:id="@+id/guideBtn" android:text="가이드라인" android:textSize="26sp" android:textStyle="bold" android:textColor="#FFFFFF" android:background="@drawable/bg_dv_plate" android:minWidth="0dp" android:minHeight="0dp" android:paddingLeft="22dp" android:paddingRight="22dp" android:layout_width="wrap_content" android:layout_height="64dp" android:layout_marginLeft="12dp" android:visibility="gone"/>
+            <Button android:id="@+id/tourBtn" android:text="화면 안내" android:textSize="26sp" android:textStyle="bold" android:textColor="#FFFFFF" android:background="@drawable/bg_dv_plate" android:minWidth="0dp" android:minHeight="0dp" android:paddingLeft="22dp" android:paddingRight="22dp" android:layout_width="wrap_content" android:layout_height="64dp" android:layout_marginLeft="12dp" android:visibility="gone"/>
+            <Button android:id="@+id/dipBtn" android:text="R 미러 양쪽" android:textSize="26sp" android:textStyle="bold" android:textColor="#FFFFFF" android:background="@drawable/bg_dv_plate" android:minWidth="0dp" android:minHeight="0dp" android:paddingLeft="22dp" android:paddingRight="22dp" android:layout_width="wrap_content" android:layout_height="64dp" android:layout_marginLeft="12dp" android:visibility="gone"/>
+            <Button android:id="@+id/moreBtn" android:text="⋯" android:textSize="30sp" android:textStyle="bold" android:textColor="#FFFFFF" android:background="@drawable/bg_dv_plate" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:layout_width="64dp" android:layout_height="64dp" android:layout_marginLeft="12dp"/>
+            <TextView android:id="@+id/clock" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="16dp" android:background="@drawable/bg_dv_plate24" android:clipToOutline="true">
+            <app.parkingcoach.render.CameraView android:id="@+id/cam" android:layout_width="match_parent" android:layout_height="match_parent"/>
+            <TextView android:id="@+id/camLabel" android:text="후방 카메라" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" android:background="@drawable/bg_dv_plate" android:paddingLeft="14dp" android:paddingRight="14dp" android:gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="40dp" android:layout_margin="16dp"/>
+            <TextView android:id="@+id/kindLabel" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+            <app.parkingcoach.render.PdwView android:id="@+id/pdw" android:layout_width="56dp" android:layout_height="48dp" android:layout_gravity="bottom|end" android:layout_marginRight="20dp" android:layout_marginBottom="20dp"/>
+            <TextView android:id="@+id/hazBanner" android:background="@drawable/bg_haz_banner" android:textColor="#FFFFFF" android:textSize="30sp" android:textStyle="bold" android:paddingLeft="24dp" android:paddingRight="24dp" android:paddingTop="10dp" android:paddingBottom="10dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|center_horizontal" android:layout_marginTop="16dp" android:visibility="gone"/>
+            <TextView android:id="@+id/toast" android:background="@drawable/bg_dv_plate" android:textColor="#FFFFFF" android:textSize="24sp" android:textStyle="bold" android:paddingLeft="24dp" android:paddingRight="24dp" android:gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="56dp" android:layout_gravity="top|left" android:layout_marginLeft="16dp" android:layout_marginTop="72dp" android:visibility="gone"/>
+        </FrameLayout>
+        <LinearLayout android:id="@+id/bottom" android:layout_width="match_parent" android:layout_height="280dp" android:layout_marginTop="16dp" android:orientation="horizontal" android:baselineAligned="false" android:clipChildren="false">
+            <LinearLayout android:id="@+id/cluster" android:layout_width="wrap_content" android:layout_height="match_parent" android:orientation="horizontal" android:baselineAligned="false" android:clipChildren="false">
+                <FrameLayout android:id="@+id/wheelBox" android:layout_width="280dp" android:layout_height="280dp">
+                    <app.parkingcoach.render.WheelView android:id="@+id/wheel" android:layout_width="match_parent" android:layout_height="match_parent"/>
+                </FrameLayout>
+                <LinearLayout android:id="@+id/stalkCol" android:orientation="vertical" android:background="@drawable/bg_dv_plate32" android:padding="8dp" android:layout_width="112dp" android:layout_height="match_parent" android:layout_marginLeft="16dp">
+                    <Button android:id="@+id/gUp" android:text="▲" android:contentDescription="기어 위로" android:textSize="20sp" android:textColor="#E6E8EC" android:background="@drawable/bg_stalk_btn" android:layout_width="match_parent" android:layout_height="64dp" android:minHeight="0dp" android:paddingLeft="0dp" android:paddingRight="0dp"/>
+                    <app.parkingcoach.render.StalkView android:id="@+id/stalk" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="6dp" android:layout_marginBottom="6dp"/>
+                    <Button android:id="@+id/gDn" android:text="▼" android:contentDescription="기어 아래로" android:textSize="20sp" android:textColor="#E6E8EC" android:background="@drawable/bg_stalk_btn" android:layout_width="match_parent" android:layout_height="64dp" android:minHeight="0dp" android:paddingLeft="0dp" android:paddingRight="0dp"/>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/ctl" android:orientation="vertical" android:layout_width="216dp" android:layout_height="match_parent" android:layout_marginLeft="16dp" android:clipChildren="false">
+                    <app.parkingcoach.render.ClusterView android:id="@+id/panel" android:layout_width="match_parent" android:layout_height="164dp"/>
+                    <LinearLayout android:id="@+id/rowTop" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="100dp" android:layout_marginTop="16dp" android:baselineAligned="false">
+                        <Button android:id="@+id/pBtn" android:text="P" android:textSize="40sp" android:textStyle="bold" android:textColor="#FFFFFF" android:background="@drawable/bg_pbtn" android:layout_width="100dp" android:layout_height="match_parent" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp"/>
+                        <Button android:id="@+id/hazBtn" android:contentDescription="비상등" android:textSize="1sp" android:textColor="#00000000" android:background="@drawable/bg_haz_btn" android:foreground="@drawable/ic_hazard_big" android:foregroundGravity="center" android:foregroundTint="#FF8A00" android:layout_width="100dp" android:layout_height="match_parent" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" android:layout_marginLeft="16dp"/>
+                    </LinearLayout>
+                    <!-- 음악 카드는 운전 화면에서 뺐다(PM 2026-12-03 "노래 필요 없고"). 코드가 찾는 칸만 남긴다 -->
+                    <LinearLayout android:visibility="gone" android:layout_width="0dp" android:layout_height="0dp">
+                        <TextView android:id="@+id/mTitle" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+                        <Button android:id="@+id/mPrev" android:layout_width="wrap_content" android:layout_height="wrap_content"/><Button android:id="@+id/mPlay" android:layout_width="wrap_content" android:layout_height="wrap_content"/><Button android:id="@+id/mNext" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+            <FrameLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginLeft="16dp" android:background="@drawable/bg_dv_plate24" android:clipToOutline="true">
+                <app.parkingcoach.render.TopView android:id="@+id/topView" android:layout_width="match_parent" android:layout_height="match_parent"/>
+            </FrameLayout>
+            <LinearLayout android:orientation="vertical" android:layout_width="260dp" android:layout_height="match_parent" android:layout_marginLeft="16dp">
+                <FrameLayout android:id="@+id/mirBox" android:layout_width="match_parent" android:layout_height="164dp" android:background="@drawable/bg_dv_plate24" android:clipToOutline="true">
+                    <app.parkingcoach.render.MirrorView android:id="@+id/mir" android:layout_width="match_parent" android:layout_height="match_parent"/>
+                    <TextView android:id="@+id/mirLabel" android:text="오른쪽 미러" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" android:background="@drawable/bg_dv_plate" android:paddingLeft="14dp" android:paddingRight="14dp" android:gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="40dp" android:layout_margin="12dp"/>
+                    <Button android:id="@+id/mirSw" android:text="‹ 왼쪽" android:textSize="20sp" android:textStyle="bold" android:textColor="#FFFFFF" android:background="@drawable/bg_dv_plate" android:minWidth="0dp" android:minHeight="0dp" android:paddingLeft="14dp" android:paddingRight="14dp" android:layout_width="wrap_content" android:layout_height="64dp" android:layout_gravity="bottom|end"/>
+                </FrameLayout>
+                <app.parkingcoach.render.BrakeBarView android:id="@+id/brake" android:layout_width="match_parent" android:layout_height="100dp" android:layout_marginTop="16dp"/>
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+    <!-- 독(홈 · 결과 · 팁에서만 보인다) -->
+        <LinearLayout android:id="@+id/dock" android:layout_width="64dp" android:layout_height="match_parent" android:layout_gravity="left" android:orientation="vertical" android:gravity="center_horizontal" android:background="@color/bg" android:paddingTop="12dp" android:paddingBottom="10dp">
             <ImageView android:src="@drawable/ic_logo" android:contentDescription="쏙" android:layout_width="30dp" android:layout_height="30dp" android:layout_marginBottom="10dp"/><!-- 이미지 로고(PM 2026-10-27 "글자 말고 이미지 로고") -->
             <Button android:id="@+id/dHome" style="@style/Dock" android:text="홈" android:drawableTop="@drawable/ic_home"/>
             <Button android:id="@+id/dPlay" style="@style/Dock" android:text="연습" android:drawableTop="@drawable/ic_play" android:layout_marginTop="4dp"/>
@@ -17,95 +87,6 @@
             <View android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1"/>
             <Button android:id="@+id/dSound" style="@style/Dock" android:text="소리" android:drawableTop="@drawable/ic_sound"/>
         </LinearLayout>
-        <View android:layout_width="1dp" android:layout_height="match_parent" android:background="@color/line"/>
-
-        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:clipChildren="false">
-            <!-- 위 상태 바 -->
-            <LinearLayout android:layout_width="match_parent" android:layout_height="56dp" android:orientation="horizontal" android:gravity="center_vertical" android:background="@color/bg" android:paddingLeft="16dp" android:paddingRight="16dp">
-                <TextView android:id="@+id/modeChip" android:text="연습" android:background="@drawable/bg_pill" android:textColor="@color/fg2" android:textSize="12sp" android:textStyle="bold" android:paddingLeft="9dp" android:paddingRight="9dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="10dp"/>
-                <TextView android:id="@+id/stageName" android:textColor="@color/fg2" android:textSize="13sp" android:gravity="left|center_vertical" android:singleLine="true" android:ellipsize="end" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:layout_marginRight="8dp"/>
-                <Button android:id="@+id/demoBtn" android:text="시연 보기" android:textSize="12sp" android:layout_width="wrap_content" android:layout_height="36dp"/>
-                <Button android:id="@+id/hintBtn" android:text="힌트" android:textSize="12sp" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginLeft="4dp" android:visibility="gone"/>
-                <Button android:id="@+id/resetBtn" android:text="다시" android:textSize="12sp" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginLeft="4dp"/>
-                <Button android:id="@+id/moreBtn" android:text="⋯" android:textSize="14sp" android:layout_width="38dp" android:layout_height="36dp" android:paddingLeft="0dp" android:paddingRight="0dp" android:layout_marginLeft="4dp"/>
-                <Button android:id="@+id/coachBtn" android:text="코치 켬" android:textSize="12sp" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginLeft="4dp" android:visibility="gone"/>
-                <Button android:id="@+id/guideBtn" android:text="가이드라인" android:textSize="12sp" android:background="@drawable/bg_btn_on" android:textColor="@color/inkFg" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginLeft="4dp" android:visibility="gone"/>
-                <Button android:id="@+id/tourBtn" android:text="화면 안내" android:textSize="12sp" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginLeft="4dp" android:visibility="gone"/>
-                <Button android:id="@+id/dipBtn" android:text="R 미러 양쪽" android:textSize="12sp" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginLeft="4dp" android:visibility="gone"/>
-                <TextView android:id="@+id/clock" android:layout_marginLeft="14dp" android:textColor="@color/fg" android:textSize="13sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-            </LinearLayout>
-            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/line"/>
-
-            <!-- 위 줄: 카메라(크게) + 어라운드뷰 -->
-            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1.55" android:orientation="horizontal" android:baselineAligned="false" android:paddingLeft="14dp" android:paddingRight="14dp" android:paddingTop="12dp">
-                <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="2.4" android:background="@drawable/bg_pane" android:clipToOutline="true">
-                    <app.parkingcoach.render.CameraView android:id="@+id/cam" android:layout_width="match_parent" android:layout_height="match_parent"/>
-                    <LinearLayout android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_margin="12dp">
-                        <TextView android:id="@+id/camLabel" style="@style/Label" android:text="후방 카메라" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-                        <!-- 목표(전진/후진 주차)는 기어와 상관없이 늘 보인다(PM 2026-10-27 "전진인지 후진인지 딱 안 보인다") -->
-                        <TextView android:id="@+id/kindLabel" style="@style/Label" android:text="후진 주차" android:background="@drawable/bg_pill" android:backgroundTint="@color/accent" android:textColor="#FFFFFF" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="6dp"/>
-                    </LinearLayout>
-                    <!-- 주차 거리 경고 = 현대 PDW 꼴 호 세 개 + 작은 차(종전 막대 세 개는 ≡ 메뉴처럼 보였다, PM 2026-10-27) -->
-                    <app.parkingcoach.render.PdwView android:id="@+id/pdw" android:layout_width="40dp" android:layout_height="34dp" android:layout_gravity="bottom|end" android:layout_marginRight="14dp" android:layout_marginBottom="62dp"/>
-                    <TextView android:id="@+id/hazBanner" android:background="@drawable/bg_haz_banner" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" android:paddingLeft="18dp" android:paddingRight="18dp" android:paddingTop="8dp" android:paddingBottom="8dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end|top" android:layout_marginTop="44dp" android:layout_marginRight="12dp" android:visibility="gone"/><!-- 경보 배너 = 위 오른쪽: 깜빡이(가상 D·R)를 켜면 Pleos 사각지대 카메라 창이 앱 왼쪽 위(카메라 칸 왼쪽 60%·위 절반)를 덮어 가운데 배너가 가려졌다(에뮬레이터 2026-11-03), 시안 .view.cam .hazBanner 와 같은 자리 -->
-                    <TextView android:id="@+id/toast" android:background="@drawable/bg_toast" android:textColor="@color/inkFg" android:textSize="13sp" android:paddingLeft="14dp" android:paddingRight="14dp" android:paddingTop="8dp" android:paddingBottom="8dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:visibility="gone"/>
-                    <LinearLayout android:id="@+id/demoBar" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/bg_demo_bar" android:padding="8dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:layout_marginLeft="12dp" android:layout_marginRight="12dp" android:layout_marginBottom="12dp" android:visibility="gone">
-                        <TextView android:text="시연" android:background="@drawable/bg_pill" android:textColor="@color/inkFg" android:textSize="12sp" android:textStyle="bold" android:paddingLeft="9dp" android:paddingRight="9dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-                        <TextView android:id="@+id/demoCap" android:textColor="@color/fg" android:textSize="14sp" android:textStyle="bold" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:layout_marginRight="10dp"/>
-                        <Button android:id="@+id/demoStop" android:text="직접 하기" android:textSize="12sp" android:layout_width="wrap_content" android:layout_height="40dp"/>
-                    </LinearLayout>
-                    <LinearLayout android:id="@+id/coach" android:orientation="horizontal" android:gravity="center_vertical" android:paddingLeft="14dp" android:paddingRight="14dp" android:paddingTop="14dp" android:paddingBottom="14dp" android:background="@drawable/bg_coach" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom">
-                        <TextView android:id="@+id/step" android:background="@drawable/bg_pill" android:textColor="@color/inkFg" android:textSize="12sp" android:textStyle="bold" android:paddingLeft="9dp" android:paddingRight="9dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="10dp"/>
-                        <TextView android:id="@+id/hintTxt" android:textColor="@color/fg" android:textSize="18sp" android:textStyle="bold" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>
-                    </LinearLayout>
-                </FrameLayout>
-                <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginLeft="12dp" android:background="@drawable/bg_pane" android:clipToOutline="true">
-                    <app.parkingcoach.render.TopView android:id="@+id/topView" android:layout_width="match_parent" android:layout_height="match_parent"/>
-                    <TextView style="@style/Label" android:text="어라운드뷰" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_margin="12dp"/>
-                </FrameLayout>
-            </LinearLayout>
-
-            <!-- 아래 줄 = A안(PM 2026-10-27 그림): [핸들 (간격) 기어 기둥 (간격) 조작부(계기판 / P · 비상등 · 라디오 / 페달)] 2.4 | [사이드 미러 하나] 1. 세 덩어리는 같은 위선·아랫선(= 미러 위·아래) -->
-            <LinearLayout android:id="@+id/bottom" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:baselineAligned="false" android:paddingLeft="14dp" android:paddingRight="14dp" android:paddingTop="12dp" android:paddingBottom="10dp" android:clipChildren="false" android:clipToPadding="false">
-                <LinearLayout android:id="@+id/cluster" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="2.4" android:orientation="horizontal" android:baselineAligned="false" android:paddingLeft="6dp" android:paddingRight="6dp" android:clipChildren="false" android:clipToPadding="false">
-                    <FrameLayout android:id="@+id/wheelBox" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent">
-                        <app.parkingcoach.render.WheelView android:id="@+id/wheel" android:layout_width="match_parent" android:layout_height="match_parent"/>
-                    </FrameLayout>
-                    <!-- 기어 기둥(PM 그림): ▲ · D N R 블록 · ▼, 양옆 간격 넉넉히 -->
-                    <LinearLayout android:id="@+id/stalkCol" android:orientation="vertical" android:background="@drawable/bg_stalk" android:padding="5dp" android:layout_width="68dp" android:layout_height="match_parent" android:layout_marginLeft="26dp" android:layout_marginRight="26dp" android:elevation="6dp">
-                        <Button android:id="@+id/gUp" android:text="▲" android:textSize="13sp" android:textColor="#E6E8EC" android:background="@drawable/bg_stalk_btn" android:layout_width="match_parent" android:layout_height="34dp" android:minHeight="0dp" android:paddingLeft="0dp" android:paddingRight="0dp"/>
-                        <app.parkingcoach.render.StalkView android:id="@+id/stalk" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="6dp" android:layout_marginBottom="6dp"/>
-                        <Button android:id="@+id/gDn" android:text="▼" android:textSize="13sp" android:textColor="#E6E8EC" android:background="@drawable/bg_stalk_btn" android:layout_width="match_parent" android:layout_height="34dp" android:minHeight="0dp" android:paddingLeft="0dp" android:paddingRight="0dp"/>
-                    </LinearLayout>
-                    <!-- 조작부(오른손): 계기판 / [P][비상등][라디오] / 브레이크(좌 → 우) -->
-                    <LinearLayout android:id="@+id/ctl" android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1.35" android:layout_height="match_parent" android:clipChildren="false" android:clipToPadding="false">
-                        <app.parkingcoach.render.ClusterView android:id="@+id/panel" android:layout_width="match_parent" android:layout_height="64dp"/>
-                        <LinearLayout android:id="@+id/rowTop" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="14dp" android:baselineAligned="false">
-                            <Button android:id="@+id/pBtn" android:text="P" android:textSize="20sp" android:textStyle="bold" android:textColor="#F4F5F7" android:background="@drawable/bg_pbtn" android:layout_width="56dp" android:layout_height="match_parent" android:minHeight="0dp" android:paddingLeft="0dp" android:paddingRight="0dp"/>
-                            <Button android:id="@+id/hazBtn" android:text="비상등" android:textSize="12sp" android:textStyle="bold" android:textColor="#E6E8EC" android:background="@drawable/bg_haz_btn" android:drawableLeft="@drawable/ic_hazard" android:drawableTint="#FF5A5A" android:drawablePadding="6dp" android:gravity="center" android:paddingLeft="10dp" android:paddingRight="10dp" android:layout_width="104dp" android:layout_height="match_parent" android:minHeight="0dp" android:layout_marginLeft="12dp"/>
-                            <!-- 라디오 카드(PM 2026-10-27): 위 ▶/■ · ♪ 곡 이름 · 아래 ⏮ ▶ ⏭ -->
-                            <LinearLayout android:orientation="vertical" android:background="@drawable/bg_radio" android:paddingLeft="8dp" android:paddingRight="8dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginLeft="12dp">
-                                <TextView android:id="@+id/mTitle" android:text="♪ 음악 꺼짐" android:textColor="#F4F5F7" android:textSize="12sp" android:textStyle="bold" android:singleLine="true" android:ellipsize="end" android:drawablePadding="5dp" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="wrap_content"/>
-                                <View android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1"/>
-                                <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="18dp">
-                                    <Button android:id="@+id/mPrev" android:textColor="#F4F5F7" android:text="⏮" android:textSize="12sp" android:background="@drawable/bg_rbtn" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:minHeight="0dp" android:paddingLeft="0dp" android:paddingRight="0dp"/>
-                                    <Button android:id="@+id/mPlay" android:textColor="#F4F5F7" android:text="▶" android:textSize="12sp" android:background="@drawable/bg_rbtn" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:minHeight="0dp" android:paddingLeft="0dp" android:paddingRight="0dp" android:layout_marginLeft="4dp"/>
-                                    <Button android:id="@+id/mNext" android:textColor="#F4F5F7" android:text="⏭" android:textSize="12sp" android:background="@drawable/bg_rbtn" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:minHeight="0dp" android:paddingLeft="0dp" android:paddingRight="0dp" android:layout_marginLeft="4dp"/>
-                                </LinearLayout>
-                            </LinearLayout>
-                        </LinearLayout>
-                        <app.parkingcoach.render.BrakeBarView android:id="@+id/brake" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="14dp"/>
-                    </LinearLayout>
-                </LinearLayout>
-                <!-- 사이드 미러 하나(PM 2026-10-27 "양쪽이 항시 보이는 건 말이 안 된다"): 칸 쪽이 기본, 한 번 누르면 반대쪽 · 끌면 각도 · 두 번 누르면 원위치 -->
-                <FrameLayout android:id="@+id/mirBox" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginLeft="12dp">
-                    <app.parkingcoach.render.MirrorView android:id="@+id/mir" android:layout_width="match_parent" android:layout_height="match_parent"/>
-                    <TextView android:id="@+id/mirLabel" style="@style/Label" android:text="오른쪽 미러" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_margin="12dp"/>
-                    <Button android:id="@+id/mirSw" android:text="‹ 왼쪽" android:textSize="12sp" android:textStyle="bold" android:background="@drawable/bg_label" android:paddingLeft="9dp" android:paddingRight="9dp" android:layout_width="wrap_content" android:layout_height="26dp" android:minHeight="0dp" android:layout_gravity="top|end" android:layout_margin="12dp"/>
-                </FrameLayout>
-            </LinearLayout>
-        </LinearLayout>
-    </LinearLayout>
 
     <!-- 기어 가드: 실차에서 P 가 아니면 -->
     <TextView android:id="@+id/gate" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:background="@color/scrim" android:textColor="@color/fg" android:textSize="22sp" android:visibility="gone"/>

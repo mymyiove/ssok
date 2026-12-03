@@ -81,17 +81,19 @@ class PleosWindowTest {
     @Test fun layout_bottomRow_fits_and_noOverlap() {
         val (_, a) = open(); val root = layout(a)
         val bottom = rectOf(root, a.findViewById(R.id.bottom))
-        val ids = listOf(R.id.wheelBox, R.id.stalkCol, R.id.ctl, R.id.mirBox)
+        // 새 배치(2026-12-03): 아래 띠 280 = 핸들 280 · 기어 112 · 계기판 칸 216(계기판 164 + P·비상등 100) · 어라운드뷰(남는 폭) · 오른쪽 열 260(미러 164 + 브레이크 100)
+        val ids = listOf(R.id.wheelBox, R.id.stalkCol, R.id.ctl, R.id.topView, R.id.mirBox)
         val rs = ids.map { rectOf(root, a.findViewById(it)) }
-        for ((i, r) in rs.withIndex()) { assertTrue("${ids[i]} 가 아래 줄 밖: $r / $bottom", bottom.contains(r)); assertTrue("${ids[i]} 크기 0", r.width() > 40 && r.height() > 40) }
-        for (i in 0 until rs.size - 1) assertTrue("${ids[i]} 와 ${ids[i + 1]} 가 겹침: ${rs[i]} ${rs[i + 1]}", rs[i].right <= rs[i + 1].left)
-        val ctl = rs[2]; val panel = rectOf(root, a.findViewById(R.id.panel)); val rowTop = rectOf(root, a.findViewById(R.id.rowTop)); val brake = rectOf(root, a.findViewById(R.id.brake))
-        for ((n, r) in listOf("계기판" to panel, "P·비상등·라디오" to rowTop, "페달" to brake)) assertTrue("$n 이 조작부 밖: $r / $ctl", ctl.contains(r))
-        assertTrue("계기판 폭이 조작부 폭과 다름", panel.width() == ctl.width() && panel.height() == 64)
-        assertTrue("계기판 가로세로비 ${panel.width() / 64f}", panel.width() / 64f > 5.5f)   // 이 비율에서 '실차 신호 · 비상등 화면' 글자가 켜진다(ClusterView)
-        // 간격: 핸들 ↔ 기둥 ↔ 조작부 양옆 26dp(여백) 이상
-        assertTrue("핸들-기둥 간격 ${rs[1].left - rs[0].right}", rs[1].left - rs[0].right >= 26); assertTrue("기둥-조작부 간격 ${rs[2].left - rs[1].right}", rs[2].left - rs[1].right >= 26)
-        println("PLEOS bottom=$bottom wheel=${rs[0]} stalk=${rs[1]} ctl=${rs[2]} mir=${rs[3]} panel=$panel brake=$brake")
+        assertEquals("띠 높이", 280, bottom.height())
+        for ((i, r) in rs.withIndex()) { assertTrue("${ids[i]} 가 아래 띠 밖: $r / $bottom", bottom.contains(r)); assertTrue("${ids[i]} 크기 0", r.width() > 40 && r.height() > 40) }
+        for (i in 0 until rs.size - 1) assertTrue("${ids[i]} 와 ${ids[i + 1]} 가 겹침: ${rs[i]} ${rs[i + 1]}", rs[i].right + 16 <= rs[i + 1].left)
+        val ctl = rs[2]; val panel = rectOf(root, a.findViewById(R.id.panel)); val rowTop = rectOf(root, a.findViewById(R.id.rowTop)); val brake = rectOf(root, a.findViewById(R.id.brake)); val mir = rs[4]
+        for ((n, r) in listOf("계기판" to panel, "P·비상등" to rowTop)) assertTrue("$n 이 계기판 칸 밖: $r / $ctl", ctl.contains(r))
+        assertTrue("계기판 164 · 버튼 줄 100", panel.height() == 164 && rowTop.height() == 100)
+        assertTrue("윗선 한 줄(핸들 · 기어 · 계기판 · 어라운드뷰 · 미러)", rs.all { it.top == bottom.top })
+        assertTrue("미러 아래 브레이크(같은 폭 · 띠 아래 끝)", brake.left == mir.left && brake.right == mir.right && brake.bottom == bottom.bottom && brake.top >= mir.bottom + 16)
+        assertEquals("운전 중에는 독이 없다", View.GONE, a.findViewById<View>(R.id.dock).visibility)
+        println("PLEOS bottom=$bottom wheel=${rs[0]} stalk=${rs[1]} ctl=${rs[2]} top=${rs[3]} mir=${rs[4]} panel=$panel brake=$brake")
         shot(a, "pleos-1-play-guide")
         // 계기판만: 실차 모드에서 비상등을 못 읽을 때의 글자('실차 신호 · 비상등 화면')가 TIME 과 겹치지 않는지 눈으로 — 같은 폭으로 따로 그린다
         val cv = ClusterView(a); cv.set(ClusterData(kmh = 2.0, gear = "D", realP = true, sigR = true, brakeD = 1.0, latch = true, steer = -200.0, elapsed = 12.3, src = "pleos-haz"))

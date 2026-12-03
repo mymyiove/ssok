@@ -54,7 +54,7 @@ class StalkView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = n
         pFill.color = Scene.rgba(255, 255, 255, 0.055); var y = 6 * d; while (y < H - 4 * d) { c.drawRect(3 * d, y, W - 3 * d, y + 2 * d, pFill); y += 8 * d }
         pFill.shader = LinearGradient(0f, 0f, 0f, H * 0.14f, Scene.rgba(0, 0, 0, 0.85), Color.TRANSPARENT, Shader.TileMode.CLAMP); c.drawRoundRect(rect, r, r, pFill); pFill.shader = null
         pFill.style = Paint.Style.STROKE; pFill.strokeWidth = 1f; pFill.color = Scene.rgba(255, 255, 255, 0.05); c.drawRoundRect(rect, r, r, pFill); pFill.style = Paint.Style.FILL
-        pText.textSize = minOf(22 * d, H * 0.16f)
+        pText.textSize = minOf(34 * d, H * 0.22f)
         // 실차(locked)도 가상 기어(깜빡이 = D·N·R)를 켜서 보인다. 실차 기어는 늘 P 라 P 를 덮어 그리면 D 로 가도 P 로 보였다(에뮬레이터 2026-11-03)
         for ((k, t) in listOf("D" to 0.22f, "N" to 0.5f, "R" to 0.78f)) { val on = k == gear
             pText.color = if (on) Color.WHITE else Scene.rgba(255, 255, 255, 0.22); if (on) pText.setShadowLayer(12f, 0f, 0f, Scene.rgba(255, 255, 255, 0.55)) else pText.clearShadowLayer()

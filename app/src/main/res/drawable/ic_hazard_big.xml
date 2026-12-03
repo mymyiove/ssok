@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 비상등(새 운전 화면 버튼 100 안의 52 그림) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="52dp" android:height="52dp" android:viewportWidth="24" android:viewportHeight="24">
+  <path android:pathData="M12,4 L3,19 L21,19 Z M12,8.5 L7,17 L17,17 Z" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000"/>
+</vector>

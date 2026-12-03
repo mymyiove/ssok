@@ -37,6 +37,7 @@ class ClusterView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? =
     private var c: Canvas? = null
     override fun onDraw(cv: Canvas) {
         val W = width.toFloat(); val H = height.toFloat(); if (W <= 0 || H <= 0) return; c = cv; val d = data
+        if (H / W > 0.5f) { drawTall(cv, W, H, d); c = null; return }
         val r = H * 0.16f; rect.set(0f, 0f, W, H); pFill.shader = null; pFill.color = Color.rgb(10, 11, 13); cv.drawRoundRect(rect, r, r, pFill)
         pFill.shader = LinearGradient(0f, 0f, 0f, H, intArrayOf(Scene.rgba(255, 255, 255, 0.09), Scene.rgba(255, 255, 255, 0.015), Color.TRANSPARENT), floatArrayOf(0f, 0.35f, 1f), Shader.TileMode.CLAMP); cv.drawRoundRect(rect, r, r, pFill); pFill.shader = null
         rect.set(0.5f, 0.5f, W - 0.5f, H - 0.5f); cv.drawRoundRect(rect, r, r, pLine)
@@ -59,5 +60,19 @@ class ClusterView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? =
         if (d.msg.isNotEmpty()) { pText.textSize = H * 0.17f; pText.typeface = med; val tw = pText.measureText(d.msg) + H * 0.5f; val th = H * 0.36f
             rect.set(cx - tw / 2, H / 2 - th / 2, cx + tw / 2, H / 2 + th / 2); pFill.color = WH; cv.drawRoundRect(rect, th / 2, th / 2, pFill); text(d.msg, cx, H / 2 + pText.textSize * 0.35f, H * 0.17f, Color.rgb(10, 11, 13), Paint.Align.CENTER) }
         c = null
+    }
+
+    /** 높은 칸(새 운전 화면의 계기판, 216×164): 판 위에 속도 크게 · km/h, 그 아래 시간(+실수 초), 위 양 끝에 깜빡이. 안내 팝업은 칸 가득 */
+    private fun drawTall(cv: Canvas, W: Float, H: Float, d: ClusterData) {
+        val dp = resources.displayMetrics.density; rect.set(0f, 0f, W, H); pFill.shader = null; pFill.color = Color.rgb(28, 29, 33); cv.drawRoundRect(rect, 24 * dp, 24 * dp, pFill)
+        val lx = 22 * dp; val ah = 16 * dp
+        fun tri(x: Float, dir: Int, on: Boolean) { if (!on) return; val y = 26 * dp; pFill.color = GREEN; path.reset(); path.moveTo(x + dir * ah, y); path.lineTo(x, y - ah * 0.62f); path.lineTo(x, y + ah * 0.62f); path.close(); cv.drawPath(path, pFill) }
+        tri(W - lx - ah * 2.4f, -1, d.sigL); tri(W - lx - ah, 1, d.sigR)
+        val sw = text(d.kmh.roundToInt().toString(), lx, H * 0.56f, 64 * dp, WH, Paint.Align.LEFT, bold); text("km/h", lx + sw + 8 * dp, H * 0.56f, 20 * dp, DIM, Paint.Align.LEFT)
+        val tw = text("%.1f".format(d.elapsed), lx, H * 0.84f, 28 * dp, Color.rgb(214, 216, 222), Paint.Align.LEFT, bold); val uw = text("s", lx + tw + 8 * dp, H * 0.84f, 20 * dp, DIM, Paint.Align.LEFT)
+        if (d.hits > 0) text("+${d.hits * 5}", lx + tw + uw + 20 * dp, H * 0.84f, 20 * dp, RED, Paint.Align.LEFT)
+        if (d.msg.isNotEmpty()) { pFill.color = WH; cv.drawRoundRect(rect, 24 * dp, 24 * dp, pFill); pText.typeface = bold; pText.textSize = 22 * dp
+            val words = d.msg.split(" "); val lines = ArrayList<String>(); var cur = ""; for (w in words) { val t = if (cur.isEmpty()) w else "$cur $w"; if (pText.measureText(t) > W - 2 * lx && cur.isNotEmpty()) { lines.add(cur); cur = w } else cur = t }; if (cur.isNotEmpty()) lines.add(cur)
+            val lh = 30 * dp; var y = H / 2 - (lines.size - 1) * lh / 2 + 8 * dp; for (l in lines) { text(l, W / 2, y, 22 * dp, Color.rgb(10, 11, 13), Paint.Align.CENTER, bold); y += lh } }
     }
 }
