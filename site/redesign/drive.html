@@ -911,7 +911,10 @@ if (/[?&]real\b/.test(location.search)) document.documentElement.classList.add("
     $("dvSsokGo").onclick = () => { $("dvSsok").classList.remove("show"); $("demoStop").click(); };
     setInterval(() => { if (m) m.querySelectorAll(":scope > button").forEach(b => b.classList.toggle("is-on", /켬$/.test(b.textContent.trim())));
       $("dvSsok").classList.toggle("show", !!S.demo && $("dvTxt").textContent.startsWith("쏙!")); }, 250);
-    const st = $("setupTitle"), fix = () => { const t = st.textContent, mm = /^\[(.+?)\]\s*(.*)$/.exec(t); if (mm && !st.querySelector(".lv")) st.innerHTML = `<span class="lv">${mm[1]}</span><span>${mm[2]}</span>`; }; new MutationObserver(fix).observe(st, { childList: true, characterData: true, subtree: true }); fix(); }
+    const st = $("setupTitle"), fix = () => { const t = st.textContent, mm = /^\[(.+?)\]\s*(.*)$/.exec(t); if (mm && !st.querySelector(".lv")) st.innerHTML = `<span class="lv">${mm[1]}</span><span>${mm[2]}</span>`; }; new MutationObserver(fix).observe(st, { childList: true, characterData: true, subtree: true }); fix();
+    /* 결과 글: 문장 끝 · 가운뎃점에서 줄을 바꾼다 */
+    const brk = () => { $("review").querySelectorAll("li:not([data-br])").forEach(li => { li.dataset.br = 1; li.innerHTML = li.innerHTML.replace(/([.!?]) (?=\S)/g, "$1<br>"); }); const g = $("gaps"); if (g.innerHTML.includes(" · ")) g.innerHTML = g.innerHTML.replace(/ · /g, "<br>"); };
+    new MutationObserver(brk).observe($("review"), { childList: true }); new MutationObserver(brk).observe($("gaps"), { childList: true }); }
 { const m = /[?&]v=([abc])\b/.exec(location.search); if (m) { document.documentElement.classList.add("v", "v-" + m[1]); document.documentElement.dataset.theme = m[1] === "a" ? "light" : "dark"; } }
 let stepsKey = ""; function stepsUi(gs, k) { const key = gs ? k + "/" + gs.map(x => x.ok).join(",") : ""; if (key === stepsKey) return; stepsKey = key;
   $("stepList").innerHTML = gs ? gs.map((x, i) => `<li class="${i < k ? "done" : i === k ? "now" : ""}"><i>${i + 1}</i><b>${x.ok}</b><span>${arrow(x.t)}</span></li>`).join("") : ""; }

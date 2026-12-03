@@ -123,3 +123,8 @@ body{word-break:keep-all}
 .done #review li.next::before{margin-bottom:8px}
 .done #trace{margin-bottom:24px;height:calc(100% - 24px)}
 .done .rpbar{margin:16px}
+/* 결과 글 칸: 세로 가운데 */
+.done .card{grid-template-rows:minmax(0,1fr) auto auto auto auto auto auto minmax(0,1fr) auto;grid-template-areas:". c" "t c" "x c" "r c" "g c" "n c" "u c" ". c" "a a"}
+/* 줄바꿈: 낱말 중간에서 끊지 않고, 문장 · 구절 끝에서 */
+p,li,h2,h3,.note{word-break:keep-all;text-wrap:pretty}
+#doneTxt,.done #review li.next,.dv-say p{text-wrap:balance}
