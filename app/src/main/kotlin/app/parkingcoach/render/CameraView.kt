@@ -27,11 +27,11 @@ class CameraView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
     var snap: GameSnapshot? = null
     var steer = 0.0
     var guide = true
-    private val pText = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Scene.rgba(255, 255, 255, 0.92); typeface = android.graphics.Typeface.MONOSPACE }
+    private val pText = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Scene.rgba(255, 255, 255, 0.92); typeface = android.graphics.Typeface.DEFAULT_BOLD   /* 화면 글자와 같은 글꼴(종전 고정폭은 다른 화면과 따로 놀았다, 검수 2026-12-03) */ }
     private val pBump = Paint(Paint.ANTI_ALIAS_FLAG); private val bumpPath = android.graphics.Path()
     private var bumpH = -1f; private var bumpSh: Shader? = null
     private val pEdge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Scene.rgba(170, 200, 255, 0.55) }
-    private val pOut = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeJoin = Paint.Join.ROUND; color = Scene.rgba(10, 12, 16, 0.75); typeface = android.graphics.Typeface.MONOSPACE }
+    private val pOut = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeJoin = Paint.Join.ROUND; color = Scene.rgba(10, 12, 16, 0.75); typeface = android.graphics.Typeface.DEFAULT_BOLD }
 
     override fun onDraw(c: Canvas) {
         val e = engine ?: return; val s = snap ?: return
@@ -66,7 +66,7 @@ class CameraView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
                 val m = Vec((a.x + b.x) / 2, (a.y + b.y) / 2); if (hitOn(m, m + bk) != null) continue
                 val segs = cam.path(listOf(a + bk, b + bk), 0.01); Scene.strokeSegs(c, segs, Scene.rgba(255, 255, 255, 0.9), W / 480)
                 if (segs.isNotEmpty()) { val s0 = segs[0].first; val s1 = segs[0].second; val tx = max(s0[0], s1[0]) + 8; val ty = s1[1] + 6
-                    pOut.textSize = pText.textSize; pOut.strokeWidth = max(3f, W / 260); c.drawText("${d}m", tx, ty, pOut); c.drawText("${d}m", tx, ty, pText) } }   // 글자 테두리: 흰 주차선 위에서도 읽히게
+                    pOut.textSize = pText.textSize; pOut.strokeWidth = max(3f, W / 260); val lab = (if (d % 1.0 == 0.0) d.toInt().toString() else d.toString()) + " m"; c.drawText(lab, tx, ty, pOut); c.drawText(lab, tx, ty, pText) } }   // 글자 테두리: 흰 주차선 위에서도 읽히게
         }
         if (sc.env == "rain") Scene.drawRain(c, W, H); if (sc.env == "night") Scene.drawNight(c, W, H)
         // 화면 아래 파란 범퍼 띠는 뺐다(PM 2026-12-03, 웹 시안과 같다): 빨간 0.5 m 구간이 내 차 끝을 알려 준다

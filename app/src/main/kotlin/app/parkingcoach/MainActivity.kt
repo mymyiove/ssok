@@ -418,7 +418,7 @@ class MainActivity : AppCompatActivity() {
             setT(R.id.camLabel, if (snap.reverse) "후방 카메라" else "전방 카메라")
             setT(R.id.kindLabel, when (engine.scenario.kind) { Kind.PARALLEL -> "평행 · 후진 주차"; Kind.ANGLED -> "사선 · 전진 주차"; else -> if (engine.scenario.forward) "전진 주차" else "후진 주차" })
             val banner = v<TextView>(R.id.hazBanner)
-            if (snap.flash != null && snap.hazard != null) { banner.text = "${snap.hazard.type.emoji} ${snap.flash}! 브레이크"; banner.visibility = View.VISIBLE }
+            if (snap.flash != null && snap.hazard != null) { banner.text = "${snap.flash}! 멈춰요"   /* 위 줄 · 목소리와 같은 말(검수 2026-12-03: 한쪽은 브레이크, 한쪽은 멈춰요였다) */; banner.visibility = View.VISIBLE }
             if (snap.hazard == null) banner.visibility = View.GONE
             if (snap.hazStats.total != lastHazTotal) { lastHazTotal = snap.hazStats.total; if (snap.hazard != null) { sfx.hazard(); sfx.vibrate(longArrayOf(120, 60, 120, 60, 120)) } }
             if (snap.phase == Phase.HIT && lastPhase != Phase.HIT) { sfx.hit(); sfx.vibrate(longArrayOf(80, 40, 80)) }; lastPhase = snap.phase
@@ -446,7 +446,10 @@ class MainActivity : AppCompatActivity() {
             v<ClusterView>(R.id.panel).set(ClusterData(kmh = abs(snap.v) * 3.6, gear = if (realP && snap.gear == "N" && !engine.started) "P" else snap.gear, realP = realP,
                 sigL = (sigOn == Signal.LEFT || hazOn) && blink, sigR = (sigOn == Signal.RIGHT || hazOn) && blink, brakeD = snap.brakeDepth.toDouble(), latch = brake.latch,
                 steer = steer, elapsed = snap.elapsed, hits = snap.hits, src = if (sim) "sim" else if (!vs.hazardFromCar) "pleos-haz" else "pleos", msg = if (now < clusterMsgUntil) clusterMsg else ""))
-            v<View>(R.id.coach).visibility = if (showCoach) View.VISIBLE else View.GONE   // 위 줄 안이라 자리를 비운다(종전: 투명)
+            v<View>(R.id.coach).visibility = if (showCoach) View.VISIBLE else View.GONE
+            // 왼쪽 메뉴: 운전 화면만 보일 때는 숨기고, 메뉴 옆에 뜨는 화면(홈 · 팁 · 화면 보는 법 · 타기 전 준비 · 거울 · 결과)이 하나라도 떠 있으면 보인다 — 숨긴 채 그 화면이 뜨면 왼쪽 80 에 운전 화면이 비친다(검수 2026-12-03)
+            run { val over = setup.visibility == View.VISIBLE || tips.visibility == View.VISIBLE || help.visibility == View.VISIBLE || prep.visibility == View.VISIBLE || mirprac.visibility == View.VISIBLE || done.visibility == View.VISIBLE
+                val want = if (over) View.VISIBLE else View.GONE; val dk = v<View>(R.id.dock); if (dk.visibility != want) dk.visibility = want }   // 위 줄 안이라 자리를 비운다(종전: 투명)
             val steps = if (snap.coachCount == 5) STEPS5 else STEPS4; val gn = guideNow
             setT(R.id.step, if (gn != null) "${gn.k + 1}/${gn.n}" else if (snap.phase == Phase.PARKED) "쏙 완료" else if (snap.inSlot) "K Keep" else steps.getOrElse(min(snap.coachStep, snap.coachCount - 1)) { "${min(snap.coachStep, snap.coachCount - 1) + 1}/${snap.coachCount}" })
             setT(R.id.hintTxt, gn?.t ?: snap.hint); val hc = if (snap.hazard != null) 0xFFFF9C9C.toInt() else 0xFFFFFFFF.toInt();   /* 위 줄은 늘 어두운 판: 흰 글자(돌발은 연한 빨강) */ if (v<TextView>(R.id.hintTxt).currentTextColor != hc) v<TextView>(R.id.hintTxt).setTextColor(hc)

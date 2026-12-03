@@ -88,7 +88,8 @@ class PleosWindowTest {
         a.findViewById<Button>(R.id.dTips).performClick(); a.findViewById<Button>(R.id.startGuide).performClick(); frames(6)
         if (a.findViewById<View>(R.id.tour).visibility == View.VISIBLE) a.findViewById<Button>(R.id.tourX).performClick()
         a.javaClass.getDeclaredMethod("showDone").apply { isAccessible = true }.invoke(a); frames(2); shot(a, "pleos-0c-done")
-        a.findViewById<Button>(R.id.again).performClick(); frames(2); a.findViewById<View>(R.id.ssokBox).visibility = View.VISIBLE; shot(a, "pleos-0h-ssok")   // 쏙 순간 판 모양만(시연 끝까지 돌리지 않고 켜서 본다)
+        a.findViewById<Button>(R.id.again).performClick(); frames(2); a.findViewById<View>(R.id.ssokBox).visibility = View.VISIBLE; shot(a, "pleos-0h-ssok")
+        a.findViewById<View>(R.id.ssokBox).visibility = View.GONE; a.findViewById<Button>(R.id.moreBtn).performClick(); frames(2); shot(a, "pleos-0i-more"); a.findViewById<Button>(R.id.tourBtn).performClick(); frames(3); shot(a, "pleos-0j-tour")   // 쏙 순간 판 모양만(시연 끝까지 돌리지 않고 켜서 본다)
     }
 
     /** ① 아래 줄: 핸들 · 기어 기둥 · 조작부(계기판 / P · 비상등 · 라디오 / 페달) · 미러가 줄 안에 들어오고 서로 겹치지 않는다. 계기판은 조작부 폭 그대로 */
