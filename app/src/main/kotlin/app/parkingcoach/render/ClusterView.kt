@@ -68,10 +68,13 @@ class ClusterView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? =
         val lx = 22 * dp; val ah = 16 * dp
         fun tri(x: Float, dir: Int, on: Boolean) { if (!on) return; val y = 26 * dp; pFill.color = GREEN; path.reset(); path.moveTo(x + dir * ah, y); path.lineTo(x, y - ah * 0.62f); path.lineTo(x, y + ah * 0.62f); path.close(); cv.drawPath(path, pFill) }
         tri(W - lx - ah * 2.4f, -1, d.sigL); tri(W - lx - ah, 1, d.sigR)
-        val sw = text(d.kmh.roundToInt().toString(), lx, H * 0.56f, 64 * dp, WH, Paint.Align.LEFT, bold); text("km/h", lx + sw + 8 * dp, H * 0.56f, 20 * dp, DIM, Paint.Align.LEFT)
-        val tw = text("%.1f".format(d.elapsed), lx, H * 0.84f, 28 * dp, Color.rgb(214, 216, 222), Paint.Align.LEFT, bold); val uw = text("s", lx + tw + 8 * dp, H * 0.84f, 20 * dp, DIM, Paint.Align.LEFT)
-        if (d.hits > 0) text("+${d.hits * 5}", lx + tw + uw + 20 * dp, H * 0.84f, 20 * dp, RED, Paint.Align.LEFT)
-        if (d.msg.isNotEmpty()) { pFill.color = WH; cv.drawRoundRect(rect, 24 * dp, 24 * dp, pFill); pText.typeface = bold; pText.textSize = 22 * dp
+        val sw = text(d.kmh.roundToInt().toString(), lx, H * 0.62f, 64 * dp, WH, Paint.Align.LEFT, bold); text("km/h", lx + sw + 8 * dp, H * 0.62f, 20 * dp, DIM, Paint.Align.LEFT)
+        val tw = text("%.1f".format(d.elapsed), lx, H * 0.87f, 28 * dp, Color.rgb(214, 216, 222), Paint.Align.LEFT, bold); val uw = text("s", lx + tw + 8 * dp, H * 0.87f, 20 * dp, DIM, Paint.Align.LEFT)
+        if (d.hits > 0) text("+${d.hits * 5}", lx + tw + uw + 20 * dp, H * 0.87f, 20 * dp, RED, Paint.Align.LEFT)
+        // 안내 팝업: 짧은 말(✓ D 같은 확인)은 칸 위쪽 작은 알약 — 속도·시간을 가리지 않는다. 긴 말(브레이크를 밟고 변속하세요)만 칸 가득
+        pText.typeface = bold; pText.textSize = 22 * dp
+        if (d.msg.isNotEmpty() && pText.measureText(d.msg) <= W - 2 * lx - 24 * dp) { val pw = pText.measureText(d.msg) + 28 * dp; rect.set(lx - 6 * dp, 8 * dp, lx - 6 * dp + pw, 40 * dp); pFill.color = WH; cv.drawRoundRect(rect, 16 * dp, 16 * dp, pFill); text(d.msg, rect.centerX(), 31 * dp, 20 * dp, Color.rgb(10, 11, 13), Paint.Align.CENTER, bold); rect.set(0f, 0f, W, H) }
+        else if (d.msg.isNotEmpty()) { pFill.color = WH; cv.drawRoundRect(rect, 24 * dp, 24 * dp, pFill); pText.typeface = bold; pText.textSize = 22 * dp
             val words = d.msg.split(" "); val lines = ArrayList<String>(); var cur = ""; for (w in words) { val t = if (cur.isEmpty()) w else "$cur $w"; if (pText.measureText(t) > W - 2 * lx && cur.isNotEmpty()) { lines.add(cur); cur = w } else cur = t }; if (cur.isNotEmpty()) lines.add(cur)
             val lh = 30 * dp; var y = H / 2 - (lines.size - 1) * lh / 2 + 8 * dp; for (l in lines) { text(l, W / 2, y, 22 * dp, Color.rgb(10, 11, 13), Paint.Align.CENTER, bold); y += lh } }
     }
