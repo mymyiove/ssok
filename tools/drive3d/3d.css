@@ -1,0 +1,7 @@
+/* 3D 판에서만 덮어쓰는 배치(PM 2026-12-03): 미러가 위 · 어라운드뷰가 아래(실차: 거울은 위, 화면은 아래) · 핸들은 다 보이게 */
+.dv-side{grid-template-rows:178px 348px}
+.dv-side .dv-mir{order:-1}
+.dv.short .dv-side{grid-template-rows:130px 230px}
+.dv-wheelWrap{height:320px;margin-bottom:0;overflow:visible}
+.dv-wheel{top:0}
+.dv-turn{top:-64px}

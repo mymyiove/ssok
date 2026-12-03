@@ -11,6 +11,8 @@ for n in names:
         s = data.decode("utf-8").replace("../redesign/", "../drive3d/")
         if base.endswith(".html") and 'snapC.reverse ? "후방 카메라" : "전방 카메라";' in s:
             s = rep(s, 'snapC.reverse ? "후방 카메라" : "전방 카메라";', 'snapC.reverse ? "후방 카메라" : (self.SSOK_3D && SSOK_3D.ready ? "앞 유리" : "전방 카메라");', "이름표")
+        if base.endswith(".html") and '<link rel="stylesheet" href="../drive3d/unify.css">' in s:
+            s = rep(s, '<link rel="stylesheet" href="../drive3d/unify.css">', '<link rel="stylesheet" href="../drive3d/unify.css">\n<link rel="stylesheet" href="../drive3d/3d.css">', "3D 판 배치")
         if base.endswith(".html") and '<script src="../drive3d/view.js"></script>' in s:
             s = rep(s, '<script src="../drive3d/view.js"></script>', '<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>\n<script type="module" src="view3d.js"></script>\n<script src="../drive3d/view.js"></script>', "3D 모듈")
         if base == "view.js":
@@ -18,8 +20,8 @@ for n in names:
   // 3D(preview/view3d.js): 준비되면 장면은 3D, 가이드선·글자는 같은 카메라 값(핀홀)으로 그 위에
   const G3 = () => (typeof self !== "undefined" && self.SSOK_3D && self.SSOK_3D.ready) ? self.SSOK_3D : null;
   const flat3 = (P, hfovDeg, pitchDeg) => Object.assign({}, P, { fish: 0, hfov: hfovDeg * PI / 180 }, pitchDeg ? { pitch: pitchDeg * PI / 180 } : null);
-  const DRIVER = { h: 1.36, pitch: 5 * PI / 180, hfov: 96 * PI / 180, near: 0.15, fish: 0, mirror: false, driver: true };   // 전진 = 운전석 눈(보닛이 보인다, 가이드선 없음)
-  const eye = (spec, p) => [p.x + Math.cos(p.h) * spec.wheelbase * 1.12, p.y + Math.sin(p.h) * spec.wheelbase * 1.12];
+  const DRIVER = { h: 1.5, pitch: 10 * PI / 180, hfov: 96 * PI / 180, near: 0.15, fish: 0, mirror: false, driver: true };   // 전진 = 운전석 눈(보닛이 보인다, 가이드선 없음)
+  const eye = (spec, p) => [p.x + Math.cos(p.h) * spec.wheelbase * 0.64, p.y + Math.sin(p.h) * spec.wheelbase * 0.64];
   function dash(g, W, H) { const y0 = H * 0.86, y1 = H * 0.8; g.beginPath(); g.moveTo(0, y0); g.bezierCurveTo(W * 0.2, y1, W * 0.55, y1 - H * 0.01, W, y0 - H * 0.03); g.lineTo(W, H); g.lineTo(0, H); g.closePath();
     const bg = g.createLinearGradient(0, y1, 0, H); bg.addColorStop(0, "#23262c"); bg.addColorStop(0.3, "#16181c"); bg.addColorStop(1, "#0b0c0f"); g.fillStyle = bg; g.fill(); }
   function scene3(cam, g, W, H, S, spec, snap, sc, opts) { const G = G3(); if (G && cam.P.fish === 0 && G.render(g, W, H, { pos: cam.c, yaw: cam.yaw, h: cam.P.h, pitch: cam.P.pitch, hfov: cam.P.hfov, mirror: cam.P.mirror }, S, spec, snap, sc, opts)) return; drawScene(cam, g, W, H, S, spec, snap, sc, opts); }""", "3D 연결")
@@ -33,3 +35,4 @@ for n in names:
             a = s.index("    // 내 차 범퍼(실제 후방·전방 카메라처럼"); b = s.index("    const vg = g.createRadialGradient(", a); s = s[:a] + s[b:]
         data = s.encode("utf-8")
     (OUT / base).write_bytes(data); print("→", OUT / base, len(data))
+(OUT / "3d.css").write_bytes(pathlib.Path("tools/drive3d/3d.css").read_bytes())
