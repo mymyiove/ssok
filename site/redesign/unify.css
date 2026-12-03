@@ -63,3 +63,27 @@
 .dv-ssok p{margin:0 0 32px;font-size:32px;line-height:40px;font-weight:600;color:var(--w84)}
 .dv .dv-ssok button{width:340px;height:100px;border-radius:32px;background:var(--goal);color:var(--k);font-size:36px;font-weight:800}
 @keyframes ssokBg{from{opacity:0}}
+/* 정렬 격자(1284×1030): 위 20 · 제목 줄 20~84 · 고르는 줄 100~172 · 본문 188~ · 아래 1006, 왼쪽 96 · 오른쪽 1260 */
+.dock{padding:20px 0 24px}
+.dock .logo{height:64px;display:grid;place-items:center;margin-bottom:16px}
+.setup .list{padding:20px 12px 24px 8px;gap:16px}
+.setup .list h2{height:64px;line-height:64px;flex:none}
+.tabs{height:72px;box-sizing:border-box}.tabs button{min-height:0;height:64px}
+#stageList{display:flex;flex-direction:column;gap:8px}.stg{flex:1;max-height:none}
+.setup .pane{position:static;padding:20px 24px 0 12px;gap:0;overflow:visible}
+.setup .pane h3{flex:none;height:64px;min-height:0;white-space:nowrap;overflow:hidden}
+.setup .pane .opts{order:1;margin-top:16px;flex:none}
+.setup .pane .carRow{display:flex;align-items:center;gap:12px;height:72px}
+.seg{height:72px;box-sizing:border-box}.seg button{min-height:0;height:64px}
+.setup .pane .note{position:absolute;right:24px;top:100px;height:72px;margin:0;line-height:72px}
+.setup .pane #setupPrev{order:2;margin-top:16px;flex:1;min-height:0;width:100%;border-radius:32px}
+.setup .pane .lb{order:3;margin-top:12px}
+.setup .actions{padding:16px 24px 24px 12px;align-items:stretch}
+.setup .actions button,.setup .actions .pri{min-height:0;height:100px;border-radius:32px}
+.done .card{padding:20px 24px 24px 8px;gap:16px 24px}
+.done .acts{align-items:stretch}
+.done .acts button,.done .acts .pri,.done .card:has(#next.hidden) #again{min-height:0;height:100px;border-radius:32px}
+.dock .logo{margin-bottom:14px}
+body{word-break:keep-all}
+.dv-msg,.dv-cam .toast{background:var(--plate);color:var(--w)}
+.dv-ssok{background:rgba(19,20,23,.86)}
