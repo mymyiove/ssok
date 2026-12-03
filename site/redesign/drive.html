@@ -28,7 +28,7 @@
     <button id="dPlay" class="cur" title="연습"><i><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg></i><span>연습</span></button>
     <button id="dLb" title="기록"><i><svg viewBox="0 0 24 24"><path d="M6 4v16M6 4h11l-2 3.5 2 3.5H6"/></svg></i><span>기록</span></button>
     <button id="dTips" title="초보 팁"><i><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.8.7 1.5 1.5 1.5 2.1h4c0-.6.7-1.4 1.5-2.1A6 6 0 0 0 12 3z"/></svg></i><span>팁</span></button>
-    <button id="dMir" title="거울 맞추기"><i><svg viewBox="0 0 24 24"><path d="M4 9.5c0-1.4 1.1-2.5 2.5-2.5h11c1.4 0 2.5 1.1 2.5 2.5v5c0 1.4-1.1 2.5-2.5 2.5h-11A2.5 2.5 0 0 1 4 14.5zM9 17v3"/></svg></i><span>거울</span></button>
+    <button id="dMir" title="거울 맞추기"><i><svg viewBox="0 0 24 24"><path d="M3 6v12M3 12h4M7 8.2C7 6.4 8.4 5 10.2 5h7.3C19.4 5 21 6.6 21 8.5c0 4.8-2.6 10.5-7 10.5h-3.8A3.2 3.2 0 0 1 7 15.8z"/></svg></i><span>거울</span></button>
     <div class="sp"></div>
     <button id="dSound" title="소리"><i><svg class="on" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><svg class="mute" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4zM16 9.5l5 5M21 9.5l-5 5"/></svg></i><span>소리</span></button>
     <button id="dHelp" title="도움말"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 17h.01"/></svg></i><span>도움말</span></button>
@@ -468,7 +468,7 @@ $("helpClose").onclick = () => $("help").classList.remove("show");
 window.addEventListener("resize", () => { if ($("tour").classList.contains("show")) tourStep(tourI); });
 function goHome() { sayStop(); S.running = false; S.demo = null; $("demoBar").classList.remove("show"); $("done").classList.remove("show"); $("tips").classList.remove("show"); $("setup").classList.add("show"); setDock("dHome"); renderList(); renderSetupPane(); }
 function setDock(id) { ["dHome", "dPlay", "dLb", "dTips", "dMir"].forEach(k => $(k).classList.toggle("cur", k === id)); }
-$("dHome").onclick = () => guard(goHome)(); $("dLb").onclick = () => guard(() => { goHome(); const lb = document.querySelector(".lb"), pane = document.querySelector(".setup .pane"); if (lb && pane) pane.scrollTo({ top: Math.max(0, lb.offsetTop - 24), behavior: "smooth" }); window.scrollTo(0, 0); setDock("dLb"); })();
+$("dHome").onclick = () => guard(goHome)(); 
 $("dPlay").onclick = () => { if ($("setup").classList.contains("show")) { load(false); start(); } else { $("tips").classList.remove("show"); setDock("dPlay"); } };
 $("dTips").onclick = () => { $("tips").classList.toggle("show"); setDock($("tips").classList.contains("show") ? "dTips" : (S.running ? "dPlay" : "dHome")); };
 // 거울 맞추기: 중급 양옆 차 상황의 공식 자리(R)에서 오른쪽 미러. 끌어서 pitch(아래)·yaw(바깥)를 바꾼다. 통과 = 차체 1/5 · 뒷바퀴 · 주차선 셋 다
@@ -741,7 +741,7 @@ function showDone() { const eng = S.eng, hz = eng.hazStats, sc0 = eng.score(); l
   const ended = eng.phase === "ENDED";   // P 를 눌렀지만 칸에 못 들어감 — 기록 없음, 왜 아닌지만
   ["recClean", "recRank", "recPen"].forEach(id => $(id).classList.toggle("hidden", ended)); $("nameIn").parentElement.classList.toggle("hidden", ended); $("next").classList.toggle("hidden", ended);
   if (!eng.inSlot) $("gaps").innerHTML = ""; else { const g = eng.gaps(); $("gaps").innerHTML = `내려서 보면 <b>왼쪽 ${g.left.cm} cm</b> <small>${g.left.what}</small> · <b>오른쪽 ${g.right.cm} cm</b> <small>${g.right.what}</small> · <b>${g.end.label} ${g.end.cm} cm</b> <small>${g.end.what}</small>`; }
-  if (ended) { S.lastScore = null; $("doneTitle").textContent = "아직이에요"; $("doneTxt").textContent = eng.inSlot ? "칸 안에서 아직 비뚤어요" : "칸에 다 들어가기 전에 P를 눌렀어요"; $("gaps").innerHTML = eng.hint.replace(/^아직이에요\. /, ""); $("recBig").innerHTML = `${eng.elapsed.toFixed(1)}<small> s</small>`;
+  if (ended) { $("done").classList.remove("ok"); S.lastScore = null; $("doneTitle").textContent = "아직이에요"; $("doneTxt").textContent = eng.inSlot ? "칸 안에서 아직 비뚤어요" : "칸에 다 들어가기 전에 P를 눌렀어요"; $("gaps").innerHTML = eng.hint.replace(/^아직이에요\. /, ""); $("recBig").innerHTML = `${eng.elapsed.toFixed(1)}<small> s</small>`;
     $("review").innerHTML = ["칸에 완전히 들어가 나란해졌을 때 P를 눌러요", ...eng.review().filter(t => !/한 번에 들어갔/.test(t))].map((t, i) => `<li${i ? "" : ' class="next"'}>${t}</li>`).join(""); RP.trace = eng.trace.slice(); RP.ghost = ghostPath(); RP.dur = RP.trace.length ? RP.trace[RP.trace.length - 1].t : 0; RP.t0 = performance.now(); return; }
   SFX.parked();
   if (isCourse()) { const c = S.course; c.sum += sc0.total; c.pen += sc0.pen; c.clean = c.clean && sc0.clean; const last = c.i >= 2;
@@ -751,7 +751,10 @@ function showDone() { const eng = S.eng, hz = eng.hazStats, sc0 = eng.score(); l
   S.lastScore = sc;
   const T = eng.trace, rev = T.filter(p => p.v < 0).length;
   $("doneTitle").textContent = isCourse() && S.course.i >= 2 ? (sc.clean ? (S.stageIdx === DAILY3 ? "오늘 3개 끝! 클린" : "졸업! 클린") : (S.stageIdx === DAILY3 ? "오늘 3개 끝!" : "졸업!")) : isCourse() ? `${S.course.i + 1}/3 쏙` : sc.clean ? "쏙! 클린" : (eng.hits === 0 && hz.hit === 0 ? "쏙!" : "쏙! 들어갔지만 부딪혔어요");
-  $("doneTxt").textContent = `${eng.sc.title} · 충돌 ${eng.hits}회` + (hz.total ? ` · 돌발 멈춤 ${hz.avoided}/${hz.total} · 사고 ${hz.hit}` : "") + (sc.corrections ? ` · 보정 ${sc.corrections}회` : "");
+  { const dt = $("doneTitle"), full = dt.textContent, big = /^쏙!/.test(full); $("done").classList.toggle("ok", big); if (big) dt.textContent = "쏙!";
+    const head = !big ? "" : sc.clean ? "실수 없이 한 번에 들어갔어요" : eng.hits === 0 && hz.hit === 0 ? "한 번도 부딪히지 않았어요" : "들어갔지만 부딪혔어요";
+    const sub = [eng.sc.title.replace(/^\d+\.\s*/, "").replace(/\[(.+?)\]\s*/, "$1 ").replace(/ · /g, ", "), `충돌 ${eng.hits}회`].concat(hz.total ? [`돌발 멈춤 ${hz.avoided}/${hz.total}`, `사고 ${hz.hit}`] : [], sc.corrections ? [`보정 ${sc.corrections}회`] : []).join(" · ");
+    $("doneTxt").innerHTML = (head ? head : "") + `<small>${sub}</small>`; }
   $("recBig").innerHTML = `${sc.total.toFixed(1)}<small> s</small>` + (isCourse() ? `<small style="margin-left:10px;color:var(--fg2)">${S.course.i >= 2 ? "3개 합계" : "누적 " + S.course.sum.toFixed(1) + " s"}</small>` : "");
   const parts = [`충돌 ${eng.hits}×5`]; if (hz.hit) parts.push(`사고 ${hz.hit}×15`); if (sc.noHazLights) parts.push("비상등 안 켬 +2");
   $("recPen").textContent = `시간 ${sc.elapsed.toFixed(1)} ÷ 2 = ${sc.drive.toFixed(1)}` + (sc.pen ? ` + 실수 ${sc.pen.toFixed(0)} (${parts.join(" · ")})` : "") + (sc.align ? ` + 정렬 ${sc.align.toFixed(1)} (각 ${sc.angDeg}° · 치우침 ${sc.offCm} cm)` : " · 정렬 완벽");
@@ -825,7 +828,7 @@ function frame(now) { if ($("ask").classList.contains("show")) { last = now; req
   // 비상등 틱·톡: 조용하게(PM 2026-12-03 "켜졌는지도 모르겠다"). 10-25 에는 크게 내내 울려서 뺐었다. 깜빡이(레버)는 소리 없음
   if (nb && hazOn && S.running && snap.phase !== "PARKED" && snap.phase !== "ENDED") (blink ? SFX.tick : SFX.tock)();
   const snapC = snap.gear !== "R" && S.guideNow && S.guideNow.k <= 2 && snap.reverse ? { ...snap, reverse: false } : snap; const [cw, ch] = fit(camC); const dvStop = S.guideNow && S.guideNow.k === 2 && S.sc.formulaX !== undefined ? (() => { const bp = SSOK.bumper(S.spec, snap.pose, false); return { x: S.sc.formulaX - 0.15 + Math.hypot(bp[0] - snap.pose.x, bp[1] - snap.pose.y), y: S.sc.start.y }; })() : null; V.drawCamera(camC.getContext("2d"), cw, ch, SSOK, S.spec, snapC, S.sc, S.steer, { guide: S.guide, stopMark: dvStop });
-  const [tw, th] = fit(topC); dvTop(topC.getContext("2d"), tw, th, SSOK, S.spec, snapC, S.sc, S.steer, { guide: S.guide, blink: hazOn && blink, light: !isDark(), stopMark: dvStop, ghostCar: S.mode === "guide" && !S.demo && snap.started && !snap.inSlot && snap.phase !== "PARKED" ? ghostCarNow(snap.pose) : null });
+  const [tw, th] = fit(topC); dvTop(topC.getContext("2d"), tw, th, SSOK, S.spec, snapC, S.sc, S.steer, { guide: S.guide, blink: hazOn && blink, light: false, stopMark: dvStop, ghostCar: S.mode === "guide" && !S.demo && snap.started && !snap.inSlot && snap.phase !== "PARKED" ? ghostCarNow(snap.pose) : null });
   const [mw, mh] = fit(mirC); if (mw > 0) V.drawMirror(mirC.getContext("2d"), mw, mh, SSOK, S.spec, snap, S.sc, S.mirSide, mirOpts(S.mirSide, hazOn && blink));
   { const wbx = $("wheelBox"), hh = Math.min(wbx.parentElement.clientHeight, wbx.parentElement.clientWidth); if (hh > 40 && wbx.clientHeight !== hh) { wbx.style.height = wbx.style.width = hh + "px"; } }
   V.drawWheel(wheelC.getContext("2d"), 320, S.steer, { ink: "#F7F8FA", bg: "#131417" });
@@ -880,7 +883,7 @@ $("homeBtn").onclick = () => $("dHome").click();
   new MutationObserver(draw).observe(st, { childList: true, characterData: true, subtree: true }); draw(); }
 if (/[?&]real\b/.test(location.search)) document.documentElement.classList.add("real");
   /* 작은 화면(폰 시험): 1284 폭 · 720 높이 기준으로 통째로 줄인다 */
-  { const dv = $("dv"), zfit = () => { const z = Math.min(1, innerWidth / 1284, innerHeight / 720); dv.style.zoom = z; dv.classList.toggle("short", innerHeight / z < 900); }; zfit(); addEventListener("resize", zfit); }
+  { const dv = $("dv"), zfit = () => { const z = Math.min(1, innerWidth / 1284, innerHeight / 720); dv.style.zoom = z; dv.classList.toggle("short", innerHeight / z < 900); document.querySelectorAll(".dock, .overlay:not(.rotate)").forEach(e => e.style.zoom = z); document.documentElement.classList.toggle("lowH", innerHeight / z < 900); }; zfit(); addEventListener("resize", zfit); }
   /* 더 보기 창: 제목 · 닫기, 켜진 것은 흰 면 */
   { const m = document.querySelector(".moreMenu"); if (m) { const h = document.createElement("div"); h.className = "dv-menuHd"; h.innerHTML = '<span>설정</span><button aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>'; m.prepend(h); h.querySelector("button").onclick = () => $("dvMenu").classList.remove("open"); }
     $("dvSsokGo").onclick = () => { $("dvSsok").classList.remove("show"); $("demoStop").click(); };
@@ -893,6 +896,7 @@ if (/[?&]real\b/.test(location.search)) document.documentElement.classList.add("
   /* 왼쪽 메뉴: 한 번에 한 화면만. 기록 화면은 연습마다 가장 좋은 기록 */
   { const OV = { dLb: "recs", dTips: "tips", dMir: "mirprac", dHelp: "help" };
     const recsDraw = () => { $("recsSub").textContent = S.spec.name; const tiers = [...new Set(SSOK.STAGES.map(st => st.tier))];
+      if (!SSOK.STAGES.some(st => store.get(`ssok.lb.${st.no}.${S.spec.key}`, [])[0])) { $("recGrid").classList.add("none"); $("recGrid").innerHTML = `<div class="recNone"><h3>아직 기록이 없어요</h3><p>점수 모드로 주차를 끝내고 기록을 저장하면<br>연습마다 가장 좋은 기록이 여기에 남아요.</p><button class="pri" id="recGo">연습 고르기</button></div>`; $("recGo").onclick = () => { $("recs").classList.remove("show"); goHome(); setTimeout(sync, 0); }; return; } $("recGrid").classList.remove("none");
       $("recGrid").innerHTML = tiers.map(t => `<section><h3>${t}</h3>${SSOK.STAGES.filter(st => st.tier === t).map(st => { const b = store.get(`ssok.lb.${st.no}.${S.spec.key}`, [])[0]; return `<button class="recRow" data-i="${SSOK.STAGES.indexOf(st)}"><span class="no">${String(st.no).padStart(2, "0")}</span><span class="t">${KSHORT[st.kind]}<small>${SSOK.stageTitle(st).split(" · ")[1] || ""}</small></span><b class="${b ? "" : "none"}">${b ? b.total.toFixed(1) + "초" : "아직 없음"}</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`; }).join("")}</section>`).join(""); $("recGrid").querySelectorAll(".recRow").forEach(r => r.onclick = () => { const i = +r.dataset.i; S.stageIdx = i; S.tab = SSOK.STAGES[i].tier; $("recs").classList.remove("show"); goHome(); setTimeout(sync, 0); }); };
     const sync = () => { const on = Object.keys(OV).find(k => $(OV[k]).classList.contains("show")); ["dLb", "dTips", "dMir", "dHelp"].forEach(k => $(k).classList.toggle("cur", k === on)); if (on) ["dHome", "dPlay"].forEach(k => $(k).classList.remove("cur")); else if (!$("dHome").classList.contains("cur") && !$("dPlay").classList.contains("cur")) $(S.running ? "dPlay" : "dHome").classList.add("cur"); };
     document.querySelector(".dock").addEventListener("click", e => { const btn = e.target.closest("button"); if (!btn) return; if (btn.id === "dSound") return;
@@ -908,7 +912,6 @@ function arrow(t) { return document.documentElement.classList.contains("v") ? t.
 { const n = $("arcN"), t = $("arcT"); let last = null; const tick = () => { const d = Math.round(S.steer); if (d !== last) { last = d; n.setAttribute("transform", `rotate(${Math.max(-90, Math.min(90, d / 6))} 120 126)`); t.textContent = d + "°"; } requestAnimationFrame(tick); }; tick(); }   // 실차 모드 배치 미리 보기(핸들 · 페달 그림을 줄이고 카메라를 키운다)
 
 // ───── 새 운전 화면(drive.html): 옛 조작 요소를 새 자리로 옮기고, 새 표시를 그린다 ─────
-document.documentElement.dataset.theme = "dark";
 document.querySelectorAll("#dv [data-take]").forEach(ph => { const el = document.querySelector(".main " + ph.dataset.take); if (!el) return; if (ph.dataset.cls) el.className = ph.dataset.cls + (el.classList.contains("on") ? " on" : ""); ph.replaceWith(el); });
 $("dvDemo").onclick = () => (S.demo ? $("demoStop") : $("demoBtn")).click(); $("dvReset").onclick = () => $("reset").click();
 $("dvMore").onclick = () => $("dvMenu").classList.toggle("open"); $("dvMenu").addEventListener("click", e => { if (e.target === $("dvMenu")) $("dvMenu").classList.remove("open"); });
