@@ -82,6 +82,8 @@ class PleosWindowTest {
         val c = Robolectric.buildActivity(MainActivity::class.java).setup(); val a = c.get()
         a.findViewById<View>(R.id.opening).performClick(); frames(4); shot(a, "pleos-0a-home")
         a.findViewById<Button>(R.id.dTips).performClick(); frames(2); shot(a, "pleos-0b-tips")
+        a.findViewById<Button>(R.id.prepSeatBtn).performClick(); frames(2); shot(a, "pleos-0d-prep"); a.findViewById<Button>(R.id.prepTabSide).performClick(); frames(2); shot(a, "pleos-0e-mirprac"); a.findViewById<Button>(R.id.mpClose).performClick()
+        a.findViewById<Button>(R.id.dHelp).performClick(); frames(2); shot(a, "pleos-0f-help"); a.findViewById<Button>(R.id.helpClose).performClick(); a.findViewById<Button>(R.id.dLb).performClick(); frames(2); shot(a, "pleos-0g-records"); a.findViewById<Button>(R.id.dHome).performClick()
         a.findViewById<Button>(R.id.dTips).performClick(); a.findViewById<Button>(R.id.startGuide).performClick(); frames(6)
         if (a.findViewById<View>(R.id.tour).visibility == View.VISIBLE) a.findViewById<Button>(R.id.tourX).performClick()
         a.javaClass.getDeclaredMethod("showDone").apply { isAccessible = true }.invoke(a); frames(2); shot(a, "pleos-0c-done")

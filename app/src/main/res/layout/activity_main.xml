@@ -119,10 +119,10 @@
                         <Spinner android:id="@+id/fSide" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>
                         <Spinner android:id="@+id/fHaz" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>
                     </LinearLayout>
-                    <!-- 기록(TOP 5)은 기록 화면에서 본다: 홈에서는 숨긴다(코드가 찾는 칸만 남김) -->
-                    <LinearLayout android:orientation="vertical" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content">
-                        <TextView android:id="@+id/lbTitle" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-                        <TextView android:id="@+id/lbBody" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+                    <!-- 기록(TOP 5): 왼쪽 메뉴 '기록'을 누르면 상황 그림 자리에 보인다 -->
+                    <LinearLayout android:id="@+id/lbBox" android:orientation="vertical" android:visibility="gone" android:background="@drawable/bg_stage" android:padding="28dp" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:minHeight="320dp">
+                        <TextView android:id="@+id/lbTitle" android:text="TOP 5" android:textSize="26sp" android:textStyle="bold" android:textColor="@color/fg" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+                        <TextView android:id="@+id/lbBody" android:textColor="@color/fg" android:textSize="24sp" android:fontFamily="monospace" android:lineSpacingMultiplier="1.5" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp"/>
                     </LinearLayout>
                 </LinearLayout>
             </ScrollView>
@@ -135,116 +135,128 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- 초보 팁 -->
-    <FrameLayout android:id="@+id/tips" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg" android:layout_marginLeft="65dp" android:visibility="gone" android:clickable="true">
-        <ScrollView android:layout_width="match_parent" android:layout_height="match_parent">
-            <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingBottom="80dp">
-                <TextView android:id="@+id/tipsHead" android:padding="24dp" android:paddingBottom="0dp" android:textColor="@color/fg" android:textSize="14sp" android:lineSpacingMultiplier="1.45" android:layout_width="match_parent" android:layout_height="wrap_content"/>
-                <!-- 타기 전 준비(PM 2026-10-27): 의자 → 핸들 → 룸미러 → 사이드미러, 카드마다 ✓ + [해 보기] -->
-                <TextView android:text="타기 전 준비" android:textColor="@color/fg" android:textSize="15sp" android:textStyle="bold" android:paddingLeft="24dp" android:paddingTop="18dp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-                <LinearLayout android:id="@+id/prepCards" android:orientation="horizontal" android:baselineAligned="false" android:paddingLeft="24dp" android:paddingRight="24dp" android:paddingTop="10dp" android:layout_width="match_parent" android:layout_height="wrap_content">
-                    <LinearLayout android:orientation="vertical" android:background="@drawable/bg_panel" android:padding="12dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent">
-                        <LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="wrap_content"><TextView android:text="01 의자 위치" android:textColor="@color/fg" android:textSize="14sp" android:textStyle="bold" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/><TextView android:id="@+id/pkSeat" android:text="✓" android:gravity="center" android:textSize="12sp" android:textColor="@color/muted" android:background="@drawable/bg_pill" android:layout_width="22dp" android:layout_height="22dp"/></LinearLayout>
-                        <TextView android:text="브레이크 끝까지 밟아도 무릎이 살짝 굽게" android:textColor="@color/fg2" android:textSize="12sp" android:lineSpacingMultiplier="1.35" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="6dp"/>
-                        <Button android:id="@+id/prepSeatBtn" android:text="해 보기" android:layout_width="wrap_content" android:layout_height="32dp" android:layout_marginTop="10dp"/>
-                    </LinearLayout>
-                    <LinearLayout android:orientation="vertical" android:background="@drawable/bg_panel" android:padding="12dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginLeft="10dp">
-                        <LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="wrap_content"><TextView android:text="02 핸들 높이·거리" android:textColor="@color/fg" android:textSize="14sp" android:textStyle="bold" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/><TextView android:id="@+id/pkWheel" android:text="✓" android:gravity="center" android:textSize="12sp" android:textColor="@color/muted" android:background="@drawable/bg_pill" android:layout_width="22dp" android:layout_height="22dp"/></LinearLayout>
-                        <TextView android:text="손목이 림 위에 닿는 거리" android:textColor="@color/fg2" android:textSize="12sp" android:lineSpacingMultiplier="1.35" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="6dp"/>
-                        <Button android:id="@+id/prepWheelBtn" android:text="해 보기" android:layout_width="wrap_content" android:layout_height="32dp" android:layout_marginTop="10dp"/>
-                    </LinearLayout>
-                    <LinearLayout android:orientation="vertical" android:background="@drawable/bg_panel" android:padding="12dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginLeft="10dp">
-                        <LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="wrap_content"><TextView android:text="03 룸미러" android:textColor="@color/fg" android:textSize="14sp" android:textStyle="bold" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/><TextView android:id="@+id/pkRoom" android:text="✓" android:gravity="center" android:textSize="12sp" android:textColor="@color/muted" android:background="@drawable/bg_pill" android:layout_width="22dp" android:layout_height="22dp"/></LinearLayout>
-                        <TextView android:text="뒷유리 전체가 거울 가운데" android:textColor="@color/fg2" android:textSize="12sp" android:lineSpacingMultiplier="1.35" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="6dp"/>
-                        <Button android:id="@+id/prepRoomBtn" android:text="해 보기" android:layout_width="wrap_content" android:layout_height="32dp" android:layout_marginTop="10dp"/>
-                    </LinearLayout>
-                    <LinearLayout android:orientation="vertical" android:background="@drawable/bg_panel" android:padding="12dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginLeft="10dp">
-                        <LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="wrap_content"><TextView android:text="04 사이드미러" android:textColor="@color/fg" android:textSize="14sp" android:textStyle="bold" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/><TextView android:id="@+id/pkSide" android:text="✓" android:gravity="center" android:textSize="12sp" android:textColor="@color/muted" android:background="@drawable/bg_pill" android:layout_width="22dp" android:layout_height="22dp"/></LinearLayout>
-                        <TextView android:text="후진 땐 뒷바퀴 + 주차선" android:textColor="@color/fg2" android:textSize="12sp" android:lineSpacingMultiplier="1.35" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="6dp"/>
-                        <Button android:id="@+id/prepSideBtn" android:text="해 보기" android:layout_width="wrap_content" android:layout_height="32dp" android:layout_marginTop="10dp"/>
-                    </LinearLayout>
+    <!-- 초보 팁(2026-12-03 새 디자인: 제목 줄 · 본문 · 판은 누르는 것만) -->
+    <LinearLayout android:id="@+id/tips" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/bg" android:layout_marginLeft="65dp" android:paddingLeft="32dp" android:paddingRight="24dp" android:paddingTop="24dp" android:paddingBottom="24dp" android:visibility="gone" android:clickable="true">
+        <LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="64dp">
+            <TextView android:text="초보 팁" android:textColor="@color/fg" android:textSize="34sp" android:textStyle="bold" android:gravity="center_vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/>
+            <Button android:id="@+id/tipsClose" android:text="닫기" android:textSize="24sp" android:textStyle="bold" android:textColor="@color/fg" android:background="@drawable/bg_stage" android:minWidth="0dp" android:minHeight="0dp" android:paddingLeft="28dp" android:paddingRight="28dp" android:layout_width="wrap_content" android:layout_height="64dp"/>
+        </LinearLayout>
+        <ScrollView android:scrollbars="none" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="16dp">
+            <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+                <TextView android:id="@+id/tipsHead" android:textColor="@color/fg" android:textSize="22sp" android:lineSpacingMultiplier="1.4" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+                <TextView android:text="타기 전 준비" android:textColor="@color/fg" android:textSize="26sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="28dp"/>
+                <LinearLayout android:id="@+id/prepCards" android:orientation="horizontal" android:baselineAligned="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp">
+                    <FrameLayout android:background="@drawable/bg_stage" android:layout_width="0dp" android:layout_weight="1" android:layout_height="132dp">
+                        <LinearLayout android:orientation="vertical" android:gravity="center_vertical" android:paddingLeft="20dp" android:paddingRight="44dp" android:layout_width="match_parent" android:layout_height="match_parent">
+                            <LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="wrap_content"><TextView android:text="의자 위치" android:textColor="@color/fg" android:textSize="24sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/><TextView android:id="@+id/pkSeat" android:text="✓" android:gravity="center" android:textSize="16sp" android:textColor="@color/muted" android:background="@drawable/bg_pill" android:layout_width="28dp" android:layout_height="28dp" android:layout_marginLeft="10dp"/></LinearLayout>
+                            <TextView android:text="무릎이 살짝 굽게" android:textColor="@color/fg2" android:textSize="20sp" android:singleLine="true" android:ellipsize="end" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"/>
+                        </LinearLayout>
+                        <TextView android:text="›" android:textColor="@color/fg2" android:textSize="34sp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_vertical|end" android:layout_marginRight="18dp"/>
+                        <Button android:id="@+id/prepSeatBtn" android:contentDescription="의자 위치 해 보기" android:background="@android:color/transparent" android:layout_width="match_parent" android:layout_height="match_parent"/>
+                    </FrameLayout>
+                    <FrameLayout android:background="@drawable/bg_stage" android:layout_width="0dp" android:layout_weight="1" android:layout_height="132dp" android:layout_marginLeft="16dp">
+                        <LinearLayout android:orientation="vertical" android:gravity="center_vertical" android:paddingLeft="20dp" android:paddingRight="44dp" android:layout_width="match_parent" android:layout_height="match_parent">
+                            <LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="wrap_content"><TextView android:text="핸들 높이 · 거리" android:textColor="@color/fg" android:textSize="24sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/><TextView android:id="@+id/pkWheel" android:text="✓" android:gravity="center" android:textSize="16sp" android:textColor="@color/muted" android:background="@drawable/bg_pill" android:layout_width="28dp" android:layout_height="28dp" android:layout_marginLeft="10dp"/></LinearLayout>
+                            <TextView android:text="손목이 핸들 위에" android:textColor="@color/fg2" android:textSize="20sp" android:singleLine="true" android:ellipsize="end" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"/>
+                        </LinearLayout>
+                        <TextView android:text="›" android:textColor="@color/fg2" android:textSize="34sp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_vertical|end" android:layout_marginRight="18dp"/>
+                        <Button android:id="@+id/prepWheelBtn" android:contentDescription="핸들 높이 · 거리 해 보기" android:background="@android:color/transparent" android:layout_width="match_parent" android:layout_height="match_parent"/>
+                    </FrameLayout>
+                    <FrameLayout android:background="@drawable/bg_stage" android:layout_width="0dp" android:layout_weight="1" android:layout_height="132dp" android:layout_marginLeft="16dp">
+                        <LinearLayout android:orientation="vertical" android:gravity="center_vertical" android:paddingLeft="20dp" android:paddingRight="44dp" android:layout_width="match_parent" android:layout_height="match_parent">
+                            <LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="wrap_content"><TextView android:text="룸미러" android:textColor="@color/fg" android:textSize="24sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/><TextView android:id="@+id/pkRoom" android:text="✓" android:gravity="center" android:textSize="16sp" android:textColor="@color/muted" android:background="@drawable/bg_pill" android:layout_width="28dp" android:layout_height="28dp" android:layout_marginLeft="10dp"/></LinearLayout>
+                            <TextView android:text="뒷유리가 한가운데" android:textColor="@color/fg2" android:textSize="20sp" android:singleLine="true" android:ellipsize="end" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"/>
+                        </LinearLayout>
+                        <TextView android:text="›" android:textColor="@color/fg2" android:textSize="34sp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_vertical|end" android:layout_marginRight="18dp"/>
+                        <Button android:id="@+id/prepRoomBtn" android:contentDescription="룸미러 해 보기" android:background="@android:color/transparent" android:layout_width="match_parent" android:layout_height="match_parent"/>
+                    </FrameLayout>
+                    <FrameLayout android:background="@drawable/bg_stage" android:layout_width="0dp" android:layout_weight="1" android:layout_height="132dp" android:layout_marginLeft="16dp">
+                        <LinearLayout android:orientation="vertical" android:gravity="center_vertical" android:paddingLeft="20dp" android:paddingRight="44dp" android:layout_width="match_parent" android:layout_height="match_parent">
+                            <LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="wrap_content"><TextView android:text="사이드미러" android:textColor="@color/fg" android:textSize="24sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/><TextView android:id="@+id/pkSide" android:text="✓" android:gravity="center" android:textSize="16sp" android:textColor="@color/muted" android:background="@drawable/bg_pill" android:layout_width="28dp" android:layout_height="28dp" android:layout_marginLeft="10dp"/></LinearLayout>
+                            <TextView android:text="뒷바퀴와 주차선" android:textColor="@color/fg2" android:textSize="20sp" android:singleLine="true" android:ellipsize="end" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"/>
+                        </LinearLayout>
+                        <TextView android:text="›" android:textColor="@color/fg2" android:textSize="34sp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_vertical|end" android:layout_marginRight="18dp"/>
+                        <Button android:id="@+id/prepSideBtn" android:contentDescription="사이드미러 해 보기" android:background="@android:color/transparent" android:layout_width="match_parent" android:layout_height="match_parent"/>
+                    </FrameLayout>
                 </LinearLayout>
-                <TextView android:id="@+id/tipsTxt" android:padding="24dp" android:textColor="@color/fg" android:textSize="14sp" android:lineSpacingMultiplier="1.45" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+                <TextView android:id="@+id/tipsTxt" android:textColor="@color/fg" android:textSize="22sp" android:lineSpacingMultiplier="1.4" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="28dp"/>
             </LinearLayout>
         </ScrollView>
-        <Button android:id="@+id/tipsClose" android:text="닫기" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_gravity="top|end" android:layout_margin="14dp"/>
-    </FrameLayout>
-
-    <!-- 도움말 페이지(PM 2026-10-27) -->
-    <FrameLayout android:id="@+id/help" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg" android:layout_marginLeft="65dp" android:visibility="gone" android:clickable="true">
-        <ScrollView android:layout_width="match_parent" android:layout_height="match_parent">
-            <TextView android:id="@+id/helpTxt" android:padding="24dp" android:paddingBottom="80dp" android:textColor="@color/fg" android:textSize="14sp" android:lineSpacingMultiplier="1.45" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+    </LinearLayout>
+    <!-- 도움말 -->
+    <LinearLayout android:id="@+id/help" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/bg" android:layout_marginLeft="65dp" android:paddingLeft="32dp" android:paddingRight="24dp" android:paddingTop="24dp" android:paddingBottom="24dp" android:visibility="gone" android:clickable="true">
+        <LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="64dp">
+            <TextView android:text="도움말" android:textColor="@color/fg" android:textSize="34sp" android:textStyle="bold" android:gravity="center_vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/>
+            <Button android:id="@+id/helpClose" android:text="닫기" android:textSize="24sp" android:textStyle="bold" android:textColor="@color/fg" android:background="@drawable/bg_stage" android:minWidth="0dp" android:minHeight="0dp" android:paddingLeft="28dp" android:paddingRight="28dp" android:layout_width="wrap_content" android:layout_height="64dp"/>
+        </LinearLayout>
+        <ScrollView android:scrollbars="none" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="16dp">
+            <TextView android:id="@+id/helpTxt" android:textColor="@color/fg" android:textSize="22sp" android:lineSpacingMultiplier="1.4" android:layout_width="match_parent" android:layout_height="wrap_content"/>
         </ScrollView>
-        <Button android:id="@+id/helpClose" android:text="닫기" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_gravity="top|end" android:layout_margin="14dp"/>
-    </FrameLayout>
-
+    </LinearLayout>
     <!-- 첫 진입 화면 안내(PM 2026-10-27 '한 단계씩'): 구멍 하나 + 말풍선 + 건너뛰기 -->
     <FrameLayout android:id="@+id/tour" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginLeft="65dp" android:visibility="gone" android:clickable="true">
         <app.parkingcoach.render.SpotlightView android:id="@+id/tourSpot" android:layout_width="match_parent" android:layout_height="match_parent"/>
-        <LinearLayout android:id="@+id/tourBubble" android:orientation="vertical" android:background="@drawable/bg_card" android:padding="16dp" android:layout_width="300dp" android:layout_height="wrap_content" android:layout_gravity="top|left">
-            <TextView android:id="@+id/tourT" android:textColor="@color/fg" android:textSize="16sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-            <TextView android:id="@+id/tourD" android:textColor="@color/fg2" android:textSize="13sp" android:lineSpacingMultiplier="1.35" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"/>
+        <LinearLayout android:id="@+id/tourBubble" android:orientation="vertical" android:background="@drawable/bg_card" android:padding="24dp" android:layout_width="440dp" android:layout_height="wrap_content" android:layout_gravity="top|left">
+            <TextView android:id="@+id/tourT" android:textColor="@color/fg" android:textSize="28sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+            <TextView android:id="@+id/tourD" android:textColor="@color/fg2" android:textSize="22sp" android:lineSpacingMultiplier="1.35" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"/>
             <LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp">
-                <Button android:id="@+id/tourX" android:text="건너뛰기" android:textSize="12sp" android:textColor="@color/fg2" android:background="@android:color/transparent" android:minWidth="0dp" android:minHeight="0dp" android:paddingLeft="4dp" android:paddingRight="8dp" android:layout_width="wrap_content" android:layout_height="36dp"/><!-- 말풍선 안 왼쪽(상단 줄과 겹쳤다, 검수 2026-10-27) -->
-                <TextView android:id="@+id/tourDots" android:textColor="@color/fg3" android:textSize="12sp" android:letterSpacing="0.3" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>
-                <Button android:id="@+id/tourNext" style="@style/Btn.Pri" android:text="다음" android:layout_width="wrap_content" android:layout_height="36dp"/>
+                <Button android:id="@+id/tourX" android:text="건너뛰기" android:textSize="22sp" android:textColor="@color/fg2" android:background="@android:color/transparent" android:minWidth="0dp" android:minHeight="0dp" android:paddingLeft="4dp" android:paddingRight="8dp" android:layout_width="wrap_content" android:layout_height="36dp"/><!-- 말풍선 안 왼쪽(상단 줄과 겹쳤다, 검수 2026-10-27) -->
+                <TextView android:id="@+id/tourDots" android:textColor="@color/fg3" android:textSize="20sp" android:letterSpacing="0.3" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>
+                <Button android:id="@+id/tourNext" android:text="다음" android:textSize="24sp" android:textStyle="bold" android:textColor="#FFFFFF" android:background="@drawable/bg_dv_pri" android:minHeight="0dp" android:paddingLeft="28dp" android:paddingRight="28dp" android:layout_width="wrap_content" android:layout_height="64dp"/>
             </LinearLayout>
         </LinearLayout>
     </FrameLayout>
 
-    <!-- 타기 전 준비(PM 2026-10-27): 의자·핸들은 옆모습 한 장(둘 다 끌기), 룸미러는 거울 끌기. 사이드미러 탭은 거울 맞추기로 -->
-    <FrameLayout android:id="@+id/prep" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/scrimDone" android:layout_marginLeft="65dp" android:visibility="gone" android:clickable="true">
-        <LinearLayout android:orientation="vertical" android:background="@drawable/bg_card" android:padding="16dp" android:layout_width="760dp" android:layout_height="wrap_content" android:layout_gravity="top|center_horizontal" android:layout_marginTop="40dp">
-            <TextView android:id="@+id/prepTitle" android:text="의자 위치" android:textColor="@color/fg" android:textSize="18sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-            <TextView android:id="@+id/prepSub" android:text="의자를 좌우로, 핸들을 위아래·앞뒤로 끌어 보세요" android:textColor="@color/fg2" android:textSize="12sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-            <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:baselineAligned="false">
-                <FrameLayout android:layout_width="448dp" android:layout_height="252dp" android:background="@drawable/bg_pane" android:clipToOutline="true">
-                    <app.parkingcoach.render.PrepView android:id="@+id/prepView" android:layout_width="match_parent" android:layout_height="match_parent"/>
-                    <TextView android:id="@+id/prepHand" android:text="의자 · 핸들을 끌어서 맞추기" style="@style/Label.Info" android:background="@drawable/bg_label" android:paddingLeft="10dp" android:paddingRight="10dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="bottom|center_horizontal" android:layout_marginBottom="8dp"/>
-                </FrameLayout>
-                <LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginLeft="14dp">
-                    <TextView android:id="@+id/pp1" android:text="1  브레이크를 끝까지 밟아도 무릎이 살짝 굽어요" android:textSize="13sp" android:textColor="@color/fg2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="6dp"/>
-                    <TextView android:id="@+id/pp2" android:text="2  등을 붙이고 팔을 뻗으면 손목이 핸들 위에 닿아요" android:textSize="13sp" android:textColor="@color/fg2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="6dp"/>
-                    <TextView android:id="@+id/pp3" android:text="3  계기판이 핸들에 가리지 않아요" android:textSize="13sp" android:textColor="@color/fg2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="10dp"/>
-                    <TextView android:id="@+id/prepAngle" android:textSize="12sp" android:textColor="@color/fg2" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-                    <TextView android:id="@+id/prepPass" android:textSize="13sp" android:textColor="@color/green" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp"/>
-                </LinearLayout>
-            </LinearLayout>
-            <LinearLayout android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp">
-                <Button android:id="@+id/prepTabSeat" android:text="의자·핸들" android:background="@drawable/bg_btn_on" android:textColor="@color/inkFg" android:layout_width="wrap_content" android:layout_height="36dp"/>
-                <Button android:id="@+id/prepTabRoom" android:text="룸미러" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginLeft="6dp"/>
-                <Button android:id="@+id/prepTabSide" android:text="사이드미러" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginLeft="6dp"/>
-                <Button android:id="@+id/prepShuffle" android:text="흐트러뜨리기" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginLeft="6dp"/>
-                <Button android:id="@+id/prepClose" style="@style/Btn.Pri" android:text="닫기" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginLeft="6dp"/>
-            </LinearLayout>
+    <!-- 타기 전 준비(새 디자인: 제목 줄 · 큰 그림 · 확인 셋 · 아래 버튼 줄) -->
+    <LinearLayout android:id="@+id/prep" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/bg" android:layout_marginLeft="65dp" android:paddingLeft="32dp" android:paddingRight="24dp" android:paddingTop="24dp" android:paddingBottom="24dp" android:visibility="gone" android:clickable="true">
+        <LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="64dp">
+            <TextView android:id="@+id/prepTitle" android:text="의자 위치" android:textColor="@color/fg" android:textSize="34sp" android:textStyle="bold" android:gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="match_parent"/>
+            <TextView android:id="@+id/prepSub" android:text="의자를 좌우로, 핸들을 위아래·앞뒤로 끌어 보세요" android:textColor="@color/fg2" android:textSize="22sp" android:singleLine="true" android:ellipsize="end" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginLeft="20dp"/>
         </LinearLayout>
-    </FrameLayout>
-
-    <!-- 거울 맞추기 -->
-    <FrameLayout android:id="@+id/mirprac" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/scrimDone" android:layout_marginLeft="65dp" android:visibility="gone" android:clickable="true">
-        <LinearLayout android:orientation="vertical" android:background="@drawable/bg_card" android:padding="16dp" android:layout_width="720dp" android:layout_height="wrap_content" android:layout_gravity="top|center_horizontal" android:layout_marginTop="64dp">
-            <TextView android:text="거울 맞추기" android:textColor="@color/fg" android:textSize="18sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-            <TextView android:text="오른쪽 사이드미러를 끌어서 각도를 맞춰 보세요. 뒷바퀴와 주차선이 같이 보이면 통과. ← → 바깥·안쪽 · ↑ ↓ 위·아래" android:textColor="@color/fg2" android:textSize="12sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-            <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:baselineAligned="false">
-                <app.parkingcoach.render.MirrorView android:id="@+id/mpMirror" android:layout_width="408dp" android:layout_height="240dp" android:background="@drawable/bg_pane"/>
-                <LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginLeft="14dp">
-                    <TextView android:id="@+id/mp1" android:text="1  차체가 안쪽 1/4~1/5 만 보여요" android:textSize="13sp" android:textColor="@color/fg2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="6dp"/>
-                    <TextView android:id="@+id/mp2" android:text="2  뒷바퀴가 보여요(거울을 아래로)" android:textSize="13sp" android:textColor="@color/fg2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="6dp"/>
-                    <TextView android:id="@+id/mp3" android:text="3  옆 칸 주차선이 보여요" android:textSize="13sp" android:textColor="@color/fg2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="10dp"/>
-                    <TextView android:id="@+id/mpAngle" android:textSize="12sp" android:textColor="@color/fg2" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-                    <TextView android:id="@+id/mpPass" android:textSize="13sp" android:textColor="@color/green" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp"/>
-                </LinearLayout>
-            </LinearLayout>
-            <LinearLayout android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp">
-                <Button android:id="@+id/mpUsual" android:text="평소 각도로" android:layout_width="wrap_content" android:layout_height="36dp"/>
-                <Button android:id="@+id/mpPark" android:text="주차 각도로" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginLeft="6dp"/>
-                <Button android:id="@+id/mpReset" android:text="흐트러뜨리기" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginLeft="6dp"/>
-                <Button android:id="@+id/mpClose" style="@style/Btn.Pri" android:text="닫기" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginLeft="6dp"/>
-            </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="16dp" android:background="@drawable/bg_dv_plate24" android:clipToOutline="true">
+            <app.parkingcoach.render.PrepView android:id="@+id/prepView" android:layout_width="match_parent" android:layout_height="match_parent"/>
+            <TextView android:id="@+id/prepHand" android:text="의자 · 핸들을 끌어서 맞추기" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" android:background="@drawable/bg_dv_plate" android:paddingLeft="16dp" android:paddingRight="16dp" android:gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="40dp" android:layout_gravity="bottom|center_horizontal" android:layout_marginBottom="16dp"/>
+        </FrameLayout>
+        <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp">
+            <TextView android:id="@+id/pp1" android:text="1  브레이크를 끝까지 밟아도 무릎이 살짝 굽어요" android:textSize="20sp" android:textColor="@color/fg2" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>
+            <TextView android:id="@+id/pp2" android:text="2  등을 붙이고 팔을 뻗으면 손목이 핸들 위에 닿아요" android:textSize="20sp" android:textColor="@color/fg2" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginLeft="16dp"/>
+            <TextView android:id="@+id/pp3" android:text="3  계기판이 핸들에 가리지 않아요" android:textSize="20sp" android:textColor="@color/fg2" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginLeft="16dp"/>
         </LinearLayout>
-    </FrameLayout>
-
-    <!-- 결과 -->
+        <LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="40dp" android:layout_marginTop="8dp">
+            <TextView android:id="@+id/prepAngle" android:textSize="20sp" android:textColor="@color/fg2" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+            <TextView android:id="@+id/prepPass" android:textSize="24sp" android:textStyle="bold" android:textColor="@color/green" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="24dp"/>
+        </LinearLayout>
+        <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:layout_width="match_parent" android:layout_height="100dp" android:layout_marginTop="12dp">
+            <Button android:id="@+id/prepTabSeat" android:text="의자 · 핸들" android:background="@drawable/bg_btn_on" android:textSize="24sp" android:textStyle="bold" android:textColor="@color/inkFg" android:minWidth="0dp" android:minHeight="0dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/>
+            <Button android:id="@+id/prepTabRoom" android:text="룸미러" android:textSize="24sp" android:textStyle="bold" android:textColor="@color/fg" android:minWidth="0dp" android:minHeight="0dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginLeft="16dp"/>
+            <Button android:id="@+id/prepTabSide" android:text="사이드미러" android:textSize="24sp" android:textStyle="bold" android:textColor="@color/fg" android:minWidth="0dp" android:minHeight="0dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginLeft="16dp"/>
+            <Button android:id="@+id/prepShuffle" android:text="섞기" android:textSize="24sp" android:textStyle="bold" android:textColor="@color/fg" android:minWidth="0dp" android:minHeight="0dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginLeft="16dp"/>
+            <Button android:id="@+id/prepClose" android:text="닫기" android:textSize="24sp" android:textStyle="bold" android:textColor="@color/fg" android:minWidth="0dp" android:minHeight="0dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginLeft="16dp"/>
+        </LinearLayout>
+    </LinearLayout>
+    <!-- 거울 맞추기(같은 틀) -->
+    <LinearLayout android:id="@+id/mirprac" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/bg" android:layout_marginLeft="65dp" android:paddingLeft="32dp" android:paddingRight="24dp" android:paddingTop="24dp" android:paddingBottom="24dp" android:visibility="gone" android:clickable="true">
+        <LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="64dp">
+            <TextView android:text="거울 맞추기" android:textColor="@color/fg" android:textSize="34sp" android:textStyle="bold" android:gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="match_parent"/>
+            <TextView android:text="사이드미러를 끌어서 뒷바퀴와 주차선이 같이 보이게" android:textColor="@color/fg2" android:textSize="22sp" android:singleLine="true" android:ellipsize="end" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginLeft="20dp"/>
+        </LinearLayout>
+        <app.parkingcoach.render.MirrorView android:id="@+id/mpMirror" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="16dp" android:background="@drawable/bg_dv_plate24" android:clipToOutline="true"/>
+        <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp">
+            <TextView android:id="@+id/mp1" android:text="1  차체가 안쪽 1/4~1/5 만 보여요" android:textSize="20sp" android:textColor="@color/fg2" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>
+            <TextView android:id="@+id/mp2" android:text="2  뒷바퀴가 보여요(거울을 아래로)" android:textSize="20sp" android:textColor="@color/fg2" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginLeft="16dp"/>
+            <TextView android:id="@+id/mp3" android:text="3  옆 칸 주차선이 보여요" android:textSize="20sp" android:textColor="@color/fg2" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginLeft="16dp"/>
+        </LinearLayout>
+        <LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="40dp" android:layout_marginTop="8dp">
+            <TextView android:id="@+id/mpAngle" android:textSize="20sp" android:textColor="@color/fg2" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+            <TextView android:id="@+id/mpPass" android:textSize="24sp" android:textStyle="bold" android:textColor="@color/fg" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="24dp"/>
+        </LinearLayout>
+        <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:layout_width="match_parent" android:layout_height="100dp" android:layout_marginTop="12dp">
+            <Button android:id="@+id/mpUsual" android:text="평소 각도로" android:textSize="24sp" android:textStyle="bold" android:textColor="@color/fg" android:minWidth="0dp" android:minHeight="0dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/>
+            <Button android:id="@+id/mpPark" android:text="주차 각도로" android:textSize="24sp" android:textStyle="bold" android:textColor="@color/fg" android:minWidth="0dp" android:minHeight="0dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginLeft="16dp"/>
+            <Button android:id="@+id/mpReset" android:text="섞기" android:textSize="24sp" android:textStyle="bold" android:textColor="@color/fg" android:minWidth="0dp" android:minHeight="0dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginLeft="16dp"/>
+            <Button android:id="@+id/mpClose" android:text="닫기" android:textSize="24sp" android:textStyle="bold" android:textColor="@color/fg" android:minWidth="0dp" android:minHeight="0dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginLeft="16dp"/>
+        </LinearLayout>
+    </LinearLayout>
     <LinearLayout android:id="@+id/done" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg" android:layout_marginLeft="65dp" android:paddingLeft="32dp" android:paddingRight="24dp" android:paddingTop="32dp" android:paddingBottom="24dp" android:visibility="gone" android:clickable="true">
         <!-- 결과(2026-12-03 새 디자인): 왼쪽 = 쏙! · 한 줄 요약 · 틈 · 기록 · 다음엔 이렇게, 오른쪽 = 내가 간 길 다시 보기, 아래 = 버튼 줄(다음 하나만 파랑). 홈은 왼쪽 메뉴로 -->
         <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">

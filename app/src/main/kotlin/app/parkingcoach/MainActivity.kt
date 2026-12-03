@@ -269,7 +269,7 @@ class MainActivity : AppCompatActivity() {
         bx = max(gap, min(W - bw - gap, bx))
         (bubble.layoutParams as android.widget.FrameLayout.LayoutParams).apply { leftMargin = bx.toInt(); topMargin = by.toInt() }; bubble.requestLayout() }
     private fun tourClose() { coach.stop(); tour.visibility = View.GONE; prefs.edit().putBoolean("tourSeen", true).apply() }
-    private fun goHome() { running = false; demo = null; v<View>(R.id.dock).visibility = View.VISIBLE; v<View>(R.id.demoBar).visibility = View.GONE; done.visibility = View.GONE; tips.visibility = View.GONE; mirprac.visibility = View.GONE; prep.visibility = View.GONE; setup.visibility = View.VISIBLE; setDock(R.id.dHome); renderList(); renderSetupPane() }
+    private fun goHome() { running = false; demo = null; v<View>(R.id.dock).visibility = View.VISIBLE; v<View>(R.id.lbBox).visibility = View.GONE; v<View>(R.id.preview).visibility = View.VISIBLE; v<View>(R.id.demoBar).visibility = View.GONE; done.visibility = View.GONE; tips.visibility = View.GONE; mirprac.visibility = View.GONE; prep.visibility = View.GONE; setup.visibility = View.VISIBLE; setDock(R.id.dHome); renderList(); renderSetupPane() }
     // ---- 미러 하나(PM 2026-10-27): 탭 = 반대쪽, 각도는 쪽마다 ----
     private fun mirLabel() { setT(R.id.mirLabel, if (mir.side > 0) "오른쪽 미러" else "왼쪽 미러"); v<Button>(R.id.mirSw).text = if (mir.side > 0) "‹ 왼쪽" else "오른쪽 ›" }
     private fun mirFlip() { mirAdj[mir.side] = mir.pitchDeg to mir.yawDeg; mir.side = -mir.side; val a = mirAdj[mir.side]; mir.pitchDeg = a?.first; mir.yawDeg = a?.second; mirLabel(); sfx.gear() }
@@ -534,7 +534,7 @@ class MainActivity : AppCompatActivity() {
         // 독
         top.forceDark = true
         v<Button>(R.id.dHome).setOnClickListener { goHome() }; v<Button>(R.id.backBtn).setOnClickListener { goHome() }   // 운전 화면에는 독이 없다: ‹ 로 나간다
-        v<Button>(R.id.dLb).setOnClickListener { goHome(); setDock(R.id.dLb); v<ScrollView>(R.id.paneScroll).post { v<ScrollView>(R.id.paneScroll).smoothScrollTo(0, v<View>(R.id.lbTitle).top) } }
+        v<Button>(R.id.dLb).setOnClickListener { goHome(); setDock(R.id.dLb); v<View>(R.id.lbBox).visibility = View.VISIBLE; v<View>(R.id.preview).visibility = View.GONE }   // 기록: 상황 그림 자리에 TOP 5
         v<Button>(R.id.dPlay).setOnClickListener { if (setup.visibility == View.VISIBLE) { load(false); start() } else { tips.visibility = View.GONE; mirprac.visibility = View.GONE; prep.visibility = View.GONE; setDock(R.id.dPlay) } }
         v<Button>(R.id.dTips).setOnClickListener { val show = tips.visibility != View.VISIBLE; tips.visibility = if (show) View.VISIBLE else View.GONE; prep.visibility = View.GONE; mirprac.visibility = View.GONE; setDock(if (show) R.id.dTips else if (running) R.id.dPlay else R.id.dHome) }
         v<Button>(R.id.tipsClose).setOnClickListener { tips.visibility = View.GONE; setDock(if (running) R.id.dPlay else R.id.dHome) }
@@ -578,8 +578,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         const val GATE_P = "주차 연습은 기어 P 에서만 할 수 있어요.\n차를 세우고 P 에 두면 이어서 합니다."
-        const val HELP_HTML = """<big><b>도움말</b></big> <font color='#9aa3b2'>화면 · 조작 · 결과</font><br><br>
-<b><font color='#00AAD2'>1 카메라</font></b><br><b>노란선</b> 갈 길 · <b>빨간선</b> 0.5 m<br><br>
+        const val HELP_HTML = """<b><font color='#00AAD2'>1 카메라</font></b><br><b>노란선</b> 갈 길 · <b>빨간선</b> 0.5 m<br><br>
 <b><font color='#00AAD2'>2 어라운드뷰</font></b><br><b>점선</b> 들어갈 자리 · <b>삼각</b> 앞코<br><br>
 <b><font color='#00AAD2'>3 사이드 미러</font></b><br>누르면 반대쪽 · 끌면 각도<br><br>
 <b><font color='#00AAD2'>4 계기판</font></b><br>속도 · 기어 · 핸들 각도<br><br>
@@ -591,8 +590,7 @@ class MainActivity : AppCompatActivity() {
 <b><font color='#00AAD2'>10 위 줄 버튼</font></b><br>시연 · 다시 · ⋯ 설정<br><br>
 <b><font color='#00AAD2'>11 세 모드</font></b><br>시연 · 연습 · 점수<br><br>
 <b><font color='#00AAD2'>12 타기 전 준비</font></b><br>의자 → 핸들 → 거울<br><br><b><font color='#00AAD2'>13 기록</font></b><br>시간 ÷ 2 + 실수<br><br>"""
-        const val TIPS_HEAD_HTML = """<big><b>초보 팁</b></big> <font color='#9aa3b2'>주차 전에 1분. 의자·거울 먼저</font><br><br>
-<b><font color='#00AAD2'>00 쏙 공식 S · S · O · K</font></b><br>SSOK 네 글자가 곧 주차 순서.<br>
+        const val TIPS_HEAD_HTML = """<b><font color='#00AAD2'>00 쏙 공식 S · S · O · K</font></b><br>SSOK 네 글자가 곧 주차 순서.<br>
 <b>S Signal</b> — 비상등을 켜서 주차할 것임을 주변에 알립니다.<br>
 <b>S Stop</b> — 핸들을 돌릴 자리에 멈춥니다.<br>
 <b>O Orbit</b> — 천천히 선회합니다.<br>
