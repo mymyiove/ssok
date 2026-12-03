@@ -272,3 +272,20 @@ html.lowH #tips .wrap{justify-content:flex-start;gap:12px}
 .done .rpbar{margin:96px 16px 16px}
 html.lowH .done .card{grid-template-rows:0 auto auto auto auto auto auto minmax(0,1fr) auto}
 html.lowH .done #trace{margin-top:0;margin-bottom:16px;height:calc(100% - 16px)}html.lowH .done .rpbar{margin:16px}
+/* 전 화면 같은 구역: 위 줄 32~96(제목) · 본문 112부터 · 버튼이 있는 화면은 본문 ~808 + 버튼 줄 898~998
+   판 · 버튼은 왼쪽 104, 판 없는 맨 글(제목 · 설명)은 136 */
+.tips h2,.mirprac h3,.setup .list h2{padding-left:32px;box-sizing:border-box}
+.recGrid h3{padding-left:32px}button.recRow{padding-left:32px}
+.recNone h3,.recNone p{margin-left:32px}
+.hp{padding-left:32px}
+.mirprac .chk{padding-left:32px;margin-bottom:74px}
+/* 초보 팁: 세 덩어리를 가는 줄로 나누고, 첫 덩어리는 본문 맨 위(112)에서 시작 */
+#tips .wrap{justify-content:flex-start}
+#tips h2{margin-bottom:16px}
+#tips .tp{margin:0}
+#tips .tp-prep,#tips .tp-two{margin-top:auto;padding-top:32px;border-top:2px solid var(--line)}
+#tips .tp > h3,.tp-two h3{padding-left:32px}
+.tp-ssok ol{margin-left:32px}
+.tp-read .rd,.tp-order ol{margin-left:32px}
+html.lowH #tips .tp-prep,html.lowH #tips .tp-two{margin-top:12px;padding-top:12px}
+html.lowH .mirprac .chk{margin-bottom:8px}
