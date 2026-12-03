@@ -843,7 +843,7 @@ function frame(now) { if ($("ask").classList.contains("show")) { last = now; req
     if ($("rdKmh").textContent !== k) $("rdKmh").textContent = k; if ($("rdTime").textContent !== t) $("rdTime").textContent = t; if ($("rdSteer").textContent !== d) $("rdSteer").textContent = d;
     const e = $("rdMsg"); if (e.textContent !== m) { e.textContent = m; e.classList.toggle("show", !!m); } $("hazBtn").classList.toggle("blink", hazOn && blink); }
   $("coach").style.opacity = showCoachNow ? "1" : "0"; $("stageName").classList.toggle("hudHide", HUD.top && (showCoachNow || !!S.demo));
-  if (S.guideNow) { $("step").textContent = `${S.guideNow.k + 1}/${S.guideNow.n}`; $("hintTxt").textContent = S.guideNow.t; }
+  if (S.guideNow) { $("step").textContent = `${S.guideNow.k + 1}/${S.guideNow.n}`; $("hintTxt").textContent = arrow(S.guideNow.t); }
   else { const stepNames = SSOK_STEPS[snap.coachN]; $("step").textContent = snap.phase === "PARKED" ? "쏙 완료" : snap.inSlot ? "K Keep" : stepNames ? stepNames[Math.min(snap.coach, snap.coachN - 1)] : `${Math.min(snap.coach, snap.coachN - 1) + 1}/${snap.coachN}`; $("hintTxt").textContent = snap.hint; }
   const d = new Date(); $("clock").textContent = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
   const parkedNow = snap.phase === "PARKED" || snap.phase === "ENDED"; if (parkedNow && !wasParked && !S.demo) showDone(); wasParked = parkedNow;
@@ -865,7 +865,8 @@ $("homeBtn").onclick = () => $("dHome").click();
 if (/[?&]real\b/.test(location.search)) document.documentElement.classList.add("real");
 { const m = /[?&]v=([abc])\b/.exec(location.search); if (m) { document.documentElement.classList.add("v", "v-" + m[1]); document.documentElement.dataset.theme = m[1] === "a" ? "light" : "dark"; } }
 let stepsKey = ""; function stepsUi(gs, k) { const key = gs ? k + "/" + gs.map(x => x.ok).join(",") : ""; if (key === stepsKey) return; stepsKey = key;
-  $("stepList").innerHTML = gs ? gs.map((x, i) => `<li class="${i < k ? "done" : i === k ? "now" : ""}"><i>${i + 1}</i><b>${x.ok}</b><span>${x.t}</span></li>`).join("") : ""; }
+  $("stepList").innerHTML = gs ? gs.map((x, i) => `<li class="${i < k ? "done" : i === k ? "now" : ""}"><i>${i + 1}</i><b>${x.ok}</b><span>${arrow(x.t)}</span></li>`).join("") : ""; }
+function arrow(t) { return document.documentElement.classList.contains("v") ? t.replace(/▲/g, "◀").replace(/▼/g, "▶") : t; }
 { const n = $("arcN"), t = $("arcT"); let last = null; const tick = () => { const d = Math.round(S.steer); if (d !== last) { last = d; n.setAttribute("transform", `rotate(${Math.max(-90, Math.min(90, d / 6))} 120 126)`); t.textContent = d + "°"; } requestAnimationFrame(tick); }; tick(); }   // 실차 모드 배치 미리 보기(핸들 · 페달 그림을 줄이고 카메라를 키운다)
 })();
 </script>

@@ -110,3 +110,21 @@ html.v-c .modeChip{display:none}html.v-c .where{font-size:20px;font-weight:600}
 html.v-c .stepList li.now b{font-size:26px;opacity:.7}
 html.v-a .ivi .views,html.v-b .ivi .views{padding-left:0!important}
 html.v-c .ivi .views{padding-left:12px!important}
+
+/* 비평 반영: 보기만 하는 것(각도 · 속도 · 브레이크)은 칸을 칠하지 않고 글만, 누르는 것만 면 */
+html.v .label.kind{background:rgba(14,16,19,.86);color:#fff}html.v-a .label.kind{background:#131417}
+html.v-a .wheelCol,html.v-a .gauge .g,html.v-a .pedal{background:#F7F8FA}
+html.v-a .wheelCol{align-items:center;padding:20px 40px}
+html.v-a .gauge .g{flex-direction:row;flex-wrap:wrap;align-items:baseline;align-content:space-between;justify-content:flex-start;gap:0 8px}
+html.v-a .gauge .g small{flex:0 0 100%}html.v-a .gauge .g i{position:static}
+html.v-a .hazBtn,html.v-a .pBtn,html.v-a .stalkCol{box-shadow:none}
+html.v-a .pBtn{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:20px 14px;line-height:1}
+html.v-b .pedal,html.v-b .pedal.on{background:none;width:auto;height:96px;border-radius:0;right:240px}
+html.v-b .pedal .cap::before{font-size:26px;text-shadow:0 2px 12px #000}html.v-b .pedal.on .cap{color:#FF4C28}
+html.v-b .wheelCol{left:calc(50% - 190px)}html.v-b .gmsg{left:calc(50% - 230px)}
+html.v-b .view.topv,html.v-b .view.mir{width:264px}html.v-b .view.topv{height:356px}html.v-b .view.mir{top:476px;height:172px}
+html.v-b .stepBar{display:none}
+html.v-c .pedal,html.v-c .pedal.on{background:none;height:96px;bottom:12px}html.v-c .pedal.on .cap{color:#FF4C28}
+html.v-c .stepList{padding-bottom:120px}html.v-c .stepList li.now b{display:none}
+html.v-c .stepList li.now{align-content:start}html.v-c .stepList li.now span{font-size:56px;margin-top:16px}
+html.v-b .pedal,html.v-b .pedal.on{width:120px;display:grid;place-items:center}html.v-b .pedal .cap{position:static;color:#C9CDD3}
