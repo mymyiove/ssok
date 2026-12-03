@@ -1,0 +1,39 @@
+쏙 화면 벤치마킹 (2026-12-04, 실제 화면 이미지를 열어 보고 적음)
+
+1. Pleos Connect 실제 화면 — 현대차그룹 공식 사진
+   https://www.hyundai.com/worldwide/en/newsroom/detail/hyundai-motor-group-redefines-in-vehicle-experience-with-pleos-connect-next-generation-infotainment-system-0000001168
+   https://www.hyundaimotorgroup.com/ko/story/pleos-connect-next-generation-infotainment-system
+   - 왼쪽 '주행 정보'는 단색 점토 같은 3D(회색 차 · 흰 차선). 색은 거의 없고 속도 숫자가 아주 크고 가늘다.
+   - 앱은 모서리가 크게 둥근 카드 한 장. 내용(지도)이 카드를 가득 채우고, 조작부는 그 위에 작은 둥근 판으로 떠 있다(검색 칸 · 2D 버튼 · 설정).
+   - 밝은 판 · 어두운 판 둘 다 있다. 강조색은 아주 조금(내 위치 파랑 · 경로 초록).
+   → 쏙이 순정처럼 보이려면: 카드 한 장을 장면으로 가득 채우고, 조작부를 띄우고, 색을 아낀다.
+
+2. Tesla High Fidelity Park Assist
+   https://www.notateslaapp.com/news/1828/first-look-at-teslas-new-high-fidelity-park-assist-video
+   - 흰 점토 세상. 내 차가 주인공(비스듬히 위에서). 주차선은 어두운 선, 기둥·옆 차는 회색 덩어리. 가까워지면 그쪽이 노랑 → 주황 → 빨강으로 물든다.
+   → 요즘 주차 화면의 고급스러운 말투는 '사실적인 카메라 흉내'가 아니라 '깨끗한 점토 세상 + 위험만 색'.
+
+3. Gran Turismo 7 주행 화면(공식 설명서)
+   https://www.gran-turismo.com/us/gt7/manual/race/02
+   - 화면 전체가 장면. 지시('BRAKE' 빨간 글자)는 눈이 가 있는 장면 한가운데에 뜬다. 계기는 아래 가운데 반투명, 룸미러는 위 가운데 띠, 코스 지도는 오른쪽 위.
+   → 할 일은 옆 칸이 아니라 장면 안, 해야 할 자리에. 미러는 위 띠, 어라운드뷰는 오른쪽 위 작은 지도.
+
+4. Dr. Parking 4 (스테이지 고르기)
+   https://apps.apple.com/us/app/dr-parking-4/id1021117809
+   - 스테이지 고르기 화면이 곧 주차장(비스듬히 본 그림)이고, 아래에 '‹ STAGE 37 ›'와 시작 버튼만 있다.
+   → 홈은 목록이 아니라 주차장 그 자체.
+
+5. smart #5 (2025 Red Dot, HMI)
+   https://media.smart.com/eu/smart-5-wins-red-dot-award-for-its-intuitive-human-machine-interface/
+   - 3D 차와 캐릭터가 화면의 주인공, 카드가 겹쳐 쌓인 구성, 실내 조명 색과 화면 색을 맞춤.
+
+6. 숫자 기준
+   - 구글 차량용: 글자 최소 24dp · 주요 32dp · 누름 76dp · 간격 23dp  https://developers.google.com/cars/design/automotive-os/design-system/typography
+   - Pleos: 최소 12sp, 18~20px 이면 안전. 화면 17 · 14.6 · 12.9 인치  https://document.pleos.ai/en/docs/connect/guide/docs-design/getting-started/layout
+
+종합 방향(제안) — '점토 HUD'
+ - 카드 한 장을 점토 같은 장면(후방 카메라 시점)으로 가득: 밝은 회색 바닥 · 어두운 주차선 · 회색 옆 차와 기둥. 색은 노란 가이드선 · 빨간 끝선 · 위험한 쪽 물듦뿐.
+ - 어라운드뷰는 오른쪽 위 둥근 작은 지도(누르면 자리 바꿈), 사이드미러는 위쪽 띠.
+ - 할 일은 장면 안 해야 할 자리에 큰 낱말로('멈춤' · '핸들 끝까지 →'), 문장은 목소리가.
+ - 아래 가운데 반투명 계기: 핸들 각도 호 + 크고 가는 속도 숫자 + 브레이크 등. 기어 · 비상등 · P 는 오른쪽 아래 떠 있는 판.
+ - 홈 = 비스듬히 본 주차장(스테이지가 칸), '쏙' 순간 = 점토 차가 칸에 들어가며 선이 빛남.
