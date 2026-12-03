@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 플레오스 심플 테마 토큰(시안 site/preview/index.html :root 와 같은 값). 밤은 values-night/colors.xml -->
 <resources>
-    <color name="bg">#FFFFFFFF</color>
-    <color name="line">#FFE6E8EC</color>
-    <color name="fg">#FF111216</color>
-    <color name="fg2">#FF5F6775</color>
-    <color name="fg3">#FF6F7682</color>
-    <color name="panel">#FFF3F4F6</color>
-    <color name="ink">#FF111216</color>
-    <color name="inkFg">#FFFFFFFF</color>
-    <color name="card">#FFECEEF2</color>
-    <color name="pill">#EBFFFFFF</color>
-    <color name="muted">#FFC3C7CF</color>
-    <color name="muted2">#FFDFE2E7</color>
-    <color name="accent">#FF00AAD2</color>
-    <color name="green">#FF1F9D55</color>
-    <color name="red">#FFE5484D</color>
+    <color name="bg">#FF0D0E11</color>
+    <color name="line">#FF26282E</color>
+    <color name="fg">#FFFFFFFF</color>
+    <color name="fg2">#FFA9B0BB</color>
+    <color name="fg3">#FF8D95A3</color>
+    <color name="panel">#FF1C1D21</color>
+    <color name="ink">#FFFFFFFF</color>
+    <color name="inkFg">#FF131417</color>
+    <color name="card">#FF1C1D21</color>
+    <color name="pill">#EB1C1D21</color>
+    <color name="muted">#FF4A4D55</color>
+    <color name="muted2">#FF2E3036</color>
+    <color name="accent">#FF2F6DF6</color>
+    <color name="green">#FF3AD17C</color>
+    <color name="red">#FFFF4D4D</color>
     <color name="amber">#FFF0B429</color>
-    <color name="scrim">#F5FFFFFF</color>
-    <color name="scrimDone">#B3FFFFFF</color>
-    <color name="coachBand">#F0FFFFFF</color>
+    <color name="scrim">#F50D0E11</color>
+    <color name="scrimDone">#FF0D0E11</color>
+    <color name="coachBand">#F00D0E11</color>
 </resources>

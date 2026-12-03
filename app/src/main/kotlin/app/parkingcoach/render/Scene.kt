@@ -46,7 +46,8 @@ object Scene {
         (Color.red(c) * f).toInt().coerceIn(0, 255), (Color.green(c) * f).toInt().coerceIn(0, 255), (Color.blue(c) * f).toInt().coerceIn(0, 255))
     fun rgba(r: Int, g: Int, b: Int, a: Double) = Color.argb((a * 255).toInt().coerceIn(0, 255), r, g, b)
     /** 밤 모드(AAOS 야간·values-night)인가 — 어라운드뷰·리플레이·미러 바탕 팔레트가 갈린다(시안 light 옵션) */
-    fun night(ctx: android.content.Context) = (ctx.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+    /** 새 디자인(1.5.0)은 낮·밤 같은 어두운 화면 하나: 그림도 늘 어두운 쪽으로 그린다 */
+    @Suppress("UNUSED_PARAMETER") fun night(ctx: android.content.Context) = true
 
     // ---- 노이즈(카메라 질감·아스팔트) ----
     private var noiseShader: BitmapShader? = null

@@ -173,15 +173,18 @@ class MainActivity : AppCompatActivity() {
     private fun KSHORT(st: StageOpt) = when (st.kind) { Kind.PERP_REV -> "후면 직각"; Kind.PERP_FWD -> "전면 직각"; Kind.PARALLEL -> "평행"; Kind.ANGLED -> "사선" }
     private fun stageBtn(title: String, sub: String, right: String, sel: Boolean, st: StageOpt? = null, onClick: () -> Unit): View {
         val b = LinearLayout(this); b.orientation = LinearLayout.HORIZONTAL; b.gravity = android.view.Gravity.CENTER_VERTICAL; b.setBackgroundResource(if (sel) R.drawable.bg_stage_sel else R.drawable.bg_stage)
-        val d = resources.displayMetrics.density; b.setPadding((12 * d).toInt(), (8 * d).toInt(), (12 * d).toInt(), (8 * d).toInt()); b.minimumHeight = (46 * d).toInt()
-        val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT); lp.bottomMargin = (5 * d).toInt(); b.layoutParams = lp
-        val no = TextView(this); no.text = title; no.setTextColor(col(if (sel) R.color.inkFg else R.color.fg3)); no.textSize = 13f; no.typeface = android.graphics.Typeface.DEFAULT_BOLD; no.minWidth = (40 * d).toInt()
+        val d = resources.displayMetrics.density; b.setPadding((24 * d).toInt(), (8 * d).toInt(), (20 * d).toInt(), (8 * d).toInt()); b.minimumHeight = (148 * d).toInt()
+        val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT); lp.bottomMargin = (12 * d).toInt(); b.layoutParams = lp
+        val no = TextView(this); no.text = title; no.setTextColor(col(if (sel) R.color.inkFg else R.color.fg3)); no.textSize = 26f; no.typeface = android.graphics.Typeface.DEFAULT_BOLD; no.minWidth = (64 * d).toInt()
         b.addView(no)
-        if (st != null) { val ic = StageIconView(this, st, col(if (sel) R.color.inkFg else R.color.fg2)); val ilp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT); ilp.rightMargin = (10 * d).toInt(); ic.layoutParams = ilp; b.addView(ic) }
-        val t = TextView(this); t.text = sub; t.textSize = 14f; t.typeface = android.graphics.Typeface.DEFAULT_BOLD; t.setTextColor(col(if (sel) R.color.inkFg else R.color.fg)); t.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        b.addView(t)
-        if (st != null && st.hazards > 0) repeat(st.hazards) { val p = android.widget.ImageView(this); p.setImageResource(R.drawable.ic_person); p.contentDescription = "돌발"; val plp = LinearLayout.LayoutParams((11 * d).toInt(), (16 * d).toInt()); plp.rightMargin = (2 * d).toInt(); p.layoutParams = plp; b.addView(p) }
-        val r = TextView(this); r.text = right; r.setTextColor(col(R.color.green)); r.textSize = 12f; r.setPadding((8 * d).toInt(), 0, 0, 0)
+        if (st != null) { val ic = StageIconView(this, st, col(if (sel) R.color.inkFg else R.color.fg2)); val ilp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT); ilp.rightMargin = (20 * d).toInt(); ic.layoutParams = ilp; ic.scaleX = 1.6f; ic.scaleY = 1.6f; b.addView(ic) }
+        val tc = LinearLayout(this); tc.orientation = LinearLayout.VERTICAL; tc.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        val t = TextView(this); t.text = sub; t.textSize = 28f; t.typeface = android.graphics.Typeface.DEFAULT_BOLD; t.setTextColor(col(if (sel) R.color.inkFg else R.color.fg)); tc.addView(t)
+        val sub2 = st?.title?.substringAfter("·", "")?.trim().orEmpty()   // 아래 작은 글: 옆 차 없음 · 양옆 차 …
+        if (sub2.isNotEmpty()) { val t2 = TextView(this); t2.text = sub2; t2.textSize = 20f; t2.setTextColor(if (sel) 0xFF4A4D55.toInt() else col(R.color.fg2)); tc.addView(t2) }
+        b.addView(tc)
+        if (st != null && st.hazards > 0) repeat(st.hazards) { val p = android.widget.ImageView(this); p.setImageResource(R.drawable.ic_person); p.contentDescription = "돌발"; val plp = LinearLayout.LayoutParams((18 * d).toInt(), (26 * d).toInt()); plp.rightMargin = (4 * d).toInt(); p.layoutParams = plp; b.addView(p) }
+        val r = TextView(this); r.text = right; r.setTextColor(col(R.color.green)); r.textSize = 20f; r.setPadding((8 * d).toInt(), 0, 0, 0)
         b.addView(r); b.setOnClickListener { onClick() }; return b
     }
     // 로고 · 쏙 SSOK · 오른쪽 제목이 한 줄(로고 가운데)에 오게: 독 paddingTop 12 + 로고 30 = 리스트 paddingTop 12 + 머리 30
@@ -190,20 +193,28 @@ class MainActivity : AppCompatActivity() {
         tv.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (30 * d).toInt()); return tv }
     private fun tierHead(t: String): View { val tv = TextView(this); tv.text = t; tv.setTextColor(col(R.color.fg2)); tv.textSize = 11f; val d = resources.displayMetrics.density; tv.setPadding(0, (10 * d).toInt(), 0, (6 * d).toInt()); return tv }
     private fun best(key: String) = lbList(key).firstOrNull()?.let { "%.1f s".format(it.total) } ?: ""
+    private var homeTab = 1   // 홈 탭: 0 오늘 · 1~3 초급·중급·고급 · 4 코스
     private fun renderList() {
         val el = v<LinearLayout>(R.id.stageList); el.removeAllViews(); val cleared = prefs.getStringSet("cleared", emptySet()) ?: emptySet()
         fun pick(idx: Int) { if ((idx == COURSE || idx == DAILY3) && stageIdx != idx) course = newCourse(idx)
             if (idx == stageIdx && idx != FREE) { if (idx == COURSE || idx == DAILY3) course = newCourse(idx); load(false); start(); return }
             stageIdx = idx; renderList(); renderSetupPane(); v<ScrollView>(R.id.paneScroll).scrollTo(0, 0) }
-        el.addView(brandHead())
-        val dy = daily(); el.addView(tierHead("오늘의 상황 · ${dy.label}"))
-        el.addView(stageBtn("오늘", KSHORT(Stages.ALL[dy.idx]), best(lbKey(DAILY)), stageIdx == DAILY, Stages.ALL[dy.idx]) { pick(DAILY) })
-        el.addView(stageBtn("오늘 3", "초 · 중 · 고", best(lbKey(DAILY3)), stageIdx == DAILY3) { pick(DAILY3) })
-        var lastTier = ""
-        Stages.ALL.forEachIndexed { i, st -> if (st.tier.name != lastTier) { el.addView(tierHead(st.tier.name)); lastTier = st.tier.name }
-            val b = best(lbKey(i)); el.addView(stageBtn("%02d".format(st.no), KSHORT(st), if (b.isNotEmpty()) b else if (cleared.contains(st.no.toString())) "✓" else "", stageIdx == i, st) { pick(i) }) }
-        el.addView(tierHead("졸업 코스")); el.addView(stageBtn("졸업", "초 · 중 · 고 연속", best(lbKey(COURSE)), stageIdx == COURSE) { pick(COURSE) })
-        el.addView(tierHead("자유 연습")); el.addView(stageBtn("자유", "직접 고르기", "", stageIdx == FREE) { pick(FREE) })
+        // 탭(새 디자인): 오늘 · 초급 · 중급 · 고급 · 코스 — 한 탭에 큰 줄 다섯 이하
+        val d = resources.displayMetrics.density; val tabs = v<LinearLayout>(R.id.homeTabs); tabs.removeAllViews()
+        val tierNames = Stages.ALL.map { it.tier.name }.distinct()
+        val names = listOf("오늘") + tierNames + listOf("코스")
+        names.forEachIndexed { i, n -> val tb = Button(this); tb.text = n; tb.textSize = 22f; tb.typeface = android.graphics.Typeface.DEFAULT_BOLD; tb.minWidth = 0; tb.minimumWidth = 0; tb.setPadding(0, 0, 0, 0)
+            tb.setBackgroundResource(if (i == homeTab) R.drawable.bg_stage_sel else android.R.color.transparent); tb.setTextColor(col(if (i == homeTab) R.color.inkFg else R.color.fg2))
+            tb.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f); tb.setOnClickListener { homeTab = i; renderList() }; tabs.addView(tb) }
+        val dy = daily()
+        when {
+            homeTab == 0 -> { el.addView(stageBtn("오늘", KSHORT(Stages.ALL[dy.idx]), best(lbKey(DAILY)), stageIdx == DAILY, Stages.ALL[dy.idx]) { pick(DAILY) })
+                el.addView(stageBtn("오늘 3", "초 · 중 · 고", best(lbKey(DAILY3)), stageIdx == DAILY3) { pick(DAILY3) }) }
+            homeTab == names.size - 1 -> { el.addView(stageBtn("졸업", "초 · 중 · 고 연속", best(lbKey(COURSE)), stageIdx == COURSE) { pick(COURSE) })
+                el.addView(stageBtn("자유", "직접 고르기", "", stageIdx == FREE) { pick(FREE) }) }
+            else -> Stages.ALL.forEachIndexed { i, st -> if (st.tier.name == tierNames[homeTab - 1]) { val bst = best(lbKey(i))
+                el.addView(stageBtn("%02d".format(st.no), KSHORT(st), if (bst.isNotEmpty()) bst else if (cleared.contains(st.no.toString())) "✓" else "", stageIdx == i, st) { pick(i) }) } }
+        }
     }
     private fun renderSetupPane() {
         val opt = currentOpt(); val T = opt.tier

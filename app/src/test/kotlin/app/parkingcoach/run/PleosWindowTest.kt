@@ -77,6 +77,16 @@ class PleosWindowTest {
     private fun brakeFull(a: MainActivity) { val b = a.findViewById<BrakeBarView>(R.id.brake); tap(b, b.width - 8f, b.height / 2f, MotionEvent.ACTION_DOWN); tap(b, b.width - 8f, b.height / 2f, MotionEvent.ACTION_UP); assertTrue(b.latch) }
     private fun brakeOff(a: MainActivity) { val b = a.findViewById<BrakeBarView>(R.id.brake); click(b, 4f, b.height / 2f); assertEquals(0.0, b.depth, 0.01) }
 
+    /** 홈 · 팁 · 결과 화면을 앱 창 크기로 그려 둔다(눈으로 보는 용도 — 새 디자인을 옮길 때 전후 비교) */
+    @Test fun shots_home_tips_done() {
+        val c = Robolectric.buildActivity(MainActivity::class.java).setup(); val a = c.get()
+        a.findViewById<View>(R.id.opening).performClick(); frames(4); shot(a, "pleos-0a-home")
+        a.findViewById<Button>(R.id.dTips).performClick(); frames(2); shot(a, "pleos-0b-tips")
+        a.findViewById<Button>(R.id.dTips).performClick(); a.findViewById<Button>(R.id.startGuide).performClick(); frames(6)
+        if (a.findViewById<View>(R.id.tour).visibility == View.VISIBLE) a.findViewById<Button>(R.id.tourX).performClick()
+        a.javaClass.getDeclaredMethod("showDone").apply { isAccessible = true }.invoke(a); frames(2); shot(a, "pleos-0c-done")
+    }
+
     /** ① 아래 줄: 핸들 · 기어 기둥 · 조작부(계기판 / P · 비상등 · 라디오 / 페달) · 미러가 줄 안에 들어오고 서로 겹치지 않는다. 계기판은 조작부 폭 그대로 */
     @Test fun layout_bottomRow_fits_and_noOverlap() {
         val (_, a) = open(); val root = layout(a)
