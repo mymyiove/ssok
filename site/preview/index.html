@@ -936,18 +936,23 @@ function sayStop() { SAY.next = ""; SAY.busy = false; SAY.id = (SAY.id || 0) + 1
 function au() { if (!S.sound) return null; if (!AU.ctx) { try { AU.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } } if (AU.ctx.state === "suspended") AU.ctx.resume(); return AU.ctx; }
 function tone(f, dur, type, vol, when) { const c = au(); if (!c) return; const o = c.createOscillator(), g = c.createGain(); o.type = type || "sine"; o.frequency.value = f; g.gain.value = 0; o.connect(g); g.connect(c.destination);
   const t = c.currentTime + (when || 0); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || 0.15, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.start(t); o.stop(t + dur + 0.02); }
-const SFX = { tick: () => tone(1800, 0.03, "square", 0.05), tock: () => tone(1200, 0.03, "square", 0.05), pdw: () => { duck(); tone(2200, 0.06, "square", 0.08); }, pdwCont: () => { duck(); tone(2200, 0.13, "square", 0.08); }, rev: () => { duck(); tone(1046, 0.09, "sine", 0.09); }, hazard: () => { duck(); tone(880, 0.12, "sawtooth", 0.12); tone(660, 0.12, "sawtooth", 0.12, 0.14); tone(880, 0.12, "sawtooth", 0.12, 0.28); },
-  pclick: () => { tone(900, 0.03, "square", 0.08); tone(500, 0.05, "square", 0.08, 0.04); }, hit: () => { duck(); tone(120, 0.25, "triangle", 0.25); tone(90, 0.3, "sine", 0.2, 0.02); }, parked: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.18, "sine", 0.12, i * 0.12)); }, gear: () => tone(500, 0.04, "square", 0.04),
-  lock: () => { tone(140, 0.05, "triangle", 0.12); tone(80, 0.08, "sine", 0.1); } };   // 핸들 끝까지 돌아가면 '툭'(PM 2026-10-27 소리 업글)
-// 엔진음(합성, 파일 없음): 시동(첫 브레이크) 때 부릉 한 번 → 낮은 울림, 속도에 따라 조금 올라감. 크지 않게(PM 2026-10-27 "부릉 소리는 나야 차 탄 것 같다"). 앱 Sfx.engine 과 같은 수치
+// 효과음 = 실제 녹음(sfx/*.wav, 모두 CC0 — 앱 assets/sfx 와 같은 파일, tools/sfx/build_sfx.py). 크기는 파일에 맞춰져 있다(경고음 같은 크기). 아직 못 불러왔으면 예전 합성음(PM 2026-12-03 "싼티 안 나게 · 웹에도")
+const CLIPS = ["pdw", "pdwc", "rev", "haz", "hit", "gear", "pclick", "lock", "parked", "engine"]; AU.buf = {};
+function loadClips() { if (AU.loading) return; AU.loading = true; const c = AU.ctx; CLIPS.forEach(k => fetch("sfx/" + k + ".wav").then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => c.decodeAudioData(b)).then(buf => { AU.buf[k] = buf; }).catch(() => {})); }
+function clip(k, fallback) { const c = au(); if (!c) return; loadClips(); const b = AU.buf[k]; if (!b) { fallback(); return; } const n = c.createBufferSource(); n.buffer = b; n.connect(c.destination); n.start(); }
+const SFX = { tick: () => tone(1800, 0.03, "square", 0.05), tock: () => tone(1200, 0.03, "square", 0.05),
+  pdw: () => { duck(); clip("pdw", () => tone(2200, 0.06, "square", 0.08)); }, pdwCont: () => { duck(); clip("pdwc", () => tone(2200, 0.13, "square", 0.08)); }, rev: () => { duck(); clip("rev", () => tone(1046, 0.09, "sine", 0.09)); },
+  hazard: () => { duck(); clip("haz", () => { tone(880, 0.12, "sawtooth", 0.12); tone(660, 0.12, "sawtooth", 0.12, 0.14); tone(880, 0.12, "sawtooth", 0.12, 0.28); }); },
+  pclick: () => clip("pclick", () => { tone(900, 0.03, "square", 0.08); tone(500, 0.05, "square", 0.08, 0.04); }), hit: () => { duck(); clip("hit", () => { tone(120, 0.25, "triangle", 0.25); tone(90, 0.3, "sine", 0.2, 0.02); }); },
+  parked: () => clip("parked", () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.18, "sine", 0.12, i * 0.12))), gear: () => clip("gear", () => tone(500, 0.04, "square", 0.04)),
+  lock: () => clip("lock", () => { tone(140, 0.05, "triangle", 0.12); tone(80, 0.08, "sine", 0.1); }) };   // 핸들 끝까지 돌아가면 '툭'(PM 2026-10-27 소리 업글)
+// 엔진음: 실제 차 공회전 녹음(sfx/engine.wav)을 이음매 없이 돌린다 — 속도에 따라 조금 높고 크게(서 있을 때 75%), 켜고 끌 때 서서히. 앱 Sfx.engine 과 같은 수치
 const ENG = { nodes: null };
-function engStart() { const c = au(); if (!c || ENG.nodes) return; const g = c.createGain(), lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 200; lp.Q.value = 0.7; g.gain.value = 0; lp.connect(g); g.connect(c.destination);
-  const os = [0, 7, -5].map(d => { const o = c.createOscillator(); o.type = "sawtooth"; o.frequency.value = 42; o.detune.value = d; o.connect(lp); o.start(); return o; });
-  const sub = c.createOscillator(); sub.type = "sine"; sub.frequency.value = 42; sub.connect(lp); sub.start(); os.push(sub); ENG.nodes = { os, g, lp, t0: c.currentTime };
-  const t = c.currentTime; g.gain.linearRampToValueAtTime(0.06, t + 0.25); os.forEach(o => { o.frequency.setValueAtTime(42, t); o.frequency.linearRampToValueAtTime(95, t + 0.35); o.frequency.exponentialRampToValueAtTime(44, t + 1.1); }); }
-function engUpdate(run, kmh) { if (!run || !S.sound) { engStop(); return; } engStart(); const n = ENG.nodes; if (!n) return; const c = AU.ctx, t = c.currentTime; if (t < n.t0 + 1.1) return;   // 부릉이 끝난 뒤부터 속도를 따라감
-  const f = 44 + Math.min(kmh, 12) * 3.2; n.os.forEach(o => o.frequency.setTargetAtTime(f, t, 0.12)); n.g.gain.setTargetAtTime(kmh > 0.3 ? 0.05 : 0.035, t, 0.15); n.lp.frequency.setTargetAtTime(200 + kmh * 20, t, 0.12); }
-function engStop() { const n = ENG.nodes; if (!n) return; ENG.nodes = null; const t = AU.ctx.currentTime; n.g.gain.setTargetAtTime(0, t, 0.15); setTimeout(() => { try { n.os.forEach(o => o.stop()); } catch (e) {} }, 600); }
+function engStart() { const c = au(); if (!c || ENG.nodes) return; loadClips(); const b = AU.buf.engine; if (!b) return;
+  const g = c.createGain(), n = c.createBufferSource(); n.buffer = b; n.loop = true; g.gain.value = 0; n.connect(g); g.connect(c.destination); n.start(); ENG.nodes = { n, g }; }
+function engUpdate(run, kmh) { if (!run || !S.sound) { engStop(); return; } engStart(); const e = ENG.nodes; if (!e) return; const t = AU.ctx.currentTime;
+  e.g.gain.setTargetAtTime(kmh > 0.3 ? 1 : 0.75, t, 0.12); e.n.playbackRate.setTargetAtTime(1 + Math.min(kmh, 12) * 0.03, t, 0.12); }
+function engStop() { const e = ENG.nodes; if (!e) return; ENG.nodes = null; const t = AU.ctx.currentTime; e.g.gain.setTargetAtTime(0, t, 0.1); setTimeout(() => { try { e.n.stop(); } catch (x) {} }, 600); }
 setInterval(() => { if (!S.running) engStop(); }, 400);
 
 // ---- 리더보드(이 기기) ----
@@ -1230,7 +1235,12 @@ let mMuted = false;
 $("mPlay").onclick = () => { if (mOnNow()) bgm.pause(); else { if (!S.sound) $("dSound").click(); if (!mOnNow()) mPlay(mIdx < 0 ? 0 : mIdx); } }; mUi();   // 무음일 때 ▶ = 소리도 켬
 const mSnd = () => { if (!S.sound) { mMuted = false; $("dSound").click(); } };
 $("mPrev").onclick = () => { mSnd(); mPlay((mIdx < 0 ? 0 : mIdx) - 1); }; $("mNext").onclick = () => { mSnd(); mPlay((mIdx < 0 ? 0 : mIdx) + 1); }; bgm.addEventListener("ended", () => mPlay(mIdx + 1));
-function duck() { if (!mOnNow()) return; bgm.volume = 0.2; clearTimeout(duckT); duckT = setTimeout(() => { bgm.volume = 0.55; }, 1500); }
+// 음악 크기: 평소 0.55 · 주차 중(기어 D·R)에는 내내 0.2(현대·기아 '주차 안전 우선' — 주차 보조 영상 작동 중 오디오 음량 줄임) · 경고음·코치 음성이 나면 1.5초 0.2. 0.3초에 걸쳐 바뀐다(앱 Music 과 같다)
+let mParking = false, mDucked = false, mGoal = 0.55, mFadeT = 0;
+const mBase = () => mParking ? 0.2 : 0.55;
+function mFadeTo(v) { mGoal = v; clearInterval(mFadeT); mFadeT = setInterval(() => { const d = mGoal - bgm.volume; if (Math.abs(d) <= 0.04) { bgm.volume = mGoal; clearInterval(mFadeT); } else bgm.volume = Math.max(0, Math.min(1, bgm.volume + (d > 0 ? 0.04 : -0.04))); }, 30); }
+function setParking(on) { if (on === mParking) return; mParking = on; if (!mDucked) mFadeTo(mBase()); }
+function duck() { if (!mOnNow()) return; mDucked = true; mFadeTo(0.2); clearTimeout(duckT); duckT = setTimeout(() => { mDucked = false; mFadeTo(mBase()); }, 1500); }
 // 가로 페달: 누른 x = 강도(왼쪽 0 · 오른쪽 100%), 끌면 따라온다. 정지선(60%) 아래는 누르는 동안만(살살), 정지선을 넘겨 밟고 떼면 멈춘 채 고정(오토홀드) — 마우스 하나로도 '밟고 기어 넣기'가 된다. 고정 중에도 누른 자리가 바로 강도라 왼쪽을 톡 치면 풀린다(특별한 토글 없음).
 let bhold = false; const brakeAt = e => { const r = $("brake").getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left - 10) / (r.width - 20))); };
 $("brake").addEventListener("pointerdown", e => { e.preventDefault(); userInput(); bhold = true; setBrakeD(brakeAt(e)); $("brake").setPointerCapture(e.pointerId); });   // 고정 중이어도 누른 자리가 바로 강도 — 왼쪽을 톡 치면 풀린다
@@ -1424,6 +1434,7 @@ function frame(now) { if ($("ask").classList.contains("show")) { last = now; req
   if (S.running && snap.gear === "R" && snap.v !== 0 && now > AU.revNext) { SFX.rev(); AU.revNext = now + 650; }
   // 음성 코치: 코치 문장(보일 때)·돌발·시연 자막
   if (S.running) { if (S.demo) say($("demoCap").textContent); else if (snap.hazard && snap.flash) say(`${snap.hazard.label}! 멈춰요`, true); else if (showCoachNow) say(S.guideNow ? S.guideNow.say : (snap.hint === snap.coachText && S.sc.coach[snap.coach] ? S.sc.coach[Math.min(snap.coach, S.sc.coach.length - 1)][2] : snap.hint), snap.phase === "HIT"); }   // 글은 짧게, 말은 문장으로(PM 2026-10-27 "글이랑 말이랑 꼭 똑같을 필요는 없다"): 코치 줄 = text, 음성 = 연습 문장(guide)
+  setParking(S.running && snap.gear !== "N" && snap.phase !== "PARKED" && snap.phase !== "ENDED");   // 주차 중엔 음악을 줄여 둔다
   engUpdate(S.running && snap.started && snap.phase !== "PARKED" && snap.phase !== "ENDED", Math.abs(snap.v) * 3.6);
   const [pw, phh] = fit(panelC); if (pw > 0) V.drawCluster(panelC.getContext("2d"), pw, phh, { kmh: Math.abs(snap.v) * 3.6, gear: S.gear === "P" ? snap.gear === "N" && !snap.started ? "P" : snap.gear : snap.gear, realP: S.gear === "P", sigL: hazOn && blink, sigR: hazOn && blink,   /* 화살표 = 깜빡이·비상등. S.signal 은 기어 통로라 쓰지 않는다(PM 2026-11-03 기어는 화면 레버) */ brakeD: S.brakeD, latch: S.brakeLatch, steer: S.steer, elapsed: snap.elapsed, hits: snap.hits, src: "sim", msg: S.clusterMsg && now < S.clusterMsg.until ? S.clusterMsg.t : "" });
   $("timer").textContent = snap.elapsed.toFixed(1) + " s" + (snap.hits ? ` +${snap.hits * 5}` : "");

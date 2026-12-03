@@ -10,8 +10,8 @@ android {
         applicationId = "app.parkingcoach"
         minSdk = 28            // Pleos 요구: API 28+
         targetSdk = 34
-        versionCode = 6
-        versionName = "1.3.0"
+        versionCode = 7
+        versionName = "1.3.1"
     }
     // release 서명: 키스토어는 저장소에 두지 않는다(환경변수). 없으면 debug 키로 서명해 '실행 가능한 release' 는 유지
     signingConfigs {
