@@ -157,6 +157,14 @@ kbd{font-size:11px;background:var(--bg2);border:1px solid var(--line);border-bot
 .next b{display:block;font-size:16px;margin-bottom:4px}
 .next span{color:var(--fg2);font-size:14px;line-height:1.5}
 @media (max-width:760px){.next{grid-template-columns:1fr}}
+.faq{display:grid;gap:10px;max-width:860px}
+.faq details{border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--sh);padding:0 22px}
+.faq summary{list-style:none;cursor:pointer;padding:20px 0;font-weight:700;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--ac);font-size:24px;font-weight:500;line-height:1;transition:transform .2s;flex:none}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq p{color:var(--fg2);font-size:16px;line-height:1.6;padding:0 0 20px;margin:0;max-width:640px}
+@media (max-width:760px){.faq summary{font-size:16px;padding:18px 0}.faq details{padding:0 18px}}
 /* 푸터 */
 footer{border-top:1px solid var(--line);padding:36px 0 56px;color:var(--fg3);font-size:13px;line-height:1.8}
 footer .wrap{display:grid;gap:8px}
@@ -413,6 +421,19 @@ body{font-family:var(--font)}
     <div><span class="nico lane" aria-hidden="true"><svg viewBox="0 0 120 64"><path class="ln" d="M60 -10V74"/><g class="lc"><rect x="-8" y="-14" width="16" height="28" rx="5" fill="#1f6fff"/><rect x="-5.5" y="-9" width="11" height="5" rx="2" fill="#0b1a33"/><circle class="tl" cx="7" cy="-13" r="2.4"/></g></svg></span><b>차선 변경</b><span>깜빡이 → 미러 → 핸들 살짝 → 복귀.</span></div>
     <div><span class="nico mirror" aria-hidden="true"><svg viewBox="0 0 120 64"><rect x="20" y="40" width="40" height="8" rx="3" fill="currentColor" opacity=".35"/><g class="mr"><path d="M56 44 L60 30 L96 22 Q104 21 103 30 L100 46 Q99 52 92 52 L60 50 Z" fill="currentColor" opacity=".9"/><path d="M64 31 L94 25 Q99 25 98 30 L96 44 Q95 47 91 47 L64 45 Z" fill="#9fd9f0"/></g></svg></span><b>실제 미러 · 시트 연동</b><span>제어 SDK가 열리면 연결.</span></div>
     <div><span class="nico zoom" aria-hidden="true"><svg viewBox="0 0 120 64"><g class="zm"><path d="M-30 30h18M-34 38h22M-28 46h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".5"/><path d="M0 44 L6 30 Q9 25 15 25 L36 25 Q41 25 45 30 L52 36 L60 38 Q64 39 64 44 L64 48 L0 48 Z" fill="#1f6fff"/><circle cx="14" cy="49" r="6" fill="#111"/><circle cx="50" cy="49" r="6" fill="#111"/><path d="M12 30 L16 27 L28 27 L28 35 L10 35 Z M32 27 L40 27 L46 35 L32 35 Z" fill="#0b1a33"/></g></svg></span><b>차종 확대 · B2B</b><span>기아 차 · 운전 연수 업체 · 카셰어링.</span></div>
+  </div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <div class="sec-head reveal"><div class="eyebrow">FAQ</div><h2>먼저 드는 의문</h2></div>
+  <div class="faq reveal">
+    <details open><summary>폰으로도 되지 않나요?</summary><p>화면은 됩니다. 차에서는 내 핸들과 내 브레이크로 해서, 손발이 기억합니다.</p></details>
+    <details><summary>서 있는 차에서 핸들을 돌려도 되나요?</summary><p>차에 무리가 가지 않게, 5분이 지나면 그만하라고 알립니다.</p></details>
+    <details><summary>차가 움직이진 않나요?</summary><p>움직이지 않습니다. 신호를 읽기만 하고, 기어가 P가 아니면 멈춥니다.</p></details>
+    <details><summary>브레이크 세기도 읽나요?</summary><p>차가 주는 값은 밟음과 뗌입니다. 밟으면 바로 서고, 떼면 서서히 갑니다.</p></details>
+    <details><summary>연습하면 실제로 늘까요?</summary><p>주차장법 칸과 내 차 치수 그대로, 같은 순서를 되풀이합니다. 실차 효과 측정은 다음 단계입니다.</p></details>
+    <details><summary>내 정보가 나가나요?</summary><p>계정도 네트워크도 쓰지 않습니다. 기록은 차 안에만 남습니다.</p></details>
+    <details><summary>어떤 차에서 되나요?</summary><p>Pleos Connect 차입니다. 지금은 공식 에뮬레이터에서 확인했습니다.</p></details>
   </div>
 </div></section>
 
