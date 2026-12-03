@@ -28,8 +28,8 @@
   const G3 = () => (typeof self !== "undefined" && self.SSOK_3D && self.SSOK_3D.ready) ? self.SSOK_3D : null;
   const flat3 = (P, hfovDeg, pitchDeg) => Object.assign({}, P, { fish: 0, hfov: hfovDeg * PI / 180 }, pitchDeg ? { pitch: pitchDeg * PI / 180 } : null);
   // 전진 = 운전석에서 앞유리로 보는 눈(보닛이 아래에 보인다, 가이드선 없음). 후진 = 후방 카메라(PM 2026-12-03 "전방인데 후방 카메라 같은 선이 왜 · 앞이면 보닛이 나와야")
-  const DRIVER = { h: 1.44, pitch: 6 * PI / 180, hfov: 78 * PI / 180, near: 0.15, fish: 0, mirror: false, driver: true };
-  const eye = (spec, p) => [p.x + Math.cos(p.h) * spec.wheelbase * 0.5 - Math.sin(p.h) * 0.4, p.y + Math.sin(p.h) * spec.wheelbase * 0.5 + Math.cos(p.h) * 0.4];   // 왼쪽 운전석
+  const DRIVER = { h: 1.36, pitch: 5 * PI / 180, hfov: 96 * PI / 180, near: 0.15, fish: 0, mirror: false, driver: true };
+  const eye = (spec, p) => [p.x + Math.cos(p.h) * spec.wheelbase * 1.12, p.y + Math.sin(p.h) * spec.wheelbase * 1.12];   // 왼쪽 운전석
   /** 운전석 눈일 때 화면 아래: 계기판 위쪽 윤곽(어두운 면 한 장) — 그 위로 3D 보닛이 보인다 */
   function dash(g, W, H) { const y0 = H * 0.86, y1 = H * 0.8; g.beginPath(); g.moveTo(0, y0); g.bezierCurveTo(W * 0.2, y1, W * 0.55, y1 - H * 0.01, W, y0 - H * 0.03); g.lineTo(W, H); g.lineTo(0, H); g.closePath();
     const bg = g.createLinearGradient(0, y1, 0, H); bg.addColorStop(0, "#23262c"); bg.addColorStop(0.3, "#16181c"); bg.addColorStop(1, "#0b0c0f"); g.fillStyle = bg; g.fill(); }
