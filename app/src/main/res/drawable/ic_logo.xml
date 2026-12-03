@@ -1,13 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 쏙 로고 = 핸들 마크(site/preview/icon.svg 와 같은 그림). 독 맨 위 · 앱 아이콘 -->
+<!-- 쏙 로고 = 차가 칸에 쏙(site/preview/icon.svg 와 같은 그림, PM 2026-10-28). 오프닝 · 왼쪽 메뉴 맨 위 · 앱 아이콘 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="120dp" android:height="120dp" android:viewportWidth="120" android:viewportHeight="120">
   <path android:fillColor="#070B12" android:pathData="M26,0 H94 A26,26 0 0 1 120,26 V94 A26,26 0 0 1 94,120 H26 A26,26 0 0 1 0,94 V26 A26,26 0 0 1 26,0 Z"/>
-  <group android:translateX="60" android:translateY="60">
-    <path android:strokeColor="#3a3f4b" android:strokeWidth="12" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M-22.7,-40 L22.7,-40 A46,46 0 0 1 22.7,40 L-22.7,40 A46,46 0 0 1 -22.7,-40 Z"/>
-    <path android:strokeColor="#23262d" android:strokeWidth="4" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M-22.7,-40 L22.7,-40 A46,46 0 0 1 22.7,40 L-22.7,40 A46,46 0 0 1 -22.7,-40 Z"/>
-    <path android:strokeColor="#b7bcc6" android:strokeWidth="10" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M-40,-1 L-17,3 M40,-1 L17,3 M0,15 V40"/>
-    <path android:fillColor="#1d2027" android:pathData="M-15,-12 H15 A8,8 0 0 1 23,-4 V4 A8,8 0 0 1 15,12 H-15 A8,8 0 0 1 -23,4 V-4 A8,8 0 0 1 -15,-12 Z"/>
-    <path android:fillColor="#d6dae2" android:pathData="M-13.1,0 a2.6,2.6 0 1 0 5.2,0 a2.6,2.6 0 1 0 -5.2,0 M-6.1,0 a2.6,2.6 0 1 0 5.2,0 a2.6,2.6 0 1 0 -5.2,0 M0.9,0 a2.6,2.6 0 1 0 5.2,0 a2.6,2.6 0 1 0 -5.2,0 M7.9,0 a2.6,2.6 0 1 0 5.2,0 a2.6,2.6 0 1 0 -5.2,0"/>
-    <path android:fillColor="#00AAD2" android:pathData="M-5.5,-40 a5.5,5.5 0 1 0 11,0 a5.5,5.5 0 1 0 -11,0"/>
-  </group>
+  <path android:pathData="M28,18 V100 M92,18 V100" android:strokeColor="#E8EBF0" android:strokeWidth="7" android:strokeLineCap="round"/>
+  <path android:fillColor="#1F6FFF" android:pathData="M52.4,26 H67.6 A11.4,11.4 0 0 1 79,37.4 V76.6 A11.4,11.4 0 0 1 67.6,88 H52.4 A11.4,11.4 0 0 1 41,76.6 V37.4 A11.4,11.4 0 0 1 52.4,26 Z"/>
+  <path android:fillColor="#0B1A33" android:pathData="M50.5,35.3 H69.4 A4.6,4.6 0 0 1 74.0,39.9 V42.49999999999999 A4.6,4.6 0 0 1 69.4,47.099999999999994 H50.5 A4.6,4.6 0 0 1 45.9,42.49999999999999 V39.9 A4.6,4.6 0 0 1 50.5,35.3 Z"/>
+  <path android:fillColor="#0B1A33" android:pathData="M50.5,69.4 H69.50000000000001 A3.8,3.8 0 0 1 73.30000000000001,73.2 V74.30000000000001 A3.8,3.8 0 0 1 69.50000000000001,78.10000000000001 H50.5 A3.8,3.8 0 0 1 46.7,74.30000000000001 V73.2 A3.8,3.8 0 0 1 50.5,69.4 Z"/>
+  <path android:fillColor="#00AAD2" android:pathData="M60,9 A5,5 0 1 1 59.99,9 Z"/>
 </vector>
