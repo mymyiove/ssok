@@ -123,7 +123,7 @@ section.alt{background:var(--bg2)}
 .tier li b{color:var(--ac);font-weight:700;min-width:24px;font-variant-numeric:tabular-nums}
 @media (max-width:860px){.tiers{grid-template-columns:1fr}}
 /* 신호 */
-.sigs{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.sigs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .sig{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--sh)}
 .sig .k{font-size:11px;color:var(--fg3);letter-spacing:.06em;font-weight:700}
 .sig .t{font-size:18px;font-weight:800;margin:6px 0 4px}
@@ -315,7 +315,7 @@ body{font-family:var(--font)}
 <div class="nav"><div class="wrap">
   <a class="brand" href="#top"><img src="/preview/icon.svg" alt="">쏙 <b>SSOK</b></a>
   <nav><a href="#film">영상</a><a href="#why">왜</a><a href="#formula">공식</a><a href="#real">진짜 차처럼</a><a href="#screens">화면</a><a href="#stages">스테이지</a><a href="#try">해보기</a></nav>
-  <a class="btn pri cta" href="/preview/" target="_blank" rel="noopener">시안 열기 ↗</a>
+  <a class="btn pri cta" href="/preview/" target="_blank" rel="noopener">웹앱 열기 ↗</a>
 </div></div>
 
 <header class="hero" id="top">
@@ -393,10 +393,9 @@ body{font-family:var(--font)}
 </div></section>
 
 <section id="car" class="alt"><div class="wrap">
-  <div class="sec-head reveal"><div class="eyebrow">Only in the car</div><h2>폰으로는 안 되는 이유</h2><p class="sub">내 차 신호 다섯 개를 읽기만 합니다.</p></div>
+  <div class="sec-head reveal"><div class="eyebrow">Only in the car</div><h2>폰으로는 안 되는 이유</h2><p class="sub">내 차 신호 네 개를 읽기만 합니다.</p></div>
   <div class="sigs reveal stagger">
     <div class="sig"><div class="sico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/><path d="M3.5 11h6M14.5 11h6M12 14.5V21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></div><div class="k">STEERING WHEEL</div><div class="t">핸들 각도</div><div class="d">±540°가 바퀴 ±35°로</div></div>
-    <div class="sig"><div class="sico"><svg viewBox="0 0 24 24"><path d="M4 12h10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path class="blk" d="M14 7l6 5-6 5z" fill="currentColor"/><path d="M4 9v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></div><div class="k">TURN SIGNAL</div><div class="t">깜빡이</div><div class="d">계기판에 그대로 깜빡</div></div>
     <div class="sig"><div class="sico"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M9 7h6M9 10.5h6M9 14h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12 18v3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></div><div class="k">BRAKE PEDAL</div><div class="t">브레이크</div><div class="d">밟으면 바로 서고, 떼면 서서히</div></div>
     <div class="sig"><div class="sico"><svg viewBox="0 0 24 24"><path class="blk" d="M12 3 2 20h20z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 9 7 17.5h10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></div><div class="k">HAZARD LIGHTS</div><div class="t">비상등</div><div class="d">주차 전 신호. 안 켜면 +2초</div></div>
     <div class="sig"><div class="sico"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M9.5 17V7h3.2a2.8 2.8 0 0 1 0 5.6H9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="k">GEAR SELECTION</div><div class="t">기어 P</div><div class="d">P가 아니면 바로 멈춥니다</div></div>
@@ -425,7 +424,7 @@ body{font-family:var(--font)}
 </div></section>
 
 <section id="faq"><div class="wrap">
-  <div class="sec-head reveal"><div class="eyebrow">FAQ</div><h2>먼저 드는 의문</h2></div>
+  <div class="sec-head reveal"><div class="eyebrow">FAQ</div><h2>자주 묻는 질문</h2></div>
   <div class="faq reveal">
     <details open><summary>폰으로도 되지 않나요?</summary><p>화면은 됩니다. 차에서는 내 핸들과 내 브레이크로 해서, 손발이 기억합니다.</p></details>
     <details><summary>서 있는 차에서 핸들을 돌려도 되나요?</summary><p>차에 무리가 가지 않게, 5분이 지나면 그만하라고 알립니다.</p></details>
