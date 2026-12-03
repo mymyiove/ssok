@@ -215,6 +215,9 @@ class MainActivity : AppCompatActivity() {
             else -> Stages.ALL.forEachIndexed { i, st -> if (st.tier.name == tierNames[homeTab - 1]) { val bst = best(lbKey(i))
                 el.addView(stageBtn("%02d".format(st.no), KSHORT(st), if (bst.isNotEmpty()) bst else if (cleared.contains(st.no.toString())) "✓" else "", stageIdx == i, st) { pick(i) }) } }
         }
+        // 정렬(PM 2026-12-04 캡처의 빨간 선): 줄들이 남는 높이를 똑같이 나눠 갖는다 → 마지막 줄 아랫선이 오른쪽 버튼 줄 아랫선과 만난다. 줄이 다섯보다 적은 탭은 빈 칸으로 채워 줄 높이를 같게
+        val n = el.childCount; for (i in 0 until n) { val c = el.getChildAt(i); val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f); lp.bottomMargin = if (i == 4) 0 else (12 * d).toInt(); c.layoutParams = lp; c.minimumHeight = (96 * d).toInt() }
+        for (i in n until 5) { val sp = View(this); val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f); lp.bottomMargin = if (i == 4) 0 else (12 * d).toInt(); sp.layoutParams = lp; el.addView(sp) }
     }
     private fun renderSetupPane() {
         val opt = currentOpt(); val T = opt.tier
