@@ -48,12 +48,17 @@ class StalkView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = n
 
     override fun onDraw(c: Canvas) {
         val W = width.toFloat(); val H = height.toFloat(); if (W <= 0 || H <= 0) return
-        val r = 14 * d; rect.set(0f, 0f, W, H)
-        // 새 디자인(2026-12-03): 홈 없는 판 위에 D · N · R, 지금 기어만 흰 면 + 검은 글자(웹 시안과 같다)
+        // 실물 레버 꼴(PM 2026-12-04 "핸들처럼 진짜 같이"): 검게 파인 길(위 안쪽 그림자 · 가로 홈) 위에 금속 손잡이가 지금 단 자리에 놓인다. 손잡이 글자는 음각(어두운 글자)
+        val r = 18 * d; rect.set(0f, 0f, W, H); pFill.shader = null; pFill.style = Paint.Style.FILL; pFill.color = Color.rgb(9, 10, 12); c.drawRoundRect(rect, r, r, pFill)
+        pFill.color = Scene.rgba(255, 255, 255, 0.05); var y = 6 * d; while (y < H - 4 * d) { c.drawRect(5 * d, y, W - 5 * d, y + 2 * d, pFill); y += 8 * d }
+        pFill.shader = LinearGradient(0f, 0f, 0f, 22 * d, Scene.rgba(0, 0, 0, 0.9), Color.TRANSPARENT, Shader.TileMode.CLAMP); c.drawRoundRect(rect, r, r, pFill); pFill.shader = null
         pText.textSize = minOf(36 * d, H * 0.24f); pText.clearShadowLayer()
         for ((k, t) in listOf("D" to 1f / 6, "N" to 0.5f, "R" to 5f / 6)) { val on = k == gear
-            if (on) { rect.set(0f, H * (t - 1f / 6) + 2 * d, W, H * (t + 1f / 6) - 2 * d); pFill.shader = null; pFill.style = Paint.Style.FILL; pFill.color = Color.WHITE; c.drawRoundRect(rect, 20 * d, 20 * d, pFill) }
-            pText.color = if (on) Color.rgb(19, 20, 23) else Scene.rgba(255, 255, 255, 0.64)
+            if (on) { val top = H * (t - 1f / 6) + 3 * d; val bot = H * (t + 1f / 6) - 3 * d
+                rect.set(3 * d, top + 3 * d, W - 3 * d, bot + 3 * d); pFill.color = Scene.rgba(0, 0, 0, 0.6); c.drawRoundRect(rect, 14 * d, 14 * d, pFill)   // 손잡이 그림자
+                rect.set(3 * d, top, W - 3 * d, bot); pFill.shader = LinearGradient(0f, top, 0f, bot, intArrayOf(Color.rgb(250, 251, 252), Color.rgb(214, 218, 225), Color.rgb(150, 156, 167)), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP); c.drawRoundRect(rect, 14 * d, 14 * d, pFill); pFill.shader = null
+                pFill.color = Scene.rgba(255, 255, 255, 0.9); c.drawRect(14 * d, top + 2 * d, W - 14 * d, top + 3.5f * d, pFill) }   // 윗모서리 빛
+            pText.color = if (on) Color.rgb(19, 20, 23) else Scene.rgba(255, 255, 255, 0.55)
             c.drawText(k, W / 2, H * t + pText.textSize * 0.35f, pText) }
         pText.clearShadowLayer()
     }

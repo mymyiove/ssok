@@ -47,13 +47,18 @@ class BrakeBarView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
 
     override fun onDraw(c: Canvas) {
         val W = width.toFloat(); val H = height.toFloat(); if (W <= 0 || H <= 0) return
-        val d = resources.displayMetrics.density; val on = depth >= 0.6; val r = 24 * d
-        // 새 디자인(2026-12-03): 판 한 장 + 밟은 만큼 밝은 면 + 정지선. 고무 홈 · 금속 테 · 빨간 테는 뺐다(한 화면에 그림 말투 하나)
-        rect.set(0f, 0f, W, H); pPad.color = Color.rgb(28, 29, 33); c.drawRoundRect(rect, r, r, pPad)
-        val fw = (W * depth).toFloat(); if (fw > 0) { c.save(); c.clipRect(0f, 0f, fw, H); pFill.shader = null; pFill.color = Scene.rgba(255, 255, 255, if (on) 0.2 else 0.12); c.drawRoundRect(rect, r, r, pFill); c.restore() }
-        if (interactive) { pStop.color = Scene.rgba(255, 255, 255, 0.64); c.drawRect(W * 0.6f, 20 * d, W * 0.6f + 3 * d, H - 20 * d, pStop) }
+        val d = resources.displayMetrics.density; val on = depth >= 0.6; val r = 22 * d
+        // 실물 페달 꼴(PM 2026-12-04 "핸들처럼 진짜 같이"): 금속 테(위 밝고 아래 어둡게) 안에 고무 패드 — 가로 홈 · 위 안쪽 그림자. 밟은 만큼 패드가 밝아지고, 정지선(60%)은 흰 줄
+        rect.set(0f, 0f, W, H); pPad.shader = LinearGradient(0f, 0f, 0f, H, Color.rgb(96, 102, 114), Color.rgb(38, 41, 48), Shader.TileMode.CLAMP); c.drawRoundRect(rect, r, r, pPad); pPad.shader = null
+        val m = 5 * d; rect.set(m, m, W - m, H - m); pPad.color = Color.rgb(24, 26, 30); c.drawRoundRect(rect, r - m, r - m, pPad)
+        c.save(); c.clipRect(rect); var y = rect.top + 5 * d
+        while (y < rect.bottom - 3 * d) { pRidge.color = Scene.rgba(255, 255, 255, 0.08); c.drawRect(rect.left, y, rect.right, y + 2 * d, pRidge); pRidge.color = Scene.rgba(0, 0, 0, 0.35); c.drawRect(rect.left, y + 2 * d, rect.right, y + 4 * d, pRidge); y += 10 * d }
+        val fw = (W * depth).toFloat(); if (fw > 0) { pFill.shader = null; pFill.color = Scene.rgba(255, 255, 255, if (on) 0.16 else 0.09); c.drawRect(0f, 0f, fw, H, pFill) }
+        pEdge.shader = LinearGradient(0f, rect.top, 0f, rect.bottom, intArrayOf(Scene.rgba(0, 0, 0, 0.55), Color.TRANSPARENT, Color.TRANSPARENT, Scene.rgba(0, 0, 0, 0.35)), floatArrayOf(0f, 0.22f, 0.85f, 1f), Shader.TileMode.CLAMP); c.drawRect(rect, pEdge); pEdge.shader = null
+        c.restore()
+        if (interactive) { pStop.color = Scene.rgba(255, 255, 255, 0.7); c.drawRect(W * 0.6f, 20 * d, W * 0.6f + 3 * d, H - 20 * d, pStop) }
         // 'BRAKE' 한 낱말만: 뗐을 때는 흐리게, 밟으면 또렷하게(판도 밝아진다). 경고등 그림은 '브레이크 고장' 표시라 쓰지 않는다(PM 2026-12-04)
-        pText.textSize = 26 * d; pText.isFakeBoldText = true; pText.clearShadowLayer(); pText.color = if (on) Color.WHITE else Scene.rgba(255, 255, 255, 0.32)
+        pText.textSize = 26 * d; pText.isFakeBoldText = true; pText.setShadowLayer(3f, 0f, 2f, Scene.rgba(0, 0, 0, 0.8)); pText.color = if (on) Color.WHITE else Scene.rgba(255, 255, 255, 0.38)
         if (interactive) { pText.textAlign = Paint.Align.LEFT; c.drawText("BRAKE", 24 * d, H / 2 + pText.textSize * 0.35f, pText) } else { pText.textAlign = Paint.Align.CENTER; c.drawText("BRAKE", W / 2, H / 2 + pText.textSize * 0.35f, pText) }
         pText.color = Color.WHITE
         if (interactive && depth > 0) { pText.textSize = 24 * d; pText.isFakeBoldText = true; pText.textAlign = Paint.Align.RIGHT; c.drawText("${Math.round(depth * 100)}%", W - 20 * d, H / 2 + pText.textSize * 0.35f, pText); pText.textAlign = Paint.Align.CENTER }
