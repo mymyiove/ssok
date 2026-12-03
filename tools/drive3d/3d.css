@@ -39,3 +39,21 @@ html.real .dv-foot{grid-template-columns:112px 100px 100px minmax(0,1fr) 280px m
    낮은 화면(폰)은 가로를 줄여 세로 시야를 지킨다 */
 .dv .dv-cam > canvas{left:50%;right:auto;transform:translateX(-50%);width:var(--camW,100%);height:calc(100% - 320px)}
 .dv .dv-cam{background:#0d0e11}
+
+/* ===== 납작한 화면(가로가 세로의 2배 이상 = 폰 가로) 전용 배치(PM 2026-12-03): 왼쪽 = 핸들 + 기어, 그 위에 속도·P·비상등 / 가운데 = 화면만 / 오른쪽 = 미러 · 어라운드뷰 · 브레이크.
+   차 화면(Pleos)과 노트북은 위의 '아래 띠' 배치 그대로 ===== */
+.dv.wide .dv-cam > canvas{left:456px;right:auto;transform:none;width:calc(100% - 764px);height:100%}
+.dv.wide .dv-foot{display:block;height:0}
+.dv.wide .dv-foot > *{position:absolute}
+.dv.wide .dv-wheelWrap{left:0;bottom:0;width:280px;height:280px}
+.dv.wide .dv-gear{left:296px;bottom:0}
+.dv.wide .dv-spd{left:0;bottom:296px;width:192px;height:100px;padding:8px 18px;gap:4px;border-radius:24px}
+.dv.wide .dv-spd > span:first-child b{font-size:44px;line-height:44px}
+.dv.wide .dv-spd > span:last-child b{font-size:24px;line-height:24px}
+.dv.wide .dv-p{left:208px;bottom:296px;width:92px;height:100px}
+.dv.wide .dv-haz{left:316px;bottom:296px;width:92px;height:100px}
+.dv.wide .dv-pedal{right:0;bottom:0;width:260px;height:100px}
+.dv.wide .dv-tv{right:24px;bottom:140px;width:260px;height:230px}
+.dv.wide .dv-mir{right:24px;bottom:386px;width:260px;height:150px}
+.dv.wide .dv-turn{top:auto;bottom:8px}
+.dv.wide .dv-cam .pdw{right:340px;bottom:24px}
