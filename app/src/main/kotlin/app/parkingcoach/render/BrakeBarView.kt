@@ -52,12 +52,10 @@ class BrakeBarView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
         rect.set(0f, 0f, W, H); pPad.color = Color.rgb(28, 29, 33); c.drawRoundRect(rect, r, r, pPad)
         val fw = (W * depth).toFloat(); if (fw > 0) { c.save(); c.clipRect(0f, 0f, fw, H); pFill.shader = null; pFill.color = Scene.rgba(255, 255, 255, if (on) 0.2 else 0.12); c.drawRoundRect(rect, r, r, pFill); c.restore() }
         if (interactive) { pStop.color = Scene.rgba(255, 255, 255, 0.64); c.drawRect(W * 0.6f, 20 * d, W * 0.6f + 3 * d, H - 20 * d, pStop) }
-        // 글자 없이 브레이크 표시(계기판 브레이크 경고등 꼴: 동그라미 + 양옆 호 + 느낌표). 밟으면 빨갛게, 떼면 흐리게(PM 2026-12-04 "밟음 · 뗌 글자 말고"). 세기를 넣는 화면(시뮬)만 오른쪽에 % 숫자
-        val cx = if (interactive) 52 * d else W / 2; val cy = H / 2; val rad = 20 * d
-        pSym.style = Paint.Style.STROKE; pSym.strokeWidth = 4 * d; pSym.strokeCap = Paint.Cap.ROUND; pSym.color = if (on) Color.rgb(255, 77, 77) else Scene.rgba(255, 255, 255, 0.4)
-        c.drawCircle(cx, cy, rad, pSym)
-        rect.set(cx - rad * 1.55f, cy - rad * 1.55f, cx + rad * 1.55f, cy + rad * 1.55f); c.drawArc(rect, 135f, 90f, false, pSym); c.drawArc(rect, -45f, 90f, false, pSym)
-        c.drawLine(cx, cy - rad * 0.5f, cx, cy + rad * 0.12f, pSym); pSym.style = Paint.Style.FILL; c.drawCircle(cx, cy + rad * 0.5f, 2.6f * d, pSym)
+        // 'BRAKE' 한 낱말만: 뗐을 때는 흐리게, 밟으면 또렷하게(판도 밝아진다). 경고등 그림은 '브레이크 고장' 표시라 쓰지 않는다(PM 2026-12-04)
+        pText.textSize = 26 * d; pText.isFakeBoldText = true; pText.clearShadowLayer(); pText.color = if (on) Color.WHITE else Scene.rgba(255, 255, 255, 0.32)
+        if (interactive) { pText.textAlign = Paint.Align.LEFT; c.drawText("BRAKE", 24 * d, H / 2 + pText.textSize * 0.35f, pText) } else { pText.textAlign = Paint.Align.CENTER; c.drawText("BRAKE", W / 2, H / 2 + pText.textSize * 0.35f, pText) }
+        pText.color = Color.WHITE
         if (interactive && depth > 0) { pText.textSize = 24 * d; pText.isFakeBoldText = true; pText.textAlign = Paint.Align.RIGHT; c.drawText("${Math.round(depth * 100)}%", W - 20 * d, cy + pText.textSize * 0.35f, pText); pText.textAlign = Paint.Align.CENTER }
     }
 }
