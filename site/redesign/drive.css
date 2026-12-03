@@ -5,80 +5,95 @@
    색의 뜻은 하나씩: 노랑 = 내 차가 갈 길(카메라 · 탑뷰의 진로선뿐), 초록 = 목표(멈출 선 · 목표 칸 · 핸들 목표 · 지금 누를 것), 빨강 = 가까움, 흰 면 = 고른 것 하나.
    누르는 것만 면이 있고, 보기만 하는 것은 글과 선뿐이다. */
 .ivi > .main{position:absolute;left:-300vw;top:0;width:1284px;height:1030px;visibility:hidden;pointer-events:none}
-.dv{--k:#131417;--s:#1D1E21;--w:#FFFFFF;--w84:rgba(255,255,255,.84);--w64:rgba(255,255,255,.64);--w32:rgba(255,255,255,.32);--btn:rgba(255,255,255,.1);--btnP:rgba(255,255,255,.2);--goal:#00E074;--near:#FF4339;
-  flex:1;min-width:0;position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--k);color:var(--w);font-family:"Asta Sans","Pretendard",system-ui,sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
+.dv{--k:#131417;--s:#1D1E21;--w:#FFFFFF;--w84:rgba(255,255,255,.84);--w64:rgba(255,255,255,.64);--w32:rgba(255,255,255,.32);--btn:rgba(255,255,255,.1);--btnP:rgba(255,255,255,.2);--plate:rgba(19,20,23,.9);--goal:#00E074;--near:#FF4339;
+  flex:1;min-width:0;position:relative;display:block;overflow:hidden;background:var(--k);color:var(--w);font-family:"Asta Sans","Pretendard",system-ui,sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
 .dv *{box-sizing:border-box}
 .dv button{font-family:inherit;border:0;margin:0;color:var(--w);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .dv button:focus-visible{outline:3px solid var(--w);outline-offset:3px}
 .dv svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.dv svg .f{fill:currentColor;stroke:none}
 
-/* 위: 조작 줄 + 지금 할 일 */
-.dv-top{padding:16px 16px 12px}
+/* 카메라가 화면 전부다. 나머지는 그 위에 불투명에 가까운 판으로 얹는다(흐림 · 그라데이션 없음).
+   위 왼쪽 = 지금 할 일(가장 큰 글자), 오른쪽 = 위에서 본 모습 · 미러, 아래 = 내 차 범퍼 위에 얇은 조작 줄 */
+.dv-views{position:absolute;inset:0;display:block}
+.dv-cam{position:absolute;inset:0;background:var(--s)}
+.dv-cam > canvas,.dv-tv > canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+.dv-top{position:absolute;left:16px;top:16px;right:16px;z-index:3;pointer-events:none}
+.dv-top > *{pointer-events:auto}
 .dv-bar{display:flex;align-items:center;gap:12px;height:64px}
-.dv-ib,.dv-tb{height:64px;border-radius:16px;background:var(--btn);display:inline-flex;align-items:center;justify-content:center;gap:10px;flex:none}
+.dv-ib,.dv-tb{height:64px;border-radius:16px;background:var(--plate);display:inline-flex;align-items:center;justify-content:center;gap:10px;flex:none}
 .dv .dv-ib{width:64px;padding:0;font-size:0}.dv-ib svg{width:32px;height:32px}
 .dv-tb{min-width:100px;padding:0 22px;font-size:26px;line-height:34px;font-weight:700;white-space:nowrap}.dv-tb svg{width:28px;height:28px}
-.dv-ib:active,.dv-tb:active{background:var(--btnP)}
+.dv-ib:active,.dv-tb:active{background:#313236}
 .dv-sp{flex:1}
 /* 진행 = 주차 칸(위가 막히고 아래가 열린 칸). 끝낸 칸에는 차가 서 있고, 지금 칸은 흰 면 */
-.dv-prog{display:flex;height:64px;margin-left:12px;border-left:3px solid var(--w64);border-top:3px solid var(--w64)}
-.dv-prog span{width:44px;height:61px;border-right:3px solid var(--w64);display:grid;place-items:center}
+.dv-prog{display:flex;height:64px;padding:0;border-radius:0;background:var(--plate);border-left:3px solid var(--w84);border-top:3px solid var(--w84)}
+.dv-prog span{width:44px;height:61px;border-right:3px solid var(--w84);display:grid;place-items:center}
 .dv-prog span.done::after{content:"";width:24px;height:42px;border-radius:8px;background:var(--w64)}
 .dv-prog span.now{background:var(--w)}
 .dv-prog span.now::after{content:"";width:24px;height:42px;border-radius:8px;box-shadow:inset 0 0 0 3px var(--k)}
-.dv-count{font-size:26px;line-height:34px;font-weight:700;margin-left:8px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.dv-stage{font-size:20px;line-height:24px;color:var(--w64);margin-left:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.dv-say{display:flex;align-items:center;gap:16px;height:72px;margin-top:12px;padding-left:4px}
+.dv-count{height:64px;padding:0 18px;border-radius:16px;background:var(--plate);font-size:26px;line-height:64px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dv-stage{display:none}
+.dv-say{display:inline-flex;align-items:center;gap:16px;height:88px;max-width:920px;margin-top:12px;padding:0 28px 0 20px;border-radius:24px;background:var(--plate)}
 .dv-pic{flex:none;width:56px;height:56px;display:grid;place-items:center}
 .dv-pic svg{width:56px;height:56px;stroke-width:2}
 .dv-say p{margin:0;font-size:48px;line-height:64px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .dv-say p.long{font-size:40px;line-height:52px}
 
-/* 가운데: 카메라(왼쪽) + 위에서 본 모습 · 사이드미러(오른쪽) */
-.dv-views{display:grid;grid-template-columns:minmax(0,62fr) minmax(0,38fr);gap:16px;padding:0 16px;min-height:0}
-.dv-side{display:grid;grid-template-rows:minmax(0,1fr) 196px;gap:16px;min-height:0}
-.dv-cam,.dv-tv,.dv-mir{position:relative;border-radius:24px;overflow:hidden;background:var(--s);min-height:0}
-.dv-cam > canvas,.dv-tv > canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.dv-cam > canvas{height:calc(100% - 72px)}
-.dv-tag,.dv-mir .label{position:absolute;left:16px;top:16px;height:40px;padding:0 14px;border-radius:16px;background:rgba(19,20,23,.84);font-size:20px;line-height:40px;font-weight:600;color:var(--w)}
+.dv-tag{position:absolute;left:16px;top:196px;height:40px;padding:0 14px;border-radius:16px;background:var(--plate);font-size:20px;line-height:40px;font-weight:600;color:var(--w);z-index:2}
+.dv-side{position:absolute;right:16px;top:92px;width:316px;display:grid;grid-template-rows:348px 178px;gap:12px;z-index:2}
+.dv-tv,.dv-mir{position:relative;border-radius:24px;overflow:hidden;background:var(--s);box-shadow:0 8px 32px rgba(0,0,0,.4),0 2px 2px rgba(0,0,0,.2)}
 .dv-mir{cursor:pointer}
 .dv-mir .glass,.dv-mir canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:0;transform:none}
-.dv .dv-mir .mirSw{position:absolute;right:12px;top:12px;width:64px;height:64px;padding:0;border-radius:16px;background:rgba(19,20,23,.84) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9h15M15.5 5.5 19 9M20 15H5M8.5 18.5 5 15'/%3E%3C/svg%3E") center/32px no-repeat;font-size:0}
-.dv-cam .pdw{right:24px;bottom:92px}
-.dv-msg{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);height:56px;padding:0 24px;border-radius:16px;background:var(--w);color:var(--k);font-size:26px;line-height:56px;font-weight:700;white-space:nowrap;z-index:2}
+.dv-mir .label{position:absolute;left:12px;top:12px;height:40px;padding:0 14px;border-radius:16px;background:var(--plate);font-size:20px;line-height:40px;font-weight:600;color:var(--w)}
+.dv .dv-mir .mirSw{position:absolute;right:0;top:0;width:64px;height:64px;padding:0;border-radius:0 24px 0 16px;background:var(--plate) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9h15M15.5 5.5 19 9M20 15H5M8.5 18.5 5 15'/%3E%3C/svg%3E") center/32px no-repeat;font-size:0}
+.dv-cam .pdw{right:356px;bottom:200px}
+.dv-msg{position:absolute;left:50%;bottom:200px;transform:translateX(-50%);height:56px;padding:0 24px;border-radius:16px;background:var(--w);color:var(--k);font-size:26px;line-height:56px;font-weight:700;white-space:nowrap;z-index:2}
 .dv-msg:empty{display:none}
-.dv-cam .toast{bottom:92px}
-/* 핸들: 끝에서 끝까지 한 줄(눈금). 흰 바늘 = 지금, 초록 구간 = 이번 단계의 목표 */
-.dv-steer{position:absolute;left:0;right:0;bottom:0;height:72px;padding:0 24px;display:flex;align-items:center;gap:20px;background:var(--s)}
-.dv-steer .k{font-size:20px;line-height:24px;color:var(--w64);flex:none}
-.dv-steer .trk{position:relative;flex:1;height:4px;border-radius:2px;background:var(--w32)}
-.dv-steer .trk::before,.dv-steer .trk::after{content:"";position:absolute;top:-8px;width:4px;height:20px;border-radius:2px;background:var(--w32)}
-.dv-steer .trk::before{left:0}.dv-steer .trk::after{right:0}
-.dv-steer .mid{position:absolute;left:50%;top:-8px;width:4px;height:20px;margin-left:-2px;border-radius:2px;background:var(--w32)}
-.dv-steer .zone{position:absolute;top:-4px;height:12px;border-radius:6px;background:var(--goal);display:none}
-.dv-steer .zone.r{display:block;right:0;width:13%}.dv-steer .zone.l{display:block;left:0;width:13%}.dv-steer .zone.c{display:block;left:31.5%;width:37%}
-.dv-steer .dot{position:absolute;top:-18px;width:8px;height:40px;margin-left:-4px;border-radius:4px;background:var(--w);box-shadow:0 0 0 3px var(--s)}
-.dv-steer b{flex:none;width:200px;font-size:26px;line-height:34px;font-weight:700;text-align:right;white-space:nowrap}
-.dv-steer b.ok{color:var(--goal)}
+.dv-cam .toast{bottom:288px}
 
-/* 아래: 보기만 하는 것(브레이크 · 속도)은 글만, 누르는 것(기어 · 비상등 · P)만 면. 흰 면은 고른 기어 하나뿐 */
-.dv-foot{display:grid;grid-template-columns:minmax(0,1fr) auto 100px 148px;align-items:center;gap:12px;padding:16px}
-.dv-stat{display:flex;align-items:baseline;justify-content:flex-start;gap:40px;padding-left:8px;min-width:0}
-.dv-lamp{display:inline-flex;align-items:baseline;gap:12px;font-size:26px;line-height:44px;color:var(--w64);white-space:nowrap}
-.dv-lamp i{align-self:center;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 3px var(--w32)}
-.dv-lamp b{font-size:36px;font-weight:800;color:var(--w64);min-width:76px}
-.dv-lamp.on i{background:var(--w);box-shadow:none}.dv-lamp.on b{color:var(--w)}
-.dv-spd{display:inline-flex;align-items:baseline;gap:8px;font-size:26px;line-height:44px;color:var(--w64);white-space:nowrap}
-.dv-spd b{font-size:36px;font-weight:800;color:var(--w);font-variant-numeric:tabular-nums;min-width:24px;text-align:right}
-.dv-gear{display:flex;align-items:center;height:100px;padding:8px;border-radius:32px;background:rgba(255,255,255,.05);touch-action:none;cursor:pointer}
-.dv-gear span{width:124px;height:84px;border-radius:24px;display:grid;place-items:center;font-size:36px;line-height:44px;font-weight:700;color:var(--w64)}
-.dv-gear span.on{background:var(--w);color:var(--k)}
-.dv-gear span.want,.dv .dv-haz.want,.dv .dv-p.want{box-shadow:inset 0 0 0 4px var(--goal);color:var(--w)}
-.dv-haz,.dv-p{height:100px;border-radius:32px;display:grid;place-items:center;padding:0;background:var(--btn)}
+/* 아래 조작 줄. 웹 시험판(기본): 왼손 = 핸들(끌어서 돌림), 오른손 = 브레이크(누른 자리가 세기). 가운데 = 비상등 · P · 기어.
+   실차(?real): 진짜 핸들 · 브레이크를 쓰므로 핸들은 가운데 그림, 브레이크는 글 표시로만 */
+.dv-foot{position:absolute;left:16px;right:16px;bottom:16px;z-index:3;display:grid;grid-template-columns:320px 100px 116px minmax(0,1fr) auto;grid-template-areas:"w h p b g";align-items:end;gap:12px}
+.dv-wheelWrap{grid-area:w;position:relative;height:236px;margin-bottom:-16px;overflow:hidden}
+.dv-wheel{position:absolute;left:0;top:68px;width:320px!important;height:320px!important;touch-action:none;cursor:grab}
+.dv-wheel canvas{width:100%;height:100%;display:block}
+.dv-turn{position:absolute;left:50%;top:0;transform:translateX(-50%);height:52px;padding:0 20px;border-radius:16px;background:var(--plate);font-size:26px;line-height:52px;font-weight:700;white-space:nowrap;z-index:1;display:none;pointer-events:none}
+.dv-turn.show{display:block}.dv-turn.ok{background:var(--goal);color:var(--k)}
+.dv-haz{grid-area:h}.dv-p{grid-area:p}.dv-gear{grid-area:g}
+.dv-haz,.dv-p{height:100px;border-radius:32px;display:grid;place-items:center;padding:0}
+.dv .dv-haz,.dv .dv-haz.on,.dv .dv-p,.dv .dv-p.on{background:var(--plate)}
 .dv-haz span{display:none}.dv-haz svg{width:52px;height:52px}
 .dv .dv-haz.on{color:#FF8A00}.dv .dv-haz.on.blink{color:var(--w32)}
 .dv .dv-p{font-size:40px;line-height:52px;font-weight:800}
-.dv-haz:active,.dv-p:active{background:var(--btnP)}
+.dv .dv-haz:active,.dv .dv-p:active{background:#313236}
+/* 브레이크 페달: 채워진 만큼 밟은 것. 세로 금 = 이 너머로 밟고 떼면 정지 고정 */
+.dv-pedal{grid-area:b;justify-self:end;width:100%;max-width:420px;position:relative;height:132px;border-radius:32px;overflow:hidden;background:var(--plate);touch-action:none;cursor:pointer}
+.dv-pedal .fill{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.2)}
+.dv-pedal.on .fill{background:rgba(255,255,255,.32)}
+.dv-pedal .stop{position:absolute;left:70%;top:20px;bottom:20px;width:3px;border-radius:2px;background:var(--w64)}
+.dv-pedal > i{display:none}
+.dv-pedal .cap{position:absolute;left:28px;top:0;bottom:0;display:grid;place-items:center;font-size:32px;line-height:40px;font-weight:800;color:var(--w);pointer-events:none}
+.dv-pedal .hint{position:absolute;bottom:10px;font-size:20px;line-height:24px;color:var(--w64);pointer-events:none}
+.dv-pedal .hint{display:none}.dv-pedal .hint.l{left:20px}.dv-pedal .hint.r{right:20px}
+.dv-lamp{grid-area:l;display:none}
+.dv-spd{position:absolute;right:124px;bottom:144px;height:64px;padding:0 20px;border-radius:16px;background:var(--plate);display:inline-flex;align-items:baseline;gap:8px;white-space:nowrap;font-size:20px;line-height:64px;color:var(--w64)}
+.dv-spd b{font-size:36px;font-weight:800;color:var(--w);font-variant-numeric:tabular-nums;min-width:24px;text-align:right}
+.dv-gear{display:flex;flex-direction:column;align-items:center;width:112px;padding:8px;border-radius:32px;background:var(--plate);touch-action:none;cursor:pointer}
+.dv-gear span{width:96px;height:76px;border-radius:24px;display:grid;place-items:center;font-size:36px;line-height:44px;font-weight:700;color:var(--w64)}
+.dv-gear span.on{background:var(--w);color:var(--k)}
+.dv-gear span.want,.dv .dv-haz.want,.dv .dv-p.want{box-shadow:inset 0 0 0 4px var(--goal);color:var(--w)}
+html.real .dv-foot{grid-template-columns:100px 116px minmax(0,1fr) 320px minmax(0,1fr) auto;grid-template-areas:"h p l w s g"}
+/* 폰처럼 낮은 화면(웹 시험판): 전체를 줄이고 오른쪽 그림을 작게 */
+.dv.short .dv-side{width:240px;grid-template-rows:230px 130px}
+.dv.short .dv-say{max-width:calc(100% - 290px)}
+html.real .dv-pedal{display:none}html.real .dv-wheel{pointer-events:none}
+html.real .dv-lamp{display:inline-grid;grid-template-columns:auto auto;gap:0 10px;align-content:center;justify-self:start;height:100px;padding:0 24px;border-radius:32px;background:var(--plate);font-size:20px;line-height:28px;color:var(--w64);white-space:nowrap}
+html.real .dv-lamp > span{grid-column:1/-1}
+html.real .dv-lamp i{align-self:center;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 3px var(--w32)}
+html.real .dv-lamp b{font-size:32px;line-height:40px;font-weight:800;color:var(--w64)}
+html.real .dv-lamp.on i{background:var(--w);box-shadow:none}html.real .dv-lamp.on b{color:var(--w)}
+html.real .dv-spd{grid-area:s;position:static;justify-self:end;height:100px;border-radius:32px;line-height:100px;padding:0 24px}
 
 /* 더 보기 */
 .dv-menu{position:absolute;inset:0;z-index:4;display:none;background:rgba(19,20,23,.5)}
@@ -86,4 +101,3 @@
 .dv-menuIn{position:absolute;right:16px;top:92px;width:640px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:24px;border-radius:32px;background:#313236;box-shadow:0 20px 40px rgba(0,0,0,.24),0 2px 4px rgba(0,0,0,.2)}
 .dv-menuIn > button{height:80px;border-radius:24px;background:var(--btn);font-size:26px;font-weight:700;white-space:nowrap}
 .dv-menuIn > button.hidden,.dv-menuIn .radio{display:none}
-.dv .dv-haz,.dv .dv-haz.on,.dv .dv-p,.dv .dv-p.on{background:var(--btn)}
