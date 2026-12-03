@@ -56,6 +56,7 @@ docs/     기획서 원본·제출물, 개발 노트(docs/dev-notes.md)
 | 연주곡 3곡(`app/src/main/assets/music`) | 앱 음악 | 팀이 직접 만든 곡 |
 | 코치 음성 108문장(`app/src/main/assets/voice` · `site/preview/voice`) | 앱·웹 시안 안내 음성 | 팀이 ElevenLabs 로 만든 음성(유료 요금제) |
 
+| 3D 장면(`site/preview/view3d.js` · `vendor/` · `3d/`) | 웹 시안 카메라·미러의 주차장·차 | three.js r170 (MIT) · 차 모델 CC BY 4.0: "2015 Hyundai Tucson" razor24 · "Kia Sportage (SL 2011-2014)" farhad.Guli (Sketchfab, 재질별로 합치고 색을 바꿔 씀) · 조명 환경 Poly Haven parking_garage (CC0) |
 | 효과음 9개(`app/src/main/assets/sfx` · `site/preview/sfx`) | 앱·웹 시안 경고음·조작음·엔진음 | Creative Commons 0 (freesound.org 녹음을 잘라 크기를 맞춤 — 아래) |
 
 효과음 원본(모두 CC0, freesound.org): 엔진 공회전 Nox_Sound #522223 · 후방 센서 경고음 LewisEmmott5 #732156 · 후진 경고음 martian #523672 · 돌발 경보(안전벨트 차임) SpliceSound #218315 · 충돌 qubodup #332058 · 기어 RutgerMuller #50900 · P 버튼 Dr. Macak #484421 · 핸들 끝 Caitlin_100 #384404 · 비상등 틱톡 MWsfx #574249. 만드는 법 `tools/sfx/build_sfx.py`. 완료 차임만 코드로 합성합니다. 앱 화면 글꼴은 차량 시스템 글꼴을 씁니다.

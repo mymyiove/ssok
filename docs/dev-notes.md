@@ -147,3 +147,11 @@ tests/ui-copy-lint.mjs   `node tests/ui-copy-lint.mjs` — **앱 화면 글자 �
 
 ## 사이트 배포 (ssok-parking.pages.dev)
 `site/`가 바뀌어 main에 푸시되면 GitHub Actions가 Cloudflare **Pages 프로젝트 `ssok-parking`**(`wrangler pages deploy site`)에 올립니다. 공개 주소 = https://ssok-parking.pages.dev (2026-11-03 이전: 공모전 "공유 링크에 실명·계정정보 노출 금지" 때문에 이름 들어간 사용자 도메인과 계정명이 들어가는 workers.dev 를 쓰지 않는다). Worker(`wrangler deploy`)는 예비로 남아 있고 workers.dev 는 끔. 필요한 Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`. 색인 금지는 `site/_headers`(Pages)·`worker.js`(Worker) 의 `X-Robots-Tag: noindex`.
+
+## 웹 시안 3D 장면 (2026-12-03, PM "실사 같은 3D로 · 선 진짜 잘 맞춰서")
+- `site/preview/view3d.js`(three.js r170, `vendor/`)가 후방·전방 카메라와 사이드미러의 장면(바닥·주차선·차·기둥·벽·돌발)을 WebGL 로 그린다. 어라운드뷰·핸들·계기판은 종전 2D.
+- 선 맞춤: 3D 가 준비되면 view.js 카메라를 핀홀(어안 0, 후방·전방 화각 104° · 미러 70°)로 바꾸고 three 카메라에 같은 위치·높이·기울기·화각을 준다. 가이드선·거리 글자는 종전 코드가 그 위에 그린다. 확인: 뒷범퍼를 칸 끝선에서 2.3 m · 1 m 에 두면 2.3 m · 1 m 선이 칸 끝선과 겹친다(캡처로 확인).
+- 차 = 충돌 상자(OBB) 길이·폭에 모델을 맞춘다 → 보이는 차와 부딪히는 상자가 같다. 세단 제원(아반떼·그랜저)도 모델은 SUV 둘(투싼·스포티지)뿐이라 높이는 실제와 다르다.
+- 환경: 지하(천장·형광등·보·배관, 초록 에폭시) · 밖 · 밤 · 비. 비·밤 덧칠, 후측방 경고, 범퍼, 비네트는 종전 2D 그대로.
+- 준비 전·WebGL 없음·`?3d=0` 이면 종전 그림. `SSOK_3D.frames`·`SSOK_3D.ms` 로 그리는 시간(ms)을 볼 수 있다.
+- 못 본 것: 실제 GPU 에서의 속도(여기는 소프트웨어 렌더라 한 장 100 ms), 앱(WebView) 적용. 앱은 아직 종전 그림.
