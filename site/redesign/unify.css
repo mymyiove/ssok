@@ -257,3 +257,11 @@ button.recRow{width:100%;text-align:left;background:var(--s1);border-radius:24px
 html.lowH .done .card{grid-template-rows:72px auto auto auto auto auto auto minmax(0,1fr) auto}
 html.lowH .done #review li:nth-child(n+2){display:none}
 html.lowH #tips .wrap{justify-content:flex-start;gap:12px}
+/* 결과: 맨 글은 왼쪽 메뉴에서 48 띄운다(판 · 버튼은 104 그대로), 덩어리 사이도 넉넉히 */
+.done #doneTitle,.done #doneTxt,.done #gaps,.done #review,.done .rec,.done .name{margin-left:32px;margin-right:16px}
+.done #doneTitle{margin-bottom:24px}
+.done.ok #doneTitle{margin:-56px 16px 28px 32px}
+.done #doneTxt{margin-bottom:20px}
+.done #gaps{line-height:1.6}
+.done #review{margin-top:32px;padding-top:32px}
+.done #review li{margin-bottom:20px;line-height:1.5}
