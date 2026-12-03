@@ -418,6 +418,7 @@ class MainActivity : AppCompatActivity() {
             if (running && near < 1.2 && snap.v != 0.0 && now > pdwNext) { if (near < 0.3) sfx.pdwCont() else sfx.pdw(); sfx.vibrate(longArrayOf(if (near < 0.3) 60 else 25)); pdwNext = now + (if (near < 0.3) 130 else if (near < 0.6) 300 else 650) }
             if (running && snap.gear == "R" && snap.v != 0.0 && now > revNext) { sfx.rev(); revNext = now + 650 }
             if (running && sound) { if (demo != null) coach.say(v<TextView>(R.id.demoCap).text.toString()) else if (snap.hazard != null && snap.flash != null) coach.say("${snap.hazard.type.label}! 멈춰요", urgent = true) else if (showCoach) coach.say(guideNow?.say ?: run { val st = engine.scenario.coach.getOrNull(snap.coachStep); if (st != null && snap.hint == st.text && st.guide.isNotEmpty()) st.guide else snap.hint }) }   // 글은 짧게, 말은 문장으로(PM 2026-10-27): 코치 줄 = text, 음성 = 연습 문장(guide)
+            music.parking = running && snap.gear != "N" && snap.phase != Phase.PARKED && snap.phase != Phase.ENDED   // 주차 중엔 음악을 줄여 둔다(현대·기아 '주차 안전 우선')
             sfx.engine(running && sound && snap.phase != Phase.READY && snap.phase != Phase.PARKED && snap.phase != Phase.ENDED, kotlin.math.abs(snap.v) * 3.6)
             val sigOn = if (sim) Signal.OFF else vs.signal   // 계기판 화살표 = 진짜 깜빡이(실차) · 비상등. 엔진의 signal 은 기어 통로라 쓰지 않는다
                         val realP = sim || vs.gear != GearState.OTHER
