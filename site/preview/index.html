@@ -580,7 +580,7 @@ $("dSound").onclick = () => { S.sound = !S.sound; if (!EMBED) store.set("ssok.so
 if (!S.sound) { $("dSound").classList.add("off"); $("dSound").querySelector("span").textContent = "무음"; }
 document.addEventListener("fullscreenchange", () => { const on = !!document.fullscreenElement; $("dFull").classList.toggle("fs", on); $("dFull").querySelector("span").textContent = on ? "나가기" : "전체"; });
 $("dFull").onclick = async () => { try { if (!document.fullscreenElement) { await document.documentElement.requestFullscreen(); if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {}); } else await document.exitFullscreen(); } catch (e) {} };
-function checkRotate() { const portrait = window.innerHeight > window.innerWidth && window.innerWidth < 900; $("rotate").classList.toggle("show", portrait && !S.portraitOk); }
+function checkRotate() { if (window.__zfit) setTimeout(window.__zfit, 0); const portrait = window.innerHeight > window.innerWidth && window.innerWidth < 900; $("rotate").classList.toggle("show", portrait && !S.portraitOk); }
 $("rotateGo").onclick = () => { S.portraitOk = true; checkRotate(); };
 // 가로로 보기(PM 2026-10-27 "세로 → 가로 버튼"): 안드로이드 크롬·삼성 브라우저는 전체 화면 + 가로 고정이 된다. 아이폰 사파리는 막혀 있어(Screen Orientation lock 미지원) 돌려 달라고만 한다.
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -883,8 +883,9 @@ $("homeBtn").onclick = () => $("dHome").click();
   new MutationObserver(draw).observe(st, { childList: true, characterData: true, subtree: true }); draw(); }
 if (/[?&]real\b/.test(location.search)) document.documentElement.classList.add("real");
   /* 작은 화면(폰 시험): 1284 폭 · 720 높이 기준으로 통째로 줄인다 */
-  { const ivi = $("ivi"), zfit = () => { const a = innerWidth / innerHeight, Hd = a >= 2 ? 720 : Math.max(900, Math.min(1030, 1284 / a)), Wd = Math.max(1284, Hd * a), z = Math.min(innerWidth / Wd, innerHeight / Hd);
-      ivi.style.cssText = `position:fixed;left:${Math.round((innerWidth - Wd * z) / 2)}px;top:${Math.round((innerHeight - Hd * z) / 2)}px;width:${Wd}px;height:${Hd}px;transform-origin:0 0;transform:scale(${z})`; const dv = $("dv"); if (dv) dv.classList.toggle("short", Hd < 900); }; zfit(); addEventListener("resize", zfit); }
+  { const ivi = $("ivi"), zfit = () => { const port = innerHeight > innerWidth && innerWidth < 900 && !S.portraitOk;   /* 세로로 쥔 폰: 가로로 돌려 달라는 안내만 보이므로 줄이지 않는다(줄이면 글자가 깨알이 된다) */
+      const a = innerWidth / innerHeight, Hd = port ? innerHeight : a >= 2 ? 720 : Math.max(900, Math.min(1030, 1284 / a)), Wd = port ? innerWidth : Math.max(1284, Hd * a), z = Math.min(innerWidth / Wd, innerHeight / Hd);
+      ivi.style.cssText = `position:fixed;left:${Math.round((innerWidth - Wd * z) / 2)}px;top:${Math.round((innerHeight - Hd * z) / 2)}px;width:${Wd}px;height:${Hd}px;transform-origin:0 0;transform:scale(${z})`; const dv = $("dv"); if (dv) dv.classList.toggle("short", Hd < 900); }; window.__zfit = zfit; zfit(); addEventListener("resize", zfit); }
   /* 더 보기 창: 제목 · 닫기, 켜진 것은 흰 면 */
   { const m = document.querySelector(".moreMenu"); if (m) { const h = document.createElement("div"); h.className = "dv-menuHd"; h.innerHTML = '<span>설정</span><button aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>'; m.prepend(h); h.querySelector("button").onclick = () => $("dvMenu").classList.remove("open"); }
     $("dvSsokGo").onclick = () => { $("dvSsok").classList.remove("show"); $("demoStop").click(); };

@@ -64,3 +64,8 @@ html.real .dv-foot{grid-template-columns:112px 100px 100px minmax(0,1fr) 280px m
 /* 낮은 창(설계 높이 720 근처)에서도 홈 목록 다섯 줄이 잘리지 않게: 줄이 남는 높이를 나눠 갖고 더 줄어들 수 있다 */
 #stageList{flex:1;min-height:0}
 .stg{flex:1 1 0;min-height:64px}
+/* 세로로 쥔 폰의 안내(QR 로 들어오면 대개 세로): 폰 폭에 맞는 글자 · 큰 버튼 */
+.overlay.rotate{padding:32px 24px;text-align:center}
+.overlay.rotate h3{font-size:28px;line-height:36px;margin:16px 0 8px}
+.overlay.rotate p{font-size:18px;line-height:26px;max-width:320px}
+.overlay.rotate .acts button{min-height:56px;padding:0 24px;font-size:18px;border-radius:16px}
