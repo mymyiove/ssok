@@ -183,3 +183,4 @@ tests/ui-copy-lint.mjs   `node tests/ui-copy-lint.mjs` — **앱 화면 글자 �
 - 차 신호: PleosVehicleSource(핸들 각도 · 브레이크 밟음/뗌 · 비상등) → `__ssokIn({steer, brake, haz})` → 화면의 S.steer · setBrake · setHaz. 기어 D·R 은 화면 레버.
 - 왼쪽 위 초록 글자 = 3D 상태(켜짐이면 한 장 그리는 ms 와 초당 장수, 꺼지면 이유). logcat 태그 SSOK-WEB.
 - 못 본 것(에뮬레이터에서 봐야 한다): 웹뷰에서 WebGL2 가 켜지는지, 속도, 소리 자동 재생, 신호 지연, 실차 모드 배치. 설치: tools\console-pad\web3d-test.bat(Windows 에서 돌려 보지 못함).
+- 내 차(투싼 모델) 바퀴 넷은 따로 둔다: 간 거리만큼 굴리고 앞바퀴는 핸들만큼 꺾는다(사이드미러에서 보인다, PM 2026-12-03). 옆 차 바퀴는 서 있다.

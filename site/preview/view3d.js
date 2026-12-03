@@ -19,25 +19,31 @@ function rnd(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 10139
 /** 모델 하나를 '길이 1 · 앞이 +X · 바닥 0 · 가운데 원점'으로 맞추고, 재질별로 한 덩어리로 합친다(그리는 횟수를 줄인다) */
 function prep(gltf, paintRe, glassRe) {
   const g = gltf.scene; g.updateMatrixWorld(true);
-  const by = new Map();
+  const by = new Map(), wh = {};   // wh: 바퀴 넷(FR · FL · BR · BL)은 따로 둔다 → 굴러가고(앞바퀴는 꺾이고)
+  const wheelOf = o => { for (let p = o; p; p = p.parent) { const m = /_(FR|FL|BR|BL)_wheel/.exec(p.name || ""); if (m) return m[1]; } return null; };
   g.traverse(o => { if (!o.isMesh) return; const geo = o.geometry.clone(); geo.applyMatrix4(o.matrixWorld);
     for (const k of Object.keys(geo.attributes)) if (k !== "position" && k !== "normal" && k !== "uv") geo.deleteAttribute(k);
     if (!geo.attributes.normal) geo.computeVertexNormals();
     if (!geo.attributes.uv) geo.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
-    const m = o.material, key = m.uuid; if (!by.has(key)) by.set(key, { m, list: [] }); by.get(key).list.push(geo.index ? geo.toNonIndexed() : geo); });
+    const m = o.material, key = m.uuid, wk = /brake/i.test(m.name || "") ? null : wheelOf(o), map = wk ? (wh[wk] || (wh[wk] = new Map())) : by;
+    if (!map.has(key)) map.set(key, { m, list: [] }); map.get(key).list.push(geo.index ? geo.toNonIndexed() : geo); });
   const box = new THREE.Box3(); const parts = [];
   for (const { m, list } of by.values()) { const geo = mergeGeometries(list, false); if (!geo) continue; geo.computeBoundingBox(); box.union(geo.boundingBox); parts.push({ geo, m }); }
+  const wheels = []; for (const k of Object.keys(wh)) { const ps = []; for (const { m, list } of wh[k].values()) { const geo = mergeGeometries(list, false); if (!geo) continue; geo.computeBoundingBox(); box.union(geo.boundingBox); ps.push({ geo, m }); } wheels.push({ key: k, front: k[0] === "F", parts: ps }); }
   const size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
   const fix = new THREE.Matrix4().makeRotationY(Math.PI / 2).multiply(new THREE.Matrix4().makeScale(1 / size.z, 1 / size.z, 1 / size.z)).multiply(new THREE.Matrix4().makeTranslation(-ctr.x, -box.min.y, -ctr.z));
   for (const p of parts) { p.geo.applyMatrix4(fix); p.geo.computeBoundingSphere(); const n = p.m.name || "";
     p.kind = paintRe.test(n) ? "paint" : glassRe.test(n) ? "glass" : "keep"; p.m.envMapIntensity = 1; }
-  return { parts, width: size.x / size.z, height: size.y / size.z };
+  for (const w of wheels) { const b = new THREE.Box3(); for (const p of w.parts) { p.geo.applyMatrix4(fix); p.geo.computeBoundingBox(); b.union(p.geo.boundingBox); } w.c = b.getCenter(new THREE.Vector3()); w.r = (b.max.y - b.min.y) / 2;
+    for (const p of w.parts) { p.geo.translate(-w.c.x, -w.c.y, -w.c.z); p.geo.computeBoundingSphere(); p.geo.userData.keep = true; } }
+  return { parts, wheels, width: size.x / size.z, height: size.y / size.z };
 }
 function paint(hex) { if (!paintCache.has(hex)) paintCache.set(hex, new THREE.MeshPhysicalMaterial({ color: new THREE.Color(hex), metalness: 0.55, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.06 })); return paintCache.get(hex); }
 const GLASS = new THREE.MeshPhysicalMaterial({ color: 0x0b0e11, metalness: 0.3, roughness: 0.05, transparent: true, opacity: 0.88, envMapIntensity: 1.5 });
 /** 차 한 대: OBB(b.c · b.h · b.hx · b.hy)에 길이·폭을 맞춘다 → 보이는 차와 부딪히는 상자가 같다 */
 function makeCar(kind, hex) { const M = MODELS[kind], grp = new THREE.Group();
   for (const p of M.parts) { const mesh = new THREE.Mesh(p.geo, p.kind === "paint" ? paint(hex) : p.kind === "glass" ? GLASS : p.m); mesh.castShadow = true; mesh.receiveShadow = p.kind !== "glass"; mesh.userData.cabin = p.kind === "glass"; grp.add(mesh); }
+  grp.userData.wheels = M.wheels.map(w => { const steerG = new THREE.Group(), spin = new THREE.Group(); steerG.position.copy(w.c); steerG.add(spin); for (const p of w.parts) { const mesh = new THREE.Mesh(p.geo, p.m); mesh.castShadow = true; spin.add(mesh); } grp.add(steerG); return { steerG, spin, front: w.front, r: w.r }; });
   grp.userData.M = M; return grp; }
 function placeCar(grp, b) { const M = grp.userData.M, L = b.hx * 2, sW = (b.hy * 2) / (M.width * L); grp.scale.set(L, L, L * sW); grp.position.set(b.c[0], 0, -b.c[1]); grp.rotation.y = b.h; }
 
@@ -137,6 +143,10 @@ API.render = function (g, W, H, C, S, spec, snap, sc, opts) {
   try {
     if (!cur || cur.sc !== sc || cur.env !== (API.env || sc.env || "underground")) { if (cur) cur.scene.traverse(o => { if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); }); cur = build(S, spec, sc); }
     const own = opts && (opts.ownSide || opts.ownBody); cur.own.visible = !!own; if (own) placeCar(cur.own, snap.body);
+    // 내 차 바퀴: 간 거리만큼 굴리고, 앞바퀴는 핸들만큼 꺾는다(사이드미러에서 뒷바퀴가 도는 것이 보인다)
+    { const ps = snap.pose, lp = cur.lastPose; if (lp && (lp.x !== ps.x || lp.y !== ps.y)) cur.travel = (cur.travel || 0) + (ps.x - lp.x) * Math.cos(ps.h) + (ps.y - lp.y) * Math.sin(ps.h); cur.lastPose = { x: ps.x, y: ps.y };
+      const L = snap.body.hx * 2, wa = (snap.steer || 0) * (spec.maxWheelDeg / spec.maxSteer) * Math.PI / 180;
+      for (const w of cur.own.userData.wheels) { w.spin.rotation.z = -(cur.travel || 0) / (w.r * L); if (w.front) w.steerG.rotation.y = -wa; } }
     const drv = !!(opts && opts.driver); if (cur.drv !== drv) { cur.drv = drv; cur.own.children.forEach(m => { if (m.userData.cabin) m.visible = !drv; }); }   // 운전석 눈: 유리·실내는 숨기고 보닛·기둥만
     cur.doneMesh.visible = snap.phase === "PARKED";
     const hz = snap.hazard; cur.hz.visible = !!hz;
