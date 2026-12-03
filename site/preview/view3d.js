@@ -153,9 +153,12 @@ API.render = function (g, W, H, C, S, spec, snap, sc, opts) {
   API.frames++; API.ms += performance.now() - t0; return true;
 };
 
+/** 3D 를 불러오는 동안 · 못 쓸 때 카메라 가운데에 한 줄(왜 종전 그림인지 보이게) */
+function stat(t) { let e = document.getElementById("g3stat"); const host = document.querySelector(".view.cam"); if (!host) return; if (!t) { if (e) e.remove(); return; } if (!e) { e = document.createElement("div"); e.id = "g3stat"; e.className = "g3stat"; host.appendChild(e); } e.textContent = t; }
 (async function init() {
   try {
     if (/[?&]3d=0/.test(location.search)) return;
+    stat("3D 불러오는 중");
     const cv = document.createElement("canvas");
     R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: false, powerPreference: "high-performance" });
     R.setPixelRatio(1); R.setSize(1280, 800, false); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.outputColorSpace = THREE.SRGBColorSpace;
@@ -168,6 +171,6 @@ API.render = function (g, W, H, C, S, spec, snap, sc, opts) {
     MODELS.tucson = prep(g1, /^varnish$/, /^glass$/); MODELS.sportage = prep(g2, /^ethihad_gold$/, /^window_glass$/);
     for (const M of Object.values(MODELS)) for (const p of M.parts) p.geo.userData.keep = true;
     blobTex = BLOB(); stripeTex = tex(256, 256, (c, w, h) => { c.fillStyle = "#f2c21a"; c.fillRect(0, 0, w, h); c.fillStyle = "#151515"; for (let i = -4; i < 8; i++) { c.beginPath(); c.moveTo(i * 64, 0); c.lineTo(i * 64 + 32, 0); c.lineTo(i * 64 + 32 + h, h); c.lineTo(i * 64 + h, h); c.fill(); } });
-    API.ready = true; self.dispatchEvent(new Event("ssok3d"));
-  } catch (e) { console.warn("3D 준비 실패 — 종전 그림으로 그립니다", e); API.failed = true; }
+    API.ready = true; stat(""); self.dispatchEvent(new Event("ssok3d"));
+  } catch (e) { console.warn("3D 준비 실패 — 종전 그림으로 그립니다", e); API.failed = true; API.why = String(e && e.message || e).slice(0, 60); stat("3D 꺼짐 · " + API.why); setTimeout(() => stat(""), 8000); }
 })();

@@ -652,6 +652,52 @@ body,button,input,select{font-family:var(--font)}
   .done .acts{grid-area:a}
 }
 @media (max-height:520px){.done canvas{aspect-ratio:auto;height:170px}.done .rec .big{font-size:40px}.done h3{font-size:22px}}
+
+/* ===== HUD 배치(2026-12-03, PM "화면을 다 채우고 · 한 손 핸들 한 손 브레이크 · 기어는 세로 컬럼"): 카메라가 가득, 조작부는 그 위에 뜬다.
+   왼쪽 아래 핸들(왼손) · 오른쪽 아래 브레이크 + 그 왼쪽 세로 기어(오른손) · 가운데 아래 계기판 · 오른쪽 위 어라운드뷰와 미러 · 가운데 위 지금 할 일 ===== */
+.views.hud3{position:relative!important;display:block!important;padding:0!important;background:#0b0c0f!important;overflow:hidden;
+  --m:clamp(8px,1.8vh,16px);--g:clamp(6px,1.2vh,12px);--tw:clamp(110px,min(22vw,30vh),300px);--wd:clamp(120px,min(44vh,24vw),330px);--mid:calc(100% - 2*var(--m) - var(--wd) - var(--pw) - var(--sw) - 3*var(--g));--pnw:min(520px,var(--mid));
+  --bh:clamp(150px,34vh,310px);--ph:calc(var(--bh)*.54);--rh:calc(var(--bh) - var(--ph) - var(--g));--pw:clamp(150px,25vw,340px);--sw:clamp(64px,7vw,96px);
+  --glass:rgba(17,18,22,.74);--edge:rgba(255,255,255,.12)}
+.views.hud3 .row1,.views.hud3 .row2,.views.hud3 .cluster,.views.hud3 .ctl,.views.hud3 .deck,.views.hud3 .rightCol,.views.hud3 .rowTop{display:contents!important}
+.views.hud3 .view.cam{position:absolute!important;inset:0!important;border-radius:0!important;background:#0b0c0f!important}
+.views.hud3 .view.topv,.views.hud3 .view.mir{position:absolute!important;right:var(--m)!important;width:var(--tw)!important;z-index:3;border-radius:clamp(12px,2.2vh,22px)!important;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 1px var(--edge);transform:none}
+.views.hud3 .view.topv{top:var(--m)!important;height:var(--tw)!important}
+.views.hud3 .view.mir{top:calc(var(--m) + var(--tw) + var(--g))!important;height:calc(var(--tw)*.6)!important;display:block!important;background:#0b0c0f!important}
+.views.hud3 .view.mir .glass{position:absolute;inset:0;width:auto!important;height:auto!important;border-radius:0!important;box-shadow:none!important}
+.views.hud3 .view .label{top:clamp(6px,1.2vh,12px)!important;left:clamp(6px,1.2vh,12px)!important;font-size:clamp(12px,2vh,20px)!important;font-weight:700!important;padding:clamp(3px,.7vh,7px) clamp(8px,1.5vh,14px)!important;background:#16181d!important;color:#fff!important;border-radius:999px!important}
+.views.hud3 .view.cam>.label{top:var(--m)!important;left:var(--m)!important}
+.views.hud3 .view.cam>.label.kind{top:calc(var(--m) + clamp(26px,4.4vh,44px))!important;left:var(--m)!important;background:var(--accent)!important;color:#03141c!important}
+.views.hud3 .mirSw{font-size:clamp(12px,1.8vh,18px)!important;top:clamp(6px,1.2vh,12px)!important;right:clamp(6px,1.2vh,12px)!important;background:#16181d!important;color:#fff!important;border-color:var(--edge)!important}
+@media (min-height:600px){.views.hud3 .stalkCol .stalk button{height:64px!important}.views.hud3 .mirSw{min-width:64px;min-height:64px}}
+/* 지금 할 일(코치) · 시연 자막: 가운데 위, 가장 큰 글자 */
+.views.hud3 .coach,.views.hud3 .demoBar{position:absolute!important;top:var(--m)!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%);width:max-content;max-width:calc(100% - 2*var(--tw) - 4*var(--m))!important;
+  background:var(--glass)!important;border:1px solid var(--edge)!important;border-radius:clamp(14px,2.6vh,26px)!important;padding:clamp(6px,1.4vh,14px) clamp(10px,2.2vh,22px)!important;gap:clamp(8px,1.4vh,14px)!important;align-items:center!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.4);z-index:3}
+.views.hud3 .coach .txt,.views.hud3 .demoBar .cap{font-size:clamp(15px,3.3vh,34px)!important;font-weight:800!important;line-height:1.25!important;color:#fff!important;text-shadow:none!important;letter-spacing:-.01em;flex:0 1 auto}
+.views.hud3 .coach.haz .txt{color:#ffb3b3!important}
+.views.hud3 .coach .step,.views.hud3 .demoBar .tag{font-size:clamp(12px,2.1vh,22px)!important;font-weight:800!important;padding:clamp(3px,.6vh,7px) clamp(8px,1.3vh,14px)!important;border-radius:999px!important;background:#FFC224!important;color:#131417!important;border:0!important;flex:none;letter-spacing:0!important}
+.views.hud3 .demoBar button{font-size:clamp(12px,2vh,20px)!important;padding:clamp(4px,1vh,10px) clamp(10px,1.8vh,18px)!important;flex:none;min-height:clamp(32px,6.4vh,64px)}
+.views.hud3 .hazBanner{top:calc(var(--m) + clamp(48px,9.5vh,96px))!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;font-size:clamp(14px,3vh,30px)!important;padding:clamp(6px,1.2vh,12px) clamp(12px,2.4vh,24px)!important;z-index:3}
+/* 왼손: 핸들 */
+.views.hud3 .wheelCol{position:absolute!important;left:var(--m);bottom:var(--m);width:var(--wd)!important;height:var(--wd)!important;z-index:4;display:block!important}
+.views.hud3 .wheelBox{width:100%!important;height:100%!important;margin:0!important;filter:drop-shadow(0 12px 22px rgba(0,0,0,.55))!important}
+/* 오른손: 브레이크(오른쪽 끝) · 그 위 P 와 비상등 · 그 왼쪽 세로 컬럼 기어 */
+.views.hud3 .pedal{position:absolute!important;right:var(--m);bottom:var(--m);width:var(--pw)!important;height:var(--ph)!important;max-height:none!important;min-height:0!important;flex:none!important;z-index:4;border-radius:clamp(12px,2.2vh,22px)!important}
+.views.hud3 .pedal .cap{font-size:clamp(15px,2.8vh,28px)!important}.views.hud3 .pedal .hint{font-size:clamp(12px,2vh,20px)!important}
+.views.hud3 .pBtn{position:absolute!important;right:calc(var(--m) + var(--pw) - var(--rh));bottom:calc(var(--m) + var(--ph) + var(--g));width:var(--rh)!important;height:var(--rh)!important;aspect-ratio:auto!important;z-index:4;font-size:clamp(18px,3.4vh,34px)!important;border-radius:clamp(12px,2.2vh,22px)!important}
+.views.hud3 .hazBtn{position:absolute!important;right:var(--m);bottom:calc(var(--m) + var(--ph) + var(--g));width:calc(var(--pw) - var(--rh) - var(--g))!important;height:var(--rh)!important;flex:none!important;z-index:4;font-size:clamp(13px,2.4vh,24px)!important;border-radius:clamp(12px,2.2vh,22px)!important;gap:clamp(6px,1.2vh,12px)!important}
+.views.hud3 .hazBtn svg{width:clamp(18px,3.2vh,32px)!important;height:clamp(18px,3.2vh,32px)!important}
+.views.hud3 .stalkCol{position:absolute!important;right:calc(var(--m) + var(--pw) + var(--g));bottom:var(--m);width:var(--sw)!important;height:var(--bh)!important;z-index:4;display:flex!important}
+.views.hud3 .stalk{width:100%!important;height:100%!important;max-height:none!important}
+.views.hud3 .stalk button{height:clamp(30px,6.4vh,64px)!important;font-size:clamp(12px,2.2vh,22px)!important}
+.views.hud3 .gblock span{font-size:clamp(18px,3.6vh,36px)!important}
+/* 가운데 아래: 계기판(속도 · 핸들 각도 · 시간) — 내 차 범퍼가 보이는 자리 */
+.views.hud3 .panel{position:absolute!important;left:calc(var(--m) + var(--wd) + var(--g) + (var(--mid) - var(--pnw))/2);bottom:var(--m);width:var(--pnw)!important;height:clamp(52px,12.5vh,120px)!important;z-index:3;border-radius:clamp(12px,2.2vh,22px);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.views.hud3 .pdw{left:50%!important;right:auto!important;margin-left:-20px;bottom:calc(var(--m) + clamp(52px,12.5vh,120px) + 10px)!important;z-index:3}
+.views.hud3 .radio{position:absolute!important;left:var(--m);bottom:calc(var(--m) + var(--wd) + var(--g));width:clamp(120px,15vw,190px);height:clamp(48px,8.4vh,72px);flex:none!important;z-index:3;background:var(--glass)!important;color:#fff;border:1px solid var(--edge);border-radius:clamp(10px,2vh,18px)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.views.hud3 .radio .rt{color:#fff!important}.views.hud3 .radio .rc button{background:rgba(255,255,255,.1)!important;color:#fff!important;border-color:transparent!important}
+.g3stat{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;font-size:clamp(12px,2vh,20px);font-weight:700;color:#fff;background:rgba(17,18,22,.74);border-radius:999px;padding:8px 16px;pointer-events:none}
+.views.hud3 .tiltZ{top:auto!important;right:auto!important;left:calc(var(--m) + var(--wd) + var(--g));bottom:calc(var(--m) + clamp(52px,12.5vh,120px) + 10px)}
 </style>
 </head>
 <body>
@@ -687,7 +733,7 @@ body,button,input,select{font-family:var(--font)}
       <div class="clock" id="clock"></div>
     </header>
 
-    <main class="views">
+    <main class="views hud3">
       <div class="row1">
       <section class="view cam">
         <canvas id="cam"></canvas>
@@ -1405,7 +1451,7 @@ function tiltApply() { if (!TILT.on || !TILT.ref || S.demo) return;
 async function tiltSet(on) { if (on && typeof DeviceMotionEvent.requestPermission === "function") { try { if (await DeviceMotionEvent.requestPermission() !== "granted") { toast("기울기 센서를 허락해야 써요"); return; } } catch (e) { toast("기울기 센서를 쓸 수 없어요"); return; } }
   TILT.on = on; TILT.ref = null; TILT.g = null; $("tiltBtn").textContent = on ? "기울기 켬" : "기울기"; $("tiltBtn").classList.toggle("on", on); $("tiltZ").classList.toggle("hidden", !on);
   if (on) toast("돌리면 핸들, 앞뒤로 출발·정지"); else setBrakeD(1, true); }
-if (TILT.ok) $("tiltBtn").classList.remove("hidden");
+if (TILT.ok) { $("tiltBtn").classList.remove("hidden"); if (matchMedia("(pointer:coarse)").matches) $("tiltBtn").classList.remove("more"); }   // 폰에서는 기울기 조작을 위 줄에 바로(PM 2026-12-03)
 $("tiltBtn").onclick = () => tiltSet(!TILT.on); $("tiltZ").onclick = () => { tiltZero(); toast("가운데를 다시 잡았어요"); };
 // 폰(가로 높이 520 이하): 안내 줄 · 시연 줄을 카메라 위가 아니라 맨 위 헤더(스테이지 이름 자리)로 — 카메라 아래 25~30% 를 덮어 0.5·1 m 선이 가려졌다(PM 2026-10-28 A안). 차 화면은 그대로.
 const HUD = { q: matchMedia("(max-height: 520px)"), top: false };

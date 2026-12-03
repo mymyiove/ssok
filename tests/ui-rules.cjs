@@ -11,7 +11,7 @@ const SKIP_LABEL = /^(BRAKE|[0-9.]+ s|⋯|▲|▼|⏮|⏭|▶|⏸|P|오늘|오�
 (async () => {
   if (srv) { await new Promise(ok => srv.listen(0, "127.0.0.1", ok)); URL = `http://127.0.0.1:${srv.address().port}/preview/`; }
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); const bad = [];
-  await p.goto(URL); await p.waitForTimeout(500); await p.click("#opening"); await p.waitForTimeout(500);
+  await p.goto(URL); await p.waitForTimeout(500); await p.evaluate(() => { const o = document.getElementById("opening"); if (o.classList.contains("show")) o.click(); });   /* 시작 화면은 2초 뒤 저절로 닫힌다: 아직 떠 있을 때만 누른다 */ await p.waitForTimeout(500);
   const scan = async name => { const r = await p.evaluate(() => {
       const vis = e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && +cs.opacity > 0.05 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
       const top = e => { const r = e.getBoundingClientRect(); const x = Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), y = Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2)); const h = document.elementFromPoint(x, y); return h && (h === e || e.contains(h)); };
