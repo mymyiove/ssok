@@ -2,9 +2,9 @@
    고른 것 = 흰 면 · 지금 누를 것(주 버튼) = 초록 · 켜진 비상등 = 주황. 강조색은 이것뿐 */
 :root{--r-view:32px;--r-ctl:24px}
 /* 낮(밝은 화면) · 밤(어두운 화면): 차 설정을 따른다. 운전 화면(.dv)은 카메라 화면이라 늘 어둡다 */
-:root,:root[data-theme="light"]{--bg:#F2F3F5;--s1:#FFFFFF;--s2:#E4E6EA;--line:#D7D9DE;--fg:#131417;--fg2:#4D5058;--fg3:#676A72;--accent:#00E074;--accentT:#007A45;--onAccent:#131417;--green:#007A45;--red:#D92D20;--warn:#FF8A00;--ink:#131417;--ink-fg:#FFFFFF;--card:#FFFFFF;--panel:#FFFFFF;--muted:#C9CCD2;--muted2:#E4E6EA;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131417;--s1:#1E2024;--s2:#2A2C31;--line:#313236;--fg:#FFFFFF;--fg2:#B9BBC1;--fg3:#8E9097;--accent:#00E074;--accentT:#00E074;--onAccent:#131417;--green:#00E074;--red:#FF4339;--warn:#FF8A00;--ink:#FFFFFF;--ink-fg:#131417;--card:#1E2024;--panel:#1E2024;--muted:#3A3C42;--muted2:#2A2C31;color-scheme:dark}}
-:root[data-theme="dark"],.dv{--bg:#131417;--s1:#1E2024;--s2:#2A2C31;--line:#313236;--fg:#FFFFFF;--fg2:#B9BBC1;--fg3:#8E9097;--accent:#00E074;--accentT:#00E074;--onAccent:#131417;--green:#00E074;--red:#FF4339;--warn:#FF8A00;--ink:#FFFFFF;--ink-fg:#131417;--card:#1E2024;--panel:#1E2024;--muted:#3A3C42;--muted2:#2A2C31;color-scheme:dark}
+:root,:root[data-theme="light"]{--bg:#F2F3F5;--s1:#FFFFFF;--s2:#E4E6EA;--line:#D7D9DE;--fg:#131417;--fg2:#4D5058;--fg3:#676A72;--accent:#1F6FFF;--accentT:#1557D6;--onAccent:#FFFFFF;--green:#1F6FFF;--red:#D92D20;--warn:#FF8A00;--ink:#131417;--ink-fg:#FFFFFF;--card:#FFFFFF;--panel:#FFFFFF;--muted:#C9CCD2;--muted2:#E4E6EA;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131417;--s1:#1E2024;--s2:#2A2C31;--line:#313236;--fg:#FFFFFF;--fg2:#B9BBC1;--fg3:#8E9097;--accent:#1F6FFF;--accentT:#6AA5FF;--onAccent:#FFFFFF;--green:#1F6FFF;--red:#FF4339;--warn:#FF8A00;--ink:#FFFFFF;--ink-fg:#131417;--card:#1E2024;--panel:#1E2024;--muted:#3A3C42;--muted2:#2A2C31;color-scheme:dark}}
+:root[data-theme="dark"],.dv{--bg:#131417;--s1:#1E2024;--s2:#2A2C31;--line:#313236;--fg:#FFFFFF;--fg2:#B9BBC1;--fg3:#8E9097;--accent:#1F6FFF;--accentT:#6AA5FF;--onAccent:#FFFFFF;--green:#1F6FFF;--red:#FF4339;--warn:#FF8A00;--ink:#FFFFFF;--ink-fg:#131417;--card:#1E2024;--panel:#1E2024;--muted:#3A3C42;--muted2:#2A2C31;color-scheme:dark}
 .dv{color:var(--fg)}
 /* 왼쪽 메뉴 */
 .dock button.cur{background:var(--ink);color:var(--ink-fg)}
@@ -349,3 +349,9 @@ html.lowH .mirprac .chk{margin-bottom:8px}
 .setup .note{display:none}
 .mirprac .glass .hand{display:none}
 .done #review li:nth-child(n+3){display:none}
+
+/* 강조색 = 로고의 파랑 하나. 초록은 카메라 · 위에서 본 그림 속 목표(들어갈 칸 · 멈출 선)에만 남는다 */
+.dv{--goal:#1F6FFF}
+.dv-turn.ok,.dv-ssok button{color:#fff}
+.dv-ssok b{color:#fff}
+.mirprac .chk .it.ok i,.tip.prep h3 .ok.on,#tips .tip.prep .ok.on{color:#fff}
