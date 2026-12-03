@@ -15,35 +15,6 @@ html.v .stalk{flex-direction:row}html.v .stalk button{width:72px;height:auto;rot
 html.v .gblock{flex-direction:row;padding:0 6px;cursor:ew-resize}html.v .gblock span{flex:1;width:auto}
 html.v .view.topv .label{display:none}
 
-/* ───────── A. 순정: Pleos 시스템 화면의 한 장처럼(에뮬레이터 2.1.0 설정 화면의 말투) ─────────
-   흰 바탕 · 무채색 · 각진 칸 · 얇은 선으로만 나눔 · 고른 것은 검정 채움 · 상태 글만 파랑 */
-html.v-a{--bg:#FFFFFF;--s1:#FFFFFF;--s2:#F7F8FA;--line:#E0E1E6;--fg:#131417;--fg2:#686A72;--fg3:#686A72;--accent:#131417;--onAccent:#FFFFFF;--accentT:#0064FF;--ink:#131417;--ink-fg:#FFFFFF;--red:#FE3D16;--green:#02C265;--r-view:0px;--r-ctl:0px}
-html.v-a .top{height:112px;padding:0 24px 0 8px;border-bottom:1px solid var(--line);gap:8px}
-html.v-a .back{background:none;font-size:20px}html.v-a .stepBar{display:none}
-html.v-a .coach .step{border-radius:0;background:var(--fg);color:#fff}
-html.v-a .btns{gap:0}html.v-a .btns>button{background:none;box-shadow:inset 0 0 0 1px var(--line);margin-left:-1px;padding:0 22px}
-html.v-a .views{padding:0;gap:1px;background:var(--line);grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:minmax(0,1.85fr) minmax(0,1fr) 176px}
-html.v-a .view.cam{grid-area:1/1/3/9}html.v-a .view.topv{grid-area:1/9/2/13}html.v-a .view.mir{grid-area:2/9/3/13}
-html.v-a .wheelCol{grid-area:3/1/4/4}html.v-a .stalkCol{grid-area:3/4/4/8}html.v-a .gauge .g{grid-area:3/8/4/10}
-html.v-a .pedal{grid-area:3/10/4/11}html.v-a .hazBtn{grid-area:3/11/4/12}html.v-a .pBtn{grid-area:3/12/4/13}
-html.v-a .view .label,html.v-a .mirSw{border-radius:0;background:#131417}
-html.v-a .wheelCol,html.v-a .stalkCol,html.v-a .gauge .g,html.v-a .pedal,html.v-a .hazBtn,html.v-a .pBtn{background:#fff;border-radius:0;min-width:0}
-html.v-a .wheelCol{display:flex;align-items:flex-end;justify-content:center;padding:8px 40px 0}
-html.v-a .stalkCol{padding:44px 20px}html.v-a .stalk{gap:0;box-shadow:inset 0 0 0 1px var(--line)}
-html.v-a .stalk button{background:none;border-radius:0}html.v-a .gblock{background:none;border-radius:0;padding:0}
-html.v-a .gblock span{align-self:stretch;display:grid;place-items:center;border-radius:0;color:var(--fg2)}html.v-a .gblock span.on{background:#131417;color:#fff}
-html.v-a .gauge .g{flex-direction:column;align-items:flex-start;justify-content:space-between;padding:20px;gap:0;flex-wrap:wrap}
-html.v-a .gauge .g b{margin:0;font-size:56px;line-height:1}html.v-a .gauge .g i{position:absolute}
-html.v-a .gauge .g{position:relative}html.v-a .gauge .g i{right:20px;bottom:24px}
-html.v-a .pedal .cap{align-items:flex-start;justify-content:flex-start;padding:20px 0 0 14px;color:var(--fg2)}html.v-a .pedal .cap::before{font-weight:600;font-size:20px}
-html.v-a .pedal::after{content:"뗌";position:absolute;left:14px;bottom:20px;font-size:26px;font-weight:800;color:var(--fg2)}
-html.v-a .pedal.on::after{content:"밟음";color:var(--red)}
-html.v-a .hazBtn{flex-direction:column;align-items:flex-start;justify-content:space-between;padding:20px 14px;font-size:20px;gap:0}
-html.v-a .hazBtn svg{width:40px;height:40px;stroke:var(--fg)}
-html.v-a .hazBtn.on,html.v-a .hazBtn.on.blink{background:#131417;color:#fff}html.v-a .hazBtn.on svg{stroke:#FFC224}
-html.v-a .pBtn{width:auto;font-size:56px}html.v-a .pBtn.on{background:#131417;color:#fff}
-html.v-a .arc .ndl,html.v-a .arc .hub{stroke:#0064FF;fill:#0064FF}
-
 /* ───────── B. HUD: 카메라가 화면 전부, 나머지는 그 위에 얹는다 ─────────
    어두운 고정 · 색은 카메라 안의 노란 가이드선뿐 · 떠 있는 것은 검은 판에 흰 글 */
 html.v-b{--bg:#000;--s1:#0E1013;--s2:#23262B;--line:#3A3E45;--fg:#FFFFFF;--fg2:#C9CDD3;--fg3:#9AA0A8;--accent:#FFFFFF;--onAccent:#0E1013;--accentT:#FFD228;--ink:#FFFFFF;--ink-fg:#0E1013;--red:#FF4C28;--r-view:16px;--r-ctl:16px}
@@ -108,17 +79,10 @@ html.v-b .view.topv,html.v-b .view.mir{box-shadow:0 12px 40px rgba(0,0,0,.7)}
 html.v-c .stepList li.now span{word-break:keep-all;font-size:48px}
 html.v-c .modeChip{display:none}html.v-c .where{font-size:20px;font-weight:600}
 html.v-c .stepList li.now b{font-size:26px;opacity:.7}
-html.v-a .ivi .views,html.v-b .ivi .views{padding-left:0!important}
 html.v-c .ivi .views{padding-left:12px!important}
 
 /* 비평 반영: 보기만 하는 것(각도 · 속도 · 브레이크)은 칸을 칠하지 않고 글만, 누르는 것만 면 */
-html.v .label.kind{background:rgba(14,16,19,.86);color:#fff}html.v-a .label.kind{background:#131417}
-html.v-a .wheelCol,html.v-a .gauge .g,html.v-a .pedal{background:#F7F8FA}
-html.v-a .wheelCol{align-items:center;padding:20px 40px}
-html.v-a .gauge .g{flex-direction:row;flex-wrap:wrap;align-items:baseline;align-content:space-between;justify-content:flex-start;gap:0 8px}
-html.v-a .gauge .g small{flex:0 0 100%}html.v-a .gauge .g i{position:static}
-html.v-a .hazBtn,html.v-a .pBtn,html.v-a .stalkCol{box-shadow:none}
-html.v-a .pBtn{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:20px 14px;line-height:1}
+html.v .label.kind{background:rgba(14,16,19,.86);color:#fff}
 html.v-b .pedal,html.v-b .pedal.on{background:none;width:auto;height:96px;border-radius:0;right:240px}
 html.v-b .pedal .cap::before{font-size:26px;text-shadow:0 2px 12px #000}html.v-b .pedal.on .cap{color:#FF4C28}
 html.v-b .wheelCol{left:calc(50% - 190px)}html.v-b .gmsg{left:calc(50% - 230px)}
@@ -128,3 +92,43 @@ html.v-c .pedal,html.v-c .pedal.on{background:none;height:96px;bottom:12px}html.
 html.v-c .stepList{padding-bottom:120px}html.v-c .stepList li.now b{display:none}
 html.v-c .stepList li.now{align-content:start}html.v-c .stepList li.now span{font-size:56px;margin-top:16px}
 html.v-b .pedal,html.v-b .pedal.on{width:120px;display:grid;place-items:center}html.v-b .pedal .cap{position:static;color:#C9CDD3}
+
+/* ───────── A. 순정: Pleos Connect 2.1.5 공식 디자인 에셋(Figma)의 값 그대로 ─────────
+   색 Gray 00~900 · Regulation 파랑/빨강 · 글자 Asta Sans(Label 20 · Body 26/28/30 · Title 32/36/40 · Headline 48/56)
+   버튼 medium 높이 80 · 모서리 24, small 64 · 16 / 탭(solid large) 높이 100 · 모서리 32 · 고른 칸 84 · 24 / 간격 8 · 12 · 16 · 32 */
+html.v-a{--font:"Asta Sans","Pretendard",system-ui,sans-serif;--bg:#F7F8FA;--s1:#FFFFFF;--s2:rgba(19,20,23,.05);--line:#E0E1E6;--fg:#131417;--fg2:rgba(19,20,23,.64);--fg3:rgba(19,20,23,.64);--accent:#44464E;--onAccent:#FFFFFF;--accentT:#0064FF;--ink:#44464E;--ink-fg:#FFFFFF;--red:#F62E24;--green:#02C265;--r-view:24px;--r-ctl:24px}
+html.v-a body,html.v-a button{font-family:var(--font)}
+html.v-a .top{height:128px;padding:0 16px!important;gap:16px;background:var(--bg)}
+html.v-a .back{width:80px;height:80px;border-radius:20px;background:var(--s2);font-size:0;padding:0;justify-content:center}html.v-a .back svg{width:40px;height:40px}
+html.v-a .stepBar{display:none}html.v-a .where{font-size:20px;line-height:24px;color:var(--fg2)}
+html.v-a .modeChip{background:var(--s2);color:var(--fg);border-radius:999px}
+html.v-a .coach .step{background:#44464E;color:#fff;border-radius:16px;font-size:26px;font-weight:700;padding:0 16px;height:52px;display:inline-grid;place-items:center}
+html.v-a .coach .txt{font-size:40px;line-height:52px;font-weight:800}
+html.v-a .btns{gap:12px}html.v-a .btns>button{height:80px;min-width:120px;padding:0 28px;border-radius:24px;background:var(--s2);font-size:28px;font-weight:700;color:var(--fg)}
+html.v-a .clock{font-size:26px;color:var(--fg2)}
+html.v-a .ivi .views{padding:0 16px 16px!important;gap:16px;background:var(--bg);grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:minmax(0,1.85fr) minmax(0,1fr) 132px}
+html.v-a .view{border-radius:24px}
+html.v-a .view.cam{grid-area:1/1/3/9}html.v-a .view.topv{grid-area:1/9/2/13}html.v-a .view.mir{grid-area:2/9/3/13}
+html.v-a .view .label{border-radius:16px;background:rgba(19,20,23,.84);color:#fff;font-size:20px;height:44px;padding:0 16px}
+html.v-a .mirSw{border-radius:16px;height:64px;background:rgba(255,255,255,.92);color:#131417;font-weight:700}
+html.v-a .wheelCol{grid-area:3/1/4/3;display:flex;align-items:center;justify-content:center;padding:0 8px}
+html.v-a .arc .trk{stroke:#E0E1E6}html.v-a .arc .ndl{stroke:#0064FF}html.v-a .arc text{font-size:48px!important;stroke:#F7F8FA}
+html.v-a .gauge .g{grid-area:3/3/4/5;background:none;padding:0 8px;flex-direction:row;flex-wrap:wrap;align-items:baseline;align-content:center;gap:0 8px}
+html.v-a .gauge .g small{flex:0 0 100%;font-size:20px;line-height:24px;color:var(--fg2)}html.v-a .gauge .g b{margin:0;font-size:56px;line-height:72px;font-weight:800}html.v-a .gauge .g i{font-size:26px;color:var(--fg2)}
+html.v-a .pedal{grid-area:3/5/4/7;background:none;border-radius:0;min-width:0}
+html.v-a .pedal .cap{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:flex-start;padding:22px 8px 0;color:var(--fg2)}html.v-a .pedal .cap::before{font-size:20px;font-weight:400;line-height:24px}
+html.v-a .pedal::after{content:"뗌";position:absolute;left:8px;top:50px;font-size:40px;line-height:52px;font-weight:800;color:rgba(19,20,23,.32)}
+html.v-a .pedal.on::after{content:"밟음";color:var(--red)}
+html.v-a .stalkCol{grid-area:3/7/4/11;align-self:center;height:100px;padding:0}
+html.v-a .stalk{height:100px;gap:0;background:var(--s2);border-radius:32px;padding:8px}
+html.v-a .stalk button{width:64px;background:none;border-radius:24px;color:var(--fg2)}
+html.v-a .gblock{background:none;padding:0;gap:0}
+html.v-a .gblock span{align-self:stretch;display:grid;place-items:center;border-radius:24px;font-size:36px;font-weight:700;color:var(--fg2)}
+html.v-a .gblock span.on{background:#fff;color:#131417;box-shadow:0 6px 24px rgba(0,0,0,.08)}
+html.v-a .hazBtn{grid-area:3/11/4/12;align-self:center;height:100px;border-radius:32px;background:var(--s2);padding:0;justify-content:center}
+html.v-a .hazBtn span{display:none}html.v-a .hazBtn svg{width:52px;height:52px;stroke:#131417}
+html.v-a .hazBtn.on,html.v-a .hazBtn.on.blink{background:#44464E}html.v-a .hazBtn.on svg{stroke:#FF8A00}
+html.v-a .pBtn{grid-area:3/12/4/13;align-self:center;width:auto;height:100px;border-radius:32px;background:#44464E;color:#fff;font-size:40px;font-weight:800}
+html.v-a .pBtn.on{background:#131417}
+html.v-a .label.kind{background:rgba(19,20,23,.84)}
+html.v-a .view .label{display:inline-flex;align-items:center;line-height:1}
