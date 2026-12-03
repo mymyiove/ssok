@@ -310,7 +310,7 @@
 
   /** 후방/전방 카메라 화면 전체(가이드라인·거리 표시·범퍼·비네트·노이즈) */
   function drawCamera(g, W, H, S, spec, snap, sc, steer, opts) {
-    const rev = snap.reverse, pose = snap.pose, P = G3() ? flat3(rev ? REAR : FRONT, 104, 24) : rev ? REAR : FRONT;
+    const rev = snap.reverse, pose = snap.pose, P = G3() ? flat3(rev ? REAR : FRONT, 104, 28) : rev ? REAR : FRONT;
     const pos = S.bumper(spec, pose, rev), cam = new Camera(S, pos, rev ? pose.h + PI : pose.h, P, W, H);
     scene3(cam, g, W, H, S, spec, snap, sc, { ownBody: false });
     // 가이드는 바닥에 그린 선이라 벽·차를 만나면 거기서 끊는다(벽에 칠한 것처럼 보이던 것, 2026-10-28)
@@ -332,10 +332,7 @@
         strokeSegs(g, segs, "rgba(255,255,255,.9)", W / 480); if (segs.length) { const e = segs[0][1], tx = Math.max(segs[0][0][0], e[0]) + 8, ty = e[1] + 6; g.lineJoin = "round"; g.lineWidth = Math.max(3, W / 260); g.strokeStyle = "rgba(10,12,16,.75)"; g.strokeText(d + "m", tx, ty); g.fillText(d + "m", tx, ty); } }   // 글자 테두리: 흰 주차선 위에서도 읽히게
     }
     if (sc.env === "rain") drawRain(g, W, H); if (sc.env === "night") drawNight(g, W, H);
-    // 내 차 범퍼(실제 후방·전방 카메라처럼 화면 아래에 둥글게 걸린다): 벽·차 앞에 바짝 섰을 때도 '내 차가 여기 있다'는 기준이 된다(2026-10-28)
-    { const y0 = H * 0.8, y1 = H * 0.85; g.beginPath(); g.moveTo(0, y0); g.quadraticCurveTo(W / 2, y1 + (y1 - y0), W, y0); g.lineTo(W, H); g.lineTo(0, H); g.closePath();
-      const bg = g.createLinearGradient(0, y0, 0, H); bg.addColorStop(0, "#2a4f9e"); bg.addColorStop(0.45, "#16295a"); bg.addColorStop(1, "#0b1430"); g.fillStyle = bg; g.fill();
-      g.beginPath(); g.moveTo(0, y0); g.quadraticCurveTo(W / 2, y1 + (y1 - y0), W, y0); g.strokeStyle = "rgba(170,200,255,.55)"; g.lineWidth = Math.max(1.5, W / 500); g.stroke(); }
+    // 화면 아래 파란 범퍼 띠는 뺐다(PM 2026-12-03 "보닛이야 뭐야"): 가이드선의 빨간 0.5 m 구간이 내 차 끝을 알려 준다
     const vg = g.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, H * 0.95); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.55)"); g.fillStyle = vg; g.fillRect(0, 0, W, H);
     g.globalAlpha = 0.07; g.fillStyle = noise(g); g.fillRect(0, 0, W, H); g.globalAlpha = 1;
   }
