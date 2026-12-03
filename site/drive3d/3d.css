@@ -1,14 +1,14 @@
 /* 3D 판에서만 덮어쓰는 배치(PM 2026-12-03). 오른쪽 기둥(폭 260)은 위 = 미러(하늘 · 천장 자리), 아래 = 어라운드뷰 + 브레이크(보닛 · 계기판 자리) → 가운데 높이의 오른쪽(옆 칸이 보이는 곳)이 빈다 */
 .dv-side{display:contents}
 /* 자동차답게(PM 2026-12-03): 오른쪽 미러 = 오른쪽 문 거울 자리(계기판 선 바로 위, 오른쪽 끝) · 어라운드뷰 = 센터 화면 자리(아래 줄, 브레이크 왼쪽) · 브레이크 = 오른쪽 끝 */
-.dv-tv{position:absolute;right:190px;bottom:24px;width:240px;height:244px;z-index:3}
-.dv-mir{position:absolute;right:24px;bottom:284px;width:260px;height:150px;z-index:2}
-.dv.short .dv-mir{width:220px;height:126px}
+/* 아래 줄 한 띠(높이 244, 윗선 = 기어 윗선): … 계기판 | 어라운드뷰(가로 320) | 오른쪽 열(폭 260) = 미러 128 위 + 브레이크 100 아래 */
+.dv-tv{position:absolute;right:300px;bottom:24px;width:304px;height:244px;z-index:3}
+.dv-mir{position:absolute;right:24px;bottom:140px;width:260px;height:128px;z-index:3}
 .dv-wheelWrap{margin-bottom:0;overflow:visible}
 .dv-wheel{top:0}
 .dv-turn{top:-64px}
 /* 아래 조작 줄(PM 2026-12-03 "핸들 · 기어 · P · 비상등 · 속도계 · 브레이크 순서가 현실적, 브레이크는 작아도"): 왼손 = 핸들과 그 옆 컬럼 기어, 오른쪽 끝 = 브레이크 */
-.dv-foot{grid-template-columns:280px 112px 100px 100px minmax(0,1fr) 150px;grid-template-areas:"w g p h . b"}
+.dv-foot{grid-template-columns:280px 112px 100px 100px minmax(0,1fr) 260px;grid-template-areas:"w g p h . b"}
 .dv-wheelWrap{height:280px}
 .dv-wheel{width:280px!important;height:280px!important}
 .dv-pedal{height:100px;max-width:none}
@@ -30,6 +30,6 @@ html.real .dv-foot{grid-template-columns:112px 100px 100px minmax(0,1fr) 280px m
 /* 경고 · 안내 문구: 위 줄 바로 아래(미러에 가리지 않게). 돌발 경고는 가운데 */
 .dv .hazBanner{left:50%;right:auto;top:104px;transform:translateX(-50%);z-index:4}
 .dv-msg,.dv-cam .toast{left:24px;top:160px}
-.dv-cam .pdw{right:460px;bottom:40px}
+.dv-cam .pdw{right:640px;bottom:290px}
 .dv-tag:empty{display:none}
-.dv-pedal .cap{font-size:24px;left:0;right:0}.dv-pedal .stop{left:84%}
+.dv-pedal .cap{font-size:26px;left:24px}.dv-pedal .stop{left:82%}
