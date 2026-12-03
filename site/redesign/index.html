@@ -15,6 +15,7 @@
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../redesign/redesign.css">
+<link rel="stylesheet" href="../redesign/directions.css">
 
 </head>
 <body>
@@ -55,6 +56,7 @@
       <div class="stepBar" id="stepBar" aria-hidden="true"></div>
     </header>
 
+    <ol class="stepList" id="stepList"></ol>
     <main class="views">
       <div class="row1">
       <section class="view cam">
@@ -73,7 +75,7 @@
       </div>
       <div class="row2">
       <section class="cluster">
-        <div class="wheelCol"><div class="wheelBox" id="wheelBox" title="돌려서 조향 · 두 번 누르면 가운데"><canvas id="wheelIcon" width="320" height="320"></canvas></div></div><audio id="bgm" preload="none"></audio>
+        <div class="wheelCol"><div class="wheelBox" id="wheelBox" title="돌려서 조향 · 두 번 누르면 가운데"><canvas id="wheelIcon" width="320" height="320"></canvas><svg class="arc" id="arc" viewBox="0 0 240 150" aria-hidden="true"><path class="trk" d="M24 126A96 96 0 0 1 216 126"/><path class="mid" d="M120 22v16"/><g id="arcN"><path class="ndl" d="M120 12V50"/></g><text id="arcT" x="120" y="122" text-anchor="middle">0°</text></svg></div></div><audio id="bgm" preload="none"></audio>
         <div class="stalkCol"><div class="stalk" title="기어: ▲ 한 번 = D 쪽 한 단 · ▼ = R 쪽 한 단, 블록을 끌어도 됨 (브레이크를 밟은 채)"><button id="gUp" title="위로(D 쪽)">▲</button><div class="gblock" id="gblock"><span data-g="D">D</span><span data-g="N" class="on">N</span><span data-g="R">R</span></div><button id="gDn" title="아래로(R 쪽)">▼</button></div></div>
         <div class="ctl">
         <canvas class="panel" id="panel" title="클러스터: 핸들 각도 · 속도 · 시간 · 깜빡이"></canvas>
@@ -824,7 +826,7 @@ function frame(now) { if ($("ask").classList.contains("show")) { last = now; req
   if (S.mode === "guide" && !S.demo && S.running) { const gs = guideSteps(snap); let k = gs.findIndex(x => !x.done); if (k < 0) k = gs.length - 1;
     if (S.gd.lastStep >= 0 && k > S.gd.lastStep) { S.clusterMsg = { t: "✓ " + gs[S.gd.lastStep].ok, until: now + 1400 }; SFX.gear(); }
     if (k !== S.gd.lastStep && S.coach === "hint") S.hintUntil = Math.max(S.hintUntil, now + 2500);   // 새 단계는 2.5초 보여 주고 사라진다
-    const alert = snap.hazard || snap.phase === "HIT"; S.gd.lastStep = k; S.guideNow = { k, n: gs.length, t: alert ? snap.hint : gs[k].t, say: alert ? snap.hint : gs[k].say }; } else S.guideNow = null;
+    const alert = snap.hazard || snap.phase === "HIT"; S.gd.lastStep = k; S.guideNow = { k, n: gs.length, t: alert ? snap.hint : gs[k].t, say: alert ? snap.hint : gs[k].say }; stepsUi(gs, k); } else { S.guideNow = null; stepsUi(null, 0); }
   // 주차 거리 경고: 8방향 센서 중 진행 방향 쪽(후진 = 뒤 3 + 옆 2, 전진 = 앞 3 + 옆 2) 최소 거리 → 막대·소리·진동. 0.3 m 안은 연속음
   const sens = V.sensors(SSOK, S.spec, snap, S.sc), use = sens.filter(x => snap.reverse ? x.du <= 0 : x.du >= 0), near = Math.min(9, ...use.map(x => x.d));
   $("pdw").querySelectorAll("i").forEach((el, i) => { el.className = near < 0.3 ? "on3" : near < 0.6 && i < 2 ? "on2" : near < 1.2 && i < 1 ? "on1" : ""; });
@@ -860,7 +862,11 @@ $("homeBtn").onclick = () => $("dHome").click();
 { const st = $("step"), bar = $("stepBar"); let key = ""; const draw = () => { const m = /^(\d+)\/(\d+)$/.exec(st.textContent.trim()); const k = m ? m[1] + "/" + m[2] : ""; if (k === key) return; key = k;
     bar.innerHTML = m ? Array.from({ length: +m[2] }, (_, i) => `<i class="${i < +m[1] - 1 ? "done" : i === +m[1] - 1 ? "now" : ""}"></i>`).join("") : ""; };
   new MutationObserver(draw).observe(st, { childList: true, characterData: true, subtree: true }); draw(); }
-if (/[?&]real\b/.test(location.search)) document.documentElement.classList.add("real");   // 실차 모드 배치 미리 보기(핸들 · 페달 그림을 줄이고 카메라를 키운다)
+if (/[?&]real\b/.test(location.search)) document.documentElement.classList.add("real");
+{ const m = /[?&]v=([abc])\b/.exec(location.search); if (m) { document.documentElement.classList.add("v", "v-" + m[1]); document.documentElement.dataset.theme = m[1] === "a" ? "light" : "dark"; } }
+let stepsKey = ""; function stepsUi(gs, k) { const key = gs ? k + "/" + gs.map(x => x.ok).join(",") : ""; if (key === stepsKey) return; stepsKey = key;
+  $("stepList").innerHTML = gs ? gs.map((x, i) => `<li class="${i < k ? "done" : i === k ? "now" : ""}"><i>${i + 1}</i><b>${x.ok}</b><span>${x.t}</span></li>`).join("") : ""; }
+{ const n = $("arcN"), t = $("arcT"); let last = null; const tick = () => { const d = Math.round(S.steer); if (d !== last) { last = d; n.setAttribute("transform", `rotate(${Math.max(-90, Math.min(90, d / 6))} 120 126)`); t.textContent = d + "°"; } requestAnimationFrame(tick); }; tick(); }   // 실차 모드 배치 미리 보기(핸들 · 페달 그림을 줄이고 카메라를 키운다)
 })();
 </script>
 </body>

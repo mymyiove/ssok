@@ -296,3 +296,4 @@ html.real .pedal .cap{font-size:20px;color:var(--fg2);text-align:center;padding:
 .say:has(.coach.off):not(:has(.demoBar.show)) .where{font-size:26px;color:var(--fg);font-weight:700}   /* 코치가 꺼진 점수 모드: 위 줄의 주인은 상황 이름 */
 .say:has(.coach[style*="opacity: 0"]):not(:has(.demoBar.show)) .where{font-size:26px;color:var(--fg);font-weight:700}
 .say:has(.coach[style*="opacity: 0"]):not(:has(.demoBar.show)) .coach{display:none}
+.arc,.stepList{display:none}
