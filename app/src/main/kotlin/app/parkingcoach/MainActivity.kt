@@ -173,7 +173,7 @@ class MainActivity : AppCompatActivity() {
     private fun KSHORT(st: StageOpt) = when (st.kind) { Kind.PERP_REV -> "후면 직각"; Kind.PERP_FWD -> "전면 직각"; Kind.PARALLEL -> "평행"; Kind.ANGLED -> "사선" }
     private fun stageBtn(title: String, sub: String, right: String, sel: Boolean, st: StageOpt? = null, onClick: () -> Unit): View {
         val b = LinearLayout(this); b.orientation = LinearLayout.HORIZONTAL; b.gravity = android.view.Gravity.CENTER_VERTICAL; b.setBackgroundResource(if (sel) R.drawable.bg_stage_sel else R.drawable.bg_stage)
-        val d = resources.displayMetrics.density; b.setPadding((24 * d).toInt(), (8 * d).toInt(), (20 * d).toInt(), (8 * d).toInt()); b.minimumHeight = (148 * d).toInt()
+        val d = resources.displayMetrics.density; b.setPadding((24 * d).toInt(), (8 * d).toInt(), (20 * d).toInt(), (8 * d).toInt()); b.minimumHeight = (124 * d).toInt()   // 다섯 줄이 실제 앱 높이(약 912dp)에 스크롤 없이 들어가게(에뮬레이터 캡처에서 다섯째 줄이 잘렸다)
         val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT); lp.bottomMargin = (12 * d).toInt(); b.layoutParams = lp
         val no = TextView(this); no.text = title; no.setTextColor(col(if (sel) R.color.inkFg else R.color.fg3)); no.textSize = 26f; no.typeface = android.graphics.Typeface.DEFAULT_BOLD; no.minWidth = (64 * d).toInt()
         b.addView(no)

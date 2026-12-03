@@ -48,10 +48,10 @@ import java.time.Duration
  * ④ 타기 전 준비 의자·핸들·룸미러 끌기, 사이드미러 탭 = 거울 맞추기 ⑤ 8번 보행자 등장 ⑥ onPause 중에도 프레임 루프(깜빡이 카메라 창).
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "w1280dp-h1027dp-land-mdpi")
+@Config(sdk = [34], qualifiers = "w1280dp-h912dp-land-mdpi")   // 에뮬레이터 실제 캡처(2026-12-04 PM): 앱이 쓰는 높이는 1027 이 아니라 약 912 dp(위 상태 줄 · 아래 시스템 줄 사이)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PleosWindowTest {
-    private val W = 1280; private val H = 1027
+    private val W = 1280; private val H = 912
     private val outDir = File("build/pleos-shots").apply { mkdirs() }
     @Before fun pauseChoreographer() { ShadowChoreographer.setPaused(true); ShadowChoreographer.setFrameDelay(Duration.ofMillis(16)) }
     private fun frames(n: Int) { repeat(n) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(40)) } }
