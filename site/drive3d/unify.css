@@ -1,8 +1,11 @@
 /* 전 화면 공통 기준(Pleos 2.1.5 값): 바탕 #131417 · 면 두 단계 · 모서리 32/24/16
    고른 것 = 흰 면 · 지금 누를 것(주 버튼) = 초록 · 켜진 비상등 = 주황. 강조색은 이것뿐 */
-:root,:root[data-theme="dark"]{--bg:#131417;--s1:#1E2024;--s2:#2A2C31;--line:#313236;--fg:#FFFFFF;--fg2:#B9BBC1;--fg3:#8E9097;
-  --accent:#00E074;--accentT:#00E074;--onAccent:#131417;--green:#00E074;--red:#FF4339;--warn:#FF8A00;--ink:#FFFFFF;--ink-fg:#131417;--card:#1E2024;--panel:#1E2024;
-  --r-view:32px;--r-ctl:24px}
+:root{--r-view:32px;--r-ctl:24px}
+/* 낮(밝은 화면) · 밤(어두운 화면): 차 설정을 따른다. 운전 화면(.dv)은 카메라 화면이라 늘 어둡다 */
+:root,:root[data-theme="light"]{--bg:#F2F3F5;--s1:#FFFFFF;--s2:#E4E6EA;--line:#D7D9DE;--fg:#131417;--fg2:#4D5058;--fg3:#676A72;--accent:#00E074;--accentT:#007A45;--onAccent:#131417;--green:#007A45;--red:#D92D20;--warn:#FF8A00;--ink:#131417;--ink-fg:#FFFFFF;--card:#FFFFFF;--panel:#FFFFFF;--muted:#C9CCD2;--muted2:#E4E6EA;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131417;--s1:#1E2024;--s2:#2A2C31;--line:#313236;--fg:#FFFFFF;--fg2:#B9BBC1;--fg3:#8E9097;--accent:#00E074;--accentT:#00E074;--onAccent:#131417;--green:#00E074;--red:#FF4339;--warn:#FF8A00;--ink:#FFFFFF;--ink-fg:#131417;--card:#1E2024;--panel:#1E2024;--muted:#3A3C42;--muted2:#2A2C31;color-scheme:dark}}
+:root[data-theme="dark"],.dv{--bg:#131417;--s1:#1E2024;--s2:#2A2C31;--line:#313236;--fg:#FFFFFF;--fg2:#B9BBC1;--fg3:#8E9097;--accent:#00E074;--accentT:#00E074;--onAccent:#131417;--green:#00E074;--red:#FF4339;--warn:#FF8A00;--ink:#FFFFFF;--ink-fg:#131417;--card:#1E2024;--panel:#1E2024;--muted:#3A3C42;--muted2:#2A2C31;color-scheme:dark}
+.dv{color:var(--fg)}
 /* 왼쪽 메뉴 */
 .dock button.cur{background:var(--ink);color:var(--ink-fg)}
 #dFull{display:none}
@@ -236,3 +239,102 @@ button.recRow{width:100%;text-align:left;background:var(--s1);border-radius:24px
 .recRow{max-height:none}
 .tp-two{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
 .tp-read .rd{grid-template-columns:230px minmax(0,1fr);gap:20px}
+
+/* 성공한 결과: 제목은 "쏙!" 하나만 크게, 아래 한 줄 문장 + 연습 이름 */
+.done #doneTitle{font-size:64px;line-height:64px;animation:none}
+.done.ok #doneTitle{font-size:120px;line-height:120px;margin:-56px 0 20px;color:var(--accentT);letter-spacing:-.04em}
+#doneTxt small{display:block;margin-top:8px;font-size:22px;line-height:1.4;font-weight:500;color:var(--fg2);letter-spacing:0}
+/* 기록이 하나도 없을 때 */
+.recGrid.none{display:flex;align-items:center}
+.recNone h3{margin:0 0 12px;font-size:40px;line-height:1.2;font-weight:800}
+.recNone p{margin:0 0 32px;font-size:26px;line-height:1.45;color:var(--fg2)}
+.recNone button{height:100px;min-width:320px;padding:0 48px;border-radius:32px;font-size:32px;font-weight:800;background:var(--accent);color:var(--onAccent)}
+/* 낮 · 밤은 차 설정을 따른다(운전 화면은 늘 어두워 바꿀 것이 없다) */
+#themeBtn{display:none}
+.done #doneTitle::before,.done #doneTitle::after{display:none}
+.recNone h3{color:var(--fg)}
+/* 낮은 화면(폰 가로): 결과 글이 버튼과 겹치지 않게 */
+html.lowH .done .card{grid-template-rows:72px auto auto auto auto auto auto minmax(0,1fr) auto}
+html.lowH .done #review li:nth-child(n+2){display:none}
+html.lowH #tips .wrap{justify-content:flex-start;gap:12px}
+/* 결과: 맨 글은 왼쪽 메뉴에서 48 띄운다(판 · 버튼은 104 그대로), 덩어리 사이도 넉넉히 */
+.done #doneTitle,.done #doneTxt,.done #gaps,.done #review,.done .rec,.done .name{margin-left:32px;margin-right:16px}
+.done #doneTitle{margin-bottom:24px}
+.done.ok #doneTitle{margin:-56px 16px 28px 32px}
+.done #doneTxt{margin-bottom:20px}
+.done #gaps{line-height:1.6}
+.done #review{margin-top:32px;padding-top:32px}
+.done #review li{margin-bottom:20px;line-height:1.5}
+/* 결과 화면 세 구역: 위 줄(로고 줄 32~96)은 비움 · 본문 112~812(홈 칸 위 ~ 소리 칸 위) · 아래 버튼 줄 898~998 */
+.done .card{grid-template-rows:80px auto auto auto auto auto auto minmax(0,1fr) auto}
+.done.ok #doneTitle{margin-top:0;line-height:104px}
+.done #trace{margin-top:80px;margin-bottom:86px;height:calc(100% - 166px);min-height:0}
+.done .rpbar{margin:96px 16px 16px}
+html.lowH .done .card{grid-template-rows:0 auto auto auto auto auto auto minmax(0,1fr) auto}
+html.lowH .done #trace{margin-top:0;margin-bottom:16px;height:calc(100% - 16px)}html.lowH .done .rpbar{margin:16px}
+/* 전 화면 같은 구역: 위 줄 32~96(제목) · 본문 112부터 · 버튼이 있는 화면은 본문 ~808 + 버튼 줄 898~998
+   판 · 버튼은 왼쪽 104, 판 없는 맨 글(제목 · 설명)은 136 */
+.tips h2,.mirprac h3,.setup .list h2{padding-left:32px;box-sizing:border-box}
+.recGrid h3{padding-left:32px}button.recRow{padding-left:32px}
+.recNone h3,.recNone p{margin-left:32px}
+.hp{padding-left:32px}
+.mirprac .chk{padding-left:32px;margin-bottom:74px}
+/* 초보 팁: 세 덩어리를 가는 줄로 나누고, 첫 덩어리는 본문 맨 위(112)에서 시작 */
+#tips .wrap{justify-content:flex-start}
+#tips h2{margin-bottom:16px}
+#tips .tp{margin:0}
+#tips .tp-prep,#tips .tp-two{margin-top:auto;padding-top:32px;border-top:2px solid var(--line)}
+#tips .tp > h3,.tp-two h3{padding-left:32px}
+.tp-ssok ol{margin-left:32px}
+.tp-read .rd,.tp-order ol{margin-left:32px}
+html.lowH #tips .tp-prep,html.lowH #tips .tp-two{margin-top:12px;padding-top:12px}
+html.lowH .mirprac .chk{margin-bottom:8px}
+/* 초보 팁 = 주차 요령 | 화면 보는 법 (왼쪽 메뉴의 도움말 칸은 뺌) */
+#dHelp{display:none}
+.tips h2{display:flex;align-items:center;justify-content:space-between}
+.seg2{display:flex;gap:4px;padding:4px;height:64px;box-sizing:border-box;border-radius:20px;background:var(--s1)}
+.seg2 button{height:56px;min-height:0;min-width:168px;padding:0 24px;border-radius:16px;background:none;font-size:22px;font-weight:600;color:var(--fg2)}
+.seg2 button.on{background:var(--ink);color:var(--ink-fg)}
+/* 주차 요령: 세 덩어리가 본문을 고르게 나눠 쓴다 */
+.tp-ssok li > b{font-size:120px}
+.tp-ssok strong{font-size:28px}.tp-ssok p{font-size:24px}
+#tips .tip.prep{min-height:168px}
+#tips .tip.prep h4{font-size:26px}#tips .tip.prep p{font-size:22px}
+#tips .tp-order{margin-top:auto;padding-top:32px;border-top:2px solid var(--line)}
+.tp-order ol{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px;margin:16px 0 0 32px;padding:0;list-style:none}
+.tp-order li{flex-direction:column;align-items:flex-start;gap:12px}
+.tp-order li span{width:48px;height:48px;font-size:24px}
+.tp-order li p{font-size:24px;line-height:1.35}
+/* 화면 보는 법: 세 칸이 본문 아래 끝까지 */
+.hp{align-content:stretch;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr);padding-top:0}
+.hp section{display:flex;flex-direction:column;min-height:0}
+.hp dl{flex:1;display:flex;flex-direction:column}
+.hp dl > div{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0}
+.hp dt{font-size:30px}.hp dd{font-size:24px}
+.hp-cam svg{display:block;width:100%;height:auto;border-radius:24px;margin:8px 0 16px}.hp-cam svg text{display:none}
+.hp-cam ul{flex:1;margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
+.hp-cam li{flex:1;display:flex;align-items:center;gap:12px;border-top:2px solid var(--line);font-size:24px;color:var(--fg2);white-space:nowrap}
+.hp-cam li:first-child{border-top:0}
+.hp-cam li b{color:var(--fg);font-weight:700}
+.hp-cam li i{flex:none;width:40px;height:8px;border-radius:4px}
+.hp-cam li i.dash{background:repeating-linear-gradient(90deg,#50AAFF 0 10px,transparent 10px 15px)}
+/* 왼쪽 메뉴 아래 칸이 소리 하나(914~998)가 되어 아래 줄 = 소리 + 버튼 줄(898~998). 본문은 그 위 874까지 */
+.done #trace{margin-bottom:24px;height:calc(100% - 104px)}
+.mirprac .chk{margin-bottom:8px}
+#tips .tip.prep p{text-wrap:balance}
+#recs h2{justify-content:flex-start}
+/* 비평 반영 */
+.recNone h4{margin:0 0 12px 32px;font-size:40px;line-height:1.2;font-weight:800}
+.recs .wrap{position:relative}
+.recNone button{position:absolute;left:16px;bottom:32px}
+.done.ok #review li:first-child::before{content:"다음엔 이렇게";display:block;margin-bottom:8px;font-size:20px;font-weight:600;color:var(--fg2)}
+.done #gaps .lb2{display:block;font-size:20px;font-weight:600;color:var(--fg2)}
+.done #gaps{color:var(--fg)}.done #gaps small{color:var(--fg2);font-size:20px}
+/* 초록은 주 버튼 · 성공 · 통과만. 아직 할 일은 흰 글 */
+.mirprac .chk .pass{color:var(--fg)}.mirprac .chk .pass.ok,.mirprac .chk .pass.done{color:var(--accentT)}
+/* 타기 전 준비 판: 글이 깨지지 않게 체크는 됐을 때만 */
+#tips .tip.prep .ok:not(.on){display:none}
+#tips .tip.prep{padding:0 24px 0 32px}
+.tp-ssok li > b{font-size:96px}
+#prepPass{color:var(--accentT)}
+.recGrid.none{align-items:flex-start;padding-top:16px}

@@ -176,3 +176,10 @@ tests/ui-copy-lint.mjs   `node tests/ui-copy-lint.mjs` — **앱 화면 글자 �
 - 3D 판 배치 덮어쓰기(tools/drive3d/3d.css): 미러가 위 · 어라운드뷰가 아래, 핸들은 다 보이게(PM 2026-12-03 "실차에서는 그렇게 돼 있다").
 - 3D 판 운전 화면 배치(tools/drive3d/3d.css, PM 2026-12-03 여러 차례 조율): 위 줄 = < · 몇 번째 · 지금 할 일 · 시연/다시/⋯. 아래 한 띠(높이 280 = 핸들 윗선) = 핸들 · 세로 기어 · 계기판(속도·시간, 그 아래 P·비상등) · 어라운드뷰(304) · 오른쪽 열 260(미러 위, 브레이크 아래). 앞·뒤 화면 모두 띠 위쪽에만(띠 뒤는 어두운 판). 전진은 보닛 위 눈(축거 1.12 앞 · 왼쪽 0.2 m · 높이 1.36 · 아래로 9°)이라 아래에 보닛 앞머리만 조금, 후진은 후방 카메라(가이드선 0.5 m 끝까지 보이게, 기울기는 화면 비율에 맞춰 31~45°, 낮은 화면은 가로를 줄인다).
 - 3D 판 배치는 둘(PM 2026-12-03): (1) 차 화면(Pleos) · 노트북 = 아래 띠. (2) 납작한 화면(가로 ≥ 세로×2, 폰 가로) = 왼쪽은 핸들 폭 한 기둥(핸들 · 그 위 가로 기어 · 그 위 P·비상등·속도), 가운데는 화면만, 오른쪽에 미러 · 어라운드뷰 · 브레이크(`.dv.wide`). 폰 1000×461 에서 카메라 563×256 → 약 510×461. 전진 화면 기울기는 화면 비율에 맞춰 보닛 끝이 아래 약 12% 에 걸리게 계산한다.
+
+## 앱 시험판 web3d (2026-12-03, PM "실제 앱에 반영해 보자")
+- 새 화면(site/drive3d: 새 배치 + 3D)을 Kotlin 으로 다시 짜지 않고, 앱 안 웹뷰로 띄워 본다. `gradle :app:assembleWeb3d` → `apk/ssok-web3d-test.apk`(app.parkingcoach.web3d, 본 앱과 따로 설치). 소스: `app/src/web3d/`.
+- APK 안 site/preview + site/drive3d(음악 제외)를 https://ssok.local/ 로 내어 준다(WebViewClient.shouldInterceptRequest). 주소 `drive3d/drive.html?real`(실차 모드: 화면 핸들·페달은 표시만).
+- 차 신호: PleosVehicleSource(핸들 각도 · 브레이크 밟음/뗌 · 비상등) → `__ssokIn({steer, brake, haz})` → 화면의 S.steer · setBrake · setHaz. 기어 D·R 은 화면 레버.
+- 왼쪽 위 초록 글자 = 3D 상태(켜짐이면 한 장 그리는 ms 와 초당 장수, 꺼지면 이유). logcat 태그 SSOK-WEB.
+- 못 본 것(에뮬레이터에서 봐야 한다): 웹뷰에서 WebGL2 가 켜지는지, 속도, 소리 자동 재생, 신호 지연, 실차 모드 배치. 설치: tools\console-pad\web3d-test.bat(Windows 에서 돌려 보지 못함).

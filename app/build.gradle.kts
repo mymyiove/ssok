@@ -24,6 +24,8 @@ android {
     }
     buildTypes {
         release { isMinifyEnabled = false; signingConfig = signingConfigs.getByName("release") }
+        // 시험판: 새 화면(site/drive3d, 3D)을 웹뷰로 넣어 본다. 본 앱과 따로 설치된다(app.parkingcoach.web3d). gradle :app:assembleWeb3d
+        create("web3d") { initWith(getByName("debug")); applicationIdSuffix = ".web3d"; versionNameSuffix = "-web3d"; matchingFallbacks += "debug" }
     }
     testOptions { unitTests { isIncludeAndroidResources = true } }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
@@ -31,7 +33,15 @@ android {
     useLibrary("android.car")   // AAOS CarPropertyManager: 기어(GEAR_SELECTION) 폴백 — Pleos Gear 도메인은 deprecated
     sourceSets["main"].kotlin.srcDir("src/main/kotlin"); sourceSets["main"].java.srcDir("src/main/java")
     sourceSets["test"].kotlin.srcDir("src/test/kotlin")
+    sourceSets["web3d"].kotlin.srcDir("src/web3d/kotlin")
+    sourceSets["web3d"].assets.srcDir(layout.buildDirectory.dir("web3dAssets"))
 }
+// 시험판에 넣을 화면 파일: site/preview(소리 · 목소리 · 3D 모델 · sim.js) + site/drive3d(새 배치) → assets/site/
+val web3dAssets by tasks.registering(Copy::class) {
+    from(rootProject.file("site")) { include("preview/**", "drive3d/**"); exclude("preview/music/**") }
+    into(layout.buildDirectory.dir("web3dAssets/site"))
+}
+tasks.matching { it.name.contains("Web3d") && (it.name.startsWith("merge") || it.name.startsWith("generate") || it.name.startsWith("package") || it.name.startsWith("lint")) }.configureEach { dependsOn(web3dAssets) }
 dependencies {
     implementation("ai.pleos.playground:Vehicle:2.3.2")   // Pleos Connect Vehicle SDK (읽기: 조향각·깜빡이·브레이크·기어)
     implementation("androidx.core:core-ktx:1.13.1")
