@@ -49,15 +49,11 @@ class StalkView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = n
     override fun onDraw(c: Canvas) {
         val W = width.toFloat(); val H = height.toFloat(); if (W <= 0 || H <= 0) return
         val r = 14 * d; rect.set(0f, 0f, W, H)
-        // 널링 블록(시안 .gblock 2026-10-27 조작부 질감): 더 검게 + 위 안쪽 그림자 + 1px 테
-        pFill.shader = null; pFill.color = Color.rgb(12, 13, 16); c.drawRoundRect(rect, r, r, pFill)
-        pFill.color = Scene.rgba(255, 255, 255, 0.055); var y = 6 * d; while (y < H - 4 * d) { c.drawRect(3 * d, y, W - 3 * d, y + 2 * d, pFill); y += 8 * d }
-        pFill.shader = LinearGradient(0f, 0f, 0f, H * 0.14f, Scene.rgba(0, 0, 0, 0.85), Color.TRANSPARENT, Shader.TileMode.CLAMP); c.drawRoundRect(rect, r, r, pFill); pFill.shader = null
-        pFill.style = Paint.Style.STROKE; pFill.strokeWidth = 1f; pFill.color = Scene.rgba(255, 255, 255, 0.05); c.drawRoundRect(rect, r, r, pFill); pFill.style = Paint.Style.FILL
-        pText.textSize = minOf(34 * d, H * 0.22f)
-        // 실차(locked)도 가상 기어(깜빡이 = D·N·R)를 켜서 보인다. 실차 기어는 늘 P 라 P 를 덮어 그리면 D 로 가도 P 로 보였다(에뮬레이터 2026-11-03)
-        for ((k, t) in listOf("D" to 0.22f, "N" to 0.5f, "R" to 0.78f)) { val on = k == gear
-            pText.color = if (on) Color.WHITE else Scene.rgba(255, 255, 255, 0.22); if (on) pText.setShadowLayer(12f, 0f, 0f, Scene.rgba(255, 255, 255, 0.55)) else pText.clearShadowLayer()
+        // 새 디자인(2026-12-03): 홈 없는 판 위에 D · N · R, 지금 기어만 흰 면 + 검은 글자(웹 시안과 같다)
+        pText.textSize = minOf(36 * d, H * 0.24f); pText.clearShadowLayer()
+        for ((k, t) in listOf("D" to 1f / 6, "N" to 0.5f, "R" to 5f / 6)) { val on = k == gear
+            if (on) { rect.set(0f, H * (t - 1f / 6) + 2 * d, W, H * (t + 1f / 6) - 2 * d); pFill.shader = null; pFill.style = Paint.Style.FILL; pFill.color = Color.WHITE; c.drawRoundRect(rect, 20 * d, 20 * d, pFill) }
+            pText.color = if (on) Color.rgb(19, 20, 23) else Scene.rgba(255, 255, 255, 0.64)
             c.drawText(k, W / 2, H * t + pText.textSize * 0.35f, pText) }
         pText.clearShadowLayer()
     }

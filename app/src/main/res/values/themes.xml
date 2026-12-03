@@ -30,12 +30,12 @@
     <style name="Dock" parent="Btn">
         <item name="android:background">@drawable/bg_dock</item>
         <item name="android:textColor">@color/dock_text</item>
-        <item name="android:textSize">12sp</item>
-        <item name="android:layout_width">52dp</item>
-        <item name="android:layout_height">54dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:layout_width">68dp</item>
+        <item name="android:layout_height">80dp</item>
         <item name="android:paddingLeft">0dp</item>
         <item name="android:paddingRight">0dp</item>
-        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingTop">10dp</item>
         <item name="android:drawablePadding">2dp</item>
         <item name="android:drawableTint">@color/dock_text</item>
         <item name="android:gravity">center_horizontal|top</item>

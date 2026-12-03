@@ -46,20 +46,15 @@ class BrakeBarView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
 
     override fun onDraw(c: Canvas) {
         val W = width.toFloat(); val H = height.toFloat(); if (W <= 0 || H <= 0) return
-        val d = resources.displayMetrics.density; val on = depth >= 0.6; val r = 12 * d
-        // 고무 페달 패드 + 금속 테(시안 .pedal 2026-10-27 조작부 질감): 가로 홈이 패드 전체에, 테 3dp
-        rect.set(1.5f * d, 1.5f * d, W - 1.5f * d, H - 1.5f * d); pPad.color = Color.rgb(58, 62, 71); c.drawRoundRect(rect, r, r, pPad)
-        rect.set(4.5f * d, 4.5f * d, W - 4.5f * d, H - 4.5f * d); pPad.color = Color.rgb(29, 32, 37); c.drawRoundRect(rect, r - 3 * d, r - 3 * d, pPad)
-        c.save(); c.clipRect(rect); var y = rect.top + 4 * d
-        while (y < rect.bottom - 2 * d) { pRidge.color = Scene.rgba(255, 255, 255, 0.07); c.drawRect(rect.left, y, rect.right, y + 2 * d, pRidge); pRidge.color = Scene.rgba(0, 0, 0, 0.18); c.drawRect(rect.left, y + 2 * d, rect.right, y + 3 * d, pRidge); y += 9 * d }
-        c.restore()
-        pEdge.shader = LinearGradient(0f, 0f, 0f, H, intArrayOf(Scene.rgba(255, 255, 255, 0.1), Color.TRANSPARENT, Color.TRANSPARENT, Scene.rgba(0, 0, 0, 0.6)), floatArrayOf(0f, 0.1f, 0.88f, 1f), Shader.TileMode.CLAMP); c.drawRoundRect(rect, r - 3 * d, r - 3 * d, pEdge); pEdge.shader = null
-        val fw = (W * depth).toFloat(); if (fw > 0) { c.save(); c.clipRect(0f, 0f, fw, H); pFill.shader = LinearGradient(0f, 0f, W, 0f, Scene.rgba(255, 255, 255, 0.1), Scene.rgba(255, 255, 255, 0.26), Shader.TileMode.CLAMP); c.drawRoundRect(rect, r - 3 * d, r - 3 * d, pFill); pFill.shader = null; c.restore() }
-        pStop.color = Scene.rgba(255, 255, 255, 0.5); c.drawRect(W * 0.6f, rect.top, W * 0.6f + 2 * d, rect.bottom, pStop)
-        if (on) { rect.set(2f, 2f, W - 2, H - 2); pOn.color = Scene.rgba(255, 90, 90, 0.6); c.drawRoundRect(rect, r, r, pOn) }
-        pText.textSize = 18 * d   // 계기판 BRAKE 게이지를 빼고 페달 글자 하나로, 잘 보이게(PM 2026-10-27)
-        val pct = Math.round(depth * 100)
-        val cap = if (!interactive) (if (on) "BRAKE 밟음" else "BRAKE 뗌") else if (latch) "BRAKE $pct% · 고정" else if (depth > 0) "BRAKE $pct%" else "BRAKE"
-        c.drawText(cap, W / 2, H / 2 + pText.textSize * 0.35f, pText)
+        val d = resources.displayMetrics.density; val on = depth >= 0.6; val r = 24 * d
+        // 새 디자인(2026-12-03): 판 한 장 + 밟은 만큼 밝은 면 + 정지선. 고무 홈 · 금속 테 · 빨간 테는 뺐다(한 화면에 그림 말투 하나)
+        rect.set(0f, 0f, W, H); pPad.color = Color.rgb(28, 29, 33); c.drawRoundRect(rect, r, r, pPad)
+        val fw = (W * depth).toFloat(); if (fw > 0) { c.save(); c.clipRect(0f, 0f, fw, H); pFill.shader = null; pFill.color = Scene.rgba(255, 255, 255, if (on) 0.2 else 0.12); c.drawRoundRect(rect, r, r, pFill); c.restore() }
+        if (interactive) { pStop.color = Scene.rgba(255, 255, 255, 0.64); c.drawRect(W * 0.6f, 20 * d, W * 0.6f + 3 * d, H - 20 * d, pStop) }
+        // 글자: 왼쪽 '브레이크', 오른쪽 '100%'(정지선 60% 양옆 — 가운데 두면 선과 겹친다). 실차(밟음/뗌만)는 오른쪽에 밟음 · 뗌
+        pText.textSize = 24 * d; pText.isFakeBoldText = true; val by = H / 2 + pText.textSize * 0.35f
+        pText.textAlign = Paint.Align.LEFT; c.drawText("브레이크", 22 * d, by, pText)
+        val right = if (!interactive) (if (on) "밟음" else "뗌") else if (depth > 0) "${Math.round(depth * 100)}%" else ""
+        pText.textAlign = Paint.Align.RIGHT; c.drawText(right, W - 20 * d, by, pText); pText.textAlign = Paint.Align.CENTER
     }
 }

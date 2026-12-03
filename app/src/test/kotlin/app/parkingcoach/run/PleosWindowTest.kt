@@ -80,6 +80,7 @@ class PleosWindowTest {
     /** 홈 · 팁 · 결과 화면을 앱 창 크기로 그려 둔다(눈으로 보는 용도 — 새 디자인을 옮길 때 전후 비교) */
     @Test fun shots_home_tips_done() {
         val c = Robolectric.buildActivity(MainActivity::class.java).setup(); val a = c.get()
+        frames(2); shot(a, "pleos-00-opening")
         a.findViewById<View>(R.id.opening).performClick(); frames(4); shot(a, "pleos-0a-home")
         a.findViewById<Button>(R.id.dTips).performClick(); frames(2); shot(a, "pleos-0b-tips")
         a.findViewById<Button>(R.id.prepSeatBtn).performClick(); frames(2); shot(a, "pleos-0d-prep"); a.findViewById<Button>(R.id.prepTabSide).performClick(); frames(2); shot(a, "pleos-0e-mirprac"); a.findViewById<Button>(R.id.mpClose).performClick()

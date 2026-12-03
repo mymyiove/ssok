@@ -69,7 +69,7 @@ class MirrorView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
             val d = resources.displayMetrics.density; glass.set(0f, 0f, W, H)
             val rr = 18f * d; c.drawRoundRect(glass, rr, rr, pCard)
             clip.reset(); clip.addRoundRect(glass, rr, rr, Path.Direction.CW); c.save(); c.clipPath(clip)
-            drawGlass(c, W, H); c.restore(); c.drawRoundRect(glass, rr, rr, pCardLine)
+            drawGlass(c, W, H); c.restore()   /* 테두리 선은 뺐다(2026-12-03 새 디자인) */
         } else { glass.set(0f, 0f, W, H); drawGlass(c, W, H) }
     }
 
