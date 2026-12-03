@@ -42,7 +42,7 @@ class Sfx(private val context: Context) {
 
     private fun play(key: String) {
         if (!enabled) return
-        if (key != "gear" && key != "parked" && key != "pclick") onDuck?.invoke()
+        if (key != "gear" && key != "parked" && key != "pclick" && key != "tick" && key != "tock") onDuck?.invoke()
         try {
             val c = clip(key); val pcm = c.pcm
             val track = AudioTrack.Builder()
@@ -58,6 +58,8 @@ class Sfx(private val context: Context) {
     fun pdw() = play("pdw"); fun pdwCont() = play("pdwc"); fun rev() = play("rev"); fun hazard() = play("haz"); fun hit() = play("hit")
     fun pclick() = play("pclick"); fun parked() = play("parked"); fun gear() = play("gear")
     fun lock() = play("lock")   // 핸들 끝까지 '툭'(PM 2026-10-27)
+    /** 비상등 틱·톡(깜빡이 릴레이 녹음): 조용하게 — 켜졌는지 알 만큼만(PM 2026-12-03. 10-25 에 뺐던 것은 크게 내내 울려서였다) */
+    fun tick() = play("tick"); fun tock() = play("tock")
 
     // 엔진음: 실제 차 공회전 녹음(assets/sfx/engine.wav)을 이음매 없이 돌린다 — 속도에 따라 조금 높아지고 커진다. 켜고 끌 때는 서서히(프레임마다 불린다). 녹음이 없으면 합성(engLoop)
     private var engTrack: AudioTrack? = null; private var engVol = 0f; private var engRate = 22050; private var engNoAsset = false

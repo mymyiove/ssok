@@ -35,7 +35,7 @@ node tests/sim.test.mjs         # 15 스테이지 × 3 차종 시연 완주
 ```
 
 ## APK
-`apk/정호준_쏙_release.apk` (release 빌드 · 테스트 키 서명, versionName 1.4.0 · 2026-12-03, 패키지 `app.parkingcoach`). 공모전 접수본은 1.0.0(2026-11-03, git 기록). 그 뒤 바뀐 것: 실차 브레이크를 떼면 서서히 출발(1.1.0) · 경고음을 크게, 주차 중 음악 줄임(1.2) · 효과음·엔진음을 실제 녹음으로(1.3) · 코치 음성을 녹음 목소리로(1.4.0).
+`apk/정호준_쏙_release.apk` (release 빌드 · 테스트 키 서명, versionName 1.4.1 · 2026-12-03, 패키지 `app.parkingcoach`). 공모전 접수본은 1.0.0(2026-11-03, git 기록). 그 뒤 바뀐 것: 실차 브레이크를 떼면 서서히 출발(1.1.0) · 경고음을 크게, 주차 중 음악 줄임(1.2) · 효과음·엔진음을 실제 녹음으로(1.3) · 코치 음성을 녹음 목소리로(1.4.0).
 
 ## 구조
 ```
@@ -54,11 +54,11 @@ docs/     기획서 원본·제출물, 개발 노트(docs/dev-notes.md)
 | Playwright | 시안 검사(개발용) | Apache 2.0 |
 | Asta Sans · Pretendard | 웹 시안 글꼴 | SIL Open Font License 1.1 |
 | 연주곡 3곡(`app/src/main/assets/music`) | 앱 음악 | 팀이 직접 만든 곡 |
-| 코치 음성 105문장(`app/src/main/assets/voice` · `site/preview/voice`) | 앱·웹 시안 안내 음성 | 팀이 ElevenLabs 로 만든 음성(유료 요금제) |
+| 코치 음성 108문장(`app/src/main/assets/voice` · `site/preview/voice`) | 앱·웹 시안 안내 음성 | 팀이 ElevenLabs 로 만든 음성(유료 요금제) |
 
-| 효과음 8개(`app/src/main/assets/sfx` · `site/preview/sfx`) | 앱·웹 시안 경고음·조작음·엔진음 | Creative Commons 0 (freesound.org 녹음을 잘라 크기를 맞춤 — 아래) |
+| 효과음 9개(`app/src/main/assets/sfx` · `site/preview/sfx`) | 앱·웹 시안 경고음·조작음·엔진음 | Creative Commons 0 (freesound.org 녹음을 잘라 크기를 맞춤 — 아래) |
 
-효과음 원본(모두 CC0, freesound.org): 엔진 공회전 Nox_Sound #522223 · 후방 센서 경고음 LewisEmmott5 #732156 · 후진 경고음 martian #523672 · 돌발 경보(안전벨트 차임) SpliceSound #218315 · 충돌 qubodup #332058 · 기어 RutgerMuller #50900 · P 버튼 Dr. Macak #484421 · 핸들 끝 Caitlin_100 #384404. 만드는 법 `tools/sfx/build_sfx.py`. 완료 차임만 코드로 합성합니다. 앱 화면 글꼴은 차량 시스템 글꼴을 씁니다.
+효과음 원본(모두 CC0, freesound.org): 엔진 공회전 Nox_Sound #522223 · 후방 센서 경고음 LewisEmmott5 #732156 · 후진 경고음 martian #523672 · 돌발 경보(안전벨트 차임) SpliceSound #218315 · 충돌 qubodup #332058 · 기어 RutgerMuller #50900 · P 버튼 Dr. Macak #484421 · 핸들 끝 Caitlin_100 #384404 · 비상등 틱톡 MWsfx #574249. 만드는 법 `tools/sfx/build_sfx.py`. 완료 차임만 코드로 합성합니다. 앱 화면 글꼴은 차량 시스템 글꼴을 씁니다.
 
 ## 안전
 기어 P 에서만 동작하고, 주행 제한 신호가 오면 화면과 소리를 바로 멈춥니다. 한 세션 5분, 핸들을 끝까지 돌린 채 버티는 코스는 없습니다.

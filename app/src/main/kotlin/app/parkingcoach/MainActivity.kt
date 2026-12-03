@@ -101,7 +101,7 @@ class MainActivity : AppCompatActivity() {
     private var lastFrameNs = 0L
     private var wasDriving = false
     private var wasParked = false; private var lastPhase = Phase.READY; private var lastHazTotal = 0
-    private var pdwNext = 0L; private var revGear = ""
+    private var pdwNext = 0L; private var revGear = ""; private var blinkWas = false
     private var saved = false; private var lastScore: GameEngine.Score? = null
     private var course: Course? = null
     private var toastUntil = 0L
@@ -392,6 +392,7 @@ class MainActivity : AppCompatActivity() {
             if (snap.gearRefused && demo == null) { simSignal = GameEngine.sigOfGear(snap.gear); clusterMsg = "브레이크를 밟고 변속하세요"; clusterMsgUntil = now + 2000; sfx.gear(); coach.sayRecorded("브레이크를 밟고 변속하세요") }
             val steer = inp.steeringDeg.toDouble(); val blink = (now / 400) % 2 == 0L; val hazOn = inp.hazardLights
             cam.snap = snap; cam.steer = steer; cam.guide = guide; cam.invalidate()
+            if (blink != blinkWas) { blinkWas = blink; if (hazOn && running && snap.phase != Phase.PARKED && snap.phase != Phase.ENDED) { if (blink) sfx.tick() else sfx.tock() } }   // 비상등 틱·톡(조용히)
             top.snap = snap; top.steer = steer; top.guide = guide; top.blink = hazOn && blink; top.invalidate()
             mir.snap = snap; mir.blink = hazOn && blink; mir.invalidate()
             wheel.steer = steer

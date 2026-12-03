@@ -28,6 +28,7 @@ class SfxAssetTest {
             val target = if (k in warn) SfxSynth.WARN else if (k == "hit") SfxSynth.WARN * 0.708 else SfxSynth.FEEDBACK
             assertTrue("$k 기준보다 크면 안 된다: ${db(l, target)}", db(l, target) < 0.3)
             if (k in warn) assertTrue("$k 경고음은 기준에서 3 dB 안: ${db(l, target)}", db(l, target) > -3.0) }
+        for (k in listOf("tick", "tock")) { val (x, r) = load(k); assertTrue("$k 는 조작음보다 6 dB 넘게 작아야", db(loud(x, r), SfxSynth.FEEDBACK) < -6); assertTrue("$k 넘침", x.maxOf { abs(it) } <= 0.96) }
         val (e, r) = load("engine"); val rms = sqrt(e.sumOf { it * it } / e.size)
         println("engine  %.2f초 · 전체 %.1f dBFS · 이음매 %.3f".format(e.size / r.toDouble(), db(rms, 1.0), abs(e.first() - e.last())))
         assertTrue("엔진음은 경고음보다 10 dB 넘게 아래", db(rms, SfxSynth.WARN) < -10); assertTrue("엔진 이음매", abs(e.first() - e.last()) < 0.03); assertTrue("엔진 넘침", e.maxOf { abs(it) } < 0.9)

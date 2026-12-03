@@ -953,10 +953,10 @@ function au() { if (!S.sound) return null; if (!AU.ctx) { try { AU.ctx = new (wi
 function tone(f, dur, type, vol, when) { const c = au(); if (!c) return; const o = c.createOscillator(), g = c.createGain(); o.type = type || "sine"; o.frequency.value = f; g.gain.value = 0; o.connect(g); g.connect(c.destination);
   const t = c.currentTime + (when || 0); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || 0.15, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.start(t); o.stop(t + dur + 0.02); }
 // 효과음 = 실제 녹음(sfx/*.wav, 모두 CC0 — 앱 assets/sfx 와 같은 파일, tools/sfx/build_sfx.py). 크기는 파일에 맞춰져 있다(경고음 같은 크기). 아직 못 불러왔으면 예전 합성음(PM 2026-12-03 "싼티 안 나게 · 웹에도")
-const CLIPS = ["pdw", "pdwc", "rev", "haz", "hit", "gear", "pclick", "lock", "parked", "engine"]; AU.buf = {};
+const CLIPS = ["pdw", "pdwc", "rev", "haz", "hit", "gear", "pclick", "lock", "parked", "engine", "tick", "tock"]; AU.buf = {};
 function loadClips() { if (AU.loading) return; AU.loading = true; const c = AU.ctx; CLIPS.forEach(k => fetch("sfx/" + k + ".wav").then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => c.decodeAudioData(b)).then(buf => { AU.buf[k] = buf; }).catch(() => {})); }
 function clip(k, fallback) { const c = au(); if (!c) return; loadClips(); const b = AU.buf[k]; if (!b) { fallback(); return; } const n = c.createBufferSource(); n.buffer = b; n.connect(c.destination); n.start(); }
-const SFX = { tick: () => tone(1800, 0.03, "square", 0.05), tock: () => tone(1200, 0.03, "square", 0.05),
+const SFX = { tick: () => clip("tick", () => {}), tock: () => clip("tock", () => {}),   // 비상등 틱·톡(깜빡이 릴레이 녹음, 조용히 — 못 불러오면 소리 없음)
   pdw: () => { duck(); clip("pdw", () => tone(2200, 0.06, "square", 0.08)); }, pdwCont: () => { duck(); clip("pdwc", () => tone(2200, 0.13, "square", 0.08)); }, rev: () => { duck(); clip("rev", () => tone(1046, 0.09, "sine", 0.09)); },
   hazard: () => { duck(); clip("haz", () => { tone(880, 0.12, "sawtooth", 0.12); tone(660, 0.12, "sawtooth", 0.12, 0.14); tone(880, 0.12, "sawtooth", 0.12, 0.28); }); },
   pclick: () => clip("pclick", () => { tone(900, 0.03, "square", 0.08); tone(500, 0.05, "square", 0.08, 0.04); }), hit: () => { duck(); clip("hit", () => { tone(120, 0.25, "triangle", 0.25); tone(90, 0.3, "sine", 0.2, 0.02); }); },
@@ -1424,7 +1424,8 @@ function frame(now) { if ($("ask").classList.contains("show")) { last = now; req
   $("pBtn").classList.toggle("on", snap.phase === "PARKED" || snap.phase === "ENDED");   // P 는 눌러 끝낸 뒤 켜진 채
   const blink = Math.floor(now / 400) % 2 === 0; const nb = blink !== blinkPhase; blinkPhase = blink;
   const hazOn = S.hazL, sigOn = S.signal !== "OFF";
-  // 깜빡이·비상등 틱톡 소리는 뺐다(PM 2026-10-25 — 레버가 기어 역할이고 비상등은 주차 내내 켜져 있어 틱톡이 계속 울렸다). 불빛만 깜빡인다.
+  // 비상등 틱·톡: 조용하게(PM 2026-12-03 "켜졌는지도 모르겠다"). 10-25 에는 크게 내내 울려서 뺐었다. 깜빡이(레버)는 소리 없음
+  if (nb && hazOn && S.running && snap.phase !== "PARKED" && snap.phase !== "ENDED") (blink ? SFX.tick : SFX.tock)();
   const [cw, ch] = fit(camC); V.drawCamera(camC.getContext("2d"), cw, ch, SSOK, S.spec, snap, S.sc, S.steer, { guide: S.guide });
   const [tw, th] = fit(topC); V.drawTopView(topC.getContext("2d"), tw, th, SSOK, S.spec, snap, S.sc, S.steer, { guide: S.guide, blink: hazOn && blink, light: !isDark(), stopMark: S.guideNow && S.guideNow.k === 2 && S.sc.formulaX !== undefined ? { x: S.sc.formulaX, y: S.sc.start.y } : null, ghostCar: S.mode === "guide" && !S.demo && snap.started && !snap.inSlot && snap.phase !== "PARKED" ? ghostCarNow(snap.pose) : null });
   const [mw, mh] = fit(mirC); if (mw > 0) V.drawMirror(mirC.getContext("2d"), mw, mh, SSOK, S.spec, snap, S.sc, S.mirSide, mirOpts(S.mirSide, hazOn && blink));

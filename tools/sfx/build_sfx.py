@@ -16,8 +16,10 @@ SRC = {  # 이름: (freesound 사용자, 번호, 무엇)
     "gear": ("RutgerMuller", 50900, "안전벨트 체결 딸깍"),
     "pclick": ("Dr.%20Macak", 484421, "카오디오 버튼"),
     "lock": ("Caitlin_100", 384404, "차 안 잠금 버튼"),
+    "tick": ("MWsfx", 574249, "깜빡이 릴레이(틱·톡)"),
 }
 WARN, FEEDBACK, HIT, ENGINE = 0.45, 0.284, 0.32, 0.112
+TICK = 0.113   # 비상등 틱톡: 조작음보다 8 dB 아래 — 켜졌는지 알 만큼만(PM 2026-12-03)
 R = 44100
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "..", "..", "app", "src", "main", "assets", "sfx")
 
@@ -86,6 +88,11 @@ def main():
     rep["gear"] = level(click(src["gear"]), FEEDBACK)
     rep["pclick"] = level(click(src["pclick"], hp=120, frac=0.3), FEEDBACK)
     rep["lock"] = level(click(src["lock"], post=0.05), FEEDBACK)
+    # 비상등 틱·톡: 깜빡이 릴레이 녹음에서 센 딸깍(틱)과 여린 딸깍(톡) 하나씩
+    tk = highpass(src["tick"], 150); h = int(0.005 * R); en = np.array([np.sqrt(np.mean(tk[i:i + h] ** 2)) for i in range(0, len(tk) - h, h)])
+    pk = [i * 0.005 for i in range(8, len(en) - 8) if en[i] > np.median(en) * 8 and en[i] == en[i - 6:i + 7].max() and 2.0 < i * 0.005 < 9.0]
+    lv = [float(en[int(t / 0.005)]) for t in pk]; a = pk[int(np.argmax(lv[:6]))]; b = pk[int(np.argmin(lv[:6]))]
+    rep["tick"] = level(fade(cut(tk, a - 0.012, a + 0.09), 0.002, 0.03), TICK); rep["tock"] = level(fade(cut(tk, b - 0.012, b + 0.09), 0.002, 0.03), TICK * 0.8)
     for k, x in rep.items(): save(k, x); print(f"{k:7s} {len(x) / R:5.2f}초  크기 {20 * np.log10(loud(x)):6.1f} dBFS  꼭대기 {np.max(np.abs(x)):.2f}")
     # 엔진: 22.05 kHz 로 줄이고, 끝 0.3초를 처음과 겹쳐(같은 힘) 이음매 없이 돈다
     g = lowpass(src["engine"], 9000)[::2]; r2 = R // 2; n = int(0.3 * r2); t = np.linspace(0, np.pi / 2, n)
