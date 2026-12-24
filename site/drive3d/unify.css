@@ -369,3 +369,10 @@ html.lowH #stepsCv{display:none}
 .dv .hazBanner{background:#D93A34}.hazBanner.show{animation:none}
 #nameIn::placeholder{color:var(--fg2);opacity:1}
 .dv-ib,.dv-tb,.dv-say,.dv-top #dvCount:not(:empty){box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.mirprac .chk .pass:not(.ok){color:var(--fg)}.prep .chk .angle,.prep #prepAngle{color:var(--fg);font-weight:600}
+#dipBtn small{display:block;font-size:18px;line-height:22px;font-weight:500;color:var(--fg2)}
+.done .rec{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}.done .rec .big{flex:none}.done #recClean{order:1}.done #recRank{order:2}.done #recPen{order:3;flex:1 0 100%}
+.done.ok #review li.good:first-child::before{content:"이번에 된 것"}
+.done #review{margin-top:16px;padding-top:16px}.done #review li{margin-bottom:0;line-height:1.35}.done #gaps .lb2{display:inline;margin-right:12px}.done .rec,.done .name{margin-top:12px}.done #recClean{margin-left:0}
+.done.ok #review li.good:nth-child(n+2){display:none}
+.done:not(.ok) #doneTxt{font-size:30px;line-height:1.4}

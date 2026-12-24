@@ -480,7 +480,7 @@
     const { X, Y, scale } = drawTopView(g, W, H, S, spec, snap, sc, tp.steer, { guide: false, pdw: false, light, ghost: false });
     const line = (pts, col, lw, dash) => { if (pts.length < 2) return; g.beginPath(); pts.forEach((p, k) => k ? g.lineTo(X(p.x), Y(p.y)) : g.moveTo(X(p.x), Y(p.y))); g.setLineDash(dash || []); g.strokeStyle = col; g.lineWidth = lw; g.lineCap = "round"; g.lineJoin = "round"; g.stroke(); g.setLineDash([]); };
     if (ghost && ghost.length) line(ghost, light ? "rgba(30,34,40,.7)" : "rgba(255,255,255,.75)", Math.max(2, 0.08 * scale), [8, 7]);
-    line(trace.slice(0, i + 1).map(t => t.pose).filter(Boolean), "#4D8BFF", Math.max(2.5, 0.1 * scale));
+    { const go = trace.slice(0, i + 1).map(t => t.pose).filter(Boolean), w = Math.max(3, 0.11 * scale); line(go, light ? "#14161B" : "#FFFFFF", w * 1.9); line(go, "#4D8BFF", w); }   // 흰 테두리: 파란 차 위에서도 보이게
     // 아래 글(시간 · 핸들 / 범례)은 알약 바탕 위에: 벽 띠와 겹쳐 읽히지 않던 것(2026-10-28)
     const fs = Math.max(20, W / 30); g.font = `600 ${fs}px 'Asta Sans', system-ui, sans-serif`; g.textBaseline = "middle";
     const pill = (txt, x, right, col) => { const w = g.measureText(txt).width + fs * 1.1, h = fs * 1.8, x0 = right ? x - w : x, y0 = H - 8 - h; g.fillStyle = light ? "rgba(255,255,255,.88)" : "rgba(16,18,22,.82)"; g.beginPath(); if (g.roundRect) g.roundRect(x0, y0, w, h, h / 2); else g.rect(x0, y0, w, h); g.fill(); g.fillStyle = col; g.textAlign = "left"; g.fillText(txt, x0 + fs * 0.55, y0 + h / 2); };

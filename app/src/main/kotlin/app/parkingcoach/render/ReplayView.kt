@@ -47,7 +47,7 @@ class ReplayView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
             path.reset(); pts.forEachIndexed { k, p -> if (k == 0) path.moveTo(map.X(p.x), map.Y(p.y)) else path.lineTo(map.X(p.x), map.Y(p.y)) }
             pLine.color = col; pLine.strokeWidth = lw; pLine.pathEffect = dash?.let { android.graphics.DashPathEffect(it, 0f) }; c.drawPath(path, pLine); pLine.pathEffect = null }
         if (ghost.isNotEmpty()) line(ghost, if (light) Scene.rgba(30, 34, 40, 0.7) else Scene.rgba(255, 255, 255, 0.75), max(2f, 0.08f * map.scale), floatArrayOf(8f, 7f))
-        line(T.take(i + 1).map { Vec(it.pose.x, it.pose.y) }, Scene.rgba(80, 170, 255, 0.95), max(2.5f, 0.1f * map.scale), null)
+        run { val go = T.take(i + 1).map { Vec(it.pose.x, it.pose.y) }; val w = max(3f, 0.11f * map.scale); line(go, if (light) Color.rgb(20, 22, 27) else Color.WHITE, w * 1.9f, null); line(go, Scene.rgba(80, 170, 255, 1.0), w, null) }   // 흰 테두리: 파란 차 위에서도 보이게
         val d = resources.displayMetrics.density; pText.textSize = 20 * d; pText.color = if (light) Scene.rgba(20, 22, 27, 0.9) else Scene.rgba(255, 255, 255, 0.92); pText.textAlign = Paint.Align.LEFT
         // 아래 줄: 왼쪽 = 시각 · 핸들, 오른쪽 = 선 견본 + 이름(그림의 선과 같은 색·모양)
         val st = tp?.steeringDeg ?: 0.0; val by = H - 20 * d

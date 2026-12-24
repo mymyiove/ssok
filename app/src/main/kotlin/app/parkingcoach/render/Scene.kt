@@ -314,7 +314,7 @@ object Scene {
         // 먼 쪽 팔 → 몸통 → 가까운 쪽 팔 순서(먼 팔이 몸통 위에 그려져 손이 배에 붙어 보였다)
         val armX = r * 1.0 + lw * 0.7; val near = if (hypot(at(0.0, armX).x - cam.c.x, at(0.0, armX).y - cam.c.y) < hypot(at(0.0, -armX).x - cam.c.x, at(0.0, -armX).y - cam.c.y)) 1.0 else -1.0
         for (sd in doubleArrayOf(-near, near)) { if (sd == near) drawBox(cam, c, OBB(p, face, r * 0.55, r * 1.0), legH, h * 0.85, shirt, shirt)
-            val ab = OBB(at(arm * sd, armX * sd), face, lw * 0.85, lw * 0.85); drawBox(cam, c, ab, h * 0.5, h * 0.66, skin, skin); drawBox(cam, c, ab, h * 0.66, h * 0.84, shirt, shirt) }
+            val ab = OBB(at(arm * sd, armX * sd), face, lw * 0.85, lw * 0.85); val sl = shade(shirt, 0.72); drawBox(cam, c, ab, h * 0.42, h * 0.49, skin, skin); drawBox(cam, c, ab, h * 0.49, h * 0.84, sl, sl) }
         drawBox(cam, c, OBB(p, face, r * 0.5, r * 0.5), h * 0.85, h, skin, skin)
         drawBox(cam, c, OBB(p, face, r * 0.52, r * 0.52), h * 0.97, h + 0.03, hair, hair)
     }

@@ -210,7 +210,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
         if (fl != null) {
             val d = (fl.x - sc.formulaX) * (if (sc.forward) 1 else -1) * (if (sc.kind == app.parkingcoach.sim.Kind.PARALLEL) -1 else 1)
             out += when { abs(d) < 0.3 -> "알맞은 자리에서 핸들을 끝까지 돌렸어요."; d > 0 -> "핸들을 %.1f m 더 일찍 돌려요. 알맞은 자리를 지나서 돌렸어요.".format(d); else -> "%.1f m 더 가서 핸들을 돌려요. 알맞은 자리보다 먼저 돌렸어요.".format(-d) }
-        } else out += "핸들을 끝까지 돌려요. 그래야 좁은 곳에서도 돌 수 있어요."
+        } else out += "핸들을 끝까지 돌려요. 그래야 좁은 곳도 돌아요."
         out += if (hazLightsBeforeLock) "주차 전에 비상등을 켜서 뒤차에 알렸어요." else "비상등을 먼저 켜고 시작해요. 이번에는 안 켰어요(+2초)."
         val expect = expectDirChanges()
         if (dirChanges <= expect && phase == Phase.ENDED) Unit else out += if (dirChanges <= expect) (if (expect == 2) "한 번만 빼고 들어갔어요." else "자리 잡고 한 번에 들어갔어요.") else "앞뒤로 ${dirChanges}번 바꿔 움직였어요. ${dirChanges - expect}번 줄일 수 있어요."
