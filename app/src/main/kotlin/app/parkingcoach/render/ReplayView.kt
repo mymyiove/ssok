@@ -26,13 +26,16 @@ class ReplayView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
     var scenario: Scenario? = null
     var trace: List<TracePoint> = emptyList()
     var ghost: List<Vec> = emptyList()
+    /** 3D 그림을 청하는 곳(자세, 핸들, 받는 곳). 없으면 종전 그림 */
+    var ask: ((app.parkingcoach.sim.Pose, Double, (android.graphics.Bitmap?) -> Unit) -> Unit)? = null
+    private var still: android.graphics.Bitmap? = null; private var stillI = -1; private var asked = false; private var turn = 0; private val rs = android.graphics.RectF(); private val ps = Paint(Paint.FILTER_BITMAP_FLAG)
     private var t0 = 0L
     init { Sprites.attach(this) }
     private val pText = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = android.graphics.Typeface.DEFAULT_BOLD }
     private val pLine = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
     private val path = Path()
     fun play() { t0 = System.currentTimeMillis(); invalidate() }
-    fun set(model: CarModel, sc: Scenario, trace: List<TracePoint>, ghost: List<Vec>) { this.model = model; this.scenario = sc; this.trace = trace; this.ghost = ghost; play() }
+    fun set(model: CarModel, sc: Scenario, trace: List<TracePoint>, ghost: List<Vec>) { this.model = model; this.scenario = sc; this.trace = trace; this.ghost = ghost; still = null; stillI = -1; asked = false; turn++; play() }
 
     override fun onDraw(c: Canvas) {
         val m = model ?: return; val sc = scenario ?: return; val T = trace
@@ -40,15 +43,18 @@ class ReplayView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
         val dur = if (T.isEmpty()) 0.0 else T.last().t
         val tt = min(dur, (System.currentTimeMillis() - t0) / 1000.0 * 2.5)
         var i = 0; while (i < T.size - 1 && T[i + 1].t <= tt) i++
+        // 3D 그림은 한 장씩 받는다: 받은 장면의 시각으로 길도 그려 차와 길 끝이 어긋나지 않게
+        ask?.let { a -> if (!asked && stillI != i) { asked = true; val k = i; val n = turn; val q = T.getOrNull(k); a(q?.pose ?: sc.start, q?.steeringDeg ?: 0.0) { b -> if (n == turn) { asked = false; if (b != null) { still = b; stillI = k; invalidate() } } } } }
+        val pic = still; if (pic != null) i = stillI
         val tp = T.getOrNull(i); val pose = tp?.pose ?: sc.start
         val snap = GameSnapshot(Phase.DRIVING, pose, m.body(pose), tp?.steeringDeg ?: 0.0, tp?.v ?: 0.0, "", 0, tp?.t ?: 0.0, 0, 1, (tp?.v ?: 0.0) < 0, null, HazStats(), null)
         val light = !Scene.night(context)
-        val map = TopDraw.drawTopView(c, W, H, m, snap, sc, tp?.steeringDeg ?: 0.0, guide = false, blink = false, pdw = false, light = light, ghost = false)
+        val map = if (pic != null) { rs.set(0f, 0f, W, H); c.drawBitmap(pic, null, rs, ps); TopDraw.mapOf(W, H, m, sc) } else TopDraw.drawTopView(c, W, H, m, snap, sc, tp?.steeringDeg ?: 0.0, guide = false, blink = false, pdw = false, light = light, ghost = false)
         fun line(pts: List<Vec>, col: Int, lw: Float, dash: FloatArray?) { if (pts.size < 2) return
             path.reset(); pts.forEachIndexed { k, p -> if (k == 0) path.moveTo(map.px(p), map.py(p)) else path.lineTo(map.px(p), map.py(p)) }
             pLine.color = col; pLine.strokeWidth = lw; pLine.pathEffect = dash?.let { android.graphics.DashPathEffect(it, 0f) }; c.drawPath(path, pLine); pLine.pathEffect = null }
-        if (ghost.isNotEmpty()) line(ghost, if (light) Scene.rgba(30, 34, 40, 0.7) else Scene.rgba(255, 255, 255, 0.75), max(2f, 0.08f * map.scale), floatArrayOf(8f, 7f))
-        run { val go = T.take(i + 1).map { Vec(it.pose.x, it.pose.y) }; val w = max(3f, 0.11f * map.scale); line(go, if (light) Color.rgb(20, 22, 27) else Color.WHITE, w * 1.9f, null); line(go, Scene.rgba(80, 170, 255, 1.0), w, null) }   // 흰 테두리: 파란 차 위에서도 보이게
+        if (ghost.isNotEmpty()) line(ghost, if (light && pic == null) Scene.rgba(30, 34, 40, 0.7) else Scene.rgba(255, 255, 255, 0.75), max(2f, 0.08f * map.scale), floatArrayOf(8f, 7f))
+        run { val go = T.take(i + 1).map { Vec(it.pose.x, it.pose.y) }; val w = max(3f, 0.11f * map.scale); line(go, if (light && pic == null) Color.rgb(20, 22, 27) else Color.WHITE, w * 1.9f, null); line(go, Scene.rgba(80, 170, 255, 1.0), w, null) }   // 흰 테두리: 파란 차 위에서도 보이게
         val d = resources.displayMetrics.density; pText.textSize = 20 * d; pText.color = if (light) Scene.rgba(20, 22, 27, 0.9) else Scene.rgba(255, 255, 255, 0.92); pText.textAlign = Paint.Align.LEFT
         // 아래 줄: 왼쪽 = 시각 · 핸들, 오른쪽 = 선 견본 + 이름(그림의 선과 같은 색·모양)
         val st = tp?.steeringDeg ?: 0.0; val by = H - 20 * d

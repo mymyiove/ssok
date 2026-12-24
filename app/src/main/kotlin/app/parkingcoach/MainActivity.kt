@@ -247,7 +247,7 @@ class MainActivity : AppCompatActivity() {
         // 상황 번호는 화면 어디에도 안 보인다(PM 2026-10-27) — seed 는 같은 상황 다시·기록에만
         for ((id, k) in listOf(R.id.carAvante to "AVANTE", R.id.carGrandeur to "GRANDEUR", R.id.carTucson to "TUCSON")) { v<Button>(id).setBackgroundResource(if (spec.key == k) R.drawable.bg_btn_on else R.drawable.bg_btn); v<Button>(id).setTextColor(col(if (spec.key == k) R.color.inkFg else R.color.fg)) }
         val pv = v<TopView>(R.id.preview); val sc = Scenario.build(spec, opt, seed); val pe = GameEngine(spec, seed = seed); pe.load(sc)
-        pv.engine = pe; pv.snap = pe.tick(VehicleState(brake = true, gear = GearState.PARK, sourceName = "sim"), 0.0); pv.guide = false; pv.pdw = false; pv.ghost = true; pv.preview = true; pv.invalidate()   // 홈 미리보기에도 목표 자리 점선
+        pv.engine = pe; pv.snap = pe.tick(VehicleState(brake = true, gear = GearState.PARK, sourceName = "sim"), 0.0); pv.guide = false; pv.pdw = false; pv.ghost = true; pv.preview = true; pv.invalidate(); livePreview()   // 홈 미리보기에도 목표 자리 점선
         renderLb()
     }
 
@@ -427,17 +427,21 @@ class MainActivity : AppCompatActivity() {
     private var live: LiveScene? = null; private var liveOn = 0; private val hidden = ArrayList<View>()
     /** 0 = 끔(종전 그림) · 1 = 운전 화면 · 2 = 미러 맞추기. 바뀔 때만 바탕을 비우고 채운다 */
     private fun liveMode(m: Int) { if (m == liveOn) return; liveOn = m; val on = m != 0; val mp = v<MirrorView>(R.id.mpMirror)
-        cam.live = on; mir.live = on; mp.live = on
+        cam.live = on; mir.live = on; mp.live = on; top.live = on
         val plate = { x: View, r: Int -> if (on) x.background = null else x.setBackgroundResource(r) }
-        plate(cam.parent as View, R.drawable.bg_dv_plate24); plate(v(R.id.mirBox), R.drawable.bg_dv_plate24); plate(mp, R.drawable.bg_dv_plate24); plate(mirprac, R.color.bg); plate(v(R.id.drive), R.color.bg)
+        plate(cam.parent as View, R.drawable.bg_dv_plate24); plate(top.parent as View, R.drawable.bg_dv_plate24); plate(v(R.id.mirBox), R.drawable.bg_dv_plate24); plate(mp, R.drawable.bg_dv_plate24); plate(mirprac, R.color.bg); plate(v(R.id.drive), R.color.bg)
         hidden.forEach { it.alpha = 1f }; hidden.clear()
         if (m == 2) { val r = mirprac.parent as android.view.ViewGroup; for (i in 0 until r.indexOfChild(mirprac)) { val c = r.getChildAt(i); if (c is android.webkit.WebView || c.id == R.id.dock) continue; c.alpha = 0f; hidden += c } }   // 비친 바탕 아래로 다른 화면이 보이지 않게
-        mp.invalidate(); cam.invalidate(); mir.invalidate() }
+        mp.invalidate(); cam.invalidate(); mir.invalidate(); top.invalidate() }
+    /** 홈 미리보기도 3D 로(PM 2026-12-24): 그림 한 장을 받아 얹는다. 3D 가 없으면 종전 그림 */
+    private var pvTurn = 0
+    private fun livePreview() { val pv = v<TopView>(R.id.preview); val n = ++pvTurn; pv.post { val L = live; val e = pv.engine; if (n != pvTurn) return@post; if (L == null || !L.ready || e == null) { pv.still = null; pv.invalidate(); return@post }
+        L.still(LiveScene.sceneJson(e.scenario, e.model.spec.key), null, 0.0, pv.width, pv.height, pv.light()) { b -> if (n == pvTurn) { pv.still = b; pv.invalidate() } } } }
     private fun liveFrame(snap: GameSnapshot, steer: Double, over: Boolean) { val L = live ?: return
         if (!L.ready) liveMode(0); if (!L.alive) return; if (!L.ready) L.forget()
         val e = mpEngine; val s = mpSnap
         if (mirprac.visibility == View.VISIBLE && e != null && s != null) { if (L.ready) liveMode(2); val m = v<MirrorView>(R.id.mpMirror); L.rects(null, m); L.scene(e.scenario, spec.key); L.frame(LiveScene.frameJson(s, 0.0, false, null, m), still = true) }
-        else { if (L.ready) liveMode(1); if (!over || !L.ready) { L.rects(cam, mir); L.scene(engine.scenario, engine.model.spec.key); L.frame(LiveScene.frameJson(snap, steer, guide, cam.stopMark, mir)) } } }
+        else { if (L.ready) liveMode(1); if (!over || !L.ready) { L.rects(cam, mir, top); L.scene(engine.scenario, engine.model.spec.key); L.frame(LiveScene.frameJson(snap, steer, guide, cam.stopMark, mir, top)) } } }
 
     // ---- 프레임 루프 ----
     private val frame = object : Choreographer.FrameCallback {
@@ -583,7 +587,7 @@ class MainActivity : AppCompatActivity() {
         v<Button>(R.id.resetBtn).setOnClickListener { load(true) }
         // 카메라 화면을 끌어도 핸들(시뮬)
         var camDrag: FloatArray? = null
-        if (use3d) live = LiveScene(this, v<View>(R.id.drive).parent as android.view.ViewGroup) { if (live?.ready != true) liveMode(0) }.also { it.start() }
+        if (use3d) live = LiveScene(this, v<View>(R.id.drive).parent as android.view.ViewGroup) { if (live?.ready != true) liveMode(0); livePreview() }.also { it.start() }
         cam.setOnTouchListener { vw, e -> if (!sim) return@setOnTouchListener false
             when (e.actionMasked) { MotionEvent.ACTION_DOWN -> { userInput(); camDrag = floatArrayOf(e.x, simSteer.toFloat()); vw.parent.requestDisallowInterceptTouchEvent(true) }
                 MotionEvent.ACTION_MOVE -> camDrag?.let { simSteer = (it[1] + (e.x - it[0]) * 2.2).toDouble().coerceIn(-540.0, 540.0) }
@@ -599,6 +603,7 @@ class MainActivity : AppCompatActivity() {
         // 결과
         v<Button>(R.id.again).setOnClickListener { load(true) }; v<Button>(R.id.againNew).setOnClickListener { load(false) }
         v<Button>(R.id.next).setOnClickListener { nextStage() }; v<Button>(R.id.toMenu).setOnClickListener { goHome() }
+        v<ReplayView>(R.id.replay).let { r -> r.ask = { p, st, cb -> val L = live; if (L == null) cb(null) else L.still(null, p, st, r.width, r.height, !Scene.night(this), cb) } }
         v<Button>(R.id.rpPlay).setOnClickListener { v<ReplayView>(R.id.replay).play() }
         v<Button>(R.id.saveRec).setOnClickListener { val ls = lastScore ?: return@setOnClickListener; if (saved) return@setOnClickListener
             val name = v<EditText>(R.id.nameIn).text.toString().ifBlank { "—" }.take(8).uppercase(); prefs.edit().putString("name", name).apply()

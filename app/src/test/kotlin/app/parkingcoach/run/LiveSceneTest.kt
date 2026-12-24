@@ -31,7 +31,7 @@ class LiveSceneTest {
             while (t < 120) { t += 0.02; val s = e.tick(d.step(e, 0.02).copy(gear = GearState.PARK, sourceName = "demo"), 0.02); all += s; if (s.phase == Phase.PARKED || s.phase == Phase.HIT) break }
             val scene = LiveScene.sceneJson(sc, car.key); val o = JSONObject(scene); assertEquals(sc.obstacles.size, o.getJSONArray("obs").length()); assertEquals(5, o.getJSONArray("slot").length()); assertTrue(o.getString("kind") in listOf("perp_rev", "perp_fwd", "parallel", "angled"))
             val pick = listOf(all.first(), all.firstOrNull { it.hazard != null } ?: all[all.size / 3], all[all.size * 2 / 3])
-            val frames = pick.map { LiveScene.frameJson(it, it.steeringDeg, true, Vec(sc.formulaX, sc.start.y), mir) }; assertTrue(JSONObject(frames[0]).getJSONArray("p").length() == 3)
+            val top = app.parkingcoach.render.TopView(ctx).apply { engine = e }; val frames = pick.map { top.snap = it; LiveScene.frameJson(it, it.steeringDeg, true, Vec(sc.formulaX, sc.start.y), mir, top) }; assertEquals(4, JSONObject(frames[0]).getJSONArray("tf").length()); assertTrue(JSONObject(frames[0]).getJSONArray("p").length() == 3)
             File(dir, "$n.json").writeText("{\"scene\":$scene,\"frames\":[${frames.joinToString(",")}]}") }
     }
     /** 페이지가 부르는 파일이 APK 안에 다 있어야 한다(인터넷 안 씀) */

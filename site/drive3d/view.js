@@ -464,7 +464,7 @@
       for (const k of [0, 1]) { const a = 1.1 - k * 0.75; line([at(a - 0.45, 0.55), at(a, 0), at(a - 0.45, -0.55)], C.chev || C.slot, mk * 1.5); } }
     if (opts.stopMark) line([[opts.stopMark.x, opts.stopMark.y + 2.4], [opts.stopMark.x, opts.stopMark.y - 2.4]], opts.markCol || "#00E074", Math.max(2, 0.08 * scale), [7, 6]);
     if (opts.guide !== false) { const [L, R] = S.path(spec, snap.pose, steer, snap.reverse, 4, 40), a = P(...L[0]), b = P(...L[L.length - 1]), gr = g.createLinearGradient(a[0], a[1], b[0], b[1]);   // 갈 길: 띠
-      gr.addColorStop(0, light ? "rgba(245,180,0,.42)" : "rgba(255,210,40,.40)"); gr.addColorStop(1, "rgba(255,210,40,.04)"); fill([...L, ...R.slice().reverse()], gr); for (const q of [L, R]) line(q, light ? "#E0A400" : "#FFD228", Math.max(2, 0.06 * scale)); }
+      gr.addColorStop(0, D3 ? "rgba(255,214,40,.72)" : light ? "rgba(245,180,0,.42)" : "rgba(255,210,40,.40)"); gr.addColorStop(1, D3 ? "rgba(255,214,40,.22)" : "rgba(255,210,40,.04)"); fill([...L, ...R.slice().reverse()], gr); for (const q of [L, R]) line(q, light && !D3 ? "#E0A400" : "#FFD228", Math.max(2, (D3 ? 0.13 : 0.06) * scale)); }
     const glow = (g, b, h) => { const u = [Math.cos(h), Math.sin(h)], v = [-u[1], u[0]]; for (const sx of [-1, 1]) for (const sy of [-1, 1]) { const nx = u[0] * sx, ny = u[1] * sx; if (ny > 0.35) continue; const p = P(b.c[0] + u[0] * sx * b.hx * 0.96 + v[0] * sy * b.hy * 0.86, b.c[1] + u[1] * sx * b.hx * 0.96 + v[1] * sy * b.hy * 0.86, 0.72), r = 0.5 * scale, gl = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); gl.addColorStop(0, "rgba(255,170,40,1)"); gl.addColorStop(0.3, "rgba(255,138,0,.75)"); gl.addColorStop(1, "rgba(255,138,0,0)"); g.fillStyle = gl; g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.fill(); }};
     // 주차 거리 경고(순정 자동주차 화면의 겹친 띠)
     if (opts.pdw !== false && snap.phase !== "READY") { const b = snap.body; for (const sn of sensors(S, spec, snap, sc)) { const lv = pdwLevel(sn.d); if (!lv) continue; const ang = Math.atan2(sn.p[1] - b.c[1], sn.p[0] - b.c[0]), base = Math.hypot(sn.p[0] - b.c[0], sn.p[1] - b.c[1]);
@@ -562,8 +562,9 @@
     const snap = { pose, body: S.body(spec, pose), reverse: tp.v < 0, phase: "DRIVING", hazard: null };
     const tv = drawTopView(g, W, H, S, spec, snap, sc, tp.steer, { guide: false, pdw: false, light, ghost: false }), scale = tv.scale, PP = tv.P || ((x, y) => [tv.X(x), tv.Y(y)]);
     const line = (pts, col, lw, dash) => { if (pts.length < 2) return; g.beginPath(); pts.forEach((p, k) => { const q = PP(p.x, p.y); k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.setLineDash(dash || []); g.strokeStyle = col; g.lineWidth = lw; g.lineCap = "round"; g.lineJoin = "round"; g.stroke(); g.setLineDash([]); };
-    if (ghost && ghost.length) line(ghost, light ? "rgba(30,34,40,.7)" : "rgba(255,255,255,.75)", Math.max(2, 0.08 * scale), [8, 7]);
-    { const go = trace.slice(0, i + 1).map(t => t.pose).filter(Boolean), w = Math.max(3, 0.11 * scale); line(go, light ? "#14161B" : "#FFFFFF", w * 1.9); line(go, "#4D8BFF", w); }   // 흰 테두리: 파란 차 위에서도 보이게
+    const dk = light && !(G3() && G3().overview);   // 3D 바닥 위에서는 늘 흰 선
+    if (ghost && ghost.length) line(ghost, dk ? "rgba(30,34,40,.7)" : "rgba(255,255,255,.9)", Math.max(2, 0.08 * scale), [8, 7]);
+    { const go = trace.slice(0, i + 1).map(t => t.pose).filter(Boolean), w = Math.max(3, 0.11 * scale); line(go, dk ? "#14161B" : "#FFFFFF", w * 1.9); line(go, "#4D8BFF", w); }   // 흰 테두리: 파란 차 위에서도 보이게
     // 아래 글(시간 · 핸들 / 범례)은 알약 바탕 위에: 벽 띠와 겹쳐 읽히지 않던 것(2026-10-28)
     const fs = Math.max(20, W / 30); g.font = `600 ${fs}px 'Asta Sans', system-ui, sans-serif`; g.textBaseline = "middle";
     const pill = (txt, x, right, col) => { const w = g.measureText(txt).width + fs * 1.1, h = fs * 1.8, x0 = right ? x - w : x, y0 = H - 8 - h; g.fillStyle = light ? "rgba(255,255,255,.88)" : "rgba(16,18,22,.82)"; g.beginPath(); if (g.roundRect) g.roundRect(x0, y0, w, h, h / 2); else g.rect(x0, y0, w, h); g.fill(); g.fillStyle = col; g.textAlign = "left"; g.fillText(txt, x0 + fs * 0.55, y0 + h / 2); };

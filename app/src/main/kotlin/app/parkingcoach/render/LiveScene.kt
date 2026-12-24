@@ -17,12 +17,16 @@ import android.webkit.WebViewClient
 import app.parkingcoach.game.GameSnapshot
 import app.parkingcoach.sim.OBB
 import app.parkingcoach.sim.Scenario
+import app.parkingcoach.sim.Pose
 import app.parkingcoach.sim.Vec
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.util.Base64
 import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * 카메라 · 미러의 3D 장면(site/drive3d/live.html). 운전 화면 맨 뒤에 한 장 깔고, 앱의 카메라 · 미러 자리는 비워 둔다.
+ * 카메라 · 미러 · 어라운드뷰의 3D 장면(site/drive3d/live.html). 운전 화면 맨 뒤에 한 장 깔고, 앱의 카메라 · 미러 자리는 비워 둔다.
  * 계산 · 조작 · 글자는 전부 앱이 하고 여기는 자세 · 핸들 · 장면만 넘긴다. 파일은 APK 안에서만 읽는다(인터넷 안 씀).
  * 웹뷰나 WebGL2 가 없거나, 느리거나, 도중에 죽으면 ready = false 로 돌아가고 CameraView · MirrorView 가 종전 그림을 그린다.
  */
@@ -56,12 +60,16 @@ class LiveScene(private val act: Activity, private val root: ViewGroup, private 
     private fun fail(w: String) { Log.w(TAG, "3D 끔: $w"); why = w; ready = false; web?.let { root.removeView(it); it.destroy() }; web = null; onState() }
 
     /** 자리: 화면 dp. 안 쓰는 쪽은 null */
-    fun rects(cam: View?, mir: View?, bg: String = "#%06X".format(act.getColor(app.parkingcoach.R.color.bg) and 0xFFFFFF)) { val w = web ?: return; val d = act.resources.displayMetrics.density; val o = IntArray(2); w.getLocationInWindow(o)
+    fun rects(cam: View?, mir: View?, top: View? = null, bg: String = "#%06X".format(act.getColor(app.parkingcoach.R.color.bg) and 0xFFFFFF)) { val w = web ?: return; val d = act.resources.displayMetrics.density; val o = IntArray(2); w.getLocationInWindow(o)
         fun r(v: View?): String { if (v == null || v.width == 0) return "null"; val p = IntArray(2); v.getLocationInWindow(p); return "[${(p[0] - o[0]) / d},${(p[1] - o[1]) / d},${v.width / d},${v.height / d}]" }
-        val s = "{cam:${r(cam)},mir:${r(mir)},bg:'$bg'}"; if (s != lastRects) { lastRects = s; js("rects($s)") } }
+        val s = "{cam:${r(cam)},mir:${r(mir)},top:${r(top)},bg:'$bg'}"; if (s != lastRects) { lastRects = s; js("rects($s)") } }
     fun scene(sc: Scenario, car: String) { if (sc === sent && car == sentCar) return; if (web == null) return; sent = sc; sentCar = car; js("scene(${sceneJson(sc, car)})") }
     /** still = 멈춘 그림(미러 맞추기): 바뀔 때만 보낸다. 운전 중에는 깜빡이 · 비 때문에 늘 보낸다 */
     fun frame(f: String, still: Boolean = false) { if (still && f == lastFrame) return; lastFrame = f; js("frame($f)") }
+    /** 멈춘 그림 한 장. scene = 새 장면(홈 미리보기) 또는 null(지금 장면). 3D 가 없으면 null 을 돌려준다 */
+    fun still(scene: String?, pose: Pose?, steer: Double, w: Int, h: Int, light: Boolean, done: (Bitmap?) -> Unit) { val v = web; if (v == null || !ready || w <= 0 || h <= 0) { done(null); return }
+        val k = minOf(1.0, 1280.0 / w); val o = JSONObject().put("w", (w * k).toInt()).put("h", (h * k).toInt()).put("light", light).put("st", steer); scene?.let { o.put("scene", JSONObject(it)) }; pose?.let { o.put("p", JSONArray(listOf(it.x, it.y, it.heading))) }
+        v.evaluateJavascript("window.SSOKLive?SSOKLive.still($o):''") { s -> done(decode(s)) } }
     private fun js(call: String) { web?.evaluateJavascript("window.SSOKLive&&SSOKLive.$call", null) }
     /** 페이지가 뜨기 전에 보낸 값은 사라지므로 ready 전에는 같은 값도 다시 보낸다 */
     fun forget() { sent = null; lastRects = ""; lastFrame = "" }
@@ -70,17 +78,20 @@ class LiveScene(private val act: Activity, private val root: ViewGroup, private 
     fun destroy() { web?.let { root.removeView(it); it.destroy() }; web = null; ready = false }
 
     companion object {
+        /** evaluateJavascript 가 돌려준 "data:image/jpeg;base64,..." → 그림 */
+        fun decode(s: String?): Bitmap? { val i = s?.indexOf("base64,") ?: -1; if (i < 0) return null; return try { val b = Base64.decode(s!!.substring(i + 7).trim('"').replace("\\/", "/"), Base64.DEFAULT); BitmapFactory.decodeByteArray(b, 0, b.size) } catch (e: Exception) { null } }
         const val HOST = "ssok.local"; private const val TAG = "SSOK-3D"
         private fun mime(p: String) = when (p.substringAfterLast('.', "").lowercase()) { "html" -> "text/html"; "js" -> "text/javascript"; "css" -> "text/css"; "webp" -> "image/webp"; "glb" -> "model/gltf-binary"; else -> "application/octet-stream" }
         private fun box(b: OBB) = JSONArray(listOf(b.c.x, b.c.y, b.heading, b.hx, b.hy))
         fun sceneJson(sc: Scenario, car: String): String = JSONObject().put("car", car).put("kind", sc.kind.name.lowercase()).put("fwd", sc.forward).put("env", sc.env).put("slot", box(sc.slot)).put("bounds", box(sc.bounds))
             .put("start", JSONArray(listOf(sc.start.x, sc.start.y, sc.start.heading))).put("room", sc.room).put("fx", sc.formulaX).put("marks", JSONArray(sc.marks.map { box(it) }))
             .put("obs", JSONArray(sc.obstacles.map { JSONObject().put("b", box(it.box)).put("l", it.label).put("c", it.isCar).put("m", it.model).put("k", "#%06X".format(it.color and 0xFFFFFF)) })).toString()
-        fun frameJson(s: GameSnapshot, steer: Double, guide: Boolean, stop: Vec?, mir: MirrorView): String { val o = JSONObject()
+        fun frameJson(s: GameSnapshot, steer: Double, guide: Boolean, stop: Vec?, mir: MirrorView, top: TopView? = null): String { val o = JSONObject()
             .put("p", JSONArray(listOf(s.pose.x, s.pose.y, s.pose.heading))).put("rev", s.reverse).put("ph", s.phase.name).put("v", s.v).put("st", steer).put("guide", guide)
             .put("side", mir.side).put("dip", mir.dip).put("blink", mir.blink).put("nobcw", mir.noBcw)
             mir.pitchDeg?.let { o.put("mp", it) }; mir.yawDeg?.let { o.put("my", it) }; stop?.let { o.put("stop", JSONArray(listOf(it.x, it.y))) }
             s.hazard?.let { h -> o.put("hz", JSONObject().put("t", h.type.name.lowercase()).put("p", JSONArray(listOf(h.pos.x, h.pos.y))).put("d", JSONArray(listOf(h.vel.x, h.vel.y))).put("r", h.type.r).put("h", h.type.height).put("s", h.wasStopped).put("w", h.pauseLeft).put("c", h.crossed).put("b", h.bowT).put("x", h.hitT)) }
+            top?.let { t -> val f = t.range() ?: return@let; o.put("tf", JSONArray(f.toList())).put("tg", t.guide).put("tb", t.blink).put("tl", t.light()) }
             return o.toString() }
     }
 }
