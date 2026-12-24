@@ -38,7 +38,7 @@ class DemoDriver(private val sc: Scenario, private val opt: StageOpt, val mistak
             val cs = eng.model.body(eng.pose).corners(); val cars = sc.obstacles.filter { it.isCar }
             fun gapOf(ps: List<app.parkingcoach.sim.Vec>) = minOf(9.0, cars.minOfOrNull { o -> ps.minOf { o.box.distTo(it) } } ?: 9.0)
             val gf = gapOf(listOf(cs[0], cs[1])); val gr = gapOf(listOf(cs[2], cs[3]))
-            if (gr < 0.45 && gf - gr > 0.06) { centering = true; caption = "앞뒤 틈을 맞춰요. D 로 살짝 앞으로"; steer = 0.0; val sg = GameEngine.sigOfGear("D")
+            if (gr < 0.45 && gf - gr > 0.06) { centering = true; caption = "앞뒤 틈을 맞춰요. D로 살짝 앞으로"; steer = 0.0; val sg = GameEngine.sigOfGear("D")
                 return VehicleState(steeringDeg = 0f, signal = sg, brake = GameEngine.sigOfGear(eng.gear) != sg, hazardLights = true, gear = GearState.PARK, sourceName = "demo") }
             centered = true }
         if (eng.inSlot && !(opt.kind == Kind.PARALLEL && opt.neighbors != Neigh.NONE && phase < 3)) { caption = "들어왔어요. 브레이크 밟고 N"; return VehicleState(steeringDeg = steer.toFloat(), signal = Signal.OFF, brake = true, hazardLights = true, gear = GearState.PARK, sourceName = "demo") }
@@ -47,7 +47,7 @@ class DemoDriver(private val sc: Scenario, private val opt: StageOpt, val mistak
         eng.hazard?.let { caption = "${it.type.emoji} ${ga(it.type.label)} 먼저 브레이크, 지나가면 이어서"
             return VehicleState(steeringDeg = steer.toFloat(), signal = if (!arrived || sc.forward) GameEngine.sigOfGear("D") else GameEngine.sigOfGear("R"), brake = true, hazardLights = true, gear = GearState.PARK, sourceName = "demo") }
         if (phase == 0 && !arrived) {
-            if (eng.pose.x < sc.formulaX) { caption = when { opt.kind == Kind.PERP_REV -> "D 로 천천히, 뒷차축이 옆 칸 지날 때까지"; opt.kind == Kind.PARALLEL -> "D 로 앞차 옆에, 뒷바퀴가 뒷범퍼 선까지"; opt.kind == Kind.ANGLED -> "D 로 천천히, 칸 입구가 미러 옆까지"; opt.neighbors == Neigh.NONE -> "D 로 천천히, 칸 입구 선이 미러 옆까지"; else -> "D 로 바깥쪽에 붙여, 운전석이 칸 중앙까지" }
+            if (eng.pose.x < sc.formulaX) { caption = when { opt.kind == Kind.PERP_REV -> "D로 천천히, 뒷차축이 옆 칸 지날 때까지"; opt.kind == Kind.PARALLEL -> "D로 앞차 옆에, 뒷바퀴가 뒤 범퍼 선까지"; opt.kind == Kind.ANGLED -> "D로 천천히, 칸 입구가 미러 옆까지"; opt.neighbors == Neigh.NONE -> "D로 천천히, 칸 입구 선이 미러 옆까지"; else -> "D로 바깥쪽에 붙여, 운전석이 칸 중앙까지" }
                 steer = 0.0; return VehicleState(steeringDeg = 0f, signal = GameEngine.sigOfGear("D"), brake = false, hazardLights = true, gear = GearState.PARK, sourceName = "demo") }
             arrived = true; stopHold = 0.5
         }
@@ -71,7 +71,7 @@ class DemoDriver(private val sc: Scenario, private val opt: StageOpt, val mistak
             } else { signal = GameEngine.sigOfGear("D"); val h = -eng.pose.heading * side
                 if (phase == 0) phase = 1
                 if (phase == 1) { target = 540 * side; cap = "운전석이 칸 중앙을 지났어요. 핸들 ${R}으로 끝까지, 35°까지만."; if (h >= Math.toRadians(35.0)) { phase = 2; t0 = trav } }
-                if (phase == 2) { target = -540 * side; signal = GameEngine.sigOfGear("R"); cap = "35°! 핸들 ${L} 끝까지, R 로 2 m 빼요"; if (trav - t0 >= 2.0) phase = 3 }
+                if (phase == 2) { target = -540 * side; signal = GameEngine.sigOfGear("R"); cap = "35°! 핸들 ${L} 끝까지, R로 2 m 빼요"; if (trav - t0 >= 2.0) phase = 3 }
                 if (phase == 3) { target = 540 * side; cap = "다시 D, 핸들 ${R} 끝까지"; if (hd < Math.toRadians(0.7)) phase = 4 }
                 if (phase == 4) { target = 0.0; cap = "나란해졌어요. 핸들 가운데, 앞 벽 전까지" }
             }

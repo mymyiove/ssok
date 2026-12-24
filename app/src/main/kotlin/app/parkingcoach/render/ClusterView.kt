@@ -54,7 +54,7 @@ class ClusterView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? =
         text("km/h", cx + sw / 2 + H * 0.1f, base, H * 0.15f, DIM, Paint.Align.LEFT)
         // 오른쪽: 시간(+실수 초)
         text("TIME", rr - ah * 1.6f, ty, H * 0.15f, DIM, Paint.Align.RIGHT)
-        val ts = "%.1f s".format(d.elapsed); val tw = text(ts, rr, base, H * 0.34f, WH, Paint.Align.RIGHT)
+        val ts = "%.1f초".format(d.elapsed); val tw = text(ts, rr, base, H * 0.34f, WH, Paint.Align.RIGHT)
         if (d.hits > 0) text("+${d.hits * 5}", rr - tw - H * 0.1f, base, H * 0.15f, RED, Paint.Align.RIGHT)
         // 계기판 안내 팝업(실차 클러스터 팝업 자리): 예) 브레이크를 밟고 변속하세요
         if (d.msg.isNotEmpty()) { pText.textSize = H * 0.17f; pText.typeface = med; val tw = pText.measureText(d.msg) + H * 0.5f; val th = H * 0.36f
@@ -69,7 +69,7 @@ class ClusterView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? =
         fun tri(x: Float, dir: Int, on: Boolean) { if (!on) return; val y = 26 * dp; pFill.color = GREEN; path.reset(); path.moveTo(x + dir * ah, y); path.lineTo(x, y - ah * 0.62f); path.lineTo(x, y + ah * 0.62f); path.close(); cv.drawPath(path, pFill) }
         tri(W - lx - ah * 2.4f, -1, d.sigL); tri(W - lx - ah, 1, d.sigR)
         val sw = text(d.kmh.roundToInt().toString(), lx, H * 0.62f, 64 * dp, WH, Paint.Align.LEFT, bold); text("km/h", lx + sw + 8 * dp, H * 0.62f, 20 * dp, DIM, Paint.Align.LEFT)
-        val tw = text("%.1f".format(d.elapsed), lx, H * 0.87f, 28 * dp, Color.rgb(214, 216, 222), Paint.Align.LEFT, bold); val uw = text("s", lx + tw + 8 * dp, H * 0.87f, 20 * dp, DIM, Paint.Align.LEFT)
+        val tw = text("%.1f".format(d.elapsed), lx, H * 0.87f, 28 * dp, Color.rgb(214, 216, 222), Paint.Align.LEFT, bold); val uw = text("초", lx + tw + 8 * dp, H * 0.87f, 20 * dp, DIM, Paint.Align.LEFT)
         if (d.hits > 0) text("+${d.hits * 5}", lx + tw + uw + 20 * dp, H * 0.87f, 20 * dp, RED, Paint.Align.LEFT)
         // 안내 팝업: '✓ D' 같은 확인 표시는 그리지 않는다(기어 칸에 D 가 켜지고 위 줄이 다음 단계로 넘어가는 것으로 충분, PM 2026-12-03 "왜 필요하냐"). 해야 할 일을 알리는 말(브레이크를 밟고 변속하세요 등)만 칸 가득
         pText.typeface = bold; pText.textSize = 22 * dp

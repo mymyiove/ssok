@@ -207,12 +207,12 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
         val out = ArrayList<String>(); val sc = scenario; val fl = firstLock
         if (fl != null) {
             val d = (fl.x - sc.formulaX) * (if (sc.forward) 1 else -1) * (if (sc.kind == app.parkingcoach.sim.Kind.PARALLEL) -1 else 1)
-            out += when { abs(d) < 0.3 -> "핸들을 끝까지 돌린 자리가 공식 자리와 거의 같았어요."; d > 0 -> "핸들을 끝까지 돌린 자리가 공식 자리보다 %.1f m 늦었어요.".format(d); else -> "핸들을 끝까지 돌린 자리가 공식 자리보다 %.1f m 일렀어요.".format(-d) }
-        } else out += "핸들을 끝까지 돌리지 않고 들어갔어요. 좁은 곳에서는 가득 꺾어야 회전반경이 가장 작아요."
-        out += if (hazLightsBeforeLock) "주차 전에 비상등을 켰어요. 뒤차가 알아요." else "주차 전에 비상등을 안 켰어요(+2초). 뒤차에 '여기 댈게요'를 알려 주세요."
+            out += when { abs(d) < 0.3 -> "알맞은 자리에서 핸들을 끝까지 돌렸어요."; d > 0 -> "알맞은 자리보다 %.1f m 지나서 핸들을 돌렸어요.".format(d); else -> "알맞은 자리보다 %.1f m 먼저 핸들을 돌렸어요.".format(-d) }
+        } else out += "핸들을 끝까지 돌리지 않고 들어갔어요. 끝까지 돌려야 좁은 곳에서도 돌 수 있어요."
+        out += if (hazLightsBeforeLock) "주차 전에 비상등을 켜서 뒤차에 알렸어요." else "주차 전에 비상등을 안 켰어요(+2초). 다음에는 먼저 켜고 시작해요."
         val expect = expectDirChanges()
-        out += if (dirChanges <= expect) (if (expect == 2) "전후진 한 번 빼기만으로 들어갔어요." else "자리 잡고 한 번에 들어갔어요.") else "전후진을 ${dirChanges}번 바꿨어요(보정 ${dirChanges - expect}회)."
-        if (steerFlips > (if (sc.kind == app.parkingcoach.sim.Kind.PARALLEL) 1 else if (expect > 0) 2 else 0) + 1) out += "핸들 방향을 ${steerFlips}번 뒤집었어요. 한 번 정한 방향을 끝까지 쓰는 게 깔끔해요."
+        out += if (dirChanges <= expect) (if (expect == 2) "한 번만 빼고 들어갔어요." else "자리 잡고 한 번에 들어갔어요.") else "앞뒤로 ${dirChanges}번 바꿔 움직였어요(${dirChanges - expect}번 더)."
+        if (steerFlips > (if (sc.kind == app.parkingcoach.sim.Kind.PARALLEL) 1 else if (expect > 0) 2 else 0) + 1) out += "핸들 방향을 ${steerFlips}번 뒤집었어요. 한 번 정한 방향으로 끝까지 돌려 보세요."
         return out
     }
 
@@ -249,12 +249,12 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
                 val lg = lineGap(pt, sign); if (lg < best) { best = lg; what = "주차선" } }
             return Gap(maxOf(0.0, best * 100).toInt(), what) }
         val endSign = if (sc.forward) 1.0 else -1.0; val nose = at(endSign, 0.0); var fb = 1e9; var fwhat = "주차선"
-        for (o in sc.obstacles) { val d = o.box.distTo(nose); if (d < fb) { fb = d; fwhat = if (o.isCar) "앞 차" else o.label.ifEmpty { "벽" } } }
+        for (o in sc.obstacles) { val d = o.box.distTo(nose); if (d < fb) { fb = d; fwhat = if (o.isCar) "앞차" else o.label.ifEmpty { "벽" } } }
         val along = (nose.x - sc.slot.c.x) * su.x + (nose.y - sc.slot.c.y) * su.y; val dl = sc.slot.hx - along * (if (along >= 0) 1 else -1); if (dl < fb) { fb = dl; fwhat = "칸 끝 선" }
         return Gaps(side(1.0), side(-1.0), Gap(maxOf(0.0, fb * 100).toInt(), fwhat), if (sc.forward) "앞" else "뒤")
     }
     fun doneText(): String {
-        val base = if (hits == 0) "쏙! 한 번도 부딪히지 않았어요." else "쏙! ${hits}번 부딪혔어요. 리플레이에서 어디서 각을 잘못 잡았나 보세요."
+        val base = if (hits == 0) "쏙! 한 번도 부딪히지 않았어요." else "쏙! ${hits}번 부딪혔어요. 다시 보기에서 부딪힌 곳을 확인해 보세요."
         val h = hazStats
         return if (h.total > 0) "$base 돌발 ${h.total}회 중 ${h.avoided}회 멈춤${if (h.hit > 0) " · ${h.hit}회 사고" else ""}." else base
     }

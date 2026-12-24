@@ -104,12 +104,12 @@
   // 첫 단계는 늘 '비상등 켜고 D 로 다가가 자리 잡기' — 주차 전 비상등은 뒤차에 알리는 기본 예절
   // 코칭 표(PM 2026-10-27 "글자 극단적으로 줄여": 코치 ≤ 22자 · 연습 ≤ 24자 · 완료 이름 ≤ 8자, tests/ui-copy-lint.mjs 가 막는다) = Kotlin Scenario.COACH
   const COACH = {
-    perp_rev: [["비상등 켜고 D. 뒷차축이 옆 칸 지날 때까지", "X", "뒷차축이 옆 칸을 지날 때까지 가요", "자리 잡기"], ["멈추고 R. 핸들 {R} 끝까지", ">", "멈추고 R, 핸들을 {R} 끝까지 돌려요", "핸들 끝까지"], ["노란선이 칸 안에 오면 핸들 풀기", "0", "노란선이 칸 안에 오면 핸들을 풀어요", "핸들 풀기"], ["나란하면 핸들 가운데, 뒤 벽 전 브레이크", "A", "나란해지면 핸들 가운데, 브레이크", "나란히"]],
-    perp_fwd: [["비상등 켜고 D. 칸 입구가 {R} 미러 옆까지", "X", "칸 입구가 {R} 미러 옆에 올 때까지 가요", "자리 잡기"], ["핸들 {R} 끝까지", ">", "핸들을 {R} 끝까지 돌려요", "핸들 끝까지"], ["노란선이 주차선과 나란하면 풀기", "0", "노란선이 주차선과 나란하면 풀어요", "핸들 풀기"], ["앞 벽 0.5 m, 빨간선 전에 브레이크", "A", "빨간선이 닿기 전에 브레이크", "멈추기"]],
-    perp_fwd_tight: [["비상등 켜고 D, 바깥쪽으로 붙여 지나쳐요", "X", "바깥쪽으로 붙여 운전석이 칸 중앙을 지나요", "자리 잡기"], ["핸들 {R} 끝까지, 35°에서 멈춤", ">", "핸들 {R} 끝까지, 35°쯤에서 멈춰요", "핸들 끝까지"], ["R, 핸들 {L} 끝까지, 2 m 빼기", "R", "R 넣고 핸들 {L} 끝까지, 2 m 빼요", "한 번 빼기"], ["다시 D, 핸들 {R} 끝까지", "A", "다시 D, 핸들 {R} 끝까지 돌려요", "다시 들어가기"], ["앞 벽 0.5 m, 빨간선 전에 브레이크", "A", "빨간선이 닿기 전에 브레이크", "멈추기"]],
-    parallel: [["비상등 켜고 D. 뒷바퀴가 앞차 뒷범퍼까지", "X", "뒷바퀴가 앞차 뒷범퍼 선까지 가요", "자리 잡기"], ["R. 핸들 {R} 끝까지, 45°에서 멈춤", "D", "R 넣고 핸들 {R} 끝까지, 45°에서 멈춰요", "45°"], ["핸들 {L} 끝까지, 앞차를 빠져나가며", "<", "핸들 {L} 끝까지, 앞차를 빠져나가요", "핸들 반대로"], ["연석과 나란하면 핸들 가운데, 브레이크", "A", "나란해지면 핸들 가운데, 브레이크", "나란히"]],
+    perp_rev: [["비상등 켜고 D. 뒷차축이 옆 칸 지날 때까지", "X", "뒷차축이 옆 칸을 지날 때까지 가요", "자리 잡기"], ["멈추고 R. 핸들 {R} 끝까지", ">", "멈추고 R, 핸들을 {R} 끝까지 돌려요", "핸들 끝까지"], ["노란 선이 칸 안에 오면 핸들 풀기", "0", "노란 선이 칸 안에 오면 핸들을 풀어요", "핸들 풀기"], ["나란하면 핸들 가운데, 뒤 벽 전 브레이크", "A", "나란해지면 핸들 가운데, 브레이크", "나란히"]],
+    perp_fwd: [["비상등 켜고 D. 칸 입구가 {R} 미러 옆까지", "X", "칸 입구가 {R} 미러 옆에 올 때까지 가요", "자리 잡기"], ["핸들 {R} 끝까지", ">", "핸들을 {R} 끝까지 돌려요", "핸들 끝까지"], ["노란 선이 주차선과 나란하면 풀기", "0", "노란 선이 주차선과 나란하면 풀어요", "핸들 풀기"], ["앞 벽 0.5 m, 빨간 선 전에 브레이크", "A", "빨간 선이 닿기 전에 브레이크", "멈추기"]],
+    perp_fwd_tight: [["비상등 켜고 D, 바깥쪽으로 붙여 지나쳐요", "X", "바깥쪽으로 붙여 운전석이 칸 중앙을 지나요", "자리 잡기"], ["핸들 {R} 끝까지, 35°에서 멈춤", ">", "핸들 {R} 끝까지, 35°쯤에서 멈춰요", "핸들 끝까지"], ["R, 핸들 {L} 끝까지, 2 m 빼기", "R", "R 넣고 핸들 {L} 끝까지, 2 m 빼요", "한 번 빼기"], ["다시 D, 핸들 {R} 끝까지", "A", "다시 D, 핸들 {R} 끝까지 돌려요", "다시 들어가기"], ["앞 벽 0.5 m, 빨간 선 전에 브레이크", "A", "빨간 선이 닿기 전에 브레이크", "멈추기"]],
+    parallel: [["비상등 켜고 D. 뒷바퀴가 앞차 뒤 범퍼까지", "X", "뒷바퀴가 앞차 뒤 범퍼 선까지 가요", "자리 잡기"], ["R. 핸들 {R} 끝까지, 45°에서 멈춤", "D", "R 넣고 핸들 {R} 끝까지, 45°에서 멈춰요", "45°"], ["핸들 {L} 끝까지, 앞차를 빠져나가며", "<", "핸들 {L} 끝까지, 앞차를 빠져나가요", "핸들 반대로"], ["연석과 나란하면 핸들 가운데, 브레이크", "A", "나란해지면 핸들 가운데, 브레이크", "나란히"]],
     parallel_none: [["비상등 켜고 D. 뒷바퀴가 주차선 앞 끝까지", "X", "뒷바퀴가 주차선 앞 끝까지 가요", "자리 잡기"], ["R. 핸들 {R} 끝까지, 45°에서 멈춤", "D", "R 넣고 핸들 {R} 끝까지, 45°에서 멈춰요", "45°"], ["핸들 {L} 끝까지, 앞 범퍼가 칸 안으로", "<", "핸들 {L} 끝까지, 앞 범퍼가 칸 안으로", "핸들 반대로"], ["연석과 나란하면 핸들 가운데, 브레이크", "A", "나란해지면 핸들 가운데, 브레이크", "나란히"]],
-    angled: [["비상등 켜고 D. 칸 입구가 {R} 미러 옆까지", "X", "칸 입구가 {R} 미러 옆에 올 때까지 가요", "자리 잡기"], ["핸들 {R} 끝까지", ">", "핸들을 {R} 끝까지 돌려요", "핸들 끝까지"], ["나란하면(45°) 핸들 가운데, 직진", "A", "나란해지면 핸들 가운데, 직진해요", "나란히"], ["앞 벽 0.5 m, 빨간선 전에 브레이크", "A", "빨간선이 닿기 전에 브레이크", "멈추기"]],
+    angled: [["비상등 켜고 D. 칸 입구가 {R} 미러 옆까지", "X", "칸 입구가 {R} 미러 옆에 올 때까지 가요", "자리 잡기"], ["핸들 {R} 끝까지", ">", "핸들을 {R} 끝까지 돌려요", "핸들 끝까지"], ["나란하면(45°) 핸들 가운데, 직진", "A", "나란해지면 핸들 가운데, 직진해요", "나란히"], ["앞 벽 0.5 m, 빨간 선 전에 브레이크", "A", "빨간 선이 닿기 전에 브레이크", "멈추기"]],
   };
   const FLIP = { ">": "<", "<": ">" };
 
@@ -158,7 +158,7 @@
       const gap = spec.length + T.gapExtra, W = 2.3, cy = -W / 2;                 // 평행 칸 폭 2.3(법정 2.0 + 연석 여유)
       slot = obb([0, cy], 0, gap / 2, W / 2);
       obs.push({ b: obb([0, -W - 0.15], 0, 12, 0.15), label: "연석", car: false });
-      if (opt.neighbors !== "none") { obs.push(car([gap / 2 + 0.1, cy], 0, "앞차", 1)); obs.push(car([-(gap / 2 + 0.1), cy], 0, "뒷차", -1)); }
+      if (opt.neighbors !== "none") { obs.push(car([gap / 2 + 0.1, cy], 0, "앞차", 1)); obs.push(car([-(gap / 2 + 0.1), cy], 0, "뒤차", -1)); }
       else coachKey = "parallel_none";
       // 45° 두 번 꺾는 공식: 옆으로 2·R(1−cos45°) 만큼 들어간다 → 시작 y 를 거기에 맞춘다. 뒷차축 = 앞차 뒷범퍼 선(= 칸 앞 끝).
       formulaX = gap / 2;
@@ -324,12 +324,12 @@
       const S = this, out = [], sc = S.sc;
       if (S.firstLock && sc.formulaX !== undefined) { const d = (S.firstLock.x - sc.formulaX) * (sc.forward ? 1 : -1) * (sc.kind === "parallel" ? -1 : 1);
         // d > 0 = 공식 자리보다 더 지나쳐서(늦게) 꺾음
-        out.push(Math.abs(d) < 0.3 ? "핸들을 끝까지 돌린 자리가 공식 자리와 거의 같았어요." : d > 0 ? `핸들을 끝까지 돌린 자리가 공식 자리보다 ${d.toFixed(1)} m 늦었어요.` : `핸들을 끝까지 돌린 자리가 공식 자리보다 ${(-d).toFixed(1)} m 일렀어요.`); }
-      else if (!S.firstLock) out.push("핸들을 끝까지 돌리지 않고 들어갔어요. 좁은 곳에서는 가득 꺾어야 회전반경이 가장 작아요.");
-      out.push(S.hazLightsBeforeLock ? "주차 전에 비상등을 켰어요. 뒤차가 알아요." : "주차 전에 비상등을 안 켰어요(+2초). 뒤차에 '여기 댈게요'를 알려 주세요.");
+        out.push(Math.abs(d) < 0.3 ? "알맞은 자리에서 핸들을 끝까지 돌렸어요." : d > 0 ? `알맞은 자리보다 ${d.toFixed(1)} m 지나서 핸들을 돌렸어요.` : `알맞은 자리보다 ${(-d).toFixed(1)} m 먼저 핸들을 돌렸어요.`); }
+      else if (!S.firstLock) out.push("핸들을 끝까지 돌리지 않고 들어갔어요. 끝까지 돌려야 좁은 곳에서도 돌 수 있어요.");
+      out.push(S.hazLightsBeforeLock ? "주차 전에 비상등을 켜서 뒤차에 알렸어요." : "주차 전에 비상등을 안 켰어요(+2초). 다음에는 먼저 켜고 시작해요.");
       const expect = sc.kind === "perp_fwd" && sc.coach.length === 5 ? 2 : (sc.forward ? 0 : 1);   // 접근(D) 뒤 R 로 바꾸는 한 번은 기본
-      out.push(S.dirChanges <= expect ? (expect === 2 ? "전후진 한 번 빼기만으로 들어갔어요." : "자리 잡고 한 번에 들어갔어요.") : `전후진을 ${S.dirChanges}번 바꿨어요(보정 ${S.dirChanges - expect}회).`);
-      if (S.steerFlips > (sc.kind === "parallel" ? 1 : expect ? 2 : 0) + 1) out.push(`핸들 방향을 ${S.steerFlips}번 뒤집었어요. 한 번 정한 방향을 끝까지 쓰는 게 깔끔해요.`);
+      out.push(S.dirChanges <= expect ? (expect === 2 ? "한 번만 빼고 들어갔어요." : "자리 잡고 한 번에 들어갔어요.") : `앞뒤로 ${S.dirChanges}번 바꿔 움직였어요(${S.dirChanges - expect}번 더).`);
+      if (S.steerFlips > (sc.kind === "parallel" ? 1 : expect ? 2 : 0) + 1) out.push(`핸들 방향을 ${S.steerFlips}번 뒤집었어요. 한 번 정한 방향으로 끝까지 돌려 보세요.`);
       return out;
     }
     /** P 버튼(PM 2026-10-27 "유저가 다 됐다고 P 누르면 그때 종료"): 멈춘 상태에서만. 칸 안이면 PARKED(쏙), 아니면 ENDED(아직) — 왜 아닌지는 failText(). 돌려주는 값 = "ok" | "moving" | "idle" */
@@ -349,10 +349,10 @@
       const lineGap = (pt, sideSign) => { const d = (pt[0] - sc.slot.c[0]) * slotV[0] + (pt[1] - sc.slot.c[1]) * slotV[1]; return sc.slot.hy - sideSign * d; };   // 그쪽 주차선까지(왼쪽 = +v 쪽)
       const side = sign => { let best = 1e9, what = "주차선"; for (const du of [0.8, 0, -0.8]) { const pt = at(du, sign); for (const o of sc.obs) { const d = distPoint(o.b, pt); if (d < best) { best = d; what = o.label === "기둥" ? "기둥" : o.car ? "옆 차" : o.label || "벽"; } } const lg = lineGap(pt, sign); if (lg < best) { best = lg; what = "주차선"; } } return { cm: Math.max(0, Math.round(best * 100)), what }; };
       const endSign = sc.forward ? 1 : -1, nose = at(endSign, 0); let fb = 1e9, fwhat = "주차선";
-      for (const o of sc.obs) { const d = distPoint(o.b, nose); if (d < fb) { fb = d; fwhat = o.car ? "앞 차" : o.label || "벽"; } }
+      for (const o of sc.obs) { const d = distPoint(o.b, nose); if (d < fb) { fb = d; fwhat = o.car ? "앞차" : o.label || "벽"; } }
       const dl = sc.slot.hx - ((nose[0] - sc.slot.c[0]) * slotU[0] + (nose[1] - sc.slot.c[1]) * slotU[1]) * (((nose[0] - sc.slot.c[0]) * slotU[0] + (nose[1] - sc.slot.c[1]) * slotU[1]) >= 0 ? 1 : -1); if (dl < fb) { fb = dl; fwhat = "칸 끝 선"; }
       return { left: side(1), right: side(-1), end: { cm: Math.max(0, Math.round(fb * 100)), what: fwhat, label: sc.forward ? "앞" : "뒤" } }; }
-    doneText() { const h = this.hazStats, base = this.hits === 0 ? "쏙! 한 번도 부딪히지 않았어요." : `쏙! ${this.hits}번 부딪혔어요. 기록에서 어디서 각을 잘못 잡았나 보세요.`;
+    doneText() { const h = this.hazStats, base = this.hits === 0 ? "쏙! 한 번도 부딪히지 않았어요." : `쏙! ${this.hits}번 부딪혔어요. 다시 보기에서 부딪힌 곳을 확인해 보세요.`;
       return h.total ? `${base} 돌발 ${h.total}회 중 ${h.avoided}회 멈춤${h.hit ? ` · ${h.hit}회 사고` : ""}.` : base; }
     snap(inp) { const S = this; return { phase: S.phase, pose: S.pose, body: body(S.spec, S.pose), steer: inp.steer, v: S.lastV, hint: S.hint, hits: S.hits, elapsed: S.elapsed,
       coach: S.coach, coachN: S.sc.coach.length, reverse: S.gear === "R" ? true : S.gear === "D" ? false : S.lastReverse, hazard: S.hazard, hazStats: S.hazStats, flash: S.flash,
@@ -377,14 +377,14 @@
       if (this.centering && !eng.inSlot) this.centered = true;   // 앞으로 가다 칸을 벗어나면 그만(흔들리며 멈추지 않던 것)
       if (eng.inSlot && opt.kind === "parallel" && opt.neighbors !== "none" && this.phase === 3 && !this.centered) { const cs = corners(body(eng.spec, eng.pose)), cars = sc.obs.filter(o => o.car), gapOf = ps => Math.min(9, ...cars.map(o => Math.min(...ps.map(p => distPoint(o.b, p)))));
         const gf = gapOf([cs[0], cs[1]]), gr = gapOf([cs[2], cs[3]]);
-        if (gr < 0.45 && gf - gr > 0.06) { this.centering = true; this.caption = "앞뒤 틈을 맞춰요. D 로 살짝 앞으로"; const sg = sigOfGear("D"); return { steer: this.steer = 0, signal: sg, brake: sigOfGear(eng.gear) !== sg, hazardLights: true, caption: this.caption, done: false }; }
+        if (gr < 0.45 && gf - gr > 0.06) { this.centering = true; this.caption = "앞뒤 틈을 맞춰요. D로 살짝 앞으로"; const sg = sigOfGear("D"); return { steer: this.steer = 0, signal: sg, brake: sigOfGear(eng.gear) !== sg, hazardLights: true, caption: this.caption, done: false }; }
         this.centered = true; }
       if (eng.inSlot && !(opt.kind === "parallel" && opt.neighbors !== "none" && this.phase < 3)) { this.caption = "들어왔어요. 브레이크 밟고 N"; return { steer: this.steer, signal: "OFF", brake: true, hazardLights: true, caption: this.caption, done: false }; }
       if (this.hold > 0) { this.hold -= dt; this.caption = "브레이크 밟고 비상등, D 넣고 살살 떼요"; return { steer: 0, signal: sigOfGear("D"), brake: true, hazardLights: true, caption: this.caption, done: false }; }
       if (eng.hazard) { this.caption = `${eng.hazard.emoji} ${ga(eng.hazard.label)} 먼저 브레이크, 지나가면 이어서`; return { steer: this.steer, signal: this.arrived ? (sc.forward ? sigOfGear("D") : sigOfGear("R")) : sigOfGear("D"), brake: true, hazardLights: true, caption: this.caption, done: false }; }
       // 접근: 공식 자리까지 D 로. 후진 코스는 거기서 멈추고 R.
       if (this.phase === 0 && !this.arrived) {
-        if (eng.pose.x < sc.formulaX) { this.caption = opt.kind === "perp_rev" ? "D 로 천천히, 뒷차축이 옆 칸 지날 때까지" : opt.kind === "parallel" ? "D 로 앞차 옆에, 뒷바퀴가 뒷범퍼 선까지" : opt.kind === "angled" ? "D 로 천천히, 칸 입구가 미러 옆까지" : opt.neighbors === "none" ? "D 로 천천히, 칸 입구 선이 미러 옆까지" : "D 로 바깥쪽에 붙여, 운전석이 칸 중앙까지";
+        if (eng.pose.x < sc.formulaX) { this.caption = opt.kind === "perp_rev" ? "D로 천천히, 뒷차축이 옆 칸 지날 때까지" : opt.kind === "parallel" ? "D로 앞차 옆에, 뒷바퀴가 뒤 범퍼 선까지" : opt.kind === "angled" ? "D로 천천히, 칸 입구가 미러 옆까지" : opt.neighbors === "none" ? "D로 천천히, 칸 입구 선이 미러 옆까지" : "D로 바깥쪽에 붙여, 운전석이 칸 중앙까지";
           return { steer: this.steer = 0, signal: sigOfGear("D"), brake: false, hazardLights: true, caption: this.caption, done: false }; }
         this.arrived = true; this.stopHold = 0.5;
       }
@@ -408,7 +408,7 @@
           } else { signal = sigOfGear("D"); const h = -eng.pose.h * side;
             if (this.phase === 0) this.phase = 1;
             if (this.phase === 1) { target = 540 * side; cap = `운전석이 칸 중앙을 지났어요. 핸들 ${R}으로 끝까지, 35°까지만.`; if (h >= rad(35)) { this.phase = 2; this.t0 = trav; } }
-            if (this.phase === 2) { target = -540 * side; signal = sigOfGear("R"); cap = `35°! 핸들 ${L} 끝까지, R 로 2 m 빼요`; if (trav - this.t0 >= 2.0) this.phase = 3; }
+            if (this.phase === 2) { target = -540 * side; signal = sigOfGear("R"); cap = `35°! 핸들 ${L} 끝까지, R로 2 m 빼요`; if (trav - this.t0 >= 2.0) this.phase = 3; }
             if (this.phase === 3) { target = 540 * side; cap = `다시 D, 핸들 ${R} 끝까지`; if (hd < rad(0.7)) this.phase = 4; }
             if (this.phase === 4) { target = 0; cap = "나란해졌어요. 핸들 가운데, 앞 벽 전까지"; }
           }

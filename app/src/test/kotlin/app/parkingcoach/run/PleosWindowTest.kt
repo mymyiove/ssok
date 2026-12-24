@@ -168,9 +168,9 @@ class PleosWindowTest {
         assertTrue(a.findViewById<TextView>(R.id.prepAngle).text.isNotEmpty()); shot(a, "pleos-4a-prep-seat")
         a.findViewById<Button>(R.id.prepTabRoom).performClick(); frames(1); assertEquals("room", pv.tab)
         val mx0 = pv.mx; tap(pv, 320 * k, 140 * k, MotionEvent.ACTION_DOWN); tap(pv, 270 * k, 140 * k, MotionEvent.ACTION_MOVE); tap(pv, 270 * k, 140 * k, MotionEvent.ACTION_UP)
-        assertEquals("룸미러를 왼쪽으로 50px 끌면 -40", mx0 - 40, pv.mx, 0.5); assertTrue(a.findViewById<TextView>(R.id.prepAngle).text.toString().startsWith("거울 좌우")); shot(a, "pleos-4b-prep-room")
+        assertEquals("룸미러를 왼쪽으로 50px 끌면 -40", mx0 - 40, pv.mx, 0.5); assertTrue(a.findViewById<TextView>(R.id.prepAngle).text.toString().startsWith("미러 좌우")); shot(a, "pleos-4b-prep-room")
         a.findViewById<Button>(R.id.prepTabSide).performClick(); frames(2)
-        assertEquals("사이드미러 탭 = 거울 맞추기", View.VISIBLE, a.findViewById<View>(R.id.mirprac).visibility); assertEquals(View.GONE, prep.visibility); shot(a, "pleos-4c-mirror-practice")
+        assertEquals("사이드미러 탭 = 미러 맞추기", View.VISIBLE, a.findViewById<View>(R.id.mirprac).visibility); assertEquals(View.GONE, prep.visibility); shot(a, "pleos-4c-mirror-practice")
         a.findViewById<Button>(R.id.mpClose).performClick(); assertEquals(View.VISIBLE, a.findViewById<View>(R.id.tips).visibility)
     }
 

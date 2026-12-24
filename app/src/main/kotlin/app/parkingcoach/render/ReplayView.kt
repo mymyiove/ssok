@@ -18,7 +18,7 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * 결과 리플레이(view.js drawReplayTop): 탑뷰 애니메이션(2.5배속) 위에 내 궤적(파란 실선, 뒷차축)과 공식 궤적(흰 점선 = 같은 상황을 시연 운전자가 간 길)을 겹친다.
+ * 결과 리플레이(view.js drawReplayTop): 탑뷰 애니메이션(2.5배속) 위에 내가 간 길(파란 실선, 뒷차축)과 공식 궤적(흰 점선 = 같은 상황을 시연 운전자가 간 길)을 겹친다.
  * play() 로 처음부터 다시. 프레임 루프가 invalidate() 를 부른다.
  */
 class ReplayView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = null) : View(ctx, attrs) {
@@ -50,7 +50,7 @@ class ReplayView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
         line(T.take(i + 1).map { Vec(it.pose.x, it.pose.y) }, Scene.rgba(80, 170, 255, 0.95), max(2.5f, 0.1f * map.scale), null)
         pText.textSize = max(11f, W / 46); pText.color = if (light) Scene.rgba(20, 22, 27, 0.85) else Scene.rgba(255, 255, 255, 0.85); pText.textAlign = Paint.Align.LEFT
         val st = tp?.steeringDeg ?: 0.0
-        c.drawText("%.1f s · 핸들 %s%d°".format(tp?.t ?: 0.0, if (st >= 0) "+" else "", Math.round(st)), 10f, H - 10f, pText)
-        pText.textAlign = Paint.Align.RIGHT; pText.color = if (light) Scene.rgba(20, 22, 27, 0.6) else Scene.rgba(255, 255, 255, 0.6); c.drawText("── 내 궤적   ┈┈ 공식 궤적", W - 10f, H - 10f, pText)
+        c.drawText("%.1f초 · 핸들 %s%d°".format(tp?.t ?: 0.0, if (st >= 0) "+" else "", Math.round(st)), 10f, H - 10f, pText)
+        pText.textAlign = Paint.Align.RIGHT; pText.color = if (light) Scene.rgba(20, 22, 27, 0.6) else Scene.rgba(255, 255, 255, 0.6); c.drawText("── 내가 간 길   ┈┈ 모범 길", W - 10f, H - 10f, pText)
     }
 }
