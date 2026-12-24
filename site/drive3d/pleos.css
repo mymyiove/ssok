@@ -97,3 +97,6 @@ html.port .dv-spd{bottom:228px}
 html.port .tp-ssok ol{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:20px}html.port .tp-ssok li:nth-child(odd){padding-left:0;border-left:0}
 html.port .tp-prep .row{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}html.port #tips .tip.prep{min-height:104px}
 .tp > h3,.tp > h4,.tp > b,.tp > .h{margin-left:0!important;padding-left:0!important}
+
+/* 도움말 카메라 = 진짜 화면 */
+#helpCam{display:block;width:100%;aspect-ratio:2.1;border-radius:16px;margin-bottom:8px}

@@ -418,6 +418,50 @@
     g.restore();
   }
 
+  /** 오토파킹뷰(PM 2026-12-24): 플레오스 순정 자동주차 화면처럼 비스듬히 내려다본다. 주차장은 고정, 차만 움직인다.
+   *  차 = 공식 외관 사진을 입힌 3D 차를 4도 간격 90각도로 구운 그림(cars/<차종>_pv_<재질>.webp, 10칸 x 9줄, 칸 5.6 x 4.9 m, 내려다보는 각도 40도). 3D 엔진이 필요 없어 앱에서도 같은 수식으로 그린다 */
+  const PV = { E: 40 * PI / 180, D: 34, FW: 5.6, FH: 4.9, UP: 0.35, N: 90, CO: 10 }, PVI = {}, PVB = typeof document !== "undefined" && document.currentScript ? (document.currentScript.src || "").replace(/[^/]*$/, "") : "";
+  function pvImg(model, kind) { const k = (model || "AVANTE").toLowerCase() + "_pv_" + kind; let im = PVI[k];
+    if (!im && typeof Image !== "undefined") { im = PVI[k] = new Image(); im.onload = () => { im.ok = true; dispatchEvent(new Event("ssokcars")); }; im.src = PVB + "cars/" + k + ".webp"; }
+    return im && im.ok ? im : null; }
+  function pvReady(spec, sc, light) { let ok = !!pvImg(spec.key, "own"); for (const o of sc.obs) if (o.car && !pvImg(o.model, light ? "clayL" : "clayD")) ok = false; return ok; }
+  function drawParkView(g, W, H, S, spec, snap, sc, steer, opts) {
+    const light = !!opts.light, sE = Math.sin(PV.E), cE = Math.cos(PV.E), fr = opts.frame || [sc._vb.c[0] - sc._vb.hx, sc._vb.c[0] + sc._vb.hx, sc._vb.c[1] - sc._vb.hy, sc._vb.c[1] + sc._vb.hy];
+    const T = [(fr[0] + fr[1]) / 2, (fr[2] + fr[3]) / 2], raw = (x, y, z) => { const d = PV.D + (y - T[1]) * cE - z * sE; return [(x - T[0]) / d, -((y - T[1]) * sE + z * cE) / d, d]; };
+    // 보일 범위의 네 모서리(뒤쪽은 차 높이까지)가 다 들어오게 배율과 가운데를 정한다
+    let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (const x of [fr[0], fr[1]]) for (const [y, z] of [[fr[2], 0], [fr[3], 0]]) { const q = raw(x, y, z); a0 = Math.min(a0, q[0]); a1 = Math.max(a1, q[0]); b0 = Math.min(b0, q[1]); b1 = Math.max(b1, q[1]); }
+    const f = Math.min(W / (a1 - a0), H / (b1 - b0)) * 0.98, cx = W / 2 - f * (a0 + a1) / 2, cy = H / 2 - f * (b0 + b1) / 2;
+    const P = (x, y, z) => { const q = raw(x, y, z || 0); return [cx + f * q[0], cy + f * q[1]]; }, sAt = (x, y) => f / raw(x, y, 0)[2], scale = f / PV.D;
+    const C = light ? { floor: "#F7F8FA", mark: "#D3D6E0", slot: "#1A66F0", fill: "rgba(26,102,240,.20)", top: "#E9EAF0", side: "#D3D6E0", ink: "40,44,52", off: "#DDDFE6" } : { floor: "#1D1E21", mark: "#4A4C56", slot: "#6AA5FF", fill: "rgba(74,144,255,.32)", top: "#3A3C44", side: "#2A2C32", ink: "255,255,255", off: "#3A3C44" };
+    const line = (pts, col, lw, dash, close) => { g.beginPath(); pts.forEach((p, i) => { const q = P(p[0], p[1], p[2]); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); if (close) g.closePath(); g.setLineDash(dash || []); g.strokeStyle = col; g.lineWidth = lw; g.lineCap = "round"; g.lineJoin = "round"; g.stroke(); g.setLineDash([]); };
+    const fill = (pts, col) => { g.beginPath(); pts.forEach((p, i) => { const q = P(p[0], p[1], p[2]); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.closePath(); g.fillStyle = col; g.fill(); };
+    g.fillStyle = C.floor; g.fillRect(0, 0, W, H); opts.floorOut = C.floor;
+    const mk = Math.max(1.5, 0.11 * scale);
+    for (const m of sc.marks) { const cs = S.corners(m); if (sc.kind !== "angled") line(cs, C.mark, mk, null, true); else for (const i of [1, 3]) line([cs[i], cs[(i + 1) % 4]], C.mark, mk); }
+    fill(S.corners(sc.slot), C.fill); line(S.corners(sc.slot), C.slot, mk * 1.2, null, true);
+    if (opts.ghost !== false && snap.phase !== "PARKED") { const gh = sc.kind === "perp_fwd" ? sc.slot.h + PI : sc.slot.h, u = [Math.cos(gh), Math.sin(gh)], v = [-u[1], u[0]], at = (a, b) => [sc.slot.c[0] + u[0] * a + v[0] * b, sc.slot.c[1] + u[1] * a + v[1] * b];   // 앞코 방향
+      for (const k of [0, 1]) { const a = 1.1 - k * 0.75; line([at(a - 0.45, 0.55), at(a, 0), at(a - 0.45, -0.55)], C.slot, mk * 1.5); } }
+    if (opts.stopMark) line([[opts.stopMark.x, opts.stopMark.y + 2.4], [opts.stopMark.x, opts.stopMark.y - 2.4]], opts.markCol || "#00E074", Math.max(2, 0.08 * scale), [7, 6]);
+    if (opts.guide !== false) { const [L, R] = S.path(spec, snap.pose, steer, snap.reverse, 4, 40), a = P(...L[0]), b = P(...L[L.length - 1]), gr = g.createLinearGradient(a[0], a[1], b[0], b[1]);   // 갈 길: 띠
+      gr.addColorStop(0, light ? "rgba(245,180,0,.42)" : "rgba(255,210,40,.40)"); gr.addColorStop(1, "rgba(255,210,40,.04)"); fill([...L, ...R.slice().reverse()], gr); for (const q of [L, R]) line(q, light ? "#E0A400" : "#FFD228", Math.max(2, 0.06 * scale)); }
+    // 주차 거리 경고(순정 자동주차 화면의 겹친 띠)
+    if (opts.pdw !== false && snap.phase !== "READY") { const b = snap.body; for (const sn of sensors(S, spec, snap, sc)) { const lv = pdwLevel(sn.d); if (!lv) continue; const ang = Math.atan2(sn.p[1] - b.c[1], sn.p[0] - b.c[0]), base = Math.hypot(sn.p[0] - b.c[0], sn.p[1] - b.c[1]);
+      for (let k = 1; k <= 3; k++) { const r = base + 0.1 + k * 0.24, pts = []; for (let i = -5; i <= 5; i++) pts.push([b.c[0] + Math.cos(ang + i * 0.032) * r, b.c[1] + Math.sin(ang + i * 0.032) * r]); line(pts, 4 - k <= lv ? (k === 1 ? "#FF5A5A" : k === 2 ? "#FFA23A" : "#FFD27A") : C.off, Math.max(2, 0.13 * scale)); } } }
+    // 서 있는 것: 먼 것부터
+    const car = (b, h, model, kind, mine) => { const u = [Math.cos(h), Math.sin(h)], v = [-u[1], u[0]];
+      for (const [e, a] of [[0.26, 0.07], [0.16, 0.10], [0.06, 0.16], [-0.04, 0.24]]) { const pts = []; for (let i = 0; i < 24; i++) { const t = i / 24 * 2 * PI, c = Math.cos(t), s = Math.sin(t), q = 1 / Math.pow(Math.pow(Math.abs(c), 5) + Math.pow(Math.abs(s), 5), 0.2); const x = c * q * (b.hx + e), y = s * q * (b.hy + e); pts.push([b.c[0] + u[0] * x + v[0] * y, b.c[1] + u[1] * x + v[1] * y]); } fill(pts, `rgba(0,0,0,${light ? a * 0.32 : a})`); }
+      const im = pvImg(model, kind), fw = im.width / PV.CO, fh = im.height / (PV.N / PV.CO), ppm = fw / PV.FW, k = sAt(b.c[0], b.c[1]) / ppm, yaw = (h + Math.atan2(b.c[0] - T[0], b.c[1] - T[1] + PV.D * cE)) * 180 / PI / 4, i0 = Math.round(yaw), i = ((i0 % PV.N) + PV.N) % PV.N, q = P(b.c[0], b.c[1]);
+      g.save(); g.imageSmoothingQuality = "high"; g.translate(q[0], q[1]); g.rotate(-(yaw - i0) * 4 * PI / 180 * 0.7); g.drawImage(im, (i % PV.CO) * fw, Math.floor(i / PV.CO) * fh, fw, fh, -fw * k / 2, -(fh / 2 + PV.UP * ppm) * k, fw * k, fh * k); g.restore();
+      if (mine && opts.blink) for (const sx of [-1, 1]) for (const sy of [-1, 1]) { const nx = u[0] * sx, ny = u[1] * sx; if (ny > 0.35) continue; const p = P(b.c[0] + u[0] * sx * b.hx * 0.96 + v[0] * sy * b.hy * 0.86, b.c[1] + u[1] * sx * b.hx * 0.96 + v[1] * sy * b.hy * 0.86, 0.72), r = 0.5 * scale, gl = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); gl.addColorStop(0, "rgba(255,170,40,1)"); gl.addColorStop(0.3, "rgba(255,138,0,.75)"); gl.addColorStop(1, "rgba(255,138,0,0)"); g.fillStyle = gl; g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.fill(); } };
+    const block = (b, z) => { const cs = S.corners(b), n = cs.length; for (let i = 0; i < n; i++) { const p = cs[i], q = cs[(i + 1) % n], nx = q[1] - p[1], ny = -(q[0] - p[0]), mx = (p[0] + q[0]) / 2 - b.c[0], my = (p[1] + q[1]) / 2 - b.c[1], out = nx * mx + ny * my > 0 ? ny : -ny; if (out < 0) fill([[...p, 0], [...q, 0], [...q, z], [...p, z]], C.side); } fill(cs.map(p => [...p, z]), C.top); };
+    const st = sc.obs.map(o => [o.b.c[1], () => o.car ? car(o.b, o.b.h, o.model, light ? "clayL" : "clayD") : block(o.b, o.label === "기둥" ? 0.9 : 0.35)]);
+    st.push([snap.body.c[1], () => car(snap.body, snap.pose.h, spec.key, "own", true)]);
+    if (snap.hazard) { const hz = snap.hazard, x = hz.pos[0], y = hz.pos[1]; st.push([y, () => { const ring = []; for (let i = 0; i < 24; i++) ring.push([x + Math.cos(i / 24 * 2 * PI) * (hz.r + 0.45), y + Math.sin(i / 24 * 2 * PI) * (hz.r + 0.45)]); fill(ring, "rgba(255,70,70,.30)"); line(ring, "#FF4646", Math.max(2, 0.06 * scale), null, true);
+      if (hz.type === "cart") return block({ c: [x, y], h: 0, hx: 0.45, hy: 0.3 }, 0.9); const tall = hz.type === "child" ? 1.15 : 1.7, k = sAt(x, y), a = P(x, y, 0), b = P(x, y, tall * 0.62), c = P(x, y, tall - 0.14); g.strokeStyle = light ? "#5B606E" : "#E4E6EE"; g.lineCap = "round"; g.lineWidth = 0.42 * k; g.beginPath(); g.moveTo(a[0], a[1] - 0.2 * k); g.lineTo(b[0], b[1]); g.stroke(); g.fillStyle = g.strokeStyle; g.beginPath(); g.arc(c[0], c[1], 0.17 * k, 0, 7); g.fill(); }]); }
+    st.sort((a, b) => b[0] - a[0]).forEach(q => q[1]());
+    { const fg = g.createLinearGradient(0, 0, 0, H * 0.09); fg.addColorStop(0, C.floor); fg.addColorStop(1, light ? "rgba(247,248,250,0)" : "rgba(29,30,33,0)"); g.fillStyle = fg; g.fillRect(0, 0, W, H * 0.09); }   // 먼 쪽은 옅게
+    return { P, scale, X: x => P(x, T[1])[0], Y: y => P(T[0], y)[1] };
+  }
   // 개편 시안: 어라운드뷰를 내 차 고정 · 앞이 위로 돌려 그릴 때 글자만 바로 세운다(opts.textRot)
   function ft(g, opts, s, x, y) { if (opts && opts.noText) return; if (!opts || !opts.textRot) return g.fillText(s, x, y); g.save(); g.translate(x, y); g.rotate(opts.textRot); if (opts.textZ) g.scale(opts.textZ, opts.textZ); g.fillText(s, 0, 0); g.restore(); }
   function drawTopView(g, W, H, S, spec, snap, sc, steer, opts) {
@@ -425,6 +469,7 @@
     if (!sc._vb) { let x0 = sc.bounds.c[0] - sc.bounds.hx, x1 = sc.bounds.c[0] + sc.bounds.hx, y0 = sc.bounds.c[1] - sc.bounds.hy, y1 = sc.bounds.c[1] + sc.bounds.hy;
       for (const q of S.corners(S.body(spec, sc.start))) { x0 = Math.min(x0, q[0] - 1.2); x1 = Math.max(x1, q[0] + 1.2); y0 = Math.min(y0, q[1] - 0.8); y1 = Math.max(y1, q[1] + 0.8); }
       sc._vb = { c: [(x0 + x1) / 2, (y0 + y1) / 2], hx: (x1 - x0) / 2, hy: (y1 - y0) / 2 }; }
+    if (opts.flat !== true && pvReady(spec, sc, !!opts.light)) return drawParkView(g, W, H, S, spec, snap, sc, steer, opts);
     const VB = sc._vb, scale = Math.min(W / (VB.hx * 2), H / (VB.hy * 2)) * 0.96, ox = W / 2 - VB.c[0] * scale, oy = H / 2 + VB.c[1] * scale;
     const X = x => ox + x * scale, Y = y => oy - y * scale;
     const poly = (pts, fill, stroke, lw, dash) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.setLineDash(dash || []); g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); g.setLineDash([]); } };
@@ -484,15 +529,15 @@
   function drawReplayTop(g, W, H, S, spec, sc, trace, i, ghost, light, gaps) {
     const tp = trace[Math.max(0, Math.min(i, trace.length - 1))], pose = tp.pose || sc.start;
     const snap = { pose, body: S.body(spec, pose), reverse: tp.v < 0, phase: "DRIVING", hazard: null };
-    const { X, Y, scale } = drawTopView(g, W, H, S, spec, snap, sc, tp.steer, { guide: false, pdw: false, light, ghost: false });
-    const line = (pts, col, lw, dash) => { if (pts.length < 2) return; g.beginPath(); pts.forEach((p, k) => k ? g.lineTo(X(p.x), Y(p.y)) : g.moveTo(X(p.x), Y(p.y))); g.setLineDash(dash || []); g.strokeStyle = col; g.lineWidth = lw; g.lineCap = "round"; g.lineJoin = "round"; g.stroke(); g.setLineDash([]); };
+    const tv = drawTopView(g, W, H, S, spec, snap, sc, tp.steer, { guide: false, pdw: false, light, ghost: false }), scale = tv.scale, PP = tv.P || ((x, y) => [tv.X(x), tv.Y(y)]);
+    const line = (pts, col, lw, dash) => { if (pts.length < 2) return; g.beginPath(); pts.forEach((p, k) => { const q = PP(p.x, p.y); k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.setLineDash(dash || []); g.strokeStyle = col; g.lineWidth = lw; g.lineCap = "round"; g.lineJoin = "round"; g.stroke(); g.setLineDash([]); };
     if (ghost && ghost.length) line(ghost, light ? "rgba(30,34,40,.7)" : "rgba(255,255,255,.75)", Math.max(2, 0.08 * scale), [8, 7]);
     { const go = trace.slice(0, i + 1).map(t => t.pose).filter(Boolean), w = Math.max(3, 0.11 * scale); line(go, light ? "#14161B" : "#FFFFFF", w * 1.9); line(go, "#4D8BFF", w); }   // 흰 테두리: 파란 차 위에서도 보이게
     // 아래 글(시간 · 핸들 / 범례)은 알약 바탕 위에: 벽 띠와 겹쳐 읽히지 않던 것(2026-10-28)
     const fs = Math.max(20, W / 30); g.font = `600 ${fs}px 'Asta Sans', system-ui, sans-serif`; g.textBaseline = "middle";
     const pill = (txt, x, right, col) => { const w = g.measureText(txt).width + fs * 1.1, h = fs * 1.8, x0 = right ? x - w : x, y0 = H - 8 - h; g.fillStyle = light ? "rgba(255,255,255,.88)" : "rgba(16,18,22,.82)"; g.beginPath(); if (g.roundRect) g.roundRect(x0, y0, w, h, h / 2); else g.rect(x0, y0, w, h); g.fill(); g.fillStyle = col; g.textAlign = "left"; g.fillText(txt, x0 + fs * 0.55, y0 + h / 2); };
     if (gaps) { const b = S.body(spec, pose), u = [Math.cos(pose.h), Math.sin(pose.h)], v = [-u[1], u[0]], sg = sc.forward ? 1 : -1;   // 내려서 보면: 차 옆에 간격(cm)
-      const tag = (du, dv, cm) => { const x = X(b.c[0] + u[0] * du + v[0] * dv), y = Y(b.c[1] + u[1] * du + v[1] * dv), tx = `${cm} cm`, w = g.measureText(tx).width + fs * 0.8, h = fs * 1.5; g.fillStyle = "#1A66F0"; g.beginPath(); if (g.roundRect) g.roundRect(x - w / 2, y - h / 2, w, h, h / 2); else g.rect(x - w / 2, y - h / 2, w, h); g.fill(); g.fillStyle = "#fff"; g.textAlign = "center"; g.fillText(tx, x, y + 1); };
+      const tag = (du, dv, cm) => { const [x, y] = PP(b.c[0] + u[0] * du + v[0] * dv, b.c[1] + u[1] * du + v[1] * dv), tx = `${cm} cm`, w = g.measureText(tx).width + fs * 0.8, h = fs * 1.5; g.fillStyle = "#1A66F0"; g.beginPath(); if (g.roundRect) g.roundRect(x - w / 2, y - h / 2, w, h, h / 2); else g.rect(x - w / 2, y - h / 2, w, h); g.fill(); g.fillStyle = "#fff"; g.textAlign = "center"; g.fillText(tx, x, y + 1); };
       const off = fs * 2.1 / scale; tag(0, b.hy + off, gaps.left.cm); tag(0, -b.hy - off, gaps.right.cm); tag(sg * (b.hx + fs * 1.1 / scale), 0, gaps.end.cm); }
     pill("파란 선 내가 간 길 · 점선 모범 길", W - 8, true, light ? "#3a3f48" : "#c9ced8"); g.textBaseline = "alphabetic"; g.textAlign = "left";
   }
@@ -579,7 +624,7 @@
     T.forEach((p, i) => { if (i === 0) return; g.fillStyle = p.v < 0 ? "rgba(255,179,64,.08)" : "rgba(74,158,255,.10)"; g.fillRect(X(T[i - 1].t), 14, Math.max(1, X(p.t) - X(T[i - 1].t)), H - 28); });
     g.strokeStyle = "#ffb340"; g.lineWidth = 3; g.beginPath(); T.forEach((p, i) => i ? g.lineTo(X(p.t), Y(p.steer)) : g.moveTo(X(p.t), Y(p.steer))); g.stroke(); }
 
-  function drawPreview(g, W, H, S, spec, sc, light) { const snap = { pose: sc.start, body: S.body(spec, sc.start), reverse: !sc.forward, phase: "READY", hazard: null }; drawTopView(g, W, H, S, spec, snap, sc, 0, { guide: false, light }); }   // 홈 미리보기에도 목표 자리 점선(고르기 전에 전진·후진이 보이게)
+  function drawPreview(g, W, H, S, spec, sc, light) { const snap = { pose: sc.start, body: S.body(spec, sc.start), reverse: !sc.forward, phase: "READY", hazard: null }; const y1 = Math.max(sc.start.y + 1.9, sc.slot.c[1] + 4.4), x = sc.slot.c[0], sx = sc.start.x, fr = [Math.min(x - 5.4, sx - 1.9), Math.max(x + 5.4, sx + spec.length - 0.3), sc.slot.c[1] - (Math.abs(Math.cos(sc.slot.h)) > 0.7 ? 1.9 : 3.3), y1]; drawTopView(g, W, H, S, spec, snap, sc, 0, { guide: false, light, frame: fr }); }   // 홈 미리보기에도 목표 자리 점선(고르기 전에 전진·후진이 보이게)
 
-  return { STATS, drawCamera, drawMirror, drawTopView, drawPreview, drawWheel, drawCluster, drawReplay, drawReplayTop, sensors, pdwLevel, REAR, FRONT, SIDE };
+  return { STATS, drawCamera, drawMirror, drawTopView, pvReady, drawPreview, drawWheel, drawCluster, drawReplay, drawReplayTop, sensors, pdwLevel, REAR, FRONT, SIDE };
 });

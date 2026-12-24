@@ -1,6 +1,6 @@
 /* 쏙 SSOK — 3D 장면(브라우저 시안). view.js 의 카메라(후방·전방·사이드미러)가 그리던 바닥·주차선·차·기둥·벽·사람을 WebGL(three.js)로 그린다.
  * 좌표·카메라는 view.js 와 같은 값(핀홀)이라, 그 위에 view.js 가 그리는 가이드선·거리 글자가 바닥에 그대로 맞는다. WebGL 이 없거나 준비 전이면 view.js 가 종전 그림으로 그린다.
- * 차 모델(CC BY 4.0): 2015 Hyundai Tucson © razor24 · Kia Sportage (SL 2011-2014) © farhad.Guli (Sketchfab). 조명 환경: Poly Haven parking_garage (CC0). */
+ * 차 모델: 플레오스 커넥트가 실린 세 차종(아반떼 · 그랜저 · 투싼). 현대자동차 공식 360도 외관 사진으로 만들었다(출처와 조건은 site/drive3d/cars/CREDITS.txt). 조명 환경: Poly Haven parking_garage (CC0). */
 import * as THREE from "three";
 import { GLTFLoader } from "./vendor/GLTFLoader.js";
 import { RGBELoader } from "./vendor/RGBELoader.js";
@@ -16,35 +16,29 @@ const paintCache = new Map();
 function tex(w, h, draw, rep) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); } return t; }
 function rnd(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 
-/** 모델 하나를 '길이 1 · 앞이 +X · 바닥 0 · 가운데 원점'으로 맞추고, 재질별로 한 덩어리로 합친다(그리는 횟수를 줄인다) */
-function prep(gltf, paintRe, glassRe) {
-  const g = gltf.scene; g.updateMatrixWorld(true);
-  const by = new Map(), wh = {};   // wh: 바퀴 넷(FR · FL · BR · BL)은 따로 둔다 → 굴러가고(앞바퀴는 꺾이고)
-  const wheelOf = o => { for (let p = o; p; p = p.parent) { const m = /_(FR|FL|BR|BL)_wheel/.exec(p.name || ""); if (m) return m[1]; } return null; };
-  g.traverse(o => { if (!o.isMesh) return; const geo = o.geometry.clone(); geo.applyMatrix4(o.matrixWorld);
-    for (const k of Object.keys(geo.attributes)) if (k !== "position" && k !== "normal" && k !== "uv") geo.deleteAttribute(k);
-    if (!geo.attributes.normal) geo.computeVertexNormals();
-    if (!geo.attributes.uv) geo.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
-    const m = o.material, key = m.uuid, wk = /brake/i.test(m.name || "") ? null : wheelOf(o), map = wk ? (wh[wk] || (wh[wk] = new Map())) : by;
-    if (!map.has(key)) map.set(key, { m, list: [] }); map.get(key).list.push(geo.index ? geo.toNonIndexed() : geo); });
-  const box = new THREE.Box3(); const parts = [];
-  for (const { m, list } of by.values()) { const geo = mergeGeometries(list, false); if (!geo) continue; geo.computeBoundingBox(); box.union(geo.boundingBox); parts.push({ geo, m }); }
-  const wheels = []; for (const k of Object.keys(wh)) { const ps = []; for (const { m, list } of wh[k].values()) { const geo = mergeGeometries(list, false); if (!geo) continue; geo.computeBoundingBox(); box.union(geo.boundingBox); ps.push({ geo, m }); } wheels.push({ key: k, front: k[0] === "F", parts: ps }); }
-  const size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
-  const fix = new THREE.Matrix4().makeRotationY(Math.PI / 2).multiply(new THREE.Matrix4().makeScale(1 / size.z, 1 / size.z, 1 / size.z)).multiply(new THREE.Matrix4().makeTranslation(-ctr.x, -box.min.y, -ctr.z));
-  for (const p of parts) { p.geo.applyMatrix4(fix); p.geo.computeBoundingSphere(); const n = p.m.name || "";
-    p.kind = paintRe.test(n) ? "paint" : glassRe.test(n) ? "glass" : "keep"; p.m.envMapIntensity = 1; }
-  for (const w of wheels) { const b = new THREE.Box3(); for (const p of w.parts) { p.geo.applyMatrix4(fix); p.geo.computeBoundingBox(); b.union(p.geo.boundingBox); } w.c = b.getCenter(new THREE.Vector3()); w.r = (b.max.y - b.min.y) / 2;
-    for (const p of w.parts) { p.geo.translate(-w.c.x, -w.c.y, -w.c.z); p.geo.computeBoundingSphere(); p.geo.userData.keep = true; } }
-  return { parts, wheels, width: size.x / size.z, height: size.y / size.z };
+/** 차 모델(glTF, 미터 단위 · 앞이 +X · 바닥 0): 길이 1 로 줄이고 바퀴 넷을 떼어 낸다 → 굴러간다. wx = [앞바퀴 x, 뒷바퀴 x](m) */
+function prep(gltf, wx, wr, drop = 0) {
+  let src; gltf.scene.updateMatrixWorld(true); gltf.scene.traverse(o => { if (o.isMesh) src = o; });
+  const geo = src.geometry, P = geo.attributes.position; if (drop) for (let i = 0; i < P.count; i++) P.setY(i, Math.max(0, P.getY(i) - drop));   // 사진 바닥의 그림자까지 차로 잡힌 몫을 덜어 낸다
+  const idx = geo.index.array, box = new THREE.Box3().setFromBufferAttribute(P), size = box.getSize(new THREE.Vector3()), L = size.x, half = size.z / 2;
+  const body = [], wl = [[], [], [], []], z0 = half - 0.24;
+  for (let i = 0; i < idx.length; i += 3) { const x = (P.getX(idx[i]) + P.getX(idx[i + 1]) + P.getX(idx[i + 2])) / 3, y = (P.getY(idx[i]) + P.getY(idx[i + 1]) + P.getY(idx[i + 2])) / 3, z = (P.getZ(idx[i]) + P.getZ(idx[i + 1]) + P.getZ(idx[i + 2])) / 3;
+    let k = -1; if (Math.abs(z) > z0) for (let j = 0; j < 2; j++) if (Math.hypot(x - wx[j], y - wr) < wr * 1.01) k = j * 2 + (z > 0 ? 0 : 1); (k < 0 ? body : wl[k]).push(idx[i], idx[i + 1], idx[i + 2]); }
+  const sub = (list, c) => { const g = new THREE.BufferGeometry(); for (const k of ["position", "normal", "uv"]) g.setAttribute(k, geo.attributes[k]); g.setIndex(list); const h = g.toNonIndexed(); if (c) h.translate(-c.x, -c.y, -c.z); h.scale(1 / L, 1 / L, 1 / L); h.computeBoundingSphere(); h.userData.keep = true; return h; };
+  const map = src.material.map; map.anisotropy = 8;
+  return { map, body: sub(body), wheels: wl.map((l, k) => { const c = new THREE.Vector3(wx[k >> 1], wr, (k & 1 ? -1 : 1) * half); return { geo: sub(l, c), c: c.multiplyScalar(1 / L), r: wr / L, front: k < 2 }; }), width: size.z / L, height: size.y / L };
 }
-function paint(hex) { if (!paintCache.has(hex)) paintCache.set(hex, new THREE.MeshPhysicalMaterial({ color: new THREE.Color(hex), metalness: 0.55, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.06 })); return paintCache.get(hex); }
-const GLASS = new THREE.MeshPhysicalMaterial({ color: 0x0b0e11, metalness: 0.3, roughness: 0.05, transparent: true, opacity: 0.88, envMapIntensity: 1.5 });
+/** 외관 사진을 입힌 재질. 흰 차 사진이라 도장 부분에만 색을 곱해 다른 색 차를 만든다(유리 · 타이어는 그대로) */
+function paint(M, hex) { const key = M.map.uuid + hex; if (!paintCache.has(key)) { const m = new THREE.MeshStandardMaterial({ map: M.map, roughness: 0.38, metalness: 0.05, envMapIntensity: 0.9 }), u = { value: new THREE.Color(hex) };
+    m.onBeforeCompile = s => { s.uniforms.uPaint = u; s.fragmentShader = "uniform vec3 uPaint;\n" + s.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n{ float lo = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)); diffuseColor.rgb *= mix(vec3(1.0), uPaint, smoothstep(0.10, 0.34, lo)); }"); };
+    m.customProgramCacheKey = () => "ssokpaint"; paintCache.set(key, m); } return paintCache.get(key); }
 /** 차 한 대: OBB(b.c · b.h · b.hx · b.hy)에 길이·폭을 맞춘다 → 보이는 차와 부딪히는 상자가 같다 */
-function makeCar(kind, hex) { const M = MODELS[kind], grp = new THREE.Group();
-  for (const p of M.parts) { const mesh = new THREE.Mesh(p.geo, p.kind === "paint" ? paint(hex) : p.kind === "glass" ? GLASS : p.m); mesh.castShadow = true; mesh.receiveShadow = p.kind !== "glass"; mesh.userData.cabin = p.kind === "glass"; grp.add(mesh); }
-  grp.userData.wheels = M.wheels.map(w => { const steerG = new THREE.Group(), spin = new THREE.Group(); steerG.position.copy(w.c); steerG.add(spin); for (const p of w.parts) { const mesh = new THREE.Mesh(p.geo, p.m); mesh.castShadow = true; spin.add(mesh); } grp.add(steerG); return { steerG, spin, front: w.front, r: w.r }; });
+function makeCar(kind, hex) { const M = MODELS[kind], grp = new THREE.Group(), mat = paint(M, hex);
+  const add = (geo, to) => { const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; to.add(m); return m; };
+  add(M.body, grp);
+  grp.userData.wheels = M.wheels.map(w => { const spin = new THREE.Group(); spin.position.copy(w.c); add(w.geo, spin); grp.add(spin); return { spin, r: w.r }; });
   grp.userData.M = M; return grp; }
+const PAINTS = ["#ffffff", "#aeb4bd", "#5c626d", "#ffffff", "#3a4a63", "#c9ccd2"];   // 옆 차 색: 흰 · 은 · 회 · 남
 function placeCar(grp, b) { const M = grp.userData.M, L = b.hx * 2, sW = (b.hy * 2) / (M.width * L); grp.scale.set(L, L, L * sW); grp.position.set(b.c[0], 0, -b.c[1]); grp.rotation.y = b.h; }
 
 const BLOB = () => tex(128, 128, (g, w, h) => { const r = g.createRadialGradient(w / 2, h / 2, 6, w / 2, h / 2, w / 2); r.addColorStop(0, "rgba(0,0,0,.7)"); r.addColorStop(0.65, "rgba(0,0,0,.42)"); r.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = r; g.fillRect(0, 0, w, h); });
@@ -90,7 +84,7 @@ function build(S, spec, sc) {
   const wallM = new THREE.MeshStandardMaterial({ color: 0xb4b6b5, roughness: 0.92 }), bandM = new THREE.MeshStandardMaterial({ color: 0xe8b92a, roughness: 0.7 }), curbM = new THREE.MeshStandardMaterial({ color: 0x8b8d92, roughness: 0.95 });
   let k = 0;
   for (const o of sc.obs) {
-    if (o.car) { const kind = (k++ % 3 === 1) ? "sportage" : "tucson", car = makeCar(kind, o.color || "#8a8d94"); placeCar(car, o.b); scene.add(car);
+    if (o.car) { const car = makeCar((o.model || "AVANTE").toLowerCase(), PAINTS[k++ % PAINTS.length]); placeCar(car, o.b); scene.add(car);
       const sh = new THREE.Mesh(new THREE.PlaneGeometry(o.b.hx * 2 + 0.5, o.b.hy * 2 + 0.5), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false })); sh.rotation.set(-Math.PI / 2, 0, o.b.h); sh.position.set(o.b.c[0], 0.003, -o.b.c[1]); scene.add(sh); }
     else if (o.label === "기둥") { scene.add(boxAt(o.b, 0, 2.7, pillarM)); scene.add(boxAt(S.obb(o.b.c, o.b.h, o.b.hx + 0.01, o.b.hy + 0.01), 0.05, 1.05, stripeM)); }
     else if (o.label === "연석") scene.add(boxAt(o.b, 0, 0.15, curbM));
@@ -111,7 +105,7 @@ function build(S, spec, sc) {
     const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, ex * 2, 10), new THREE.MeshStandardMaterial({ color: 0xb23a2f, roughness: 0.5, metalness: 0.3 })); pipe.rotation.z = Math.PI / 2; pipe.position.set(cx, 2.42, -(cy + 1.4)); scene.add(pipe);
   }
   // 내 차(사이드미러에서만 보인다) · 돌발(사람·아이·카트)
-  const own = makeCar("tucson", "#e4e3e0"); own.visible = false; scene.add(own);
+  const own = makeCar((spec.key || "AVANTE").toLowerCase(), "#ffffff"); own.visible = false; scene.add(own);
   const hz = new THREE.Group(); hz.visible = false; scene.add(hz);
   return { sc, env, scene, own, hz, hzType: null, doneMesh, sun };
 }
@@ -143,11 +137,10 @@ API.render = function (g, W, H, C, S, spec, snap, sc, opts) {
   try {
     if (!cur || cur.sc !== sc || cur.env !== (API.env || sc.env || "underground")) { if (cur) cur.scene.traverse(o => { if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); }); cur = build(S, spec, sc); }
     const own = opts && (opts.ownSide || opts.ownBody); cur.own.visible = !!own; if (own) placeCar(cur.own, snap.body);
-    // 내 차 바퀴: 간 거리만큼 굴리고, 앞바퀴는 핸들만큼 꺾는다(사이드미러에서 뒷바퀴가 도는 것이 보인다)
+    // 내 차 바퀴: 간 거리만큼 굴린다(사이드미러에서 뒷바퀴가 도는 것이 보인다)
     { const ps = snap.pose, lp = cur.lastPose; if (lp && (lp.x !== ps.x || lp.y !== ps.y)) cur.travel = (cur.travel || 0) + (ps.x - lp.x) * Math.cos(ps.h) + (ps.y - lp.y) * Math.sin(ps.h); cur.lastPose = { x: ps.x, y: ps.y };
-      const L = snap.body.hx * 2, wa = (snap.steer || 0) * (spec.maxWheelDeg / spec.maxSteer) * Math.PI / 180;
-      for (const w of cur.own.userData.wheels) { w.spin.rotation.z = -(cur.travel || 0) / (w.r * L); if (w.front) w.steerG.rotation.y = -wa; } }
-    const drv = !!(opts && opts.driver); if (cur.drv !== drv) { cur.drv = drv; cur.own.children.forEach(m => { if (m.userData.cabin) m.visible = !drv; }); }   // 운전석 눈: 유리·실내는 숨기고 보닛·기둥만
+      const L = snap.body.hx * 2;
+      for (const w of cur.own.userData.wheels) { w.spin.rotation.z = -(cur.travel || 0) / (w.r * L); } }
     cur.doneMesh.visible = snap.phase === "PARKED";
     const hz = snap.hazard; cur.hz.visible = !!hz;
     if (hz) { if (cur.hzType !== hz.type) { buildHazard(cur.hz, hz); cur.hzType = hz.type; } cur.hz.position.set(hz.pos[0], 0, -hz.pos[1]); cur.hz.rotation.y = snap.pose.h + Math.PI / 2;
@@ -177,11 +170,10 @@ function stat(t) { let e = document.getElementById("g3stat"); const host = docum
     cv.addEventListener("webglcontextlost", e => { e.preventDefault(); }); cv.addEventListener("webglcontextrestored", () => { cur = null; });
     pm = new THREE.PMREMGenerator(R);
     const base = new URL("./3d/", import.meta.url).href;
-    const [hdr, g1, g2] = await Promise.all([new RGBELoader().loadAsync(base + "parking_garage_1k.hdr"), new GLTFLoader().loadAsync(base + "tucson.glb"), new GLTFLoader().loadAsync(base + "sportage.glb")]);
+    const [hdr, g1, g2, g3] = await Promise.all([new RGBELoader().loadAsync(base + "parking_garage_1k.hdr"), ...["avante", "grandeur", "tucson"].map(n => new GLTFLoader().loadAsync(base + n + "-27.glb"))]);
     envTex = pm.fromEquirectangular(hdr).texture; hdr.dispose();
-    MODELS.tucson = prep(g1, /^varnish$/, /^glass$/); MODELS.sportage = prep(g2, /^ethihad_gold$/, /^window_glass$/);
-    for (const M of Object.values(MODELS)) for (const p of M.parts) p.geo.userData.keep = true;
+    MODELS.avante = prep(g1, [1.4825, -1.2675], 0.335); MODELS.grandeur = prep(g2, [1.595, -1.3], 0.352, 0.04); MODELS.tucson = prep(g3, [1.44, -1.315], 0.355);
     blobTex = BLOB(); stripeTex = tex(256, 256, (c, w, h) => { c.fillStyle = "#f2c21a"; c.fillRect(0, 0, w, h); c.fillStyle = "#151515"; for (let i = -4; i < 8; i++) { c.beginPath(); c.moveTo(i * 64, 0); c.lineTo(i * 64 + 32, 0); c.lineTo(i * 64 + 32 + h, h); c.lineTo(i * 64 + h, h); c.fill(); } });
-    API.ready = true; stat(""); self.dispatchEvent(new Event("ssok3d"));
+    API.core = { R, envTex, MODELS, build }; API.ready = true; stat(""); self.dispatchEvent(new Event("ssok3d"));
   } catch (e) { console.warn("3D 준비 실패 — 종전 그림으로 그립니다", e); API.failed = true; API.why = String(e && e.message || e).slice(0, 60); stat("3D 꺼짐 · " + API.why); setTimeout(() => stat(""), 8000); }
 })();

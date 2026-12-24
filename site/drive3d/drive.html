@@ -211,7 +211,7 @@
     <button class="close" id="helpClose">닫기</button>
     <div class="wrap">
       <h2>초보 팁 <span class="seg2"><button data-tab="tips">주차 요령</button><button data-tab="help" class="on">화면 보는 법</button></span></h2>
-      <div class="hp"><section class="hp-cam"><h3>후방 카메라 선</h3><svg viewBox="0 0 320 120"><rect width="320" height="120" fill="#161a21"/><rect x="20" y="16" width="280" height="88" rx="8" fill="#1b1e25"/><rect x="20" y="52" width="280" height="52" fill="#363942"/><path d="M90 100 Q110 70 150 60" stroke="#ffd228" stroke-width="4" fill="none"/><path d="M230 100 Q210 70 170 60" stroke="#ffd228" stroke-width="4" fill="none"/><path d="M90 100 L100 85 M230 100 L220 85" stroke="#ff4d4d" stroke-width="4"/><path d="M80 100 L110 58 M240 100 L210 58" stroke="#4a9eff" stroke-width="2" stroke-dasharray="5 4"/><line x1="100" y1="88" x2="220" y2="88" stroke="#fff"/><text x="222" y="93" fill="#fff" font-size="12" font-family="IBM Plex Mono">0.5m</text></svg><ul><li><i style="background:#FFC224"></i><b>노란 선</b> 내 차가 갈 길</li><li><i class="dash"></i><b>파란 점선</b> 핸들이 가운데일 때</li><li><i style="background:#FF4339"></i><b>빨간 선</b> 0.5 m, 여기서 멈춤</li><li><i style="background:#00E074"></i><b>초록 선</b> 여기까지 가서 멈춤</li></ul></section><section><h3>조작</h3><dl><div><dt>핸들</dt><dd>내 차 핸들을 돌려요</dd></div><div><dt>브레이크</dt><dd>밟으면 멈추고, 떼면 천천히 가요</dd></div><div><dt>기어</dt><dd>브레이크를 밟고 위 D, 아래 R</dd></div><div><dt>비상등</dt><dd>주차 전에 먼저 켜요</dd></div><div><dt>P</dt><dd>다 되면 멈추고 P</dd></div></dl></section><section><h3>화면 · 모드</h3><dl><div><dt>어라운드뷰</dt><dd>파란 칸이 들어갈 자리</dd></div><div><dt>사이드미러</dt><dd>누르면 반대쪽, 끌면 각도</dd></div><div><dt>위 줄 버튼</dt><dd>시연 보기, 다시, 설정</dd></div><div><dt>세 모드</dt><dd>시연, 연습, 점수</dd></div><div><dt>점수</dt><dd>시간 ÷ 2 + 실수 + 정렬</dd></div></dl></section></div>
+      <div class="hp"><section class="hp-cam"><h3>후방 카메라 선</h3><canvas id="helpCam" role="img" aria-label="후방 카메라 화면 보기"></canvas><ul><li><i style="background:#FFC224"></i><b>노란 선</b> 내 차가 갈 길</li><li><i class="dash"></i><b>파란 점선</b> 핸들이 가운데일 때</li><li><i style="background:#FF4339"></i><b>빨간 선</b> 0.5 m, 여기서 멈춤</li><li><i style="background:#00E074"></i><b>초록 선</b> 여기까지 가서 멈춤</li></ul></section><section><h3>조작</h3><dl><div><dt>핸들</dt><dd>내 차 핸들을 돌려요</dd></div><div><dt>브레이크</dt><dd>밟으면 멈추고, 떼면 천천히 가요</dd></div><div><dt>기어</dt><dd>브레이크를 밟고 위 D, 아래 R</dd></div><div><dt>비상등</dt><dd>주차 전에 먼저 켜요</dd></div><div><dt>P</dt><dd>다 되면 멈추고 P</dd></div></dl></section><section><h3>화면 · 모드</h3><dl><div><dt>어라운드뷰</dt><dd>파란 칸이 들어갈 자리</dd></div><div><dt>사이드미러</dt><dd>누르면 반대쪽, 끌면 각도</dd></div><div><dt>위 줄 버튼</dt><dd>시연 보기, 다시, 설정</dd></div><div><dt>세 모드</dt><dd>시연, 연습, 점수</dd></div><div><dt>점수</dt><dd>시간 ÷ 2 + 실수 + 정렬</dd></div></dl></section></div>
     </div>
   </div>
   <div class="overlay tips recs" id="recs"><div class="wrap"><h2>기록 <small id="recsSub"></small></h2><div class="recGrid" id="recGrid"></div></div></div>
@@ -277,6 +277,7 @@
 <script src="sim.js"></script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <script type="module" src="view3d.js"></script>
+<script type="module" src="cabin3d.js"></script>
 <script src="../drive3d/view.js"></script>
 <script>
 (() => {
@@ -475,7 +476,7 @@ $("dTips").onclick = () => { $("tips").classList.toggle("show"); setDock($("tips
 // 거울 맞추기: 중급 양옆 차 상황의 공식 자리(R)에서 오른쪽 미러. 끌어서 pitch(아래)·yaw(바깥)를 바꾼다. 통과 = 차체 1/5 · 뒷바퀴 · 주차선 셋 다
 const MP = { pitch: 2, yaw: 27, sc: null, snap: null, drag: null };
 // ── 타기 전 준비(옆모습 운전석 · 룸미러). 상태는 ssok.prep 에 ✓ 넷 저장
-window.PP = { seat: 0.45, wx: 0.8, wy: 0.2, mx: 22, my: -14, tab: "seat", drag: null };
+window.PP = { seat: 0.92, wx: 0.25, wy: 0.35, mx: 22, my: -14, tab: "seat", drag: null };
 function prepOk() { return store.get("ssok.prep", {}); }
 function prepMark(k, v) { const o = prepOk(); if (!!o[k] === !!v) return; o[k] = !!v; store.set("ssok.prep", o); prepBadges(); }
 function prepBadges() { const o = prepOk(); for (const [k, id] of [["seat", "pkSeat"], ["wheel", "pkWheel"], ["room", "pkRoom"], ["side", "pkSide"]]) $(id).classList.toggle("on", !!o[k]); }
@@ -485,80 +486,26 @@ function prepOpen(tab) { if (tab === "side") { mirPracOpen(); return; } PP.tab =
   $("pp1").querySelector("span").textContent = PP.tab === "room" ? "뒷유리 전체가 미러 한가운데" : "브레이크를 밟아도 무릎이 살짝 굽어요";
   $("pp2").querySelector("span").textContent = PP.tab === "room" ? "머리를 안 움직여도 뒤가 보여요" : "팔을 뻗으면 손목이 핸들에 닿아요";
   $("pp3").style.display = PP.tab === "room" ? "none" : ""; $("tips").classList.remove("show"); $("prep").classList.add("show"); drawPrep(); }
-/** 옆모습 기하(640×360 기준): 바닥 300 · 페달 발판 (182,292) · 의자 x 300~420 · 허벅지·정강이 95 · 위팔·아래팔 70 */
-/** 옆모습 기하(640×360). 머리 높이 1u = 34px 로 사람 비율을 맞춘다: 몸통 2.3u · 허벅지 1.9u · 정강이 2u · 위팔 1.3u · 아래팔 1.2u(손목까지). 바닥 300, 페달 (190,288) */
-function prepGeom() { const u = 34, sx = 250 + PP.seat * 110, H = [sx + 4, 232], F = [190, 288], th = 1.9 * u, sh = 2.0 * u, d = Math.hypot(F[0] - H[0], F[1] - H[1]);
-  const reach = d <= th + sh - 2, dd = Math.min(d, th + sh - 2), a = Math.acos((th * th + dd * dd - sh * sh) / (2 * th * dd)), base = Math.atan2(F[1] - H[1], F[0] - H[0]);
-  const K = [H[0] + th * Math.cos(base + a), H[1] + th * Math.sin(base + a)], bend = reach ? 180 - (Math.acos((th * th + sh * sh - dd * dd) / (2 * th * sh)) * 180 / Math.PI) : 0;   // 무릎은 위로
-  const FT = reach ? F : [H[0] + (F[0] - H[0]) / d * (th + sh), H[1] + (F[1] - H[1]) / d * (th + sh)];                                                                                   // 안 닿으면 발이 페달 앞에서 멈춘다
-  const lean = 0.26, S0 = [H[0] + 2.3 * u * Math.sin(lean), H[1] - 2.3 * u * Math.cos(lean)], HD = [S0[0] + 1.3 * u * Math.sin(lean) - 4, S0[1] - 1.3 * u * Math.cos(lean)], E = [HD[0] - 7, HD[1] - 2];
-  const W = [205 + PP.wx * 50, 150 + PP.wy * 50], R = 27, T = [W[0] + 3, W[1] - R], da = Math.hypot(T[0] - S0[0], T[1] - S0[1]);
-  const ua = 1.3 * u, fa = 1.2 * u, dA = Math.min(da, ua + fa - 2), ang = Math.acos((ua * ua + dA * dA - fa * fa) / (2 * ua * dA)), bA = Math.atan2(T[1] - S0[1], T[0] - S0[0]), EL = [S0[0] + ua * Math.cos(bA - ang), S0[1] + ua * Math.sin(bA - ang)];   // 팔꿈치는 아래로
-  const HT = da <= ua + fa - 2 ? T : [S0[0] + (T[0] - S0[0]) / da * (ua + fa), S0[1] + (T[1] - S0[1]) / da * (ua + fa)];                                                                // 안 닿으면 손이 핸들 앞에서 멈춘다
-  const CL = { x0: 128, x1: 196, y0: 126, y1: 152 }, cx = (CL.x0 + CL.x1) / 2, yl = E[1] + (CL.y0 - E[1]) * (W[0] - E[0]) / (cx - E[0]);
-  const okKnee = reach && bend >= 18 && bend <= 38, okReach = da >= ua + fa - 10 && da <= ua + fa - 1, okView = W[1] - R > yl + 3 && W[1] + R < K[1] - 6;
-  return { u, sx, H, F, FT, K, bend, reach, S0, HD, E, W, R, T, HT, da, EL, CL, lean, okKnee, okReach, okView }; }
-window.drawPrep = function drawPrep() { const cv = $("prepCanvas"), [Wc, Hc] = fit(cv); if (Wc <= 0) return; const g = cv.getContext("2d"), k = Math.min(Wc / 640, Hc / 360), ox = (Wc - 640 * k) / 2; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, Wc, Hc); g.setTransform(k, 0, 0, k, ox, Hc - 360 * k);
-  const dark = isDark(), ink = dark ? "#eef0f4" : "#111216", dim = dark ? "#6b7280" : "#9aa0aa", card = dark ? "#1a1d24" : "#eceef2", seat = dark ? "#2a2d35" : "#23252b", seat2 = dark ? "#353945" : "#33363e";
-  g.lineCap = "round"; g.lineJoin = "round";
-  if (PP.tab === "room") { // 룸미러: 앞유리 위쪽 + 거울, 거울 속 뒷유리는 거울 반대로 밀린다
-    g.fillStyle = card; g.fillRect(-ox / k, 0, Wc / k, 360); g.fillStyle = dark ? "#262932" : "#d9dbe0"; g.fillRect(-ox / k, 0, Wc / k, 46);
-    const mx = 320 + PP.mx * 0.4, my = 140 + PP.my * 0.4; g.beginPath(); g.moveTo(mx, 46); g.lineTo(mx, my - 36); g.strokeStyle = ink; g.lineWidth = 6; g.stroke();
-    g.beginPath(); g.roundRect(mx - 110, my - 36, 220, 72, 14); g.fillStyle = "#1b1d22"; g.fill(); g.lineWidth = 4; g.strokeStyle = dark ? "#3a3f4b" : "#2a2d35"; g.stroke();
-    g.save(); g.beginPath(); g.roundRect(mx - 102, my - 28, 204, 56, 10); g.clip(); g.fillStyle = "#2b3140"; g.fillRect(mx - 102, my - 28, 204, 56);
-    const rx = -PP.mx * 1.6, ry = -PP.my * 1.4; g.fillStyle = "#8fa3c8"; g.beginPath(); g.moveTo(mx - 70 + rx, my - 22 + ry); g.lineTo(mx + 70 + rx, my - 22 + ry); g.lineTo(mx + 86 + rx, my + 16 + ry); g.lineTo(mx - 86 + rx, my + 16 + ry); g.closePath(); g.fill();
-    g.fillStyle = "#1a2838"; g.fillRect(mx - 102, my + 16 + ry, 204, 60); g.fillStyle = "rgba(255,255,255,.08)"; g.fillRect(mx - 102, my - 28, 204, 14); g.restore();
+/** 의자 · 핸들 · 룸미러 맞추기: 그림은 cabin3d.js(3D), 판정은 실제 치수(m)로. 3D 가 준비되기 전에는 '불러오는 중' 한 줄 */
+const prepGar = () => { if (!PP.gar) { const sc = SSOK.build(S.spec, SSOK.STAGES[5], 77, { noStartJitter: true }), sl = sc.slot, y = sc.start.y, x = sl.c[0] + 7, car = (cx, cy, h, model) => { const q = SSOK.SPECS[model]; return { car: true, model, b: SSOK.obb([cx, cy], h, q.length / 2, q.width / 2) }; };
+  PP.gar = { S: SSOK, spec: S.spec, sc: { ...sc, env: "underground", obs: [...sc.obs.filter(o => o.car || o.label === "기둥"), car(x - 10.5, y - 0.15, 0, "TUCSON"), { label: "벽", b: SSOK.obb([x + 24, y], 0, 0.2, 14) }] }, pose: { x, y, h: 0 } }; } return PP.gar; };   // 통로에 선 차: 뒤에 투싼 한 대, 옆으로 주차된 차
+window.drawPrep = function drawPrep() { const cv = $("prepCanvas"), [W, H] = fit(cv); if (W <= 0) return; const g = cv.getContext("2d"), dark = isDark(), bg = dark ? "#1D1E21" : "#F7F8FA", C = self.SSOK_CABIN; g.setTransform(1, 0, 0, 1, 0, 0);
+  if (!C || !C.ready) { g.fillStyle = bg; g.fillRect(0, 0, W, H); g.fillStyle = dark ? "#C7C9CE" : "#686A72"; g.font = `500 ${Math.round(24 * W / (cv.clientWidth || W))}px 'Asta Sans', system-ui, sans-serif`; g.textAlign = "center"; g.fillText(self.SSOK_3D && self.SSOK_3D.failed ? "이 기기에서는 3D 화면을 볼 수 없어요" : "운전석을 준비하고 있어요", W / 2, H / 2); addEventListener("ssokcabin", drawPrep, { once: true }); }
+  if (PP.tab === "room") { if (C && C.ready) C.room(g, W, H, PP, prepGar());
     const ok = Math.abs(PP.mx) < 9 && Math.abs(PP.my) < 7; $("pp1").classList.toggle("ok", ok); $("pp2").classList.toggle("ok", ok); $("prepAngle").textContent = ok ? "" : PP.mx >= 9 ? "미러를 왼쪽으로 끌어요" : PP.mx <= -9 ? "미러를 오른쪽으로 끌어요" : PP.my > 0 ? "미러를 위로 끌어요" : "미러를 아래로 끌어요";
     $("prepPass").textContent = ok ? "룸미러를 맞췄어요" : ""; prepMark("room", ok); return; }
-  const G = prepGeom(), u = G.u;
-  // 실내: 바닥 · 앞유리 · 대시보드 · 계기판 · 페달
-  g.fillStyle = card; g.fillRect(-ox / k, 0, Wc / k, 360); g.fillStyle = dark ? "#262932" : "#d9dbe0"; g.fillRect(-ox / k, 300, Wc / k, 60);
-  g.strokeStyle = dark ? "#3a3f4b" : "#c3c7cf"; g.lineWidth = 3; g.beginPath(); g.moveTo(70, 30); g.lineTo(126, 112); g.stroke();
-  g.fillStyle = dark ? "#30343d" : "#4a4f5b"; g.beginPath(); g.moveTo(70, 112); g.quadraticCurveTo(170, 100, 232, 122); g.lineTo(232, 156); g.quadraticCurveTo(180, 150, 132, 182); g.quadraticCurveTo(96, 210, 96, 300); g.lineTo(70, 300); g.closePath(); g.fill();
-  g.fillStyle = "#0a0b0d"; g.beginPath(); g.roundRect(G.CL.x0, G.CL.y0, G.CL.x1 - G.CL.x0, G.CL.y1 - G.CL.y0, 6); g.fill(); { const cy = G.CL.y1 - 4, r = 9; g.strokeStyle = "#c9ccd3"; g.lineWidth = 2; g.lineCap = "round";   // 계기판 = 눈금 두 개 + 바늘(글자 없음, PM 2026-10-27 "2 km 뭐야 빼")
-      for (const cx of [G.CL.x0 + 18, G.CL.x1 - 18]) { g.beginPath(); g.arc(cx, cy, r, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); g.strokeStyle = "#e8513f"; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + r * Math.cos(Math.PI * 1.35), cy + r * Math.sin(Math.PI * 1.35)); g.stroke(); g.strokeStyle = "#c9ccd3"; } }
-  g.strokeStyle = seat2; g.lineWidth = 8; g.beginPath(); g.moveTo(150, 298); g.lineTo(182, 290); g.stroke(); g.lineWidth = 6; g.beginPath(); g.moveTo(192, 300); g.lineTo(196, 280); g.stroke();
-  // 의자: 등받이(기울임) · 머리받침 · 방석 · 다리
-  const bx0 = G.H[0] + 30, by0 = 250, bx1 = bx0 + 2.9 * u * Math.sin(G.lean), by1 = by0 - 2.9 * u * Math.cos(G.lean);
-  g.strokeStyle = seat; g.lineWidth = 30; g.beginPath(); g.moveTo(bx0, by0); g.lineTo(bx1, by1); g.stroke();
-  g.lineWidth = 24; g.beginPath(); g.moveTo(bx1 + 6, by1 - 10); g.lineTo(bx1 + 12, by1 - 34); g.stroke();
-  g.fillStyle = seat; g.beginPath(); g.roundRect(G.sx - 62, 226, 112, 28, 12); g.fill(); g.fillStyle = seat2; g.beginPath(); g.roundRect(G.sx - 48, 250, 86, 34, 6); g.fill(); g.fillStyle = seat; g.fillRect(G.sx - 70, 284, 130, 8); g.fillRect(G.sx - 40, 292, 10, 8); g.fillRect(G.sx + 20, 292, 10, 8);   // 시트 받침 + 레일
-  g.fillStyle = dim; g.font = "600 11px Pretendard, sans-serif"; g.textAlign = "center"; 
-  // 핸들: 기둥 + 옆에서 본 림
-  { const A = [116, 192], mx = A[0] + (G.W[0] - A[0]) * 0.42, my = A[1] + (G.W[1] - A[1]) * 0.42;   // 기둥은 대시보드 몸통 안(A)에서 나와 핸들까지 이어진다(PM 2026-10-27 "떠 있는 것 같다" — 종전엔 허공에서 끝났다)
-    g.strokeStyle = dark ? "#30343d" : "#4a4f5b"; g.lineWidth = 22; g.lineCap = "round"; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(mx, my); g.stroke();   // 기둥 덮개(굵게)
-    g.strokeStyle = seat2; g.lineWidth = 10; g.beginPath(); g.moveTo(mx, my); g.lineTo(G.W[0] - 3, G.W[1] + 3); g.stroke(); }
-  g.save(); g.translate(G.W[0], G.W[1]); g.rotate(-0.24); g.beginPath(); g.ellipse(0, 0, 8, G.R, 0, 0, 7); g.lineWidth = 9; g.strokeStyle = ink; g.stroke(); g.beginPath(); g.ellipse(0, 0, 4, 9, 0, 0, 7); g.fillStyle = ink; g.fill(); g.restore();
-  // 핸들 라벨은 뺐다(얼굴·대시보드와 겹침) — 끌기 안내는 아래 손 글씨로
-  // 사람(머리 1u 비율) — 픽토그램 꼴(PM 2026-10-27 "어색하지 않게"): 윤곽선 없이 같은 굵기의 둥근 획, 관절은 획이 이어지며 저절로 둥글다. 자세 근거 = 등받이 10~20° 기울임 · 손목을 림 위에 얹었을 때 팔이 살짝 굽음 · 페달 끝까지 밟아도 무릎 살짝 굽음
-  const skin = "#e8b48c", skin2 = "#d49a70", pants = "#a8997c", shirt = "#3b6fd1", hair = "#2b211c";
-  const stroke = (pts, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.stroke(); };
-  const ankle = [G.FT[0] + (G.K[0] - G.FT[0]) * 0.08, G.FT[1] + (G.K[1] - G.FT[1]) * 0.08];
-  stroke([G.H, G.K, ankle], 0.44 * u, pants);                                                                                                                                         // 다리
-  { const fa = Math.atan2(G.FT[1] - G.K[1], G.FT[0] - G.K[0]), fd = G.reach ? Math.atan2(8, -32) : Math.max(1.8, fa - 0.3);   // 발 방향: 페달에 닿으면 페달 면(왼쪽으로 살짝 내림)을 따르고, 안 닿으면 정강이에서 발끝이 앞·아래로 처진다(늘어뜨린 발)
-    const O = G.reach ? G.FT : ankle, y0 = G.reach ? 4 : -0.26 * u;   // 발 방향 fd 가 왼쪽(≈166°)이라 회전 뒤 local +y 는 화면 위쪽 — 닿으면 밑창이 페달 윗면(선 굵기 8 의 위쪽 = +4)에 놓이고, 안 닿으면 발목이 신발 위쪽에 든다
-    g.save(); g.translate(O[0], O[1]); g.rotate(fd); g.fillStyle = "#d94b3f"; g.beginPath(); g.roundRect(-0.3 * u, y0, 1.05 * u, 0.36 * u, 0.18 * u); g.fill(); g.restore(); }   // 신발(발목이 신발 안에 들어가 바짓단 둥근 끝이 뚫고 나오지 않는다, PM 2026-10-27) = 옆에서 본 가로로 긴 캡슐(발꿈치 0.3u 뒤 · 앞코 0.75u 앞), 빨강 한 색(PM 2026-10-27)
-  stroke([[G.S0[0] + 4, G.S0[1] - 8], [G.HD[0] + 1, G.HD[1] + 10]], 0.3 * u, skin2);                                                                                                  // 목(상의보다 먼저 그려 옷깃이 목을 덮는다, PM 2026-10-27)
-  stroke([[G.H[0] + 10, G.H[1] - 4], G.S0], 0.96 * u, shirt);                                                                                                                         // 몸통(캡슐)
-  stroke([[G.S0[0] + 6, G.S0[1] - 14], [G.H[0] - 12, G.H[1] - 6]], 3, "rgba(255,255,255,.55)");                                                                                     // 안전벨트
-  stroke([G.S0, G.EL, G.HT], 0.32 * u, shirt); g.fillStyle = skin; g.beginPath(); g.ellipse(G.HT[0] - 4, G.HT[1] - 1, 0.26 * u, 0.2 * u, -0.5, 0, 7); g.fill(); g.fillStyle = skin2; g.beginPath(); g.arc(G.HT[0] - 11, G.HT[1] + 4, 0.07 * u, 0, 7); g.fill();                                            // 팔(긴소매) · 손
-  const hx = G.HD[0], hy = G.HD[1], r = 0.5 * u;
-  g.fillStyle = skin; g.beginPath(); g.arc(hx, hy, r, 0, 7); g.fill();                                                                                                                 // 머리
-  g.fillStyle = hair; g.beginPath(); g.arc(hx + 2, hy - 2, r * 1.04, Math.PI * 1.02, Math.PI * 2.06); g.quadraticCurveTo(hx + r * 1.1, hy + r * 0.3, hx + r * 0.8, hy + r * 0.5); g.quadraticCurveTo(hx + r * 0.85, hy - r * 0.05, hx + r * 0.45, hy - r * 0.5); g.quadraticCurveTo(hx, hy - r * 0.62, hx - r * 0.86, hy - r * 0.46); g.closePath(); g.fill();   // 머리카락: 정수리 + 뒷머리만(앞머리 없음)
-  g.fillStyle = skin2; g.beginPath(); g.arc(hx + r * 0.64, hy + r * 0.1, r * 0.17, 0, 7); g.fill();                                                                                     // 귀
-  g.fillStyle = "#1a1c22"; g.beginPath(); g.arc(hx - r * 0.46, hy - r * 0.1, r * 0.09, 0, 7); g.fill();                                                                                  // 눈
-  g.strokeStyle = "#b5684e"; g.lineWidth = 2; g.lineCap = "round"; g.beginPath(); g.arc(hx - r * 0.5, hy + r * 0.42, r * 0.22, Math.PI * 0.15, Math.PI * 0.75); g.stroke();              // 입(살짝 미소)
-  const ring = (pt, rr, ok) => { g.strokeStyle = ok ? "#1f9d55" : "#e5484d"; g.lineWidth = 3; g.setLineDash([4, 4]); g.beginPath(); g.arc(pt[0], pt[1], rr, 0, 7); g.stroke(); g.setLineDash([]); };
-  if (G.reach) ring(G.K, 0.42 * u, G.okKnee); ring([G.HT[0] - 4, G.HT[1] - 1], 0.4 * u, G.okReach);                                                                                   // 판정 고리(무릎 · 손)                                                                                                          // 판정 점(무릎 · 손목)
+  if (!C || !C.geom) return; const G = C.ready ? C.seat(g, W, H, { ...PP, hot: PP.drag && PP.drag.k }, (S.spec.key || "AVANTE").toLowerCase(), dark, bg) : C.geom(PP); PP.G = G;
+  if (C.ready) { const r = Math.max(5, Math.min(W / 110, H / 34)), dot = (p, ok) => { g.beginPath(); g.arc(p[0], p[1], r * 1.7, 0, 7); g.fillStyle = ok ? "rgba(2,194,101,.28)" : "rgba(255,90,90,.30)"; g.fill(); g.beginPath(); g.arc(p[0], p[1], r * 0.8, 0, 7); g.fillStyle = ok ? "#02C265" : "#FF5A5A"; g.fill(); g.lineWidth = r * 0.28; g.strokeStyle = "#fff"; g.stroke(); }; dot(G.kneeAt, G.okKnee); dot(G.wristAt, G.okReach); }
   $("pp1").classList.toggle("ok", G.okKnee); $("pp2").classList.toggle("ok", G.okReach); $("pp3").classList.toggle("ok", G.okView);
-  $("prepAngle").textContent = !G.reach ? "의자가 너무 뒤, 페달에 발이 안 닿아요" : `무릎 굽힘 ${Math.round(G.bend)}°` + (G.da > 2.5 * u - 1 ? " · 핸들이 멀어요" : G.da < 2.5 * u - 10 ? " · 핸들이 가까워요" : " · 팔 거리 좋아요") + (!G.okView ? (G.W[1] + G.R >= G.K[1] - 6 ? " · 핸들이 무릎에 닿아요" : " · 계기판이 가려요") : "");
+  $("prepAngle").textContent = !G.reach ? "의자가 너무 뒤, 페달에 발이 안 닿아요" : `무릎 굽힘 ${Math.round(G.bend)}°` + (!G.okKnee ? (G.bend < 15 ? " · 의자를 앞으로" : " · 의자를 뒤로") : !G.okReach ? (G.near ? " · 핸들이 가까워요" : " · 핸들이 멀어요") : " · 팔 거리 좋아요") + (G.okView ? "" : G.knee ? " · 핸들이 무릎에 닿아요" : " · 계기판이 가려요");
   $("prepPass").textContent = G.okKnee && G.okReach && G.okView ? "의자와 핸들을 맞췄어요" : ""; prepMark("seat", G.okKnee); prepMark("wheel", G.okReach && G.okView); }
-{ const cv = $("prepCanvas"); const pt = e => { const r = cv.getBoundingClientRect(); const k = Math.min(r.width / 640, r.height / 360); return [(e.clientX - r.left - (r.width - 640 * k) / 2) / k, (e.clientY - r.top - (r.height - 360 * k)) / k]; };
-  cv.addEventListener("pointerdown", e => { e.preventDefault(); const [x, y] = pt(e); cv.setPointerCapture(e.pointerId);
-    if (PP.tab === "room") PP.drag = { k: "mir", x, y, mx: PP.mx, my: PP.my }; else { const G = prepGeom(); PP.drag = Math.hypot(x - G.W[0], y - G.W[1]) < 60 ? { k: "wheel", x, y, wx: PP.wx, wy: PP.wy } : { k: "seat", x, y, seat: PP.seat }; } });
-  cv.addEventListener("pointermove", e => { if (!PP.drag) return; const [x, y] = pt(e), d = PP.drag; if (d.k === "mir") { PP.mx = Math.max(-40, Math.min(40, d.mx + (x - d.x) * 0.8)); PP.my = Math.max(-30, Math.min(30, d.my + (y - d.y) * 0.8)); }
-    else if (d.k === "wheel") { PP.wx = Math.max(0, Math.min(1, d.wx + (x - d.x) / 70)); PP.wy = Math.max(0, Math.min(1, d.wy + (y - d.y) / 70)); } else PP.seat = Math.max(0, Math.min(1, d.seat + (x - d.x) / 120)); drawPrep(); });
-  const up = () => { PP.drag = null; }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up); }
+{ const cv = $("prepCanvas"), pt = e => { const r = cv.getBoundingClientRect(), k = cv.width / r.width; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k, k]; }, cl = (v, a, b) => Math.max(a, Math.min(b, v)); let q = 0;
+  const draw = () => { if (!q) q = requestAnimationFrame(() => { q = 0; drawPrep(); }); };
+  cv.addEventListener("pointerdown", e => { e.preventDefault(); const [x, y, k] = pt(e), G = PP.G; cv.setPointerCapture(e.pointerId);
+    if (PP.tab === "room") PP.drag = { k: "mir", x, y, mx: PP.mx, my: PP.my }; else if (G && G.wheelAt) PP.drag = Math.hypot(x - G.wheelAt[0], y - G.wheelAt[1]) < Math.max(0.26 * G.px, 44 * k) ? { k: "wheel", x, y, wx: PP.wx, wy: PP.wy } : { k: "seat", x, y, seat: PP.seat }; draw(); });
+  cv.addEventListener("pointermove", e => { if (!PP.drag) return; const [x, y] = pt(e), d = PP.drag, px = PP.G && PP.G.px || 300; if (d.k === "mir") { PP.mx = cl(d.mx + (x - d.x) / cv.width * 130, -40, 40); PP.my = cl(d.my + (y - d.y) / cv.height * 90, -30, 30); }
+    else if (d.k === "wheel") { PP.wx = cl(d.wx + (x - d.x) / px / 0.12, 0, 1); PP.wy = cl(d.wy + (y - d.y) / px / 0.09, 0, 1); } else PP.seat = cl(d.seat + (x - d.x) / px / 0.27, 0, 1); draw(); });
+  const up = () => { PP.drag = null; draw(); }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up); }
 $("prepTabSeat").onclick = () => prepOpen("seat"); $("prepTabRoom").onclick = () => prepOpen("room"); $("prepTabSide").onclick = () => { $("prep").classList.remove("show"); mirPracOpen(); };
 $("prepShuffle").onclick = () => { if (PP.tab === "room") { PP.mx = (Math.random() - 0.5) * 70; PP.my = (Math.random() - 0.5) * 50; } else { PP.seat = Math.random(); PP.wx = Math.random(); PP.wy = Math.random(); } drawPrep(); };
 $("prepClose").onclick = () => { $("prep").classList.remove("show"); $("tips").classList.add("show"); setDock("dTips"); };
@@ -922,15 +869,19 @@ function arrow(t) { return document.documentElement.classList.contains("v") ? t.
 
 // 주차 전 순서 그림 다섯 장: 2번 상황 시연을 한 번 돌려 다섯 순간을 위에서 본 그림으로(앱 render/StepsView.kt 와 같은 규칙)
 const STEPS = { shots: null, sc: null, w: 0 };
-function drawSteps() { const cv = $("stepsCv"), [w, h] = fit(cv); if (w <= 0 || h <= 0 || STEPS.w === w + "x" + h) return; const spec = SSOK.CARS ? SSOK.CARS.avante || S.spec : S.spec;
+/** 도움말의 후방 카메라: 진짜 후방 카메라 장면(시연 4번 순간)을 그대로 */
+function drawHelpCam() { const cv = $("helpCam"), [w, h] = fit(cv); if (w <= 0 || h <= 0) return; if (!STEPS.shots) { STEPS.w = 0; drawSteps(true); } const sn = STEPS.shots[3]; V.drawCamera(cv.getContext("2d"), w, h, SSOK, STEPS.spec, { ...sn, body: SSOK.body(STEPS.spec, sn.pose), reverse: true, hazard: null }, STEPS.sc, 300, { guide: true, gear: "R" }); }
+function drawSteps(only) { const cv = $("stepsCv"), [w, h] = fit(cv); if (!only && (w <= 0 || h <= 0 || STEPS.w === w + "x" + h)) return; const spec = SSOK.CARS ? SSOK.CARS.avante || S.spec : S.spec;
   if (!STEPS.shots) { const opt = SSOK.STAGES[1], sc = SSOK.build(spec, opt, 1, { noStartJitter: true }), eng = new SSOK.Engine(spec, sc, 1), d = new SSOK.Demo(SSOK, spec, sc, opt), all = []; let t = 0;
     while (t < 240) { t += 0.02; const i = d.step(eng, 0.02), sn = eng.tick({ steer: i.steer, signal: i.signal, brake: i.brake, gearP: true, hazardLights: i.hazardLights }, 0.02); all.push({ ...sn, pose: { ...sn.pose } }); if (sn.phase === "PARKED" || sn.phase === "HIT") break; }
     const iD = Math.max(0, all.findIndex(a => a.gear === "D" && a.v !== 0)), iR = Math.max(1, all.findIndex(a => a.gear === "R")), h0 = all[iR].pose.h; let iT = all.findIndex((a, i) => i > iR && Math.abs(a.pose.h - h0) > 0.7); if (iT < 0) iT = (iR + all.length) >> 1;
-    STEPS.shots = [all[0], all[(iD + iR) >> 1], all[iR], all[iT], all[all.length - 1]]; STEPS.sc = sc; }
-  STEPS.w = w + "x" + h; const g = cv.getContext("2d"), gap = w * 24 / cv.getBoundingClientRect().width * (cv.getBoundingClientRect().width / cv.offsetWidth), cw = (w - gap * 4) / 5, off = document.createElement("canvas"); off.width = Math.round(cw); off.height = h; g.clearRect(0, 0, w, h);
-  STEPS.shots.forEach((sn, i) => { const o = off.getContext("2d"); o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, off.width, h); V.drawTopView(o, off.width, h, SSOK, spec, { ...sn, body: SSOK.body(spec, sn.pose) }, STEPS.sc, 0, { guide: false, blink: i === 0, light: document.documentElement.dataset.theme === "light", pdw: false, ghost: i < 4, noText: true });
+    STEPS.shots = [all[0], all[(iD + iR) >> 1], all[iR], all[iT], all[all.length - 1]]; STEPS.sc = sc; STEPS.spec = spec; const sc0 = sc.slot.c, y1 = Math.max(...STEPS.shots.map(q => q.pose.y)); STEPS.fr = [sc0[0] - 4.6, sc0[0] + 6.2, sc0[1] - 2.9, y1 + 3.4]; }
+  if (only === true) return; STEPS.w = w + "x" + h; const g = cv.getContext("2d"), gap = w * 24 / cv.getBoundingClientRect().width * (cv.getBoundingClientRect().width / cv.offsetWidth), cw = (w - gap * 4) / 5, off = document.createElement("canvas"); off.width = Math.round(cw); off.height = h; g.clearRect(0, 0, w, h);
+  STEPS.shots.forEach((sn, i) => { const o = off.getContext("2d"); o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, off.width, h); V.drawTopView(o, off.width, h, SSOK, spec, { ...sn, body: SSOK.body(spec, sn.pose) }, STEPS.sc, 0, { guide: false, blink: i === 0, light: document.documentElement.dataset.theme === "light", pdw: false, ghost: i < 4, noText: true, frame: STEPS.fr });
     const x = i * (cw + gap); g.save(); g.beginPath(); g.roundRect(x, 0, cw, h, h * 0.12); g.clip(); g.drawImage(off, x, 0); g.restore(); }); }
-new MutationObserver(() => { if ($("tips").classList.contains("show")) requestAnimationFrame(drawSteps); }).observe($("tips"), { attributes: true, attributeFilter: ["class"] }); addEventListener("resize", () => { if ($("tips").classList.contains("show")) requestAnimationFrame(drawSteps); });
+for (const e of ["ssokcars", "ssok3d"]) addEventListener(e, () => { STEPS.w = 0; if ($("tips").classList.contains("show")) requestAnimationFrame(() => drawSteps()); if ($("help").classList.contains("show")) requestAnimationFrame(drawHelpCam); });
+new MutationObserver(() => { if ($("help").classList.contains("show")) requestAnimationFrame(drawHelpCam); }).observe($("help"), { attributes: true, attributeFilter: ["class"] });
+new MutationObserver(() => { if ($("tips").classList.contains("show")) requestAnimationFrame(() => drawSteps()); }).observe($("tips"), { attributes: true, attributeFilter: ["class"] }); addEventListener("resize", () => { if ($("tips").classList.contains("show")) requestAnimationFrame(() => drawSteps()); });
 
 // ───── 새 운전 화면(drive.html): 옛 조작 요소를 새 자리로 옮기고, 새 표시를 그린다 ─────
 document.querySelectorAll("#dv [data-take]").forEach(ph => { const el = document.querySelector(".main " + ph.dataset.take); if (!el) return; if (ph.dataset.cls) el.className = ph.dataset.cls + (el.classList.contains("on") ? " on" : ""); ph.replaceWith(el); });
@@ -957,6 +908,7 @@ const dvOff = document.createElement("canvas"); dvOff.width = dvOff.height = 200
 function dvTop(_g, _w, _h, K, spec, snap, sc, steer, opts) { const cv = $("tv"), [w, h] = fit(cv); if (w <= 0) return; const c = snap.body.c, t = sc.slot.c, hd = Math.cos(snap.pose.h);
   if (!sc._fx) { const e = 3, d = Math.abs(hd) > 0.5 ? Math.sign(hd) * 6.5 : 0; sc._fx = [Math.min(c[0], t[0], t[0] + d) - e, Math.max(c[0], t[0], t[0] + d) + e, Math.min(c[1], t[1]) - e, Math.max(c[1], t[1]) + e]; }
   const f = sc._fx, m = 2.6; f[0] = Math.min(f[0], c[0] - m); f[1] = Math.max(f[1], c[0] + m); f[2] = Math.min(f[2], c[1] - m); f[3] = Math.max(f[3], c[1] + m);
+  if (V.pvReady(spec, sc, !isDark())) { const g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); V.drawTopView(g, w, h, K, spec, snap, sc, steer, { ...opts, light: !isDark(), markCol: "#00E074", frame: f }); return; }
   const r = V.drawTopView(dvOff.getContext("2d", { willReadFrequently: true }), 2000, 2000, K, spec, snap, sc, steer, { ...opts, light: !isDark(), noText: true, noVig: true, markCol: "#00E074" });
   const g = cv.getContext("2d"), z = Math.min(w / (f[1] - f[0]), h / (f[3] - f[2])) / r.scale; g.setTransform(1, 0, 0, 1, 0, 0); { const px = dvOff.getContext("2d").getImageData(r.X(sc._vb.c[0]) | 0, r.Y(sc._vb.c[1] + sc._vb.hy * 0.9) | 0, 1, 1).data; g.fillStyle = `rgb(${px[0]},${px[1]},${px[2]})`; } g.fillRect(0, 0, w, h);
   g.imageSmoothingQuality = "high"; g.save(); g.translate(w / 2, h / 2); g.scale(z, z); g.translate(-r.X((f[0] + f[1]) / 2), -r.Y((f[2] + f[3]) / 2)); g.drawImage(dvOff, 0, 0); g.restore(); }
