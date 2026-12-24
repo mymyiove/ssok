@@ -1,12 +1,10 @@
 package app.parkingcoach.render
 
 import android.content.Context
+import app.parkingcoach.R
 import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RectF
-import android.graphics.Shader
 import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.MotionEvent
@@ -27,6 +25,7 @@ class StalkView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = n
     private var dragY = 0f; private var dragging = false; private var moved = 0
     private val pFill = Paint(Paint.ANTI_ALIAS_FLAG); private val pText = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = Typeface.create("sans-serif", Typeface.BOLD) }
     private val rect = RectF()
+    private val GP = listOf("D" to 1f / 6, "N" to 0.5f, "R" to 5f / 6)
     private val GV = mapOf("D" to 1, "N" to 0, "R" to -1); private val VG = listOf("R", "N", "D")
 
     fun set(g: String) { if (g != gear) { gear = g; invalidate() } }
@@ -48,18 +47,10 @@ class StalkView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = n
 
     override fun onDraw(c: Canvas) {
         val W = width.toFloat(); val H = height.toFloat(); if (W <= 0 || H <= 0) return
-        // 실물 레버 꼴(PM 2026-12-04 "핸들처럼 진짜 같이"): 검게 파인 길(위 안쪽 그림자 · 가로 홈) 위에 금속 손잡이가 지금 단 자리에 놓인다. 손잡이 글자는 음각(어두운 글자)
-        val r = 18 * d; rect.set(0f, 0f, W, H); pFill.shader = null; pFill.style = Paint.Style.FILL; pFill.color = Color.rgb(9, 10, 12); c.drawRoundRect(rect, r, r, pFill)
-        pFill.color = Scene.rgba(255, 255, 255, 0.05); var y = 6 * d; while (y < H - 4 * d) { c.drawRect(5 * d, y, W - 5 * d, y + 2 * d, pFill); y += 8 * d }
-        pFill.shader = LinearGradient(0f, 0f, 0f, 22 * d, Scene.rgba(0, 0, 0, 0.9), Color.TRANSPARENT, Shader.TileMode.CLAMP); c.drawRoundRect(rect, r, r, pFill); pFill.shader = null
-        pText.textSize = minOf(36 * d, H * 0.24f); pText.clearShadowLayer()
-        for ((k, t) in listOf("D" to 1f / 6, "N" to 0.5f, "R" to 5f / 6)) { val on = k == gear
-            if (on) { val top = H * (t - 1f / 6) + 3 * d; val bot = H * (t + 1f / 6) - 3 * d
-                rect.set(3 * d, top + 3 * d, W - 3 * d, bot + 3 * d); pFill.color = Scene.rgba(0, 0, 0, 0.6); c.drawRoundRect(rect, 14 * d, 14 * d, pFill)   // 손잡이 그림자
-                rect.set(3 * d, top, W - 3 * d, bot); pFill.shader = LinearGradient(0f, top, 0f, bot, intArrayOf(Color.rgb(250, 251, 252), Color.rgb(214, 218, 225), Color.rgb(150, 156, 167)), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP); c.drawRoundRect(rect, 14 * d, 14 * d, pFill); pFill.shader = null
-                pFill.color = Scene.rgba(255, 255, 255, 0.9); c.drawRect(14 * d, top + 2 * d, W - 14 * d, top + 3.5f * d, pFill) }   // 윗모서리 빛
-            pText.color = if (on) Color.rgb(19, 20, 23) else Scene.rgba(255, 255, 255, 0.55)
-            c.drawText(k, W / 2, H * t + pText.textSize * 0.35f, pText) }
-        pText.clearShadowLayer()
+        // 웹 .dv-gear 와 같은 꼴: 판 위에 글자 셋, 지금 단만 채운 면
+        pText.textSize = minOf(36 * d, H * 0.24f)
+        for ((k, t) in GP) { val on = k == gear
+            if (on) { rect.set(0f, H * (t - 1f / 6), W, H * (t + 1f / 6)); pFill.color = context.getColor(R.color.ink); c.drawRoundRect(rect, 24 * d, 24 * d, pFill) }
+            pText.color = context.getColor(if (on) R.color.inkFg else R.color.fg3); c.drawText(k, W / 2, H * t + pText.textSize * 0.35f, pText) }
     }
 }

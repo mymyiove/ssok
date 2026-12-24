@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-theme="dark" lang="ko">
+<html data-theme="light" lang="ko">
 <head>
 <meta charset="utf-8">
 <base href="../preview/"><!-- 소리 · 목소리 · sim.js · view.js 는 preview 것을 그대로 쓴다 -->
@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Asta+Sans:wght@300..800&display=swap"><!-- Pleos 시스템 글꼴(PM 2026-10-28) -->
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#07080a">
+<meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon.svg">
@@ -33,6 +33,7 @@
     <button id="dMir" title="미러 맞추기"><i><svg viewBox="0 0 24 24"><path d="M3 6v12M3 12h4M7 8.2C7 6.4 8.4 5 10.2 5h7.3C19.4 5 21 6.6 21 8.5c0 4.8-2.6 10.5-7 10.5h-3.8A3.2 3.2 0 0 1 7 15.8z"/></svg></i><span>미러</span></button>
     <div class="sp"></div>
     <button id="dSound" title="소리"><i><svg class="on" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><svg class="mute" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4zM16 9.5l5 5M21 9.5l-5 5"/></svg></i><span>소리</span></button>
+    <button id="dSet" title="설정"><i><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></i><span>설정</span></button>
     <button id="dHelp" title="도움말"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 17h.01"/></svg></i><span>도움말</span></button>
     <button id="dFull" title="전체 화면"><i><svg class="in" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="out" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></i><span>전체</span></button>
   </nav>
@@ -89,7 +90,7 @@
         <div class="moreMenu"><button id="mSound">소리 켬</button><button id="mHelp">도움말</button><button id="coachBtn" class="more">코치 켬</button>
         <button id="guideBtn" class="on more">안내선 켬</button>
         <button id="toggleSim" class="more hidden">보조 ▾</button><!-- 옛 보조 입력 서랍: 조작부가 다 있어 숨김(PM 2026-10-27 중복 정리) -->
-        <button id="themeBtn" class="more">다크</button>
+        <button id="themeBtn" class="more">화면</button>
         <button id="tourBtn" class="more">화면 안내</button>
         <button id="tiltBtn" class="more hidden" title="폰을 운전대처럼: 좌우로 돌리면 핸들, 앞으로 기울이면 출발, 뒤로 당기면 브레이크">기울기</button>
         <button id="dipBtn" class="more" title="후진(R)할 때 사이드미러를 내려 뒷바퀴·주차선을 보여 주는 후진 미러">후진 미러</button>
@@ -643,9 +644,12 @@ $("car").onchange = e => { S.spec = SSOK.SPECS[e.target.value]; $("carSeg").quer
 $("moreBtn").onclick = () => { $("btns").classList.toggle("open"); };
 const isDark = () => document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
 $("dipBtn").onclick = () => { const o = ["both", "right", "off"]; S.mirDip = o[(o.indexOf(S.mirDip) + 1) % 3]; store.set("ssok.mirDip", S.mirDip); $("dipBtn").innerHTML = "후진 미러<small>" + DIP_L[S.mirDip] + "</small>"; }; $("dipBtn").innerHTML = "후진 미러<small>" + DIP_L[S.mirDip] + "</small>";
-function applyTheme(t) { t = /[?&]day\b/.test(location.search) ? "light" : "dark"; document.documentElement.dataset.theme = t; $("themeBtn").textContent = isDark() ? "라이트" : "다크"; }
-applyTheme(store.get("ssok.theme", null));
-$("themeBtn").onclick = () => { const t = isDark() ? "light" : "dark"; store.set("ssok.theme", t); applyTheme(t); };
+// 화면 밝기(PM 2026-12-24 "밝은 모드가 기본, 설정에서 바꾸게"): 밝게(기본) · 어둡게 · 자동(차 · 기기 설정). 주소의 ?day · ?night 는 확인용
+const LOOK_L = { light: "밝게", dark: "어둡게", auto: "자동" }, darkMq = matchMedia("(prefers-color-scheme: dark)"); let look = LOOK_L[store.get("ssok.look", "light")] ? store.get("ssok.look", "light") : "light";
+if (/[?&]day\b/.test(location.search)) look = "light"; if (/[?&]night\b/.test(location.search)) look = "dark";
+function applyTheme() { const d = look === "dark" || (look === "auto" && darkMq.matches); document.documentElement.dataset.theme = d ? "dark" : "light"; document.querySelector('meta[name="theme-color"]').content = d ? "#131417" : "#FFFFFF"; $("themeBtn").innerHTML = "화면<small>" + LOOK_L[look] + "</small>"; }
+applyTheme(); darkMq.addEventListener("change", applyTheme);
+$("themeBtn").onclick = () => { const o = Object.keys(LOOK_L); look = o[(o.indexOf(look) + 1) % 3]; store.set("ssok.look", look); applyTheme(); if ($("setup").classList.contains("show")) renderSetupPane(); };
 $("toggleSim").onclick = () => { const o = $("simdock").classList.toggle("open"); $("toggleSim").textContent = o ? "보조 ▴" : "보조 ▾"; };
 steerEl.oninput = e => { userInput(); S.steer = +e.target.value; };
 const wb = $("wheelBox"); let wdrag = null;
@@ -776,8 +780,9 @@ function frame(now) { if ($("ask").classList.contains("show")) { last = now; req
   V.drawWheel(wheelC.getContext("2d"), 320, S.steer, { ink: "#F7F8FA", bg: "#131417" });
   $("camLabel").textContent = snapC.reverse ? "후방 카메라" : (self.SSOK_3D && SSOK_3D.ready ? "" : "전방 카메라"); { const kl = $("kindLabel"), kt = S.sc.kind === "parallel" ? "평행 주차" : S.sc.kind === "angled" ? "사선 주차" : S.sc.forward ? "전면 주차" : "후면 주차"; if (kl.textContent !== kt) kl.textContent = kt; const lx = $("camLabel").offsetLeft + $("camLabel").offsetWidth + 6; if (kl.__lx !== lx) { kl.__lx = lx; kl.style.left = lx + "px"; } }   // 목표(전진/후진)는 기어와 상관없이 늘 보인다(PM 2026-10-27)
   // 카메라 오른쪽 위 '가상 기어 N · 브레이크' 줄은 뺐다(PM 2026-10-27 "이건 뭐야" — 계기판 P R N D · 속도 · BRAKE 와 겹치는 내부 말)
-  if (snap.hazard) { $("hazBanner").textContent = `${snap.hazard.label}! 멈춰요`; $("hazBanner").classList.add("show"); }
-  if (!snap.hazard) $("hazBanner").classList.remove("show");
+  const hzOn = snap.hazard && !(snap.hazard.hitT >= 0) ? snap.hazard : null;   // 부딪힌 뒤에는 위 줄이 말한다
+  if (hzOn) { $("hazBanner").textContent = `${snap.hazard.label}! 멈춰요`; $("hazBanner").classList.add("show"); }
+  if (!hzOn) $("hazBanner").classList.remove("show");
   if (snap.hazStats.total !== lastHazTotal) { lastHazTotal = snap.hazStats.total; if (snap.hazard) { SFX.hazard(); vib([120, 60, 120, 60, 120]); } }
   if (snap.phase === "HIT" && lastPhase !== "HIT") { SFX.hit(); vib([80, 40, 80]); } lastPhase = snap.phase;
   $("coach").classList.toggle("haz", !!snap.hazard);
@@ -880,6 +885,8 @@ new MutationObserver(() => { if ($("tips").classList.contains("show")) requestAn
 // ───── 새 운전 화면(drive.html): 옛 조작 요소를 새 자리로 옮기고, 새 표시를 그린다 ─────
 document.querySelectorAll("#dv [data-take]").forEach(ph => { const el = document.querySelector(".main " + ph.dataset.take); if (!el) return; if (ph.dataset.cls) el.className = ph.dataset.cls + (el.classList.contains("on") ? " on" : ""); ph.replaceWith(el); });
 $("dvDemo").onclick = () => (S.demo ? $("demoStop") : $("demoBtn")).click(); $("dvReset").onclick = () => $("reset").click();
+$("dSet").onclick = () => { $("dv").classList.add("setOpen"); $("dvMenu").classList.add("open"); };   // 홈에서도 같은 설정 창
+new MutationObserver(() => { if (!$("dvMenu").classList.contains("open")) $("dv").classList.remove("setOpen"); }).observe($("dvMenu"), { attributes: true, attributeFilter: ["class"] });
 $("dvMore").onclick = () => $("dvMenu").classList.toggle("open"); $("dvMenu").addEventListener("click", e => { if (e.target === $("dvMenu")) $("dvMenu").classList.remove("open"); });
 const PIC = { haz: '<path d="M12 4 3 19h18z"/><path d="M12 8.5 7 17h10z"/>', gear: '<circle cx="12" cy="6.5" r="3.2"/><path d="M12 9.7V15M5.5 20.5a6.5 5.5 0 0 1 13 0z"/>', fwd: '<path d="M12 20V5M6 11l6-6 6 6"/>',
   wheel: '<circle cx="12" cy="13" r="8"/><circle cx="12" cy="13" r="2"/><path d="M4.2 12h5.9M13.9 12h5.9M12 15v6"/>', turn: '<circle cx="12" cy="14" r="7"/><circle cx="12" cy="14" r="1.8"/><path d="M5.2 13h5M13.8 13h5M12 15.8V21"/><path d="M7 4.2a10 10 0 0 1 10 0M17 4.2l-3.4-.3M17 4.2l-1.5 3"/>',

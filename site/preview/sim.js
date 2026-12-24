@@ -66,6 +66,7 @@
   const NEIGH = { none: "옆 차 없음", cars: "양옆 차", pillar: "기둥 + 양옆 차" };
   const SIDES = { R: "오른쪽 칸", L: "왼쪽 칸" };
   const HAZ = { 0: "돌발 없음", 1: "돌발 1회", 2: "돌발 2회" };
+  const BOW = 2.0, HIT_BACK = 0.5, HIT_HOLD = 2.0;   // 멈추면 인사하는 시간 · 부딪히면 물러서는 시간 · 놀라서 서 있는 시간(초)
   const HAZ_TYPES = {
     // ahead: 범퍼에서 진행 방향으로 등장 거리, lat: 옆에서 등장 거리, speed: 가로지르는 속도, pause: 경로 한가운데서 멈춰 서는 시간
     walker: { label: "보행자", emoji: "🚶", ahead: 3.0, lat: 3.2, speed: 1.3, pause: 3.0, r: 0.25, height: 1.7 },
@@ -237,7 +238,7 @@
       const free = s => { for (let l = H.lat; l >= 0.6; l -= 0.1) { const q = [o[0] + nrm[0] * l * s, o[1] + nrm[1] * l * s]; if (!this.blocked(q, H.r)) return l; } return 0.6; };
       const la = free(side), lb = free(-side), sd = lb > la ? -side : side, lat = Math.max(la, lb);
       this.hazard = { type: plan.type, ...H, lat, side: sd, pos: [o[0] + nrm[0] * lat * sd, o[1] + nrm[1] * lat * sd], vel: [-nrm[0] * H.speed * sd, -nrm[1] * H.speed * sd],
-        origin: o, nrm, pauseLeft: H.pause, life: (2 * lat + 1.0) / H.speed + H.pause, wasStopped: false };
+        origin: o, nrm, pauseLeft: H.pause, life: (2 * lat + 1.0) / H.speed + H.pause, wasStopped: false, bowT: 0, hitT: -1, away: [0, 0] };
       this.hazStats.total++; this.hint = `${H.emoji} ${H.label}! 멈춰요.`; this.flash = H.label;
     }
     /** 밟음/뗌 브레이크(실차 신호)의 속도: 밟으면 바로 정지, 떼면 크리핑까지 서서히(시정수 1초) — GameEngine.ramp 와 같다 */
@@ -267,17 +268,28 @@
       const v = typeof inp.brake === "boolean" && inp.source === "pleos" ? S.ramp(target, dt) : (S.rampV = target);
       // 돌발: 움직이는 중 계획된 거리에서 등장, 옆에서 가로질러 간다
       if (S.hazard) {
-        const hz = S.hazard; hz.life -= dt;
+        const hz = S.hazard;
+        if (hz.hitT >= 0) {   // 부딪힌 뒤(PM 2026-12-24): 놀라서 물러섰다가(HIT_BACK) 지나간다. 그동안 차는 서 있는다
+          S.rampV = 0; hz.hitT += dt;
+          const q = hz.hitT < HIT_BACK ? [hz.pos[0] + hz.away[0] * dt, hz.pos[1] + hz.away[1] * dt] : hz.hitT < HIT_HOLD ? hz.pos : [hz.pos[0] + hz.vel[0] * dt, hz.pos[1] + hz.vel[1] * dt];
+          const wall = S.blocked(q, hz.r); if (!wall) hz.pos = q;
+          if (hz.hitT >= HIT_HOLD && (wall || hz.hitT > HIT_HOLD + (hz.lat + 0.6) / hz.speed)) { S.hazard = null; S.hint = "다시 천천히 가요"; S.stepAt = S.elapsed; }
+          S.phase = "HIT"; S.lastV = 0; if (S.hazard === null) S.phase = "DRIVING"; return S.snap(inp);
+        }
+        hz.life -= dt;
+        // 차가 멈추면 그 자리에서 인사하고(BOW) 바로 지나간다
+        if (hz.bowT > 0) { hz.bowT -= dt; if (hz.bowT <= 0) hz.pauseLeft = 0; }
         // 경로 한가운데(옆 거리 0 을 지나는 순간) 에 pause 초 동안 멈춰 선다 — 안 멈추면 닿는다
         const crossed = hz.crossed || false;
-        if (!crossed) { const next = [hz.pos[0] + hz.vel[0] * dt, hz.pos[1] + hz.vel[1] * dt];
+        if (hz.bowT > 0) { /* 인사하는 동안 서 있는다 */ }
+        else if (!crossed) { const next = [hz.pos[0] + hz.vel[0] * dt, hz.pos[1] + hz.vel[1] * dt];
           const s0 = (hz.pos[0] - hz.origin[0]) * hz.nrm[0] + (hz.pos[1] - hz.origin[1]) * hz.nrm[1], s1 = (next[0] - hz.origin[0]) * hz.nrm[0] + (next[1] - hz.origin[1]) * hz.nrm[1];
           if (Math.sign(s0) !== Math.sign(s1)) { hz.crossed = true; hz.pos = [hz.origin[0], hz.origin[1]]; } else hz.pos = next; }
         else if (hz.pauseLeft > 0) hz.pauseLeft -= dt;
         else { hz.pos = [hz.pos[0] + hz.vel[0] * dt, hz.pos[1] + hz.vel[1] * dt]; if (S.blocked(hz.pos, hz.r)) hz.life = 0; }   // 건너간 뒤 벽·차에 닿으면 거기서 사라진다(벽 속으로 걸어 들어가지 않게)
         const d = distPoint(body(S.spec, S.pose), hz.pos);
-        if (d <= hz.r + 0.1) { if (v !== 0) { S.hits++; S.hazStats.hit++; S.phase = "HIT"; S.hint = `${hz.emoji} ${hz.label} 충돌! 보이면 바로 브레이크`; S.hazard = null; S.lastV = 0; S.rampV = 0; return S.snap(inp); } }
-        else if (v === 0 && d < 3.0) hz.wasStopped = true;
+        if (d <= hz.r + 0.1) { if (v !== 0) { S.hits++; S.hazStats.hit++; S.phase = "HIT"; S.hint = `${hz.emoji} ${hz.label} 충돌! 보이면 바로 브레이크`; hz.hitT = 0; hz.bowT = 0; { const c = S.pose, dx = hz.pos[0] - c.x, dy = hz.pos[1] - c.y, k = Math.sign(dx * Math.cos(c.h) + dy * Math.sin(c.h)) || 1; hz.away = [Math.cos(c.h) * k, Math.sin(c.h) * k]; } S.lastV = 0; S.rampV = 0; return S.snap(inp); } }
+        else if (v === 0 && d < 3.0 && !hz.wasStopped) { hz.wasStopped = true; hz.bowT = BOW; hz.life += BOW; }
         if (S.hazard && hz.life <= 0) { S.hazard = null; S.hazStats.avoided++; S.hint = hz.wasStopped ? "잘 멈췄어요. 이어서 가요" : "지나갔어요. 보이면 바로 멈춰요"; S.stepAt = S.elapsed; }
       } else if (v !== 0 && S.hazPlan.length && S.travelled >= S.hazPlan[0].at) S.spawnHazard(S.hazPlan.shift(), v);
 
@@ -431,6 +443,6 @@
     }
   }
 
-  return { SPECS, MODELS, TIERS, KINDS, ENV_LABEL, envOf, NEIGH, SIDES, HAZ, HAZ_TYPES, STAGES, CAR_COLORS, JITTER, Demo, stageTitle, build, collides, parked, headingDiff,
+  return { BOW, HIT_HOLD, SPECS, MODELS, TIERS, KINDS, ENV_LABEL, envOf, NEIGH, SIDES, HAZ, HAZ_TYPES, STAGES, CAR_COLORS, JITTER, Demo, stageTitle, build, collides, parked, headingDiff,
     obb, corners, intersects, inside, distPoint, bboxOf, ratio, frontOverhang, minR, wheelRad, step, body, rearCorners, frontCorners, path, bumper, Engine };
 });

@@ -313,8 +313,11 @@
   const PDW_COL = ["rgba(255,255,255,.10)", "#ffd228", "#ff8c2b", "#ff4d4d"];
 
   /** 후방/전방 카메라 화면 전체(가이드라인·거리 표시·범퍼·비네트·노이즈) */
+  // 후방 각도(PM 2026-12-24 "너무 아래쪽"): 화면 아래 끝이 빨간 선(0.5 m)에 걸리는 만큼만 숙인다. 돌발이 나오면 사람이 머리까지 보이게 부드럽게 든다
+  let camLift = 0;
   function drawCamera(g, W, H, S, spec, snap, sc, steer, opts) {
-    const rev = snap.reverse, pose = snap.pose, P = G3() ? (rev ? flat3(REAR, 104, Math.max(31, Math.min(38, 70 - Math.atan(Math.tan(52 * PI / 180) * H / W) * 180 / PI))) : Object.assign({}, DRIVER, { pitch: (31 - 0.76 * Math.atan(Math.tan(48 * PI / 180) * H / W) * 180 / PI) * PI / 180 })) : rev ? REAR : FRONT;
+    camLift += ((snap.hazard ? 1 : 0) - camLift) * 0.2; if (camLift < 0.005) camLift = 0;
+    const rev = snap.reverse, pose = snap.pose, P = G3() ? (rev ? flat3(REAR, 124, Math.max(14, 62 - Math.atan(Math.tan(62 * PI / 180) * H / W) * 180 / PI) - 9 * camLift) : Object.assign({}, DRIVER, { pitch: (31 - 0.76 * Math.atan(Math.tan(48 * PI / 180) * H / W) * 180 / PI) * PI / 180 })) : rev ? REAR : FRONT;
     const pos = P.driver ? eye(spec, pose) : S.bumper(spec, pose, rev), cam = new Camera(S, pos, rev ? pose.h + PI : pose.h, P, W, H);
     scene3(cam, g, W, H, S, spec, snap, sc, { ownBody: !!P.driver, driver: !!P.driver });
     // 가이드는 바닥에 그린 선이라 벽·차를 만나면 거기서 끊는다(벽에 칠한 것처럼 보이던 것, 2026-10-28)
@@ -459,7 +462,8 @@
         else { const e = P(b.c[0], b.c[1] - b.hy), w = 2 * b.hx * s0, hh = w * hq.height / hq.width; g.translate(e[0], e[1]); if (u[0] < 0) g.scale(-1, 1); g.drawImage(hq, -w / 2, -hh + 0.10 * s0, w, hh); }
         g.restore(); return; }
       const im = pvImg(model, kind), fw = im.width / PV.CO, fh = im.height / (PV.N / PV.CO), ppm = fw / PV.FW, k = sAt(b.c[0], b.c[1]) / ppm, yaw = (h + Math.atan2(b.c[0] - T[0], b.c[1] - T[1] + PV.D * cE)) * 180 / PI / 4, i0 = Math.round(yaw), i = ((i0 % PV.N) + PV.N) % PV.N, q = P(b.c[0], b.c[1]);
-      g.save(); g.imageSmoothingQuality = "high"; g.translate(q[0], q[1]); g.rotate(-(yaw - i0) * 4 * PI / 180 * 0.7); g.drawImage(im, (i % PV.CO) * fw, Math.floor(i / PV.CO) * fh, fw, fh, -fw * k / 2, -(fh / 2 + PV.UP * ppm) * k, fw * k, fh * k); g.restore();
+      g.save(); g.imageSmoothingQuality = "high"; const ph = i0 * 4 * PI / 180 - h, cp = Math.cos(ph), sp = Math.sin(ph), s0 = sAt(b.c[0], b.c[1]), jx = P(b.c[0] + 0.5, b.c[1]), jx0 = P(b.c[0] - 0.5, b.c[1]), jy = P(b.c[0], b.c[1] + 0.5), jy0 = P(b.c[0], b.c[1] - 0.5), X = [(jx[0] - jx0[0]) / s0, (jx[1] - jx0[1]) / s0], Y = [(jy[0] - jy0[0]) / s0, (jy[1] - jy0[1]) / s0];   // 카메라가 차 쪽으로 돈 만큼 사진이 기울어 보이던 것(PM 2026-12-24): 바닥의 가로 · 세로 방향을 화면 원근에 맞춘다
+      g.transform(X[0] * cp - Y[0] * sp, X[1] * cp - Y[1] * sp, -(X[0] * sp + Y[0] * cp) / sE, -(X[1] * sp + Y[1] * cp) / sE, q[0], q[1]); g.drawImage(im, (i % PV.CO) * fw, Math.floor(i / PV.CO) * fh, fw, fh, -fw * k / 2, -(fh / 2 + PV.UP * ppm) * k, fw * k, fh * k); g.restore();
       if (mine && opts.blink) for (const sx of [-1, 1]) for (const sy of [-1, 1]) { const nx = u[0] * sx, ny = u[1] * sx; if (ny > 0.35) continue; const p = P(b.c[0] + u[0] * sx * b.hx * 0.96 + v[0] * sy * b.hy * 0.86, b.c[1] + u[1] * sx * b.hx * 0.96 + v[1] * sy * b.hy * 0.86, 0.72), r = 0.5 * scale, gl = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); gl.addColorStop(0, "rgba(255,170,40,1)"); gl.addColorStop(0.3, "rgba(255,138,0,.75)"); gl.addColorStop(1, "rgba(255,138,0,0)"); g.fillStyle = gl; g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.fill(); } };
     const block = (b, z) => { const cs = S.corners(b), n = cs.length; for (let i = 0; i < n; i++) { const p = cs[i], q = cs[(i + 1) % n], nx = q[1] - p[1], ny = -(q[0] - p[0]), mx = (p[0] + q[0]) / 2 - b.c[0], my = (p[1] + q[1]) / 2 - b.c[1], out = nx * mx + ny * my > 0 ? ny : -ny; if (out < 0) fill([[...p, 0], [...q, 0], [...q, z], [...p, z]], C.side); } fill(cs.map(p => [...p, z]), C.top); };
     const st = sc.obs.map(o => [o.b.c[1], () => o.car ? car(o.b, o.b.h, o.model, light ? "clayL" : "clayD") : block(o.b, o.label === "기둥" ? 0.9 : 0.35)]);

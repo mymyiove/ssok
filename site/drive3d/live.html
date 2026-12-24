@@ -21,7 +21,7 @@ window.SSOKLive = (() => {
   function size(c) { const d = (self.devicePixelRatio || 1) * API.scale, k = Math.min(1, 1600 / (c._r[2] * d)), w = Math.max(2, Math.round(c._r[2] * d * k)), h = Math.max(2, Math.round(c._r[3] * d * k)); if (c.width !== w) c.width = w; if (c.height !== h) c.height = h; return c.getContext("2d"); }
   function go() { if (!rq) rq = requestAnimationFrame(draw); }
   function draw() { rq = 0; const G = self.SSOK_3D; if (!G || !G.ready) { if (G && G.failed) fail(G.why); return; } if (!sc || !fr) return; const t0 = performance.now();
-    const pose = { x: fr.p[0], y: fr.p[1], h: fr.p[2] }, snap = { pose, body: S.body(spec, pose), reverse: fr.rev, phase: fr.ph, v: fr.v, hazard: fr.hz ? { type: fr.hz.t, pos: fr.hz.p, r: fr.hz.r, height: fr.hz.h, wasStopped: fr.hz.s, pauseLeft: fr.hz.w } : null };
+    const pose = { x: fr.p[0], y: fr.p[1], h: fr.p[2] }, snap = { pose, body: S.body(spec, pose), reverse: fr.rev, phase: fr.ph, v: fr.v, hazard: fr.hz ? { type: fr.hz.t, pos: fr.hz.p, vel: fr.hz.d, r: fr.hz.r, height: fr.hz.h, wasStopped: fr.hz.s, pauseLeft: fr.hz.w, crossed: fr.hz.c, bowT: fr.hz.b, hitT: fr.hz.x } : null };
     if ($("cam").style.display === "block") { const c = $("cam"), g = size(c); V.drawCamera(g, c.width, c.height, S, spec, snap, sc, fr.st, { guide: fr.guide, stopMark: fr.stop ? { x: fr.stop[0], y: fr.stop[1] } : null }); }
     if ($("mir").style.display === "block") { const c = $("mir"), g = size(c), o = { blink: fr.blink, dip: fr.dip, noBcw: fr.nobcw }; if (fr.mp != null) o.pitchDeg = fr.mp; if (fr.my != null) o.yawDeg = fr.my; V.drawMirror(g, c.width, c.height, S, spec, snap, sc, fr.side, o); }
     if (G.failed) return fail(G.why); API.frames++; if (!told) { told = true; tell("ready"); }

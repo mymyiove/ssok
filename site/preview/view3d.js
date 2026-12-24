@@ -125,24 +125,19 @@ function build(S, spec, sc) {
   return { sc, env, scene, floor, shiny: !!floorM.userData.shiny, own, hz, hzType: null, doneMesh, sun };
 }
 
-function buildHazard(grp, h) { grp.clear(); const type = h.type, r = h.r, H = h.height, M = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 });
-  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; grp.add(m); return m; };
-  if (type === "cart") { const wire = new THREE.MeshStandardMaterial({ color: 0xc9ccd3, roughness: 0.4, metalness: 0.7 });
-    add(new THREE.BoxGeometry(0.9, 0.04, 0.6), wire, 0, 0.32, 0);
-    for (const x of [-0.43, -0.15, 0.15, 0.43]) for (const z of [0.28, -0.28]) add(new THREE.BoxGeometry(0.03, 0.58, 0.03), wire, x, 0.63, z);
-    for (const z of [-0.1, 0.1]) for (const x of [0.43, -0.43]) add(new THREE.BoxGeometry(0.03, 0.58, 0.03), wire, x, 0.63, z);
-    for (const y of [0.6, 0.92]) { for (const z of [0.28, -0.28]) add(new THREE.BoxGeometry(0.9, 0.03, 0.03), wire, 0, y, z); for (const x of [0.43, -0.43]) add(new THREE.BoxGeometry(0.03, 0.03, 0.6), wire, x, y, 0); }
-    for (const [x, z] of [[0.36, 0.24], [0.36, -0.24], [-0.36, 0.24], [-0.36, -0.24]]) { add(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 12).rotateX(Math.PI / 2), M(0x1f2126), x, 0.06, z); add(new THREE.BoxGeometry(0.04, 0.2, 0.04), wire, x, 0.2, z); }
-    add(new THREE.BoxGeometry(0.08, 0.06, 0.62), M(0xd8362f), -0.45, 0.96, 0); return; }
-  const kid = type === "child", skin = M(0xe9b58f), shirt = M(kid ? 0xf2c94c : 0x3b6fd1), pants = M(kid ? 0x5a7bd1 : 0x2c3140), hair = M(kid ? 0x4a3328 : 0x2b211c), shoe = M(0x1a1c22);
-  const legH = H * 0.47, lw = r * 0.3; grp.userData.legs = [];
-  for (const s of [1, -1]) { const leg = new THREE.Group(); leg.position.set(0, legH, s * r * 0.42); const l = new THREE.Mesh(new THREE.CapsuleGeometry(lw, legH - lw * 2, 4, 10), pants); l.position.y = -legH / 2; l.castShadow = true; leg.add(l);
-    const f = new THREE.Mesh(new THREE.BoxGeometry(lw * 2.8, 0.07, lw * 2.1), shoe); f.position.set(0.04, -legH + 0.035, 0); leg.add(f); grp.add(leg); grp.userData.legs.push(leg); }
-  add(new THREE.CapsuleGeometry(r * 0.72, H * 0.38 - r * 1.1, 4, 12), shirt, 0, legH + H * 0.19, 0).scale.set(0.62, 1, 1);
-  grp.userData.arms = []; for (const s of [1, -1]) { const arm = new THREE.Group(); arm.position.set(0, H * 0.82, s * (r * 0.78 + lw * 0.6)); const a = new THREE.Mesh(new THREE.CapsuleGeometry(lw * 0.75, H * 0.3 - lw, 4, 8), shirt); a.position.y = -H * 0.15; a.castShadow = true; arm.add(a);
-    const hnd = new THREE.Mesh(new THREE.SphereGeometry(lw * 0.8, 10, 8), skin); hnd.position.y = -H * 0.32; arm.add(hnd); grp.add(arm); grp.userData.arms.push(arm); }
-  add(new THREE.SphereGeometry(r * 0.55, 16, 12), skin, 0, H * 0.925, 0); add(new THREE.SphereGeometry(r * 0.57, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), hair, -0.01, H * 0.94, 0);
-}
+/** 돌발(보행자 · 아이 · 카트 미는 사람): 동작 사진 10칸(5×2) = 걷기 6 · 서기 · 인사 · 놀람 2. 카메라 쪽을 보게 세우고 칸을 넘겨 움직인다.
+ *  px 는 1 m 의 화소, pad 는 발밑 여백, step 은 걸음 한 바퀴(두 걸음) 거리(m). 걷기 칸은 간 거리로 고르니 발이 미끄러지지 않는다 */
+const HZ = { person: { px: 300, pad: 12, step: 1.45, sw: 0.75 }, child: { px: 420, pad: 12, step: 1.25, sw: 0.55 }, cart: { px: 300, pad: 12, step: 1.25, sw: 1.7 } };
+const hzKey = t => t === "cart" ? "cart" : t === "child" ? "child" : "person";
+function buildHazard(grp, h) { grp.clear(); const k = hzKey(h.type), I = HZ[k], t = TX["h_" + k], w = t.image.width / 5 / I.px, H = t.image.height / 2 / I.px;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, H).translate(0, H / 2 - I.pad / I.px, 0), new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.3, roughness: 0.95, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.22 })); m.castShadow = true; grp.add(m); grp.userData.card = m; t.repeat.set(0.2, 0.5);
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(I.sw * 1.3, Math.max(0.5, I.sw * 0.6)), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false })); s.rotation.x = -Math.PI / 2; s.position.y = 0.012; grp.add(s); }
+/** 지금 보일 칸: 부딪힘 → 놀람 두 칸 → 서기 → 걷기 · 멈춰 줌 → 서기 → 인사 → 서기 → 걷기 */
+API.hazFrame = function (hz, S) {
+  if (hz.hitT >= 0 && hz.hitT < 2) return hz.hitT < 0.45 ? 8 : hz.hitT < 1.6 ? 9 : 6;
+  if (hz.bowT > 0) return hz.bowT > 1.55 || hz.bowT < 0.4 ? 6 : 7;
+  if (!(hz.hitT >= 0) && hz.crossed && hz.pauseLeft > 0) return 6;
+  const n = Math.hypot(hz.vel[0], hz.vel[1]) || 1, d = (hz.pos[0] * hz.vel[0] + hz.pos[1] * hz.vel[1]) / n / HZ[hzKey(hz.type)].step; return Math.floor((d - Math.floor(d)) * 6) % 6; };
 
 const cam = new THREE.PerspectiveCamera(60, 1, 0.08, 120);
 /** view.js 가 부른다. g = 2D 캔버스, C = { pos:[x,y], yaw, h, pitch, hfov, mirror }. 그렸으면 true */
@@ -158,9 +153,8 @@ API.render = function (g, W, H, C, S, spec, snap, sc, opts) {
       for (const w of cur.own.userData.wheels) { w.spin.rotation.z = -(cur.travel || 0) / (w.r * L); } }
     cur.doneMesh.visible = snap.phase === "PARKED";
     const hz = snap.hazard; cur.hz.visible = !!hz;
-    if (hz) { if (cur.hzType !== hz.type) { buildHazard(cur.hz, hz); cur.hzType = hz.type; } cur.hz.position.set(hz.pos[0], 0, -hz.pos[1]); cur.hz.rotation.y = snap.pose.h + Math.PI / 2;
-      const moving = !hz.wasStopped || (hz.pauseLeft !== undefined && hz.pauseLeft <= 0), sw = moving ? Math.sin(performance.now() / 150) * 0.55 : 0.08;
-      (cur.hz.userData.legs || []).forEach((l, i) => l.rotation.z = (i ? -1 : 1) * sw); (cur.hz.userData.arms || []).forEach((a, i) => a.rotation.z = (i ? 1 : -1) * sw * 0.8); }
+    if (hz) { if (cur.hzType !== hz.type) { buildHazard(cur.hz, hz); cur.hzType = hz.type; } cur.hz.position.set(hz.pos[0], 0, -hz.pos[1]); const rx = Math.sin(C.yaw), ry = -Math.cos(C.yaw), v = hz.vel || [rx, ry], away = Math.atan2(C.pos[1] - hz.pos[1], C.pos[0] - hz.pos[0]);
+      cur.hz.rotation.y = away + Math.PI / 2; const fr = API.hazFrame(hz), c = cur.hz.userData.card, t = c.material.map, front = hz.type !== "cart" && fr > 5; c.scale.x = !front && v[0] * rx + v[1] * ry < 0 ? -1 : 1; t.offset.set((fr % 5) / 5, fr < 5 ? 0.5 : 0); }
     const cv = R.domElement; if (cv.width < W || cv.height < H) R.setSize(Math.max(cv.width, W), Math.max(cv.height, H), false);
     cam.near = 0.08; cam.fov = 2 * Math.atan(Math.tan(C.hfov / 2) * H / W) * 180 / Math.PI; cam.aspect = W / H; cam.updateProjectionMatrix();
     cam.position.set(C.pos[0], C.h, -C.pos[1]); const cp = Math.cos(C.pitch);
@@ -191,7 +185,7 @@ function stat(t) { let e = document.getElementById("g3stat"); const host = docum
     const base = new URL("./3d/", import.meta.url).href;
     const [hdr, g1, g2, g3] = await Promise.all([new RGBELoader().loadAsync(base + "parking_garage_1k.hdr"), ...["avante", "grandeur", "tucson"].map(n => new GLTFLoader().loadAsync(base + n + "-27.glb"))]);
     envTex = pm.fromEquirectangular(hdr).texture; hdr.dispose();
-    await Promise.all(["epoxy", "wall", "asphalt", "ceil", "sky"].map(async k => { const t = TX[k] = await new THREE.TextureLoader().loadAsync(base + (k === "sky" ? "sky" : "t_" + k) + ".webp"); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = THREE.RepeatWrapping; if (k !== "sky") t.wrapT = THREE.RepeatWrapping; }));
+    await Promise.all(["epoxy", "wall", "asphalt", "ceil", "sky", "h_person", "h_child", "h_cart"].map(async k => { const t = TX[k] = await new THREE.TextureLoader().loadAsync(base + (k === "sky" || k[1] === "_" ? k : "t_" + k) + ".webp"); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = THREE.RepeatWrapping; if (k[1] === "_") { t.wrapS = THREE.ClampToEdgeWrapping; t.repeat.set(0.2, 0.5); } else if (k !== "sky") t.wrapT = THREE.RepeatWrapping; }));
     MODELS.avante = prep(g1, [1.4825, -1.2675], 0.335); MODELS.grandeur = prep(g2, [1.595, -1.3], 0.352, 0.04); MODELS.tucson = prep(g3, [1.44, -1.315], 0.355);
     blobTex = BLOB(); stripeTex = tex(256, 256, (c, w, h) => { c.fillStyle = "#f2c21a"; c.fillRect(0, 0, w, h); c.fillStyle = "#151515"; for (let i = -4; i < 8; i++) { c.beginPath(); c.moveTo(i * 64, 0); c.lineTo(i * 64 + 32, 0); c.lineTo(i * 64 + 32 + h, h); c.lineTo(i * 64 + h, h); c.fill(); } });
     API.core = { R, envTex, MODELS, build }; API.ready = true; stat(""); self.dispatchEvent(new Event("ssok3d"));

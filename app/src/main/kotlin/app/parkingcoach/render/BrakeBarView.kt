@@ -2,11 +2,10 @@ package app.parkingcoach.render
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RectF
-import android.graphics.Shader
+import app.parkingcoach.R
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
@@ -23,14 +22,8 @@ class BrakeBarView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
     var onChange: ((Double) -> Unit)? = null
     var onTouchStart: (() -> Unit)? = null
     private var hold = false
-    private val pPad = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(27, 29, 34) }
-    private val pEdge = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val pFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Scene.rgba(255, 255, 255, 0.22) }
-    private val pStop = Paint().apply { color = Scene.rgba(255, 255, 255, 0.35) }
-    private val pSym = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val pRidge = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Scene.rgba(255, 255, 255, 0.14) }
-    private val pOn = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 4f; color = Scene.rgba(255, 90, 90, 0.55) }
-    private val pText = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; isFakeBoldText = true; color = Color.WHITE; setShadowLayer(2f, 0f, 1f, Scene.rgba(0, 0, 0, 0.6)) }
+    private val pFill = Paint(Paint.ANTI_ALIAS_FLAG); private val clip = Path()
+    private val pText = Paint(Paint.ANTI_ALIAS_FLAG).apply { isFakeBoldText = true }
     private val rect = RectF()
 
     fun set(d: Double, latched: Boolean) { depth = d.coerceIn(0.0, 1.0); latch = latched && depth >= 0.6; invalidate(); onChange?.invoke(depth) }
@@ -45,22 +38,17 @@ class BrakeBarView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
         return false
     }
 
+    /** 웹 .dv-pedal 과 같은 판: 밟은 만큼 왼쪽부터 짙어지고, 정지선(60%)은 세로 줄. 글자 = '브레이크' + 밟은 정도 */
     override fun onDraw(c: Canvas) {
         val W = width.toFloat(); val H = height.toFloat(); if (W <= 0 || H <= 0) return
-        val d = resources.displayMetrics.density; val on = depth >= 0.6; val r = 22 * d
-        // 실물 페달 꼴(PM 2026-12-04 "핸들처럼 진짜 같이"): 금속 테(위 밝고 아래 어둡게) 안에 고무 패드 — 가로 홈 · 위 안쪽 그림자. 밟은 만큼 패드가 밝아지고, 정지선(60%)은 흰 줄
-        rect.set(0f, 0f, W, H); pPad.shader = LinearGradient(0f, 0f, 0f, H, Color.rgb(96, 102, 114), Color.rgb(38, 41, 48), Shader.TileMode.CLAMP); c.drawRoundRect(rect, r, r, pPad); pPad.shader = null
-        val m = 5 * d; rect.set(m, m, W - m, H - m); pPad.color = Color.rgb(24, 26, 30); c.drawRoundRect(rect, r - m, r - m, pPad)
-        c.save(); c.clipRect(rect); var y = rect.top + 5 * d
-        while (y < rect.bottom - 3 * d) { pRidge.color = Scene.rgba(255, 255, 255, 0.08); c.drawRect(rect.left, y, rect.right, y + 2 * d, pRidge); pRidge.color = Scene.rgba(0, 0, 0, 0.35); c.drawRect(rect.left, y + 2 * d, rect.right, y + 4 * d, pRidge); y += 10 * d }
-        val fw = (W * depth).toFloat(); if (fw > 0) { pFill.shader = null; pFill.color = Scene.rgba(255, 255, 255, if (on) 0.16 else 0.09); c.drawRect(0f, 0f, fw, H, pFill) }
-        pEdge.shader = LinearGradient(0f, rect.top, 0f, rect.bottom, intArrayOf(Scene.rgba(0, 0, 0, 0.55), Color.TRANSPARENT, Color.TRANSPARENT, Scene.rgba(0, 0, 0, 0.35)), floatArrayOf(0f, 0.22f, 0.85f, 1f), Shader.TileMode.CLAMP); c.drawRect(rect, pEdge); pEdge.shader = null
-        c.restore()
-        if (interactive) { pStop.color = Scene.rgba(255, 255, 255, 0.7); c.drawRect(W * 0.6f, 20 * d, W * 0.6f + 3 * d, H - 20 * d, pStop) }
-        // 'BRAKE' 한 낱말만: 뗐을 때는 흐리게, 밟으면 또렷하게(판도 밝아진다). 경고등 그림은 '브레이크 고장' 표시라 쓰지 않는다(PM 2026-12-04)
-        pText.textSize = 26 * d; pText.isFakeBoldText = true; pText.setShadowLayer(3f, 0f, 2f, Scene.rgba(0, 0, 0, 0.8)); pText.color = if (on) Color.WHITE else Scene.rgba(255, 255, 255, 0.38)
-        if (interactive) { pText.textAlign = Paint.Align.LEFT; c.drawText("BRAKE", 24 * d, H / 2 + pText.textSize * 0.35f, pText) } else { pText.textAlign = Paint.Align.CENTER; c.drawText("BRAKE", W / 2, H / 2 + pText.textSize * 0.35f, pText) }
-        pText.color = Color.WHITE
-        if (interactive && depth > 0) { pText.textSize = 24 * d; pText.isFakeBoldText = true; pText.textAlign = Paint.Align.RIGHT; c.drawText("${Math.round(depth * 100)}%", W - 20 * d, H / 2 + pText.textSize * 0.35f, pText); pText.textAlign = Paint.Align.CENTER }
+        val d = resources.displayMetrics.density; val on = depth >= 0.6; val r = 32 * d; val fg = context.getColor(R.color.fg)
+        fun a(k: Double) = (fg and 0xFFFFFF) or ((k * 255).toInt() shl 24)
+        clip.reset(); rect.set(0f, 0f, W, H); clip.addRoundRect(rect, r, r, Path.Direction.CW)
+        pFill.color = context.getColor(R.color.plate); c.drawPath(clip, pFill)
+        if (depth > 0) { c.save(); c.clipPath(clip); pFill.color = a(if (on) 0.18 else 0.10); c.drawRect(0f, 0f, (W * depth).toFloat(), H, pFill); c.restore() }
+        if (interactive) { pFill.color = a(0.68); c.drawRect(W * 0.6f, 20 * d, W * 0.6f + 3 * d, H - 20 * d, pFill) }
+        pText.color = fg; pText.textSize = 24 * d; val y = H / 2 + pText.textSize * 0.35f
+        if (interactive) { pText.textAlign = Paint.Align.LEFT; c.drawText("브레이크", 24 * d, y, pText); pText.textAlign = Paint.Align.RIGHT; c.drawText("${Math.round(depth * 100)}%", W - 20 * d, y, pText) }
+        else { pText.textAlign = Paint.Align.CENTER; c.drawText(if (on) "브레이크 밟음" else "브레이크", W / 2, y, pText) }
     }
 }

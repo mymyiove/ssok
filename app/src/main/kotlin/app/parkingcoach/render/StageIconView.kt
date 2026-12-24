@@ -16,7 +16,7 @@ class StageIconView(ctx: Context, private val st: StageOpt, private val ink: Int
     private val pLine = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.BUTT }
     private val pFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val r = RectF()
-    private val accent = 0xFF00AAD2.toInt()
+    private val accent = ctx.getColor(app.parkingcoach.R.color.accent)
 
     override fun onMeasure(w: Int, h: Int) { val d = resources.displayMetrics.density; setMeasuredDimension((40 * d).toInt(), (28 * d).toInt()) }
 

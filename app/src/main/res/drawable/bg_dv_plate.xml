@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 운전 화면 판(낮·밤 같은 색: 카메라 위 · 조작 띠) -->
+<!-- 운전 화면의 버튼 · 이름표 판 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-  <solid android:color="#FF1C1D21"/>
+  <solid android:color="@color/plate"/>
   <corners android:radius="16dp"/>
 </shape>

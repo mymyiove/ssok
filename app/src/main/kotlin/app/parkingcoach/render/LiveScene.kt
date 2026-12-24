@@ -2,7 +2,6 @@ package app.parkingcoach.render
 
 import android.annotation.SuppressLint
 import android.app.Activity
-import android.graphics.Color
 import android.util.Log
 import android.view.MotionEvent
 import android.view.View
@@ -38,7 +37,7 @@ class LiveScene(private val act: Activity, private val root: ViewGroup, private 
         if (web != null) return
         try {
             val w = object : WebView(act) { @SuppressLint("ClickableViewAccessibility") override fun onTouchEvent(e: MotionEvent) = false }   // 누름은 앱이 받는다
-            w.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS; w.isFocusable = false; w.setBackgroundColor(Color.rgb(13, 14, 17))
+            w.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS; w.isFocusable = false; w.setBackgroundColor(act.getColor(app.parkingcoach.R.color.bg))
             w.settings.apply { javaScriptEnabled = true; allowFileAccess = false; allowContentAccess = false; textZoom = 100 }
             w.webChromeClient = object : WebChromeClient() { override fun onConsoleMessage(m: ConsoleMessage): Boolean { Log.i(TAG, "${m.message()} (${m.sourceId()?.substringAfterLast('/')}:${m.lineNumber()})"); return true } }
             w.webViewClient = object : WebViewClient() {
@@ -57,7 +56,7 @@ class LiveScene(private val act: Activity, private val root: ViewGroup, private 
     private fun fail(w: String) { Log.w(TAG, "3D 끔: $w"); why = w; ready = false; web?.let { root.removeView(it); it.destroy() }; web = null; onState() }
 
     /** 자리: 화면 dp. 안 쓰는 쪽은 null */
-    fun rects(cam: View?, mir: View?, bg: String = "#0D0E11") { val w = web ?: return; val d = act.resources.displayMetrics.density; val o = IntArray(2); w.getLocationInWindow(o)
+    fun rects(cam: View?, mir: View?, bg: String = "#%06X".format(act.getColor(app.parkingcoach.R.color.bg) and 0xFFFFFF)) { val w = web ?: return; val d = act.resources.displayMetrics.density; val o = IntArray(2); w.getLocationInWindow(o)
         fun r(v: View?): String { if (v == null || v.width == 0) return "null"; val p = IntArray(2); v.getLocationInWindow(p); return "[${(p[0] - o[0]) / d},${(p[1] - o[1]) / d},${v.width / d},${v.height / d}]" }
         val s = "{cam:${r(cam)},mir:${r(mir)},bg:'$bg'}"; if (s != lastRects) { lastRects = s; js("rects($s)") } }
     fun scene(sc: Scenario, car: String) { if (sc === sent && car == sentCar) return; if (web == null) return; sent = sc; sentCar = car; js("scene(${sceneJson(sc, car)})") }
@@ -81,7 +80,7 @@ class LiveScene(private val act: Activity, private val root: ViewGroup, private 
             .put("p", JSONArray(listOf(s.pose.x, s.pose.y, s.pose.heading))).put("rev", s.reverse).put("ph", s.phase.name).put("v", s.v).put("st", steer).put("guide", guide)
             .put("side", mir.side).put("dip", mir.dip).put("blink", mir.blink).put("nobcw", mir.noBcw)
             mir.pitchDeg?.let { o.put("mp", it) }; mir.yawDeg?.let { o.put("my", it) }; stop?.let { o.put("stop", JSONArray(listOf(it.x, it.y))) }
-            s.hazard?.let { h -> o.put("hz", JSONObject().put("t", h.type.name.lowercase()).put("p", JSONArray(listOf(h.pos.x, h.pos.y))).put("r", h.type.r).put("h", h.type.height).put("s", h.wasStopped).put("w", h.pauseLeft)) }
+            s.hazard?.let { h -> o.put("hz", JSONObject().put("t", h.type.name.lowercase()).put("p", JSONArray(listOf(h.pos.x, h.pos.y))).put("d", JSONArray(listOf(h.vel.x, h.vel.y))).put("r", h.type.r).put("h", h.type.height).put("s", h.wasStopped).put("w", h.pauseLeft).put("c", h.crossed).put("b", h.bowT).put("x", h.hitT)) }
             return o.toString() }
     }
 }

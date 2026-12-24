@@ -1,24 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 플레오스 심플 테마 토큰(시안 site/preview/index.html :root 와 같은 값). 밤은 values-night/colors.xml -->
+<!-- 낮(기본, PM 2026-12-24 "밝은 모드가 기본"): 웹 pleos.css 의 light 와 같은 플레오스 basic 값. 어두운 값은 values-night -->
 <resources>
-    <color name="bg">#FF0D0E11</color>
-    <color name="line">#FF26282E</color>
-    <color name="fg">#FFFFFFFF</color>
-    <color name="fg2">#FFA9B0BB</color>
-    <color name="fg3">#FF8D95A3</color>
-    <color name="panel">#FF1C1D21</color>
-    <color name="ink">#FFFFFFFF</color>
-    <color name="inkFg">#FF131417</color>
-    <color name="card">#FF1C1D21</color>
-    <color name="pill">#EB1C1D21</color>
-    <color name="muted">#FF4A4D55</color>
-    <color name="muted2">#FF2E3036</color>
-    <color name="accent">#FF2F6DF6</color>
-    <color name="accentT">#FF4D8BFF</color><!-- 어두운 바탕 위 파란 글자(대비 4.5 이상) -->
-    <color name="green">#FF3AD17C</color>
-    <color name="red">#FFFF4D4D</color>
-    <color name="amber">#FFF0B429</color>
-    <color name="scrim">#F50D0E11</color>
-    <color name="scrimDone">#FF0D0E11</color>
-    <color name="coachBand">#F00D0E11</color>
+    <color name="bg">#FFFFFFFF</color>
+    <color name="line">#FFE0E1E6</color>
+    <color name="fg">#FF131417</color>
+    <color name="fg2">#FF44464E</color>
+    <color name="fg3">#FF686A72</color>
+    <color name="panel">#FFEDEEF2</color>
+    <color name="ink">#FF131417</color>
+    <color name="inkFg">#FFFFFFFF</color>
+    <color name="card">#FFF7F8FA</color>
+    <color name="pill">#EBEDEEF2</color>
+    <color name="muted">#FFA4A8AE</color>
+    <color name="muted2">#FFEDEEF2</color>
+    <color name="accent">#FF1A66F0</color>
+    <color name="accentT">#FF1557D6</color>
+    <color name="green">#FF0B7A43</color>
+    <color name="red">#FFD92D20</color>
+    <color name="amber">#FF9A5B00</color>
+    <color name="scrim">#F5FFFFFF</color>
+    <color name="scrimDone">#FFFFFFFF</color>
+    <color name="coachBand">#F0FFFFFF</color>
+    <color name="plate">#FFEDEEF2</color>
+    <color name="sheet">#FFF7F8FA</color>
+    <color name="menu">#FFFFFFFF</color>
+    <color name="press">#FFE0E1E6</color>
+    <color name="sel">#FFE0E1E6</color>
+    <color name="haz">#FFC85F00</color>
 </resources>

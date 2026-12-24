@@ -1,24 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 밤(AAOS 야간 모드 = 헤드램프 연동): 시안 다크 변형과 같은 값 -->
+<!-- 밤: 설정 › 화면 어둡게, 또는 자동일 때 차가 밤 모드면 -->
 <resources>
-    <color name="bg">#FF0D0E11</color>
-    <color name="line">#FF26282E</color>
+    <color name="bg">#FF131417</color>
+    <color name="line">#FF313236</color>
     <color name="fg">#FFFFFFFF</color>
-    <color name="fg2">#FFA9B0BB</color>
-    <color name="fg3">#FF8D95A3</color>
-    <color name="panel">#FF1C1D21</color>
+    <color name="fg2">#FFC7C9CE</color>
+    <color name="fg3">#FFA4A8AE</color>
+    <color name="panel">#FF1D1E21</color>
     <color name="ink">#FFFFFFFF</color>
     <color name="inkFg">#FF131417</color>
-    <color name="card">#FF1C1D21</color>
-    <color name="pill">#EB1C1D21</color>
-    <color name="muted">#FF4A4D55</color>
-    <color name="muted2">#FF2E3036</color>
-    <color name="accent">#FF2F6DF6</color>
-    <color name="accentT">#FF4D8BFF</color><!-- 어두운 바탕 위 파란 글자(대비 4.5 이상) -->
+    <color name="card">#FF1D1E21</color>
+    <color name="pill">#EB1D1E21</color>
+    <color name="muted">#FF44464E</color>
+    <color name="muted2">#FF313236</color>
+    <color name="accent">#FF1A66F0</color>
+    <color name="accentT">#FF6AA5FF</color>
     <color name="green">#FF3AD17C</color>
-    <color name="red">#FFFF4D4D</color>
+    <color name="red">#FFFF6259</color>
     <color name="amber">#FFF0B429</color>
-    <color name="scrim">#F50D0E11</color>
-    <color name="scrimDone">#FF0D0E11</color>
-    <color name="coachBand">#F00D0E11</color>
+    <color name="scrim">#F5131417</color>
+    <color name="scrimDone">#FF131417</color>
+    <color name="coachBand">#F0131417</color>
+    <color name="plate">#FF1D1E21</color>
+    <color name="sheet">#FF1D1E21</color>
+    <color name="menu">#FF1D1E21</color>
+    <color name="press">#FF44464E</color>
+    <color name="sel">#FF44464E</color>
+    <color name="haz">#FFFF8A00</color>
 </resources>

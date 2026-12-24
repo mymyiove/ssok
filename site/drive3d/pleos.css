@@ -16,8 +16,8 @@
 .dock button.cur::after,.dock:has(#dPlay.cur) #dHome::after{content:"";position:absolute;left:24px;right:24px;bottom:0;height:4px;border-radius:2px;background:var(--fg)}
 .dock:has(#dPlay.cur) #dHome{color:var(--fg)}
 #dPlay{display:none}
-.dock #dSound,.dock #dHelp{width:64px;height:64px;padding:0;border-radius:16px;color:var(--fg)}.dock #dSound i,.dock #dHelp i{display:block;width:40px;height:40px}.dock #dSound i svg,.dock #dHelp i svg{width:40px;height:40px}
-.dock #dSound span,.dock #dHelp span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.dock #dSound,.dock #dHelp,.dock #dSet{width:64px;height:64px;padding:0;border-radius:16px;color:var(--fg)}.dock #dSound i,.dock #dHelp i,.dock #dSet i{display:block;width:40px;height:40px}.dock #dSound i svg,.dock #dHelp i svg,.dock #dSet i svg{width:40px;height:40px}
+.dock #dSound span,.dock #dHelp span,.dock #dSet span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .dock button:active{transform:scale(.95)}
 .overlay{left:0;top:var(--nav)}.overlay.opening,.overlay.rotate,.overlay.ask{top:0}.tour{left:0}
 
@@ -46,7 +46,7 @@ button:active{transform:scale(.95)}.dv-gear span:active,.dv-pedal:active{transfo
 .dv-tb{height:64px;border-radius:16px;background:var(--s2)}
 .dv .dv-cam > canvas{top:var(--nav);height:calc(100% - 328px - var(--nav))}
 .dv:not(.wide) .dv-tag{top:calc(var(--nav) + 16px)}
-.dv-msg,.dv-cam .toast{top:calc(var(--nav) + 72px)}.dv .hazBanner{top:calc(var(--nav) + 16px)}
+.dv-msg,.dv-cam .toast{top:calc(var(--nav) + 72px)}.dv .hazBanner{left:24px;right:auto;transform:none;top:calc(var(--nav) + 72px)}/* 사람 얼굴을 가리지 않게 왼쪽 */
 .dv-menuIn{top:calc(var(--nav) + 16px)}
 .dv{--plate:#1D1E21}.dv .dv-cam{background:var(--k)}
 .dv-tv,.dv-mir{box-shadow:none;border-radius:32px}
@@ -104,3 +104,17 @@ html.port .tp-prep .row{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}h
 html.port .prep .glass{height:auto;aspect-ratio:4/3;align-self:center}
 /* 휴대폰 가로: 그림은 왼쪽, 글은 오른쪽(위아래로 쌓으면 머리가 잘린다) */
 @media (min-aspect-ratio:2/1){.prep .card{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:32px}.prep .glass{grid-column:1;grid-row:1/3}.prep h3{grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:8px}.prep .chk{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:12px;align-content:start}.prep .acts{grid-column:1/3;grid-row:3}}
+
+/* 홈에서 연 설정: 운전 화면은 감추고 창만 위에 띄운다 */
+.dv.setOpen{z-index:20;background:none!important}.dv.setOpen > :not(.dv-menu){visibility:hidden}
+
+/* ── 밝은 화면의 운전 화면(PM 2026-12-24): 판 = basic 50, 글자 = 검정, 고른 것 = 검정 면. 카메라 위에 뜨는 어두운 막(쏙! · 메뉴 뒤)만 그대로 ── */
+:root[data-theme="light"] .dv{--bg:#FFFFFF;--s1:#F7F8FA;--s2:#EDEEF2;--line:#E0E1E6;--fg:#131417;--fg2:#44464E;--fg3:#686A72;--sel:#E0E1E6;--accentT:#1557D6;--red:#D92D20;--ink:#131417;--ink-fg:#FFFFFF;--card:#FFFFFF;--panel:#FFFFFF;--muted:#C7C9CE;--muted2:#E0E1E6;
+  --k:#FFFFFF;--s:#F7F8FA;--w:#131417;--w84:rgba(19,20,23,.84);--w64:rgba(19,20,23,.68);--w32:rgba(19,20,23,.32);--btn:#EDEEF2;--btnP:#E0E1E6;--plate:#EDEEF2;color-scheme:light}
+:root[data-theme="light"] :is(.dv-ib,.dv-tb,.dv-haz,.dv-p):active{background:#E0E1E6}
+:root[data-theme="light"] .dv-pedal .fill{background:rgba(19,20,23,.1)}:root[data-theme="light"] .dv-pedal.on .fill{background:rgba(19,20,23,.18)}
+:root[data-theme="light"] .dv .dv-haz.on{color:#C85F00}:root[data-theme="light"] .dv .dv-haz.on.blink{color:rgba(200,95,0,.4)}
+:root[data-theme="light"] .dv-menuIn{background:#FFFFFF}:root[data-theme="light"] .dv .dv-menuIn > button:not(.on):not(.is-on),:root[data-theme="light"] .dv .dv-menuHd button{background:#EDEEF2}
+:root[data-theme="light"] .dv-ssok p,:root[data-theme="light"] .dv-ssok b{color:#FFF}:root[data-theme="light"] .dv-ssok b::before,:root[data-theme="light"] .dv-ssok b::after{background:#FFF}
+:root[data-theme="light"] .dv-turn.ok,:root[data-theme="light"] .dv .dv-ssok button,:root[data-theme="light"] .dv .hazBanner{color:#FFF}
+:root[data-theme="light"] .dv .dv-mir .mirSw{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23131417' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9h15M15.5 5.5 19 9M20 15H5M8.5 18.5 5 15'/%3E%3C/svg%3E")}

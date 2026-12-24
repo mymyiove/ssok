@@ -29,7 +29,7 @@ class StepsView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = n
     private var fr: DoubleArray? = null
     init { Sprites.attach(this) }
     private val clip = Path(); private val rect = RectF()
-    private val pBg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(28, 29, 33) }
+    private val pBg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ctx.getColor(app.parkingcoach.R.color.sheet) }
 
     private fun prepare() {
         if (eng != null) return
@@ -51,7 +51,7 @@ class StepsView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = n
         val d = resources.displayMetrics.density; val gap = 16 * d; val w = (width - gap * 4) / 5f; val h = height.toFloat(); val r = 24 * d
         for (i in 0 until 5) { val x = i * (w + gap)
             c.save(); rect.set(x, 0f, x + w, h); clip.reset(); clip.addRoundRect(rect, r, r, Path.Direction.CW); c.clipPath(clip); c.drawRect(rect, pBg); c.translate(x, 0f)
-            TopDraw.drawTopView(c, w, h, e.model, shots[i], e.scenario, 0.0, guide = false, blink = i == 0, pdw = false, light = false, stopMark = null, ghost = i < 4, ghostCar = null, frame = fr)
+            TopDraw.drawTopView(c, w, h, e.model, shots[i], e.scenario, 0.0, guide = false, blink = i == 0, pdw = false, light = !Scene.night(context), stopMark = null, ghost = i < 4, ghostCar = null, frame = fr)
             c.restore() }
     }
 }
