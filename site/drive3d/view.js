@@ -450,7 +450,7 @@
     let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (const x of [fr[0], fr[1]]) for (const [y, z] of [[fr[2], 0], [fr[3], 0]]) { const q = raw(x, y, z); a0 = Math.min(a0, q[0]); a1 = Math.max(a1, q[0]); b0 = Math.min(b0, q[1]); b1 = Math.max(b1, q[1]); }
     const f = Math.min(W / (a1 - a0), H / (b1 - b0)) * 0.98, cx = W / 2 - f * (a0 + a1) / 2, cy = H / 2 - f * (b0 + b1) / 2;
     const P = (x, y, z) => { const q = raw(x, y, z || 0); return [cx + f * q[0], cy + f * q[1]]; }, sAt = (x, y) => f / raw(x, y, 0)[2], scale = f / PV.D;
-    const C = light ? { floor: "#F7F8FA", mark: "#D3D6E0", slot: "#1A66F0", fill: "rgba(26,102,240,.20)", top: "#E9EAF0", side: "#D3D6E0", ink: "40,44,52", off: "#DDDFE6" } : { floor: "#1D1E21", mark: "#4A4C56", slot: "#6AA5FF", fill: "rgba(74,144,255,.32)", top: "#3A3C44", side: "#2A2C32", ink: "255,255,255", off: "#3A3C44" };
+    const C = light ? { floor: "#F7F8FA", mark: "#D3D6E0", slot: "#0064FF", fill: "rgba(26,102,240,.20)", top: "#E9EAF0", side: "#D3D6E0", ink: "40,44,52", off: "#DDDFE6" } : { floor: "#1D1E21", mark: "#4A4C56", slot: "#6AA5FF", fill: "rgba(74,144,255,.32)", top: "#3A3C44", side: "#2A2C32", ink: "255,255,255", off: "#3A3C44" };
     const line = (pts, col, lw, dash, close) => { g.beginPath(); pts.forEach((p, i) => { const q = P(p[0], p[1], p[2]); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); if (close) g.closePath(); g.setLineDash(dash || []); g.strokeStyle = col; g.lineWidth = lw; g.lineCap = "round"; g.lineJoin = "round"; g.stroke(); g.setLineDash([]); };
     const fill = (pts, col) => { g.beginPath(); pts.forEach((p, i) => { const q = P(p[0], p[1], p[2]); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.closePath(); g.fillStyle = col; g.fill(); };
     g.fillStyle = C.floor; g.fillRect(0, 0, W, H); opts.floorOut = C.floor;
@@ -499,7 +499,7 @@
     const poly = (pts, fill, stroke, lw, dash) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.setLineDash(dash || []); g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); g.setLineDash([]); } };
     const env = sc.env || "underground", under = env === "underground", light = !!opts.light;
     // 라이트 테마(플레오스 심플): 밝은 회색 아스팔트 + 진한 회색 주차선. 다크: 원래 어두운 바닥
-    const PAL = light ? { floor: "#F7F8FA", mark: "#C7C9CE", slot: "#1A66F0", fill: "rgba(26,102,240,.14)", wall: "#E0E1E6", pdw0: "#E0E1E6" }
+    const PAL = light ? { floor: "#F7F8FA", mark: "#C7C9CE", slot: "#0064FF", fill: "rgba(26,102,240,.14)", wall: "#E0E1E6", pdw0: "#E0E1E6" }
                       : { floor: "#1D1E21", mark: "#44464E", slot: "#6AA5FF", fill: "rgba(74,144,255,.22)", wall: "#313236", pdw0: "#313236" };   // 플레오스 basic 색
     g.fillStyle = PAL.floor; g.fillRect(0, 0, W, H); opts.floorOut = PAL.floor;
     sc.marks.forEach(m => { if (sc.kind !== "angled") return poly(S.corners(m), null, PAL.mark, Math.max(1.5, 0.12 * scale)); const cs = S.corners(m); g.strokeStyle = PAL.mark; g.lineWidth = Math.max(1.5, 0.12 * scale); g.setLineDash([]); for (const i of [1, 3]) { g.beginPath(); g.moveTo(X(cs[i][0]), Y(cs[i][1])); g.lineTo(X(cs[(i + 1) % 4][0]), Y(cs[(i + 1) % 4][1])); g.stroke(); } });
@@ -561,7 +561,7 @@
     const fs = Math.max(20, W / 30); g.font = `600 ${fs}px 'Asta Sans', system-ui, sans-serif`; g.textBaseline = "middle";
     const pill = (txt, x, right, col) => { const w = g.measureText(txt).width + fs * 1.1, h = fs * 1.8, x0 = right ? x - w : x, y0 = H - 8 - h; g.fillStyle = light ? "rgba(255,255,255,.88)" : "rgba(16,18,22,.82)"; g.beginPath(); if (g.roundRect) g.roundRect(x0, y0, w, h, h / 2); else g.rect(x0, y0, w, h); g.fill(); g.fillStyle = col; g.textAlign = "left"; g.fillText(txt, x0 + fs * 0.55, y0 + h / 2); };
     if (gaps) { const b = S.body(spec, pose), u = [Math.cos(pose.h), Math.sin(pose.h)], v = [-u[1], u[0]], sg = sc.forward ? 1 : -1;   // 내려서 보면: 차 옆에 간격(cm)
-      const tag = (du, dv, cm) => { const [x, y] = PP(b.c[0] + u[0] * du + v[0] * dv, b.c[1] + u[1] * du + v[1] * dv), tx = `${cm} cm`, w = g.measureText(tx).width + fs * 0.8, h = fs * 1.5; g.fillStyle = "#1A66F0"; g.beginPath(); if (g.roundRect) g.roundRect(x - w / 2, y - h / 2, w, h, h / 2); else g.rect(x - w / 2, y - h / 2, w, h); g.fill(); g.fillStyle = "#fff"; g.textAlign = "center"; g.fillText(tx, x, y + 1); };
+      const tag = (du, dv, cm) => { const [x, y] = PP(b.c[0] + u[0] * du + v[0] * dv, b.c[1] + u[1] * du + v[1] * dv), tx = `${cm} cm`, w = g.measureText(tx).width + fs * 0.8, h = fs * 1.5; g.fillStyle = "#0064FF"; g.beginPath(); if (g.roundRect) g.roundRect(x - w / 2, y - h / 2, w, h, h / 2); else g.rect(x - w / 2, y - h / 2, w, h); g.fill(); g.fillStyle = "#fff"; g.textAlign = "center"; g.fillText(tx, x, y + 1); };
       const off = fs * 2.1 / scale; tag(0, b.hy + off, gaps.left.cm); tag(0, -b.hy - off, gaps.right.cm); tag(sg * (b.hx + fs * 1.1 / scale), 0, gaps.end.cm); }
     pill("파란 선 내가 간 길 · 점선 모범 길", W - 8, true, light ? "#3a3f48" : "#c9ced8"); g.textBaseline = "alphabetic"; g.textAlign = "left";
   }
@@ -621,7 +621,7 @@
     T.forEach((p, i) => { if (i === 0) return; g.fillStyle = p.v < 0 ? "rgba(255,179,64,.08)" : "rgba(74,158,255,.10)"; g.fillRect(X(T[i - 1].t), 14, Math.max(1, X(p.t) - X(T[i - 1].t)), H - 28); });
     g.strokeStyle = "#ffb340"; g.lineWidth = 3; g.beginPath(); T.forEach((p, i) => i ? g.lineTo(X(p.t), Y(p.steer)) : g.moveTo(X(p.t), Y(p.steer))); g.stroke(); }
 
-  function drawPreview(g, W, H, S, spec, sc, light) { const snap = { pose: sc.start, body: S.body(spec, sc.start), reverse: !sc.forward, phase: "READY", hazard: null }; const y1 = Math.max(sc.start.y + 2.5, sc.slot.c[1] + 4.4), x = sc.slot.c[0], sx = sc.start.x, fr = [Math.min(x - 5.4, sx - 1.9), Math.max(x + 5.4, sx + spec.length - 0.3), sc.slot.c[1] - (Math.abs(Math.cos(sc.slot.h)) > 0.7 ? 1.9 : 3.3), y1]; drawTopView(g, W, H, S, spec, snap, sc, 0, { guide: false, light, hi: true, frame: fr }); }   // 홈 미리보기에도 목표 자리 점선(고르기 전에 전진·후진이 보이게)
+  function drawPreview(g, W, H, S, spec, sc, light) { const snap = { pose: sc.start, body: S.body(spec, sc.start), reverse: !sc.forward, phase: "READY", hazard: null }; const y1 = Math.max(sc.start.y + 2.5, sc.slot.c[1] + 4.4), x = sc.slot.c[0], sx = sc.start.x, fr = [Math.min(x - 5.4, sx - 1.9), Math.max(x + 5.4, sx + spec.length - 0.3), Math.min(sc.start.y - 2.2, sc.slot.c[1] - (Math.abs(Math.cos(sc.slot.h)) > 0.7 ? 1.9 : 3.3)), y1]; drawTopView(g, W, H, S, spec, snap, sc, 0, { guide: false, light, hi: true, frame: fr }); }   // 홈 미리보기에도 목표 자리 점선(고르기 전에 전진·후진이 보이게)
 
   return { STATS, drawCamera, drawMirror, drawTopView, pvReady, drawPreview, drawWheel, drawCluster, drawReplay, drawReplayTop, sensors, pdwLevel, REAR, FRONT, SIDE };
 });

@@ -117,7 +117,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
     var gear = "N"; private set                      // 가상 기어(들어간 것). sim.js Engine.gear 와 같은 규칙
     var inSlot = false; private set
     private var gearRefused = false; private var brakeD = 1.0; private var gearBlocked = false
-    val startHint = "브레이크 밟고 시작. 비상등 켜고 D"
+    val startHint = "브레이크를 밟고 비상등을 켠 뒤 D에 넣어요"
     var hazLightsBeforeLock = false; private set       // 처음 핸들을 끝까지 돌리기 전에 비상등을 켰나(주차 전 알림)
 
     val speed = 0.6  // m/s ≈ 2.2 km/h (주차 속도 고정)
@@ -153,7 +153,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
         fun free(s: Double): Double { var l = type.lat; while (l >= 0.6) { if (!blocked(origin + nrm * (l * s), type.r)) return l; l -= 0.1 }; return 0.6 }
         val la = free(side); val lb = free(-side); val sd = if (lb > la) -side else side
         hazard = Hazard(type, origin, nrm, sd, maxOf(la, lb))
-        hazStats.total++; hint = "${type.emoji} ${type.label}! 멈춰요."; flash = type.label
+        hazStats.total++; hint = "${type.emoji} ${type.label}! 멈춰요"; flash = type.label
     }
 
     fun tick(vs: VehicleState, dt: Double): GameSnapshot {
@@ -185,9 +185,9 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
             hz.advance(dt); if (hz.crossed && hz.pauseLeft <= 0 && blocked(hz.pos, hz.type.r)) hz.life = 0.0   // 건너간 뒤 벽·차에 닿으면 사라진다
             val d = model.body(pose).distTo(hz.pos)
             if (d <= hz.type.r + 0.1) {
-                if (v != 0.0) { hits++; hazStats.hit++; phase = Phase.HIT; hint = "${hz.type.emoji} ${hz.type.label} 충돌! 보이면 바로 브레이크"; hz.hit(pose); lastV = 0.0; rampV = 0.0; return snapshot(vs) }
+                if (v != 0.0) { hits++; hazStats.hit++; phase = Phase.HIT; hint = "${hz.type.emoji} ${hz.type.label}와 부딪혔어요. 보이면 바로 멈춰요"; hz.hit(pose); lastV = 0.0; rampV = 0.0; return snapshot(vs) }
             } else if (v == 0.0 && d < 3.0) hz.stopped()
-            if (hazard != null && hz.life <= 0) { hazard = null; hazStats.avoided++; hint = if (hz.wasStopped) "잘 멈췄어요. 이어서 가요" else "지나갔어요. 보이면 바로 멈춰요"; stepAt = elapsed }
+            if (hazard != null && hz.life <= 0) { hazard = null; hazStats.avoided++; hint = if (hz.wasStopped) "잘 멈췄어요. 이어서 가요" else "지나갔어요. 다음엔 보이면 바로 멈춰요"; stepAt = elapsed }
         } else if (v != 0.0 && hazPlan.isNotEmpty() && travelled >= hazPlan[0].first) spawnHazard(hazPlan.removeAt(0).second, v)
 
         if (v != 0.0) {
@@ -207,13 +207,13 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
                 val dir = if (v > 0) 1 else -1; if (lastDir != 0 && dir != lastDir) dirChanges++; lastDir = dir
                 val ss = if (abs(vs.steeringDeg) > 150) (if (vs.steeringDeg > 0) 1 else -1) else 0; if (ss != 0 && lastSteerSign != 0 && ss != lastSteerSign) steerFlips++; if (ss != 0) lastSteerSign = ss
                 if (hazard == null) advanceCoach(vs)
-                inSlot = scenario.parked(body, pose.heading); if (inSlot) hint = if (autoPark) "들어왔어요. 브레이크 밟고 N" else "들어왔어요. 다 되면 멈추고 P"
+                inSlot = scenario.parked(body, pose.heading); if (inSlot) hint = "다 들어왔으면 멈추고 P를 눌러요"
             }
         } else if (phase == Phase.HIT) {
             phase = Phase.DRIVING   // 멈춘 상태에서 반대 방향으로 움직이면 다시 DRIVING 으로
         }
         lastV = v
-        if (elapsed > sessionLimitSec) hint = "5분 지났어요. 오늘은 여기까지"
+        if (elapsed > sessionLimitSec) hint = "5분이 지났어요. 오늘은 여기까지 해요"
         return snapshot(vs)
     }
 
