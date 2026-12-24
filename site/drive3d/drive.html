@@ -222,7 +222,7 @@
       <section class="tp tp-ssok"><h3>쏙 공식</h3>
         <ol><li><b>S</b><div><strong>Signal</strong><p>비상등을 켜서 주변에 알려요</p></div></li><li><b>S</b><div><strong>Stop</strong><p>핸들을 돌릴 자리에 멈춰요</p></div></li><li><b>O</b><div><strong>Orbit</strong><p>천천히 돌아 들어가요</p></div></li><li><b>K</b><div><strong>Keep</strong><p>선을 맞추고 그대로 서요</p></div></li></ol></section>
       <section class="tp tp-prep"><h3>타기 전 준비</h3>
-        <div class="row"><div class="tip prep" data-prep="seat"><i class="ok" id="pkSeat"></i><div class="tx"><h4>의자 위치</h4><p>무릎이 살짝 굽게</p></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="seat" aria-label="의자 위치 해 보기"></button></div><div class="tip prep" data-prep="wheel"><i class="ok" id="pkWheel"></i><div class="tx"><h4>핸들 높이 · 거리</h4><p>손목이 핸들 위에</p></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="wheel" aria-label="핸들 높이 · 거리 해 보기"></button></div><div class="tip prep" data-prep="room"><i class="ok" id="pkRoom"></i><div class="tx"><h4>룸미러</h4><p>뒷유리가 한가운데</p></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="room" aria-label="룸미러 해 보기"></button></div><div class="tip prep" data-prep="side"><i class="ok" id="pkSide"></i><div class="tx"><h4>사이드미러</h4><p>뒷바퀴와 주차선</p></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="side" aria-label="사이드미러 해 보기"></button></div></div></section>
+        <div class="row"><div class="tip prep" data-prep="seat"><i class="ok" id="pkSeat"></i><div class="tx"><h4>의자 위치</h4><p>무릎이 살짝 굽게</p></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="seat" aria-label="의자 위치 해 보기"></button></div><div class="tip prep" data-prep="wheel"><i class="ok" id="pkWheel"></i><div class="tx"><h4>핸들 높이</h4><p>계기판이 다 보이게</p></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="wheel" aria-label="핸들 높이 · 거리 해 보기"></button></div><div class="tip prep" data-prep="room"><i class="ok" id="pkRoom"></i><div class="tx"><h4>룸미러</h4><p>뒷유리가 한가운데</p></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="room" aria-label="룸미러 해 보기"></button></div><div class="tip prep" data-prep="side"><i class="ok" id="pkSide"></i><div class="tx"><h4>사이드미러</h4><p>뒷바퀴와 주차선</p></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="side" aria-label="사이드미러 해 보기"></button></div></div></section>
       <section class="tp tp-order"><h3>주차 순서</h3><canvas id="stepsCv" role="img" aria-label="주차 순서 다섯 장면을 위에서 본 그림"></canvas><ol><li><span>1</span><p><b>비상등</b>을 켜요</p></li><li><span>2</span><p>D로 <b>지나쳐요</b></p></li><li><span>3</span><p>멈추고 R, <b>핸들 끝까지</b></p></li><li><span>4</span><p>노란 선이 칸 안에 오면 <b>풀어요</b></p></li><li><span>5</span><p>사람이 보이면 <b>멈춰요</b></p></li></ol></section>
     </div>
   </div>
@@ -230,16 +230,15 @@
   <!-- 타기 전 준비(PM 2026-10-27): 의자·핸들은 옆모습 한 장(둘 다 끌기), 룸미러는 거울 끌기 -->
   <div class="overlay mirprac prep" id="prep">
     <div class="card">
-      <h3 id="prepTitle">의자 위치 <small id="prepSub">의자를 좌우로, 핸들을 위아래·앞뒤로 끌어 보세요</small></h3>
-      <div class="glass" id="prepGlass"><canvas id="prepCanvas"></canvas><div class="hand" id="prepHand" hidden>의자 · 핸들을 끌어서 맞추기</div></div>
+      <h3 id="prepTitle">의자 위치 <small id="prepSub">의자를 앞뒤로 끌어 보세요</small></h3>
+      <div class="glass" id="prepGlass"><canvas id="prepCanvas"></canvas><div class="hand" id="prepHand" hidden></div></div>
       <div class="chk">
         <div class="it" id="pp1"><i>1</i><span>브레이크를 밟아도 무릎이 살짝 굽어요</span></div>
-        <div class="it" id="pp2"><i>2</i><span>팔을 뻗으면 손목이 핸들에 닿아요</span></div>
-        <div class="it" id="pp3"><i>3</i><span>계기판이 핸들에 가리지 않아요</span></div>
+        <div class="it" id="pp2"><i>2</i><span>등을 붙인 채 손목이 핸들에 닿아요</span></div>
         <div class="angle" id="prepAngle"></div>
         <div class="pass" id="prepPass"></div>
       </div>
-      <div class="acts"><button id="prepTabSeat" class="on">의자 · 핸들</button><button id="prepTabRoom">룸미러</button><button id="prepTabSide">사이드미러</button><button id="prepShuffle">섞기</button><button id="prepClose" class="pri">닫기</button></div>
+      <div class="acts"><button id="prepTabSeat" class="on">의자</button><button id="prepTabWheel">핸들</button><button id="prepTabRoom">룸미러</button><button id="prepTabSide">사이드미러</button><button id="prepShuffle">섞기</button><button id="prepClose" class="pri">닫기</button></div>
     </div>
   </div>
 
@@ -277,7 +276,7 @@
 <script src="sim.js"></script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <script type="module" src="view3d.js"></script>
-<script type="module" src="cabin3d.js"></script>
+<script src="prep.js"></script>
 <script src="../drive3d/view.js"></script>
 <script>
 (() => {
@@ -476,38 +475,33 @@ $("dTips").onclick = () => { $("tips").classList.toggle("show"); setDock($("tips
 // 거울 맞추기: 중급 양옆 차 상황의 공식 자리(R)에서 오른쪽 미러. 끌어서 pitch(아래)·yaw(바깥)를 바꾼다. 통과 = 차체 1/5 · 뒷바퀴 · 주차선 셋 다
 const MP = { pitch: 2, yaw: 27, sc: null, snap: null, drag: null };
 // ── 타기 전 준비(옆모습 운전석 · 룸미러). 상태는 ssok.prep 에 ✓ 넷 저장
-window.PP = { seat: 0.92, wx: 0.25, wy: 0.35, mx: 22, my: -14, tab: "seat", drag: null };
+window.PP = { seat: 4, wheel: 0, mx: 22, my: -14, tab: "seat", drag: null };
 function prepOk() { return store.get("ssok.prep", {}); }
 function prepMark(k, v) { const o = prepOk(); if (!!o[k] === !!v) return; o[k] = !!v; store.set("ssok.prep", o); prepBadges(); }
 function prepBadges() { const o = prepOk(); for (const [k, id] of [["seat", "pkSeat"], ["wheel", "pkWheel"], ["room", "pkRoom"], ["side", "pkSide"]]) $(id).classList.toggle("on", !!o[k]); }
-function prepOpen(tab) { if (tab === "side") { mirPracOpen(); return; } PP.tab = tab === "room" ? "room" : "seat"; $("prepTabSeat").classList.toggle("on", PP.tab === "seat"); $("prepTabRoom").classList.toggle("on", PP.tab === "room");
-  $("prepTitle").firstChild.textContent = PP.tab === "room" ? "룸미러 " : (tab === "wheel" ? "핸들 높이 · 거리 " : "의자 위치 ");
-  $("prepSub").textContent = PP.tab === "room" ? "미러를 끌어서 뒷유리가 한가운데 오게" : "의자를 좌우로, 핸들을 위아래·앞뒤로 끌어 보세요"; $("prepHand").textContent = PP.tab === "room" ? "미러를 끌어서 맞추기" : "의자 · 핸들을 끌어서 맞추기";
-  $("pp1").querySelector("span").textContent = PP.tab === "room" ? "뒷유리 전체가 미러 한가운데" : "브레이크를 밟아도 무릎이 살짝 굽어요";
-  $("pp2").querySelector("span").textContent = PP.tab === "room" ? "머리를 안 움직여도 뒤가 보여요" : "팔을 뻗으면 손목이 핸들에 닿아요";
-  $("pp3").style.display = PP.tab === "room" ? "none" : ""; $("tips").classList.remove("show"); $("prep").classList.add("show"); drawPrep(); }
-/** 의자 · 핸들 · 룸미러 맞추기: 그림은 cabin3d.js(3D), 판정은 실제 치수(m)로. 3D 가 준비되기 전에는 '불러오는 중' 한 줄 */
-const prepGar = () => { if (!PP.gar) { const sc = SSOK.build(S.spec, SSOK.STAGES[5], 77, { noStartJitter: true }), sl = sc.slot, y = sc.start.y, x = sl.c[0] + 7, car = (cx, cy, h, model) => { const q = SSOK.SPECS[model]; return { car: true, model, b: SSOK.obb([cx, cy], h, q.length / 2, q.width / 2) }; };
-  PP.gar = { S: SSOK, spec: S.spec, sc: { ...sc, env: "underground", obs: [...sc.obs.filter(o => o.car || o.label === "기둥"), car(x - 10.5, y - 0.15, 0, "TUCSON"), { label: "벽", b: SSOK.obb([x + 24, y], 0, 0.2, 14) }] }, pose: { x, y, h: 0 } }; } return PP.gar; };   // 통로에 선 차: 뒤에 투싼 한 대, 옆으로 주차된 차
-window.drawPrep = function drawPrep() { const cv = $("prepCanvas"), [W, H] = fit(cv); if (W <= 0) return; const g = cv.getContext("2d"), dark = isDark(), bg = dark ? "#1D1E21" : "#F7F8FA", C = self.SSOK_CABIN; g.setTransform(1, 0, 0, 1, 0, 0);
-  if (!C || !C.ready) { g.fillStyle = bg; g.fillRect(0, 0, W, H); g.fillStyle = dark ? "#C7C9CE" : "#686A72"; g.font = `500 ${Math.round(24 * W / (cv.clientWidth || W))}px 'Asta Sans', system-ui, sans-serif`; g.textAlign = "center"; g.fillText(self.SSOK_3D && self.SSOK_3D.failed ? "이 기기에서는 3D 화면을 볼 수 없어요" : "운전석을 준비하고 있어요", W / 2, H / 2); addEventListener("ssokcabin", drawPrep, { once: true }); }
-  if (PP.tab === "room") { if (C && C.ready) C.room(g, W, H, PP, prepGar());
-    const ok = Math.abs(PP.mx) < 9 && Math.abs(PP.my) < 7; $("pp1").classList.toggle("ok", ok); $("pp2").classList.toggle("ok", ok); $("prepAngle").textContent = ok ? "" : PP.mx >= 9 ? "미러를 왼쪽으로 끌어요" : PP.mx <= -9 ? "미러를 오른쪽으로 끌어요" : PP.my > 0 ? "미러를 위로 끌어요" : "미러를 아래로 끌어요";
-    $("prepPass").textContent = ok ? "룸미러를 맞췄어요" : ""; prepMark("room", ok); return; }
-  if (!C || !C.geom) return; const G = C.ready ? C.seat(g, W, H, { ...PP, hot: PP.drag && PP.drag.k }, (S.spec.key || "AVANTE").toLowerCase(), dark, bg) : C.geom(PP); PP.G = G;
-  if (C.ready) { const r = Math.max(5, Math.min(W / 110, H / 34)), dot = (p, ok) => { g.beginPath(); g.arc(p[0], p[1], r * 1.7, 0, 7); g.fillStyle = ok ? "rgba(2,194,101,.28)" : "rgba(255,90,90,.30)"; g.fill(); g.beginPath(); g.arc(p[0], p[1], r * 0.8, 0, 7); g.fillStyle = ok ? "#02C265" : "#FF5A5A"; g.fill(); g.lineWidth = r * 0.28; g.strokeStyle = "#fff"; g.stroke(); }; dot(G.kneeAt, G.okKnee); dot(G.wristAt, G.okReach); }
-  $("pp1").classList.toggle("ok", G.okKnee); $("pp2").classList.toggle("ok", G.okReach); $("pp3").classList.toggle("ok", G.okView);
-  $("prepAngle").textContent = !G.reach ? "의자가 너무 뒤, 페달에 발이 안 닿아요" : `무릎 굽힘 ${Math.round(G.bend)}°` + (!G.okKnee ? (G.bend < 15 ? " · 의자를 앞으로" : " · 의자를 뒤로") : !G.okReach ? (G.near ? " · 핸들이 가까워요" : " · 핸들이 멀어요") : " · 팔 거리 좋아요") + (G.okView ? "" : G.knee ? " · 핸들이 무릎에 닿아요" : " · 계기판이 가려요");
-  $("prepPass").textContent = G.okKnee && G.okReach && G.okView ? "의자와 핸들을 맞췄어요" : ""; prepMark("seat", G.okKnee); prepMark("wheel", G.okReach && G.okView); }
-{ const cv = $("prepCanvas"), pt = e => { const r = cv.getBoundingClientRect(), k = cv.width / r.width; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k, k]; }, cl = (v, a, b) => Math.max(a, Math.min(b, v)); let q = 0;
+/** 의자 · 핸들 · 룸미러 맞추기. 의자 = 0(가까움)~4(멂)에서 2 가 알맞음, 핸들 = 0(낮음)~2(높음)에서 1 이 알맞음. 그림은 prep.js 의 사진 */
+const PREPT = { seat: { t: "의자 위치 ", s: "의자를 앞뒤로 끌어 보세요", p: ["브레이크를 밟아도 무릎이 살짝 굽어요", "등을 붙인 채 손목이 핸들에 닿아요"], say: ["무릎이 핸들에 닿아요 · 의자를 뒤로", "무릎이 많이 굽었어요 · 의자를 뒤로", "", "핸들이 조금 멀어요 · 의자를 앞으로", "다리가 다 펴졌어요 · 의자를 앞으로"], done: "의자를 맞췄어요" },
+  wheel: { t: "핸들 높이 ", s: "핸들을 위아래로 끌어 보세요", p: ["계기판이 핸들에 가리지 않아요", "허벅지와 핸들 사이가 비어요"], say: ["핸들이 허벅지에 닿아요 · 핸들을 위로", "", "계기판이 가려요 · 핸들을 아래로"], done: "핸들을 맞췄어요" },
+  room: { t: "룸미러 ", s: "미러를 끌어서 뒷유리가 한가운데 오게", p: ["뒷유리 전체가 미러 한가운데", "머리를 안 움직여도 뒤가 보여요"], done: "룸미러를 맞췄어요" } };
+function prepOpen(tab) { if (tab === "side") { mirPracOpen(); return; } const q = PREPT[tab] ? tab : "seat", T = PREPT[q]; PP.tab = q; PP.drag = null; for (const [k, id] of [["seat", "prepTabSeat"], ["wheel", "prepTabWheel"], ["room", "prepTabRoom"]]) $(id).classList.toggle("on", k === q);
+  $("prepTitle").firstChild.textContent = T.t; $("prepSub").textContent = T.s; $("prepHand").textContent = T.s; $("pp1").querySelector("span").textContent = T.p[0]; $("pp2").querySelector("span").textContent = T.p[1];
+  SSOK_PREP.reset(); SSOK_PREP.load(); $("tips").classList.remove("show"); $("prep").classList.add("show"); drawPrep(); }
+window.drawPrep = function drawPrep() { const cv = $("prepCanvas"), [W, H] = fit(cv); if (W <= 0) return; const g = cv.getContext("2d"), T = PREPT[PP.tab], C = SSOK_PREP; g.setTransform(1, 0, 0, 1, 0, 0); let ok, a, b;
+  if (PP.tab === "room") { ok = a = b = Math.abs(PP.mx) < 9 && Math.abs(PP.my) < 7; $("prepAngle").textContent = ok ? "" : PP.mx >= 9 ? "미러를 왼쪽으로 끌어요" : PP.mx <= -9 ? "미러를 오른쪽으로 끌어요" : PP.my > 0 ? "미러를 위로 끌어요" : "미러를 아래로 끌어요"; }
+  else { const n = Math.round(PP[PP.tab]); if (PP.tab === "seat") { a = n === 2 || n === 3; b = n === 1 || n === 2; } else { a = n < 2; b = n > 0; } ok = a && b; $("prepAngle").textContent = T.say[n]; }
+  $("pp1").classList.toggle("ok", a); $("pp2").classList.toggle("ok", b); $("prepPass").textContent = ok ? T.done : ""; prepMark(PP.tab, ok);
+  if (!C.ready) { g.fillStyle = isDark() ? "#1D1E21" : "#F7F8FA"; g.fillRect(0, 0, W, H); g.fillStyle = isDark() ? "#C7C9CE" : "#686A72"; g.font = `500 ${Math.round(24 * W / (cv.clientWidth || W))}px 'Asta Sans', system-ui, sans-serif`; g.textAlign = "center"; g.fillText(C.failed ? "그림을 불러오지 못했어요" : "운전석을 준비하고 있어요", W / 2, H / 2); return; }
+  if (PP.tab === "room") { C.room(g, W, H, PP.mx, PP.my); return; }
+  const n = Math.round(PP[PP.tab]); PP.box = C.scene(g, W, H, PP.tab === "seat" ? "seat" + n : ["wheel0", "seat2", "wheel2"][n], drawPrep); };
+addEventListener("ssokprep", () => { if ($("prep").classList.contains("show")) drawPrep(); });
+{ const cv = $("prepCanvas"), pt = e => { const r = cv.getBoundingClientRect(), k = cv.width / r.width; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k]; }, cl = (v, a, b) => Math.max(a, Math.min(b, v)); let q = 0;
   const draw = () => { if (!q) q = requestAnimationFrame(() => { q = 0; drawPrep(); }); };
-  cv.addEventListener("pointerdown", e => { e.preventDefault(); const [x, y, k] = pt(e), G = PP.G; cv.setPointerCapture(e.pointerId);
-    if (PP.tab === "room") PP.drag = { k: "mir", x, y, mx: PP.mx, my: PP.my }; else if (G && G.wheelAt) PP.drag = Math.hypot(x - G.wheelAt[0], y - G.wheelAt[1]) < Math.max(0.26 * G.px, 44 * k) ? { k: "wheel", x, y, wx: PP.wx, wy: PP.wy } : { k: "seat", x, y, seat: PP.seat }; draw(); });
-  cv.addEventListener("pointermove", e => { if (!PP.drag) return; const [x, y] = pt(e), d = PP.drag, px = PP.G && PP.G.px || 300; if (d.k === "mir") { PP.mx = cl(d.mx + (x - d.x) / cv.width * 130, -40, 40); PP.my = cl(d.my + (y - d.y) / cv.height * 90, -30, 30); }
-    else if (d.k === "wheel") { PP.wx = cl(d.wx + (x - d.x) / px / 0.12, 0, 1); PP.wy = cl(d.wy + (y - d.y) / px / 0.09, 0, 1); } else PP.seat = cl(d.seat + (x - d.x) / px / 0.27, 0, 1); draw(); });
-  const up = () => { PP.drag = null; draw(); }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up); }
-$("prepTabSeat").onclick = () => prepOpen("seat"); $("prepTabRoom").onclick = () => prepOpen("room"); $("prepTabSide").onclick = () => { $("prep").classList.remove("show"); mirPracOpen(); };
-$("prepShuffle").onclick = () => { if (PP.tab === "room") { PP.mx = (Math.random() - 0.5) * 70; PP.my = (Math.random() - 0.5) * 50; } else { PP.seat = Math.random(); PP.wx = Math.random(); PP.wy = Math.random(); } drawPrep(); };
+  cv.addEventListener("pointerdown", e => { e.preventDefault(); const [x, y] = pt(e); cv.setPointerCapture(e.pointerId); PP.drag = { x, y, mx: PP.mx, my: PP.my, seat: PP.seat, wheel: PP.wheel }; });
+  cv.addEventListener("pointermove", e => { const d = PP.drag; if (!d) return; const [x, y] = pt(e), B = PP.box || { w: cv.width, h: cv.height };
+    if (PP.tab === "room") { PP.mx = cl(d.mx + (x - d.x) / cv.width * 130, -40, 40); PP.my = cl(d.my + (y - d.y) / cv.height * 90, -30, 30); } else if (PP.tab === "seat") PP.seat = cl(d.seat + (x - d.x) / (B.w * 0.033), 0, 4); else PP.wheel = cl(d.wheel - (y - d.y) / (B.h * 0.06), 0, 2); draw(); });
+  const up = () => { PP.drag = null; PP.seat = Math.round(PP.seat); PP.wheel = Math.round(PP.wheel); draw(); }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up); }
+$("prepTabSeat").onclick = () => prepOpen("seat"); $("prepTabWheel").onclick = () => prepOpen("wheel"); $("prepTabRoom").onclick = () => prepOpen("room"); $("prepTabSide").onclick = () => { $("prep").classList.remove("show"); mirPracOpen(); };
+$("prepShuffle").onclick = () => { const pick = a => a[Math.floor(Math.random() * a.length)]; if (PP.tab === "room") { PP.mx = pick([-1, 1]) * (14 + Math.random() * 24); PP.my = (Math.random() - 0.5) * 50; } else if (PP.tab === "seat") PP.seat = pick([0, 1, 3, 4].filter(v => v !== PP.seat)); else PP.wheel = pick([0, 2].filter(v => v !== PP.wheel)); drawPrep(); };
 $("prepClose").onclick = () => { $("prep").classList.remove("show"); $("tips").classList.add("show"); setDock("dTips"); };
 document.querySelectorAll("[data-prep] button, .tip.prep button").forEach(b => { b.onclick = e => { e.stopPropagation(); prepOpen(b.dataset.prep || b.closest("[data-prep]").dataset.prep); }; });
 prepBadges();

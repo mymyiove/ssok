@@ -424,6 +424,9 @@
   function pvImg(model, kind) { const k = (model || "AVANTE").toLowerCase() + "_pv_" + kind; let im = PVI[k];
     if (!im && typeof Image !== "undefined") { im = PVI[k] = new Image(); im.onload = () => { im.ok = true; dispatchEvent(new Event("ssokcars")); }; im.src = PVB + "cars/" + k + ".webp"; }
     return im && im.ok ? im : null; }
+  /** 정면·옆면처럼 자주 보이는 각도는 큰 그림(cars/*_hq_*.webp)으로. 옆에 선 차(앞·뒤)와 홈 미리보기의 내 차(옆)만 쓴다. bw = 거울을 뺀 차체 폭 비율 */
+  const HQ = { sedan_hq_front: 0.90, suv_hq_front: 0.89, sedan_hq_back: 0.966, suv_hq_back: 0.977 };
+  function hqImg(name) { let im = PVI[name]; if (!im && typeof Image !== "undefined") { im = PVI[name] = new Image(); im.onload = () => { im.ok = true; dispatchEvent(new Event("ssokcars")); }; im.src = PVB + "cars/" + name + ".webp"; } return im && im.ok ? im : null; }
   function pvReady(spec, sc, light) { let ok = !!pvImg(spec.key, "own"); for (const o of sc.obs) if (o.car && !pvImg(o.model, light ? "clayL" : "clayD")) ok = false; return ok; }
   function drawParkView(g, W, H, S, spec, snap, sc, steer, opts) {
     const light = !!opts.light, sE = Math.sin(PV.E), cE = Math.cos(PV.E), fr = opts.frame || [sc._vb.c[0] - sc._vb.hx, sc._vb.c[0] + sc._vb.hx, sc._vb.c[1] - sc._vb.hy, sc._vb.c[1] + sc._vb.hy];
@@ -450,6 +453,11 @@
     // 서 있는 것: 먼 것부터
     const car = (b, h, model, kind, mine) => { const u = [Math.cos(h), Math.sin(h)], v = [-u[1], u[0]];
       for (const [e, a] of [[0.26, 0.07], [0.16, 0.10], [0.06, 0.16], [-0.04, 0.24]]) { const pts = []; for (let i = 0; i < 24; i++) { const t = i / 24 * 2 * PI, c = Math.cos(t), s = Math.sin(t), q = 1 / Math.pow(Math.pow(Math.abs(c), 5) + Math.pow(Math.abs(s), 5), 0.2); const x = c * q * (b.hx + e), y = s * q * (b.hy + e); pts.push([b.c[0] + u[0] * x + v[0] * y, b.c[1] + u[1] * x + v[1] * y]); } fill(pts, `rgba(0,0,0,${light ? a * 0.32 : a})`); }
+      const up = Math.abs(u[1]) > 0.995, flat = Math.abs(u[0]) > 0.995, nm = !mine && up ? `${model === "TUCSON" ? "suv" : "sedan"}_hq_${u[1] < 0 ? "front" : "back"}` : null, hq = nm ? hqImg(nm + (light ? "L" : "D")) : mine && opts.hi && flat ? hqImg((model || "AVANTE").toLowerCase() + "_hq_side") : null;
+      if (hq) { g.save(); g.imageSmoothingQuality = "high"; const s0 = sAt(b.c[0], b.c[1]);
+        if (nm) { const a = P(b.c[0], b.c[1] + b.hx), e = P(b.c[0], b.c[1] - b.hx), w = 2 * b.hy / HQ[nm] * s0, hh = w * hq.height / hq.width * 1.16; g.transform(1, 0, (e[0] - a[0]) / (e[1] - a[1]), 1, e[0], e[1]); g.drawImage(hq, -w / 2, -hh - 0.02 * s0, w, hh); }
+        else { const e = P(b.c[0], b.c[1] - b.hy), w = 2 * b.hx * s0, hh = w * hq.height / hq.width; g.translate(e[0], e[1]); if (u[0] < 0) g.scale(-1, 1); g.drawImage(hq, -w / 2, -hh + 0.10 * s0, w, hh); }
+        g.restore(); return; }
       const im = pvImg(model, kind), fw = im.width / PV.CO, fh = im.height / (PV.N / PV.CO), ppm = fw / PV.FW, k = sAt(b.c[0], b.c[1]) / ppm, yaw = (h + Math.atan2(b.c[0] - T[0], b.c[1] - T[1] + PV.D * cE)) * 180 / PI / 4, i0 = Math.round(yaw), i = ((i0 % PV.N) + PV.N) % PV.N, q = P(b.c[0], b.c[1]);
       g.save(); g.imageSmoothingQuality = "high"; g.translate(q[0], q[1]); g.rotate(-(yaw - i0) * 4 * PI / 180 * 0.7); g.drawImage(im, (i % PV.CO) * fw, Math.floor(i / PV.CO) * fh, fw, fh, -fw * k / 2, -(fh / 2 + PV.UP * ppm) * k, fw * k, fh * k); g.restore();
       if (mine && opts.blink) for (const sx of [-1, 1]) for (const sy of [-1, 1]) { const nx = u[0] * sx, ny = u[1] * sx; if (ny > 0.35) continue; const p = P(b.c[0] + u[0] * sx * b.hx * 0.96 + v[0] * sy * b.hy * 0.86, b.c[1] + u[1] * sx * b.hx * 0.96 + v[1] * sy * b.hy * 0.86, 0.72), r = 0.5 * scale, gl = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); gl.addColorStop(0, "rgba(255,170,40,1)"); gl.addColorStop(0.3, "rgba(255,138,0,.75)"); gl.addColorStop(1, "rgba(255,138,0,0)"); g.fillStyle = gl; g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.fill(); } };
@@ -624,7 +632,7 @@
     T.forEach((p, i) => { if (i === 0) return; g.fillStyle = p.v < 0 ? "rgba(255,179,64,.08)" : "rgba(74,158,255,.10)"; g.fillRect(X(T[i - 1].t), 14, Math.max(1, X(p.t) - X(T[i - 1].t)), H - 28); });
     g.strokeStyle = "#ffb340"; g.lineWidth = 3; g.beginPath(); T.forEach((p, i) => i ? g.lineTo(X(p.t), Y(p.steer)) : g.moveTo(X(p.t), Y(p.steer))); g.stroke(); }
 
-  function drawPreview(g, W, H, S, spec, sc, light) { const snap = { pose: sc.start, body: S.body(spec, sc.start), reverse: !sc.forward, phase: "READY", hazard: null }; const y1 = Math.max(sc.start.y + 1.9, sc.slot.c[1] + 4.4), x = sc.slot.c[0], sx = sc.start.x, fr = [Math.min(x - 5.4, sx - 1.9), Math.max(x + 5.4, sx + spec.length - 0.3), sc.slot.c[1] - (Math.abs(Math.cos(sc.slot.h)) > 0.7 ? 1.9 : 3.3), y1]; drawTopView(g, W, H, S, spec, snap, sc, 0, { guide: false, light, frame: fr }); }   // 홈 미리보기에도 목표 자리 점선(고르기 전에 전진·후진이 보이게)
+  function drawPreview(g, W, H, S, spec, sc, light) { const snap = { pose: sc.start, body: S.body(spec, sc.start), reverse: !sc.forward, phase: "READY", hazard: null }; const y1 = Math.max(sc.start.y + 2.5, sc.slot.c[1] + 4.4), x = sc.slot.c[0], sx = sc.start.x, fr = [Math.min(x - 5.4, sx - 1.9), Math.max(x + 5.4, sx + spec.length - 0.3), sc.slot.c[1] - (Math.abs(Math.cos(sc.slot.h)) > 0.7 ? 1.9 : 3.3), y1]; drawTopView(g, W, H, S, spec, snap, sc, 0, { guide: false, light, hi: true, frame: fr }); }   // 홈 미리보기에도 목표 자리 점선(고르기 전에 전진·후진이 보이게)
 
   return { STATS, drawCamera, drawMirror, drawTopView, pvReady, drawPreview, drawWheel, drawCluster, drawReplay, drawReplayTop, sensors, pdwLevel, REAR, FRONT, SIDE };
 });

@@ -100,3 +100,7 @@ html.port .tp-prep .row{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}h
 
 /* 도움말 카메라 = 진짜 화면 */
 #helpCam{display:block;width:100%;aspect-ratio:2.1;border-radius:16px;margin-bottom:8px}
+/* 세로 창: 룸미러가 양옆에서 잘리지 않을 만큼만 높게 */
+html.port .prep .glass{height:auto;aspect-ratio:4/3;align-self:center}
+/* 휴대폰 가로: 그림은 왼쪽, 글은 오른쪽(위아래로 쌓으면 머리가 잘린다) */
+@media (min-aspect-ratio:2/1){.prep .card{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:32px}.prep .glass{grid-column:1;grid-row:1/3}.prep h3{grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:8px}.prep .chk{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:12px;align-content:start}.prep .acts{grid-column:1/3;grid-row:3}}
