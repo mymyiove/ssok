@@ -238,3 +238,8 @@ tests/ui-copy-lint.mjs   `node tests/ui-copy-lint.mjs` — **앱 화면 글자 �
 - 정지선(초록)은 앞 범퍼가 닿을 자리다. 코치 화면 글(text)은 읽지 않고 guide 만 읽으므로, text 는 녹음 없이 고칠 수 있다.
 - 돌발이 나오면 앞 카메라를 0.45 m 올리고 25° 든다(다리만 보이던 것). 빨간 판 한 곳에서만 알린다.
 - `npm run test:ui` 는 옛 화면(classic.html)을 재는 `ui-rules.cjs` 와 실제 화면을 눌러 보는 `ui-open.cjs` 둘을 돌린다.
+
+## 플레오스 순정 앱 문법으로 (2026-12-24, 웹 시안. 앱은 아직)
+- 근거: 디자인 가이드 2.1.5 의 Page Navigation · Tabs · Display Layout · Driving view, 공식 디자인 에셋의 변수 값. 프리로딩 앱은 가로 · 세로 창을 모두 지원해야 한다.
+- `site/drive3d/pleos.css`(마지막에 덮음): 왼쪽 메뉴 → 위 내비게이션, 운전 화면의 떠 있던 상자 → 바탕 있는 줄 하나, 세로 창 배치(`html.port`, 폭 600 이상이면서 세로). 낮 화면은 지금 `?day` 로만 본다.
+- 위에서 본 차는 `site/drive3d/cars/*.webp`(세 차종 × 세 재질 = 아홉 장, 만든 방법 CREDITS.txt). 그림이 없으면 종전 도형으로 그린다. 어라운드뷰는 배경 고정, 차만 움직인다(PM 2026-12-24).

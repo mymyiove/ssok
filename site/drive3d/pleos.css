@@ -1,0 +1,99 @@
+/* 플레오스 순정 앱 문법(2026-12-24). 근거: Pleos Connect 디자인 가이드 2.1.5 · 공식 디자인 에셋 값.
+   위 = Page Navigation(앱 아이콘 + 이름 + 탭 + 오른쪽 아이콘), 운전 중 = Depth 형(뒤로 + 할 일).
+   버튼 높이 100/80/64 · 모서리 32/24/16 · 바탕 #131417 · 면 #1D1E21 · #313236 · #44464E */
+:root{--nav:96px}
+:root[data-theme="dark"],.dv{--s1:#1D1E21;--s2:#313236;--line:#313236;--fg2:#C7C9CE;--fg3:#A4A8AE;--sel:#44464E}
+:root[data-theme="light"]{--bg:#FFFFFF;--s1:#F7F8FA;--s2:#EDEEF2;--line:#E0E1E6;--fg2:#44464E;--fg3:#686A72;--sel:#E0E1E6}
+
+/* ── 위 내비게이션 ── */
+.dock{position:absolute;left:0;right:0;top:0;height:var(--nav);width:auto;flex-direction:row;align-items:center;gap:4px;padding:0 32px;box-sizing:border-box;border-bottom:1px solid var(--line);z-index:6}
+.dock .logo{height:auto;margin:0;display:flex;align-items:center;gap:16px;margin-right:40px}
+.dock .logo svg{width:64px;height:64px;border-radius:16px}
+.dock .logo::after{content:"쏙";font-size:36px;line-height:44px;font-weight:700;color:var(--fg)}
+.dock button{position:relative;width:auto;height:var(--nav);min-height:0;padding:0 24px;border-radius:0;color:var(--fg3)}
+.dock button i{display:none}.dock button span{font-size:24px;line-height:32px;font-weight:600}
+.dock button.cur{background:none;color:var(--fg)}
+.dock button.cur::after,.dock:has(#dPlay.cur) #dHome::after{content:"";position:absolute;left:24px;right:24px;bottom:0;height:4px;border-radius:2px;background:var(--fg)}
+.dock:has(#dPlay.cur) #dHome{color:var(--fg)}
+#dPlay{display:none}
+.dock #dSound,.dock #dHelp{width:64px;height:64px;padding:0;border-radius:16px;color:var(--fg)}.dock #dSound i,.dock #dHelp i{display:block;width:40px;height:40px}.dock #dSound i svg,.dock #dHelp i svg{width:40px;height:40px}
+.dock #dSound span,.dock #dHelp span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.dock button:active{transform:scale(.95)}
+.overlay{left:0;top:var(--nav)}.overlay.opening,.overlay.rotate,.overlay.ask{top:0}.tour{left:0}
+
+/* ── 홈 ── */
+.setup .list h2,.setup .pane h3 .lv{display:none}
+.setup .list{padding:24px 12px 32px 32px}.setup .pane{padding:24px 32px 0 12px;position:relative}.setup .actions{padding:24px 32px 32px 12px}
+.tabs{margin-bottom:0}.tabs button,.seg button{border-radius:20px}.tabs,.seg{border-radius:24px}
+.setup .pane h3{height:72px;line-height:72px;padding-right:360px}
+.setup .pane .opts{position:absolute;right:32px;top:24px;margin:0}
+.setup .pane .carRow > svg,.setup .pane .carRow > i{display:none}
+.setup .pane #setupPrev{margin-top:16px}
+.stg{border-radius:24px}
+.setup .actions button,.done .acts button{background:var(--s2)}
+.setup .actions .pri,.done .acts .pri{background:var(--accent)}
+button:active{transform:scale(.95)}.dv-gear span:active,.dv-pedal:active{transform:none}
+
+/* ── 다른 화면 ── */
+.done .card,html.lowH .done .card{padding:24px 32px 32px 16px}
+.done #doneTitle,.done.ok #doneTitle,.done .card:has(#next.hidden) #doneTitle{margin-top:16px}
+
+/* ── 운전 화면: Depth 형 내비게이션(바탕이 있는 줄 하나). 떠 있는 상자와 흰 테두리를 없앤다 ── */
+.dv-top{left:0;right:0;top:0;height:var(--nav);padding:16px 24px;box-sizing:border-box;background:var(--k);border-bottom:1px solid var(--line)}
+.dv-ib,.dv-tb,.dv-say,.dv-top #dvCount:not(:empty){box-shadow:none}
+.dv .dv-ib,.dv-bar .dv-say,.dv-count{background:none}
+.dv-bar .dv-say{padding:0 16px 0 0}.dv-count{padding:0 8px;color:var(--fg3)}
+.dv-tb{height:64px;border-radius:16px;background:var(--s2)}
+.dv .dv-cam > canvas{top:var(--nav);height:calc(100% - 328px - var(--nav))}
+.dv:not(.wide) .dv-tag{top:calc(var(--nav) + 16px)}
+.dv-msg,.dv-cam .toast{top:calc(var(--nav) + 72px)}.dv .hazBanner{top:calc(var(--nav) + 16px)}
+.dv-menuIn{top:calc(var(--nav) + 16px)}
+.dv{--plate:#1D1E21}.dv .dv-cam{background:var(--k)}
+.dv-tv,.dv-mir{box-shadow:none;border-radius:32px}
+.dv-gear,.dv-spd,.dv-pedal,.dv-haz,.dv-p{border-radius:32px}.dv-gear span{border-radius:24px}
+.dv.wide .dv-cam > canvas{top:var(--nav);height:calc(100% - var(--nav))}
+
+/* ── 세로 창(플레오스 앱 두 개를 나란히 띄운 한쪽, 840×1184dp). 프리로딩 앱은 두 방향을 모두 지원해야 한다 ── */
+html.port .dock{padding:0 24px}html.port .dock .logo{margin-right:16px}html.port .dock button{padding:0 18px}html.port .dock button.cur::after,html.port .dock:has(#dPlay.cur) #dHome::after{left:18px;right:18px}
+html.port .overlay.setup.show{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+html.port .setup .list{grid-area:1/1;padding:24px 24px 0;overflow:visible}
+html.port #stageList{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}html.port .stg{height:88px;min-height:0;padding:0 20px;gap:16px}
+html.port .setup .pane{grid-area:2/1;padding:20px 24px 0}html.port .setup .pane .opts{right:24px;top:20px}
+html.port .setup .actions{grid-area:3/1;padding:20px 24px 24px;gap:12px}
+html.port .setup .actions button{flex:1;padding:0 8px}html.port .setup .actions .pri{flex:1.7}html.port .setup .actions button:not(.pri) svg{display:none}
+html.port .done .card{padding:16px 24px 24px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto auto auto;grid-template-areas:"t" "x" "r" "c" "u" "n" "a"}
+html.port .done .cells{margin:20px 0 0}html.port .done #trace{margin:20px 0 0;height:calc(100% - 20px)}html.port .done .rpbar{margin:36px 16px 0}
+html.port .done #doneTitle,html.port .done.ok #doneTitle{margin:0 8px}html.port .done #doneTxt{margin:0 8px}html.port .done #review{margin:20px 8px 0}html.port .done .name{margin:16px 8px 16px}
+/* 운전: 위 카메라, 가운데 어라운드뷰와 미러, 아래 조작부 */
+html.port .dv .dv-cam > canvas{height:calc(100% - var(--nav) - 652px)}
+html.port .dv-tv{left:24px;right:auto;bottom:320px;width:460px;height:316px}
+html.port .dv-mir{right:24px;bottom:320px;width:316px;height:316px}
+html.port .dv-foot{grid-template-columns:280px 112px minmax(0,1fr) minmax(0,1fr);grid-template-areas:"w g p h" "w g b b";grid-template-rows:auto auto;align-items:end}
+html.port .dv-spd{left:424px;right:0;bottom:232px;width:auto;height:48px;padding:0 8px;background:none;flex-direction:row;justify-content:space-between;align-items:baseline}
+html.port .dv-spd > span:first-child b,html.port .dv-spd > span:last-child b{font-size:36px;line-height:48px;color:var(--fg)}
+html.port .dv-wheelWrap,html.port .dv-gear{align-self:end}
+html.port .dv-tb#dvDemo{display:none}html.port .dv-tb#dvReset{font-size:0;gap:0;min-width:64px;width:64px;padding:0;background:none}
+html.port .dv-tb#dvReset svg{width:32px;height:32px}html.port .dv-menuIn{left:24px;width:auto}
+html.port .dv-cam .pdw{right:24px;bottom:660px}
+html.port #tips .tp-ssok{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* 왼쪽 끝선 하나(32): 제목 · 글 · 판 · 버튼이 모두 같은 선에서 시작한다 */
+.tips .wrap,#tips .wrap,.recs .wrap,.help .wrap{padding:24px 32px 32px}
+.mirprac .card{padding:24px 32px 32px}
+.tips h2,.mirprac h3{padding-left:0}
+.tp-ssok ol,.tp-read .rd,.tp-order ol,#tips .tp-order ol{margin-left:0}#tips h3,#tips h4{margin-left:0;padding-left:0}#stepsCv{margin-left:0;width:100%}
+.mirprac .chk{padding-left:0}
+.done .card,html.lowH .done .card{padding-left:32px}
+.done #doneTitle,.done.ok #doneTitle,.done .card:has(#next.hidden) #doneTitle{margin-left:0}.done #doneTxt,.done:not(.ok) #doneTxt{margin-left:0}.done .cells,.done.guide .cells{margin-left:0;margin-right:0}.done #review{margin-left:0}.done .name{margin-left:0}
+html.port .tips .wrap,html.port #tips .wrap,html.port .recs .wrap,html.port .help .wrap,html.port .mirprac .card{padding:20px 24px 24px}
+/* 고른 탭: 낮 = 흰 면 + 그림자, 밤 = 밝은 면(가이드 Tabs · Box) */
+:root[data-theme="light"] .tabs,:root[data-theme="light"] .seg,:root[data-theme="light"] .seg2{background:var(--s2)}
+:root[data-theme="light"] :is(.tabs,.seg,.seg2) button.on{background:#FFF;color:var(--fg);box-shadow:0 2px 2px rgba(0,0,0,.08),0 6px 24px rgba(0,0,0,.08)}
+/* 세로 창 */
+html.port .dv-foot{grid-template-rows:100px 100px;align-content:end;row-gap:16px;height:280px}html.port .dv-wheelWrap,html.port .dv-gear{grid-row:1/3}
+html.port .dv-p,html.port .dv-haz,html.port .dv-pedal{align-self:stretch;height:100px}
+html.port .dv-foot{grid-template-rows:148px 100px;row-gap:16px}html.port .dv-foot .dv-p,html.port .dv-foot .dv-haz{align-self:end}
+html.port .dv-spd{bottom:228px}
+html.port .tp-ssok ol{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:20px}html.port .tp-ssok li:nth-child(odd){padding-left:0;border-left:0}
+html.port .tp-prep .row{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}html.port #tips .tip.prep{min-height:104px}
+.tp > h3,.tp > h4,.tp > b,.tp > .h{margin-left:0!important;padding-left:0!important}

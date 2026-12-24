@@ -288,7 +288,7 @@
     if (snap.hazard) drawHazard3D(cam, g, snap.hazard, snap.pose, S);
     flushBuf(g); if (touch) { const hex = touch.color || "#8a8d94", tg = g.createLinearGradient(0, 0, W * 0.3, H); tg.addColorStop(0, shade(hex, 0.7)); tg.addColorStop(0.55, shade(hex, 0.45)); tg.addColorStop(1, shade(hex, 0.3)); g.fillStyle = tg; g.fillRect(0, 0, W, H);
       const hl = g.createLinearGradient(0, H * 0.2, 0, H * 0.5); hl.addColorStop(0, "rgba(255,255,255,0)"); hl.addColorStop(0.5, "rgba(255,255,255,.12)"); hl.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = hl; g.fillRect(0, H * 0.2, W, H * 0.3); }
-    if (opts.ownSide) drawOwnSide(cam, g, snap.body, "#2f6df6", S, opts.blink, spec.key, opts.ownSide); else if (opts.ownBody) drawCar3D(cam, g, snap.body, "#2f6df6", S, opts.blink, spec.key);
+    if (opts.ownSide) drawOwnSide(cam, g, snap.body, "#e4e3e0", S, opts.blink, spec.key, opts.ownSide); else if (opts.ownBody) drawCar3D(cam, g, snap.body, "#e4e3e0", S, opts.blink, spec.key);
   }
 
   /** 비: 렌즈에 맺힌 빗줄기(프레임마다 다른 자리 → 움직이는 느낌) + 흐림 */
@@ -380,7 +380,18 @@
     g.beginPath(); g.ellipse(0, 0, w / 2 - t / 2, h / 2 - t / 2, 0, 0, 7); g.stroke();
     const sk = w * 0.08, x0 = -w * 0.18, x1 = w * 0.18, y0 = -h * 0.26, y1 = h * 0.26;             // 기울어진 두 세로획 + 가로획
     g.beginPath(); g.moveTo(x0 + sk, y0); g.lineTo(x0 - sk, y1); g.moveTo(x1 + sk, y0); g.lineTo(x1 - sk, y1); g.moveTo(x0, 0); g.lineTo(x1, 0); g.stroke(); g.restore(); }
-  function drawCarTop(g, X, Y, scale, b, hex, mine, blink, model, S) {
+  /** 위에서 본 차 그림(아반떼 · 그랜저 · 투싼을 바로 위에서 렌더링한 것). 플레오스 순정 자동주차 탑뷰처럼 내 차는 실제 재질, 주변 차는 무채색 모형.
+   *  그림은 차체 길이 = 높이, 거울을 뺀 차체 폭 = 폭 / 1.32 로 맞춰 두어서 부딪히는 상자와 보이는 차가 같다. 만든 방법과 출처는 cars/CREDITS.txt */
+  const CARS = {}; let carsLeft = 9;
+  if (typeof Image !== "undefined" && typeof document !== "undefined") { const base = (document.currentScript && document.currentScript.src || "").replace(/[^/]*$/, "");
+    for (const k of ["AVANTE", "GRANDEUR", "TUCSON"]) for (const m of ["own", "clayL", "clayD"]) { const im = new Image(); im.onload = () => { CARS[k + "_" + m] = im; if (!--carsLeft) dispatchEvent(new Event("ssokcars")); }; im.src = base + "cars/" + k.toLowerCase() + "_" + m + ".webp"; } }
+  function drawCarTop(g, X, Y, scale, b, hex, mine, blink, model, S, light) {
+    { const im = CARS[(model || "AVANTE") + "_" + (mine ? "own" : light ? "clayL" : "clayD")];
+      if (im) { const L = b.hx * 2 * scale, Wd = b.hy * 2 * scale; g.save(); g.translate(X(b.c[0]), Y(b.c[1])); g.rotate(-b.h);
+        for (const [o, a] of [[0.07, 0.10], [0.035, 0.16], [0.01, 0.22]]) { const e = o * Wd; g.fillStyle = `rgba(0,0,0,${light ? a * 0.45 : a})`; g.beginPath(); if (g.roundRect) g.roundRect(-L / 2 - e, -Wd / 2 - e, L + 2 * e, Wd + 2 * e, Wd * 0.3); else g.rect(-L / 2 - e, -Wd / 2 - e, L + 2 * e, Wd + 2 * e); g.fill(); }
+        g.save(); g.rotate(PI / 2); g.imageSmoothingQuality = "high"; g.drawImage(im, -Wd * 0.66, -L / 2, Wd * 1.32, L); g.restore();
+        if (blink) for (const sx of [-1, 1]) for (const sy of [-1, 1]) { g.fillStyle = "#FF8A00"; g.beginPath(); g.ellipse(sx * L * 0.44, sy * Wd * 0.4, L * 0.035, Wd * 0.075, 0, 0, 7); g.fill(); }
+        g.restore(); return; } }
     const M = (S && S.SPECS && S.SPECS[model]) || { shape: "sedan" }, suv = M.shape === "suv";
     g.save(); g.translate(X(b.c[0]), Y(b.c[1])); g.rotate(-b.h); const L = b.hx * 2 * scale, Wd = b.hy * 2 * scale;
     const rr = (x, y, w, h, r, fill) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); g.fillStyle = fill; g.fill(); };
@@ -419,18 +430,16 @@
     const poly = (pts, fill, stroke, lw, dash) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.setLineDash(dash || []); g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); g.setLineDash([]); } };
     const env = sc.env || "underground", under = env === "underground", light = !!opts.light;
     // 라이트 테마(플레오스 심플): 밝은 회색 아스팔트 + 진한 회색 주차선. 다크: 원래 어두운 바닥
-    const PAL = light ? { floor: under ? "#d9dbe0" : env === "night" ? "#b9bcc4" : env === "rain" ? "#c8cbd1" : "#e2e4e8", mark: "rgba(60,64,72,.45)", slot: "rgba(40,44,52,.9)", noise: 0.05, vig: 0.12, pdw0: "rgba(0,0,0,.07)" }
-                      : { floor: under ? "#2e2f34" : env === "night" ? "#1c1e24" : env === "rain" ? "#2b2e36" : "#3c3e44", mark: "rgba(240,240,235,.5)", slot: "rgba(250,250,245,.95)", noise: 0.12, vig: 0.45, pdw0: PDW_COL[0] };
+    const PAL = light ? { floor: "#F7F8FA", mark: "#C7C9CE", slot: "#1A66F0", fill: "rgba(26,102,240,.14)", wall: "#E0E1E6", pdw0: "#E0E1E6" }
+                      : { floor: "#1D1E21", mark: "#44464E", slot: "#6AA5FF", fill: "rgba(74,144,255,.22)", wall: "#313236", pdw0: "#313236" };   // 플레오스 basic 색
     g.fillStyle = PAL.floor; g.fillRect(0, 0, W, H); opts.floorOut = PAL.floor;
-    g.globalAlpha = PAL.noise; g.fillStyle = noise(g); g.fillRect(0, 0, W, H); g.globalAlpha = 1;
     sc.marks.forEach(m => { if (sc.kind !== "angled") return poly(S.corners(m), null, PAL.mark, Math.max(1.5, 0.12 * scale)); const cs = S.corners(m); g.strokeStyle = PAL.mark; g.lineWidth = Math.max(1.5, 0.12 * scale); g.setLineDash([]); for (const i of [1, 3]) { g.beginPath(); g.moveTo(X(cs[i][0]), Y(cs[i][1])); g.lineTo(X(cs[(i + 1) % 4][0]), Y(cs[(i + 1) % 4][1])); g.stroke(); } });
-    poly(S.corners(sc.slot), snap.phase === "PARKED" ? "rgba(58,209,124,.3)" : "rgba(58,209,124,.12)", PAL.slot, Math.max(2, 0.12 * scale));
-    { const u = [Math.cos(sc.slot.h), Math.sin(sc.slot.h)], c = [sc.slot.c[0] + u[0] * (sc.slot.hx * 0.4), sc.slot.c[1] + u[1] * (sc.slot.hx * 0.4)]; g.save(); g.translate(X(c[0]), Y(c[1])); g.font = `bold ${Math.max(12, 0.6 * scale)}px IBM Plex Sans KR, sans-serif`; g.fillStyle = light ? "#1f9d55" : "rgba(58,209,124,.8)"; g.textAlign = "center"; g.textBaseline = "middle"; ft(g, opts, "P", 0, 0); g.restore(); }
+    poly(S.corners(sc.slot), PAL.fill, PAL.slot, Math.max(2, 0.12 * scale));
+    { const u = [Math.cos(sc.slot.h), Math.sin(sc.slot.h)], c = [sc.slot.c[0] + u[0] * (sc.slot.hx * 0.4), sc.slot.c[1] + u[1] * (sc.slot.hx * 0.4)]; g.save(); g.translate(X(c[0]), Y(c[1])); g.font = `bold ${Math.max(12, 0.6 * scale)}px IBM Plex Sans KR, sans-serif`; g.fillStyle = PAL.slot; g.textAlign = "center"; g.textBaseline = "middle"; ft(g, opts, "P", 0, 0); g.restore(); }
     for (const o of sc.obs) {
-      if (o.car) { drawCarTop(g, X, Y, scale, o.b, o.color || "#8a8d94", false, false, o.model, S); continue; }
-      if (o.label === "기둥") { poly(S.corners(o.b), "#8e8b84", "#f0c020", Math.max(2, 0.08 * scale)); continue; }
-      poly(S.corners(o.b), o.label === "연석" ? "#8b8d93" : "#6f6e6a", null);
-      if (o.label !== "연석") { const cs = S.corners(o.b); g.strokeStyle = "rgba(232,185,42,.9)"; g.lineWidth = 2; g.beginPath(); g.moveTo(X(cs[0][0]), Y(cs[0][1])); g.lineTo(X(cs[1][0]), Y(cs[1][1])); g.stroke(); }
+      if (o.car) { drawCarTop(g, X, Y, scale, o.b, o.color || "#8a8d94", false, false, o.model, S, light); continue; }
+      if (o.label === "기둥") { poly(S.corners(o.b), light ? "#C7C9CE" : "#686A72", null); continue; }
+      poly(S.corners(o.b), PAL.wall, null);
     }
     const pr = (st, range, n, col, lw, dash) => { const [L, R] = S.path(spec, snap.pose, st, snap.reverse, range, n); [L, R].forEach(P => { g.beginPath(); P.forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.setLineDash(dash || []); g.strokeStyle = col; g.lineWidth = lw; g.lineCap = "round"; g.stroke(); g.setLineDash([]); }); };
     if (opts.guide !== false) { pr(0, 3, 2, "rgba(80,170,255,.9)", 2, [8, 6]); pr(steer, 4, 40, "#ffd228", 3.5); pr(steer, 0.5, 6, "#ff4d4d", 4);
@@ -452,14 +461,14 @@
       g.fillStyle = col; g.beginPath(); g.moveTo(L / 2 - Wd * 0.05, 0); g.lineTo(L / 2 - Wd * 0.45, -Wd * 0.3); g.lineTo(L / 2 - Wd * 0.45, Wd * 0.3); g.closePath(); g.fill();   // 앞코
       g.rotate(gh - (sc.slot.h > 0.1 || sc.slot.h < -2 ? 0 : 0)); g.restore();
       g.save(); g.translate(X(sc.slot.c[0]), Y(sc.slot.c[1])); g.font = `700 ${Math.max(11, 0.5 * scale)}px Pretendard, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = col; ft(g, opts, rev ? "후진" : "전진", 0, 0); g.restore(); }
-    drawCarTop(g, X, Y, scale, snap.body, "#2f6df6", true, opts.blink, spec.key, S);
     const wr = S.wheelRad(spec, steer);
     [[spec.wheelbase, spec.width / 2 - 0.12, wr], [spec.wheelbase, -(spec.width / 2 - 0.12), wr]].forEach(([fx, sy, ang]) => {
       const cx = snap.pose.x + fx * Math.cos(snap.pose.h) - sy * Math.sin(snap.pose.h), cy = snap.pose.y + fx * Math.sin(snap.pose.h) + sy * Math.cos(snap.pose.h);
-      poly(S.corners(S.obb([cx, cy], snap.pose.h + ang, 0.32, 0.11)), "#0c0d10", null); });
+      poly(S.corners(S.obb([cx, cy], snap.pose.h + ang, 0.32, 0.11)), light ? "#313236" : "#686A72", null); });
+    drawCarTop(g, X, Y, scale, snap.body, "#2f6df6", true, opts.blink, spec.key, S, light);
     // 주차 거리 경고 호(현대 PDW 꼴): 센서 8자리마다 띠 3개, 가까울수록 많이·빨갛게
     if (opts.pdw !== false && snap.phase !== "READY") { const sens = sensors(S, spec, snap, sc), b = snap.body;
-      for (const sn of sens) { const lv = pdwLevel(sn.d), ang = Math.atan2(sn.p[1] - b.c[1], sn.p[0] - b.c[0]), base = Math.hypot(sn.p[0] - b.c[0], sn.p[1] - b.c[1]);
+      for (const sn of sens) { const lv = pdwLevel(sn.d); if (!lv) continue; const ang = Math.atan2(sn.p[1] - b.c[1], sn.p[0] - b.c[0]), base = Math.hypot(sn.p[0] - b.c[0], sn.p[1] - b.c[1]);
         for (let k = 1; k <= 3; k++) { const rr = (base + 0.12 + k * 0.2) * scale; g.beginPath(); g.arc(X(b.c[0]), Y(b.c[1]), rr, -(ang + 0.14), -(ang - 0.14)); g.strokeStyle = k <= lv ? PDW_COL[lv] : PAL.pdw0; g.lineWidth = Math.max(2, 0.1 * scale); g.lineCap = "round"; g.stroke(); } } }
     if (opts.stopMark) { const m = opts.stopMark, x = X(m.x); g.setLineDash([6, 5]); g.strokeStyle = (opts.markCol || "#00AAD2"); g.lineWidth = Math.max(2, 0.06 * scale); g.beginPath(); g.moveTo(x, Y(m.y + 2.4)); g.lineTo(x, Y(m.y - 2.4)); g.stroke(); g.setLineDash([]);
       g.font = `600 ${Math.max(11, 0.45 * scale)}px Pretendard, sans-serif`; g.textAlign = "center"; g.fillStyle = (opts.markCol || "#00AAD2"); if (!opts.textRot) ft(g, opts, opts.textRot ? "멈춤" : "여기서 멈춤", x, Y(m.y + 2.4) - (opts.textRot ? 1.1 * scale : 6)); g.textAlign = "left"; }   // 연습 모드: 핸들을 돌릴 자리
@@ -468,8 +477,6 @@
       if (hz.type === "cart") { g.fillStyle = "#d7dae0"; g.strokeStyle = "#ff4646"; g.lineWidth = 2; g.beginPath(); g.rect(x - rr * 0.9, y - rr * 0.6, rr * 1.8, rr * 1.2); g.fill(); g.stroke(); }
       else { g.fillStyle = hz.type === "child" ? "#f2c94c" : "#3b6fd1"; g.beginPath(); g.ellipse(x, y, rr * 1.1, rr * 0.7, 0, 0, 7); g.fill();     // 어깨
         g.fillStyle = "#e9b58f"; g.beginPath(); g.arc(x, y, rr * 0.55, 0, 7); g.fill(); g.strokeStyle = "#ff4646"; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y, rr * 1.1, rr * 0.7, 0, 0, 7); g.stroke(); } }
-    if (opts.noVig) return { X, Y, scale };
-    const vg = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.4, W / 2, H / 2, Math.max(W, H) * 0.75); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, `rgba(0,0,0,${PAL.vig})`); g.fillStyle = vg; g.fillRect(0, 0, W, H);
     return { X, Y, scale };
   }
 

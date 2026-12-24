@@ -111,7 +111,7 @@ function build(S, spec, sc) {
     const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, ex * 2, 10), new THREE.MeshStandardMaterial({ color: 0xb23a2f, roughness: 0.5, metalness: 0.3 })); pipe.rotation.z = Math.PI / 2; pipe.position.set(cx, 2.42, -(cy + 1.4)); scene.add(pipe);
   }
   // 내 차(사이드미러에서만 보인다) · 돌발(사람·아이·카트)
-  const own = makeCar("tucson", "#2f6df6"); own.visible = false; scene.add(own);
+  const own = makeCar("tucson", "#e4e3e0"); own.visible = false; scene.add(own);
   const hz = new THREE.Group(); hz.visible = false; scene.add(hz);
   return { sc, env, scene, own, hz, hzType: null, doneMesh, sun };
 }
