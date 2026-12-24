@@ -443,6 +443,16 @@
     }
   }
 
-  return { BOW, HIT_HOLD, SPECS, MODELS, TIERS, KINDS, ENV_LABEL, envOf, NEIGH, SIDES, HAZ, HAZ_TYPES, STAGES, CAR_COLORS, JITTER, Demo, stageTitle, build, collides, parked, headingDiff,
+  // 돌발 동작 사진(3d/h_*.webp, 10칸 = 5×2): px 1 m 의 화소 · pad 발밑 여백 · step 걸음 한 바퀴(두 걸음) 거리 m · sw 그늘 폭
+  const HAZ_PIC = { walker: { k: "person", px: 300, pad: 12, step: 1.45, sw: 0.75 }, child: { k: "child", px: 420, pad: 12, step: 1.25, sw: 0.55 }, cart: { k: "cart", px: 300, pad: 12, step: 1.25, sw: 1.7 } };
+  const hazPic = t => HAZ_PIC[t] || HAZ_PIC.walker;
+  /** 지금 보일 칸: 0~5 걷기(간 거리로 골라 발이 미끄러지지 않는다) · 6 서기 · 7 인사 · 8, 9 놀람 */
+  function hazFrame(hz) {
+    if (hz.hitT >= 0 && hz.hitT < HIT_HOLD) return hz.hitT < 0.45 ? 8 : hz.hitT < 1.6 ? 9 : 6;
+    if (hz.bowT > 0) return hz.bowT > 1.55 || hz.bowT < 0.4 ? 6 : 7;
+    if (!(hz.hitT >= 0) && hz.crossed && hz.pauseLeft > 0) return 6;
+    const n = Math.hypot(hz.vel[0], hz.vel[1]) || 1, d = (hz.pos[0] * hz.vel[0] + hz.pos[1] * hz.vel[1]) / n / hazPic(hz.type).step; return Math.floor((d - Math.floor(d)) * 6) % 6;
+  }
+  return { BOW, HIT_HOLD, hazPic, hazFrame, SPECS, MODELS, TIERS, KINDS, ENV_LABEL, envOf, NEIGH, SIDES, HAZ, HAZ_TYPES, STAGES, CAR_COLORS, JITTER, Demo, stageTitle, build, collides, parked, headingDiff,
     obb, corners, intersects, inside, distPoint, bboxOf, ratio, frontOverhang, minR, wheelRad, step, body, rearCorners, frontCorners, path, bumper, Engine };
 });

@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- 비상등 켜짐: 판은 그대로, 그림만 주황 -->
-<selector xmlns:android="http://schemas.android.com/apk/res/android">
-  <item android:state_pressed="true"><shape android:shape="rectangle"><solid android:color="@color/press"/><corners android:radius="32dp"/></shape></item>
-  <item><shape android:shape="rectangle"><solid android:color="@color/plate"/><corners android:radius="32dp"/></shape></item>
-</selector>

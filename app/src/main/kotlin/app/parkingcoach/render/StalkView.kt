@@ -1,7 +1,6 @@
 package app.parkingcoach.render
 
 import android.content.Context
-import app.parkingcoach.R
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
@@ -12,7 +11,7 @@ import android.view.View
 import kotlin.math.abs
 
 /**
- * 기어 블록(PM 2026-10-27 그림, 시안 .gblock): 세로 블록에 D(위) · N · R(아래), 현재 단만 흰 글자, 널링 질감. 위·아래 버튼(레이아웃 gUp/gDn)이 step(±1),
+ * 기어 블록(PM 2026-10-27 그림, 시안 .gblock): 세로 블록에 D(위) · N · R(아래), 현재 단만 흰 칸.
  * 블록을 끌어도 한 단씩(디텐트 26dp), 글자를 누르면 그 단. 방향은 현대 컬럼식(투싼 2025 매뉴얼: 위로 D · 아래로 R)과 같다.
  * 시뮬·실차 모두 이 레버로 기어를 바꾼다(PM 2026-11-03). locked 는 남겨 둔 잠금 장치(지금은 쓰지 않음).
  */
@@ -25,7 +24,8 @@ class StalkView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = n
     private var dragY = 0f; private var dragging = false; private var moved = 0
     private val pFill = Paint(Paint.ANTI_ALIAS_FLAG); private val pText = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = Typeface.create("sans-serif", Typeface.BOLD) }
     private val rect = RectF()
-    private val GP = listOf("D" to 1f / 6, "N" to 0.5f, "R" to 5f / 6)
+    private val KS = listOf("D", "N", "R")
+    init { Sprites.attach(this) }
     private val GV = mapOf("D" to 1, "N" to 0, "R" to -1); private val VG = listOf("R", "N", "D")
 
     fun set(g: String) { if (g != gear) { gear = g; invalidate() } }
@@ -45,12 +45,15 @@ class StalkView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = n
     }
     override fun performClick(): Boolean { super.performClick(); return true }
 
+    /** 지금 넣을 단(안내가 가리키는 것)에 파란 테두리 — 웹 .want 와 같다 */
+    var want = ""; set(v) { if (v != field) { field = v; invalidate() } }
+    private val pRing = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 4 * d }
     override fun onDraw(c: Canvas) {
         val W = width.toFloat(); val H = height.toFloat(); if (W <= 0 || H <= 0) return
-        // 웹 .dv-gear 와 같은 꼴: 판 위에 글자 셋, 지금 단만 채운 면
-        pText.textSize = minOf(36 * d, H * 0.24f)
-        for ((k, t) in GP) { val on = k == gear
-            if (on) { rect.set(0f, H * (t - 1f / 6), W, H * (t + 1f / 6)); pFill.color = context.getColor(R.color.ink); c.drawRoundRect(rect, 24 * d, 24 * d, pFill) }
-            pText.color = context.getColor(if (on) R.color.inkFg else R.color.fg3); c.drawText(k, W / 2, H * t + pText.textSize * 0.35f, pText) }
+        // 웹 .dv-gear 와 같다: 검은 유리 부품 위에 D N R, 지금 단만 켜진 흰 칸
+        Part.draw(c, "gear", 0f, 0f, W, H, 26 * d); val pad = 8 * d; val h = (H - 2 * pad) / 3; pText.textSize = 36 * d
+        for ((i, k) in KS.withIndex()) { val on = k == gear; rect.set(pad, pad + h * i, W - pad, pad + h * (i + 1))
+            if (on) { pFill.color = Part.LIT; c.drawRoundRect(rect, 20 * d, 20 * d, pFill) } else if (k == want) { rect.inset(2 * d, 2 * d); pRing.color = Part.RING; c.drawRoundRect(rect, 18 * d, 18 * d, pRing) }
+            pText.color = if (on) Part.INK else if (k == want) Part.WHITE else Part.DIM; c.drawText(k, W / 2, pad + h * (i + 0.5f) + pText.textSize * 0.35f, pText) }
     }
 }

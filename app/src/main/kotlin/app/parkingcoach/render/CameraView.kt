@@ -36,6 +36,7 @@ class CameraView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
     /** 앞에 사람 · 카트가 나오면 앞 카메라를 들어 머리까지 보이게 한다(다리만 보였다). 갑자기 튀지 않게 조금씩 */
     private var lift = 0.0
     private fun front(s: GameSnapshot): Scene.CamParams { lift += ((if (s.hazard != null) 1.0 else 0.0) - lift) * 0.25; return if (lift < 0.01) Scene.FRONT else Scene.FRONT.copy(h = Scene.FRONT.h + 0.45 * lift, pitch = Scene.FRONT.pitch - Math.toRadians(30.0) * lift) }
+    private fun rear(s: GameSnapshot): Scene.CamParams { lift += ((if (s.hazard != null) 1.0 else 0.0) - lift) * 0.2; return if (lift < 0.01) Scene.REAR else Scene.REAR.copy(pitch = Scene.REAR.pitch - Math.toRadians(9.0) * lift) }
     private val pEdge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Scene.rgba(170, 200, 255, 0.55) }
     private val pOut = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeJoin = Paint.Join.ROUND; color = Scene.rgba(10, 12, 16, 0.75); typeface = android.graphics.Typeface.DEFAULT_BOLD }
 
@@ -44,7 +45,7 @@ class CameraView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
         val e = engine ?: return; val s = snap ?: return
         val W = width.toFloat(); val H = height.toFloat(); if (W <= 0 || H <= 0) return
         val rev = s.reverse; val pose = s.pose; val spec = e.model.spec; val sc = e.scenario
-        val cam = Scene.Cam(e.model.bumper(pose, rev), if (rev) pose.heading + Math.PI else pose.heading, if (rev) Scene.REAR else front(s), W, H)
+        val cam = Scene.Cam(e.model.bumper(pose, rev), if (rev) pose.heading + Math.PI else pose.heading, if (rev) rear(s) else front(s), W, H)
         Scene.drawScene(cam, c, W, H, spec, s, sc, ownBody = false, blink = false)
         val sm = stopMark
         if (sm != null && !rev) { val segs = cam.path(listOf(Vec(sm.x, sm.y - 2.6), Vec(sm.x, sm.y + 2.6)), 0.01); Scene.strokeSegs(c, segs, Color.rgb(0, 224, 116), W / 90)

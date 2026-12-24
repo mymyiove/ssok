@@ -59,6 +59,7 @@ object ParkDraw {
         fun yaw(h: Double, c: Vec) = (h + atan2(c.x - tx, c.y - ty + D * cE)) * 180 / PI / 4
     }
 
+    private val mv = FloatArray(9); private val mx = android.graphics.Matrix()
     private fun up(h: Double) = abs(sin(h)) > 0.995
     private fun hqName(model: String, h: Double) = (if (model == "TUCSON") "suv" else "sedan") + "_hq_" + (if (sin(h) < 0) "front" else "back")
     private fun cellOf(yaw: Double) = Math.floorMod(Math.round(yaw).toInt(), N)
@@ -106,9 +107,7 @@ object ParkDraw {
         st += snap.body.c.y to { car(c, p, snap.body, snap.pose.heading, spec.key, true, o) }
         snap.hazard?.let { hz -> st += hz.pos.y to { val x = hz.pos.x; val y = hz.pos.y; val ring = (0 until 24).map { Vec(x + cos(it / 24.0 * 2 * PI) * (hz.type.r + 0.45), y + sin(it / 24.0 * 2 * PI) * (hz.type.r + 0.45)) }
             fill(c, p, ring, Scene.rgba(255, 70, 70, 0.30)); line(c, p, ring, Color.rgb(255, 70, 70), max(2.0, 0.06 * k), close = true)
-            if (hz.type == HazType.CART) block(c, p, OBB(Vec(x, y), 0.0, 0.45, 0.3), 0.9, top, sideC)
-            else { val tall = if (hz.type == HazType.CHILD) 1.15 else 1.7; val s = p.at(y).toFloat(); val col = if (light) Color.rgb(91, 96, 110) else Color.rgb(228, 230, 238); pS.color = col; pS.strokeWidth = 0.42f * s; pS.pathEffect = null
-                c.drawLine(p.x(x, y), p.y(y) - 0.2f * s, p.x(x, y, tall * 0.62), p.y(y, tall * 0.62), pS); pF.color = col; c.drawCircle(p.x(x, y, tall - 0.14), p.y(y, tall - 0.14), 0.17f * s, pF) } } }
+            val s = p.at(y); Scene.hazSprite(c, hz, p.x(x, y), p.y(y), (s * 1.25).toFloat(), hz.vel.x < 0) } }   // 작은 그림이라 1.25배
         st.sortByDescending { it.first }; for (q in st) q.second()
         pG.shader = LinearGradient(0f, 0f, 0f, H * 0.09f, floor(light), floor(light) and 0xFFFFFF, Shader.TileMode.CLAMP); c.drawRect(0f, 0f, W, H * 0.09f, pG); pG.shader = null   // 먼 쪽은 옅게
     }
@@ -128,7 +127,12 @@ object ParkDraw {
         val yaw = p.yaw(h, b.c); val i0 = Math.round(yaw); val i = cellOf(yaw); val im = Sprites.bitmap(if (mine) "own:$model" else "clay:$model${if (o.light) "L" else "D"}:$i") ?: return
         val fw = if (mine) im.width / CO else im.width; val fh = if (mine) im.height / RO else im.height; if (mine) src.set(i % CO * fw, i / CO * fh, (i % CO + 1) * fw, (i / CO + 1) * fh) else src.set(0, 0, fw, fh)
         val s = (s0 * FW / fw).toFloat()
-        c.save(); c.translate(p.x(b.c.x, b.c.y), p.y(b.c.y)); c.rotate((-(yaw - i0) * 4 * 0.7).toFloat()); val t = -(fh / 2f + (UP * fw / FW).toFloat()) * s; dst.set(-fw * s / 2, t, fw * s / 2, t + fh * s); c.drawBitmap(im, src, dst, pB); c.restore()
+        c.save(); c.translate(p.x(b.c.x, b.c.y), p.y(b.c.y)); 
+        // 카메라가 차 쪽으로 돈 만큼 사진이 기울어 보이던 것(PM 2026-12-24): 바닥의 가로 · 세로 방향을 화면 원근에 맞춘다(view.js 와 같다)
+        run { val ph = i0 * 4 * PI / 180 - h; val cp = cos(ph); val sp = sin(ph); val x = b.c.x; val y = b.c.y
+            val xx = (p.x(x + 0.5, y) - p.x(x - 0.5, y)) / s0; val yx = (p.x(x, y + 0.5) - p.x(x, y - 0.5)) / s0; val yy = (p.y(y + 0.5) - p.y(y - 0.5)) / s0   // 가로 방향은 높이가 그대로
+            mv[0] = (xx * cp - yx * sp).toFloat(); mv[1] = (-(xx * sp + yx * cp) / sin(E)).toFloat(); mv[2] = 0f; mv[3] = (-yy * sp).toFloat(); mv[4] = (-yy * cp / sin(E)).toFloat(); mv[5] = 0f; mv[6] = 0f; mv[7] = 0f; mv[8] = 1f; mx.setValues(mv); c.concat(mx) }
+        val t = -(fh / 2f + (UP * fw / FW).toFloat()) * s; dst.set(-fw * s / 2, t, fw * s / 2, t + fh * s); c.drawBitmap(im, src, dst, pB); c.restore()
         if (mine && o.blink) for (sx in doubleArrayOf(-1.0, 1.0)) for (sy in doubleArrayOf(-1.0, 1.0)) { if (uy * sx > 0.35) continue
             val lx = b.c.x + ux * sx * b.hx * 0.96 - uy * sy * b.hy * 0.86; val ly = b.c.y + uy * sx * b.hx * 0.96 + ux * sy * b.hy * 0.86; val x = p.x(lx, ly, 0.72); val y = p.y(ly, 0.72); val r = (0.5 * p.scale).toFloat()
             pG.shader = RadialGradient(x, y, r, intArrayOf(Color.rgb(255, 170, 40), Scene.rgba(255, 138, 0, 0.75), Scene.rgba(255, 138, 0, 0.0)), floatArrayOf(0f, 0.3f, 1f), Shader.TileMode.CLAMP); c.drawCircle(x, y, r, pG); pG.shader = null }

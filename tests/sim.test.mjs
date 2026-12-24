@@ -124,5 +124,11 @@ ok(dbad === 0, `시연 실패 ${dbad}/${dn}`); console.log(`시연 ${dn}회 확�
   while (!eng.inSlot && n++ < 3000) { const hd = S.headingDiff(sc, eng.pose.h); if (ph === 1 && hd < rad(0.7)) ph = 2; eng.tick({ steer: ph === 1 ? 540 : 0, signal: "LEFT", brake: false, gearP: true, hazardLights: true }, dt); }
   ok(eng.inSlot && eng.phase !== "PARKED", "칸에 들어왔는데 N 없이 끝남"); eng.tick({ steer: 0, signal: "LEFT", brake: true, gearP: true }, dt); ok(eng.phase !== "PARKED", "R 인 채 밟기만 했는데 끝남");
   const fin = eng.tick({ steer: 0, signal: "OFF", brake: true, gearP: true }, dt); ok(fin.phase === "PARKED", "브레이크 + N 인데 안 끝남"); console.log("브레이크 + N 마무리 확인"); }
+// 돌발 사람: 멈추면 서서 인사하고 지나가고, 부딪히면 놀랐다가 비킨 뒤에야 차가 다시 움직인다
+for (const hit of [false, true]) { const spec = S.SPECS.AVANTE, st = S.STAGES.find(q => q.hazards), eng = new S.Engine(spec, S.build(spec, st), 11), seen = new Set(); let held = false, n = 0, gone = false;
+  const tick = b => eng.tick({ steer: 0, signal: "RIGHT", brake: b, gearP: true, hazardLights: true }, 0.02); tick(true); tick(true);
+  while (n++ < 4000) { const hz = eng.hazard, was = !!hz; const sn = tick(hit ? false : was); if (eng.hazard) { seen.add(S.hazFrame(eng.hazard)); if (eng.hazard.hitT > 0.1 && eng.hazard.hitT < 1.5) held = held || sn.v === 0; } if (was && !eng.hazard) { gone = true; break; } }
+  const f = [...seen]; ok(gone, "돌발이 끝나지 않음"); if (hit) { ok(f.includes(8) && f.includes(9) && held, "부딪히면 놀라고 차가 멈춰야: " + f); ok(eng.hazStats.hit === 1, "사고 1 이어야"); } else ok(f.includes(6) && f.includes(7) && !f.includes(8) && eng.hazStats.hit === 0, "멈추면 인사해야: " + f); }
+console.log("돌발 사람 동작 확인");
 console.log(fails ? `\n실패 ${fails}` : "\n모두 통과");
 process.exit(fails ? 1 : 0);

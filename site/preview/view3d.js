@@ -126,18 +126,10 @@ function build(S, spec, sc) {
 }
 
 /** 돌발(보행자 · 아이 · 카트 미는 사람): 동작 사진 10칸(5×2) = 걷기 6 · 서기 · 인사 · 놀람 2. 카메라 쪽을 보게 세우고 칸을 넘겨 움직인다.
- *  px 는 1 m 의 화소, pad 는 발밑 여백, step 은 걸음 한 바퀴(두 걸음) 거리(m). 걷기 칸은 간 거리로 고르니 발이 미끄러지지 않는다 */
-const HZ = { person: { px: 300, pad: 12, step: 1.45, sw: 0.75 }, child: { px: 420, pad: 12, step: 1.25, sw: 0.55 }, cart: { px: 300, pad: 12, step: 1.25, sw: 1.7 } };
-const hzKey = t => t === "cart" ? "cart" : t === "child" ? "child" : "person";
-function buildHazard(grp, h) { grp.clear(); const k = hzKey(h.type), I = HZ[k], t = TX["h_" + k], w = t.image.width / 5 / I.px, H = t.image.height / 2 / I.px;
+ *  크기와 칸 고르기는 sim.js hazPic · hazFrame(앱 Hazard.frame 과 같다) */
+function buildHazard(grp, h, S) { grp.clear(); const I = S.hazPic(h.type), k = I.k, t = TX["h_" + k], w = t.image.width / 5 / I.px, H = t.image.height / 2 / I.px;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, H).translate(0, H / 2 - I.pad / I.px, 0), new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.3, roughness: 0.95, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.22 })); m.castShadow = true; grp.add(m); grp.userData.card = m; t.repeat.set(0.2, 0.5);
   const s = new THREE.Mesh(new THREE.PlaneGeometry(I.sw * 1.3, Math.max(0.5, I.sw * 0.6)), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false })); s.rotation.x = -Math.PI / 2; s.position.y = 0.012; grp.add(s); }
-/** 지금 보일 칸: 부딪힘 → 놀람 두 칸 → 서기 → 걷기 · 멈춰 줌 → 서기 → 인사 → 서기 → 걷기 */
-API.hazFrame = function (hz, S) {
-  if (hz.hitT >= 0 && hz.hitT < 2) return hz.hitT < 0.45 ? 8 : hz.hitT < 1.6 ? 9 : 6;
-  if (hz.bowT > 0) return hz.bowT > 1.55 || hz.bowT < 0.4 ? 6 : 7;
-  if (!(hz.hitT >= 0) && hz.crossed && hz.pauseLeft > 0) return 6;
-  const n = Math.hypot(hz.vel[0], hz.vel[1]) || 1, d = (hz.pos[0] * hz.vel[0] + hz.pos[1] * hz.vel[1]) / n / HZ[hzKey(hz.type)].step; return Math.floor((d - Math.floor(d)) * 6) % 6; };
 
 const cam = new THREE.PerspectiveCamera(60, 1, 0.08, 120);
 /** view.js 가 부른다. g = 2D 캔버스, C = { pos:[x,y], yaw, h, pitch, hfov, mirror }. 그렸으면 true */
@@ -153,8 +145,8 @@ API.render = function (g, W, H, C, S, spec, snap, sc, opts) {
       for (const w of cur.own.userData.wheels) { w.spin.rotation.z = -(cur.travel || 0) / (w.r * L); } }
     cur.doneMesh.visible = snap.phase === "PARKED";
     const hz = snap.hazard; cur.hz.visible = !!hz;
-    if (hz) { if (cur.hzType !== hz.type) { buildHazard(cur.hz, hz); cur.hzType = hz.type; } cur.hz.position.set(hz.pos[0], 0, -hz.pos[1]); const rx = Math.sin(C.yaw), ry = -Math.cos(C.yaw), v = hz.vel || [rx, ry], away = Math.atan2(C.pos[1] - hz.pos[1], C.pos[0] - hz.pos[0]);
-      cur.hz.rotation.y = away + Math.PI / 2; const fr = API.hazFrame(hz), c = cur.hz.userData.card, t = c.material.map, front = hz.type !== "cart" && fr > 5; c.scale.x = !front && v[0] * rx + v[1] * ry < 0 ? -1 : 1; t.offset.set((fr % 5) / 5, fr < 5 ? 0.5 : 0); }
+    if (hz) { if (cur.hzType !== hz.type) { buildHazard(cur.hz, hz, S); cur.hzType = hz.type; } cur.hz.position.set(hz.pos[0], 0, -hz.pos[1]); const rx = Math.sin(C.yaw), ry = -Math.cos(C.yaw), v = hz.vel || [rx, ry], away = Math.atan2(C.pos[1] - hz.pos[1], C.pos[0] - hz.pos[0]);
+      cur.hz.rotation.y = away + Math.PI / 2; const fr = S.hazFrame(hz), c = cur.hz.userData.card, t = c.material.map, front = hz.type !== "cart" && fr > 5; c.scale.x = !front && v[0] * rx + v[1] * ry < 0 ? -1 : 1; t.offset.set((fr % 5) / 5, fr < 5 ? 0.5 : 0); }
     const cv = R.domElement; if (cv.width < W || cv.height < H) R.setSize(Math.max(cv.width, W), Math.max(cv.height, H), false);
     cam.near = 0.08; cam.fov = 2 * Math.atan(Math.tan(C.hfov / 2) * H / W) * 180 / Math.PI; cam.aspect = W / H; cam.updateProjectionMatrix();
     cam.position.set(C.pos[0], C.h, -C.pos[1]); const cp = Math.cos(C.pitch);

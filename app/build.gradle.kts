@@ -39,7 +39,7 @@ android {
 }
 // 앱이 쓰는 사진(타기 전 준비) · 차 그림(주차 화면) · 3D 장면(카메라와 미러) → assets/site/. 저장소에 두 벌 두지 않는다
 val siteAssets by tasks.registering(Sync::class) {
-    from(rootProject.file("site")) { include("drive3d/live.html", "drive3d/view.js", "preview/sim.js", "preview/view3d.js", "preview/vendor/**", "preview/3d/*-27.glb", "preview/3d/*.hdr", "preview/3d/*.webp", "drive3d/cars/*", "preview/prep/*.webp") }
+    from(rootProject.file("site")) { include("drive3d/live.html", "drive3d/view.js", "preview/sim.js", "preview/view3d.js", "preview/vendor/**", "preview/3d/*-27.glb", "preview/3d/*.hdr", "preview/3d/*.webp", "preview/ctl/*.webp", "drive3d/cars/*", "preview/prep/*.webp") }
     into(layout.buildDirectory.dir("siteAssets/site"))
 }
 tasks.named("preBuild") { dependsOn(siteAssets) }

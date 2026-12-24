@@ -20,7 +20,7 @@
 
   // ===================== 카메라(후방/전방/사이드미러) =====================
   // 후방카메라: 뒷범퍼 중앙, 높이 0.95, 아래로 25°, 광각 140°, 거울상. 전방: 앞범퍼, 거울상 아님. 사이드미러: A필러 옆, 높이 1.0, 뒤를 보며 바깥쪽 15°, 화각 50°, 거울상.
-  const REAR = { h: 0.95, pitch: 31 * PI / 180, hfov: 120 * PI / 180, near: 0.15, fish: 0.95, mirror: true };
+  const REAR = { h: 0.95, pitch: 24 * PI / 180, hfov: 120 * PI / 180, near: 0.15, fish: 0.95, mirror: true };
   const FRONT = { h: 0.95, pitch: 31 * PI / 180, hfov: 120 * PI / 180, near: 0.15, fish: 0.95, mirror: false };
   const SIDE = { h: 1.0, pitch: 8 * PI / 180, hfov: 78 * PI / 180, near: 0.12, fish: 0.5, mirror: true };   // 볼록 거울 + 바깥 18°: 후진 때 옆 칸 차·주차선이 들어온다
   const SIDE_DOWN = Object.assign({}, SIDE, { pitch: 15 * PI / 180 });
@@ -222,7 +222,19 @@
     const cs = S.corners(o.b); BIAS = 0.2; for (let i = 0; i < 4; i++) { const a = cs[i], c = cs[(i + 1) % 4]; if (cam.sees(o.b.c, a, c)) fillPoly(g, cam.quad(a, c, 0.45, 0.6), shade("#e8b92a", cam.light(a, c) * 0.9)); } BIAS = 0;
   }
   /** 돌발 인물·카트(PM 2026-10-27 "글로만 말고 마인크래프트 사람처럼이라도"): 머리·몸통·팔 둘·다리 둘 상자, 걷는 동안 팔다리가 번갈아 흔들린다. 카트 = 바구니 + 손잡이 + 바퀴 */
+  const HZI = {};
+  /** 동작 사진 한 칸(sim.js hazPic · hazFrame): 발 (x, y) · 1 m = s 화소. 3D 를 못 쓰는 기기의 카메라와 어라운드뷰가 같이 쓴다. 사진이 아직 없으면 false */
+  function hazSprite(g, hz, S, x, y, s, left) {
+    const I = S.hazPic(hz.type); let im = HZI[I.k]; if (!im) { if (typeof Image === "undefined") return false; im = HZI[I.k] = new Image(); im.onload = () => { im.ok = true; }; im.src = PVB + "../preview/3d/h_" + I.k + ".webp"; } if (!im.ok) return false;
+    const cw = im.width / 5, ch = im.height / 2, h = ch / I.px * s, w = cw / I.px * s, n = S.hazFrame(hz); g.save(); g.fillStyle = "rgba(0,0,0,.28)"; g.beginPath(); g.ellipse(x, y, I.sw * 0.6 * s, h * 0.035, 0, 0, 7); g.fill();
+    g.translate(x, y - h + I.pad / I.px * s); if (left && (I.k === "cart" || n < 6)) g.scale(-1, 1); g.imageSmoothingQuality = "high"; g.drawImage(im, n % 5 * cw, n < 5 ? 0 : ch, cw, ch, -w / 2, 0, w, h); g.restore(); return true;
+  }
+  function hazPhoto(cam, g, hz, S) {
+    const lo = cam.toCam(hz.pos, 0), hi = cam.toCam(hz.pos, 1.7); if (lo[2] < 0.3 || hi[2] < 0.3) return true;
+    const a = cam.toScreen(lo), b = cam.toScreen(hi); flushBuf(g); return hazSprite(g, hz, S, a[0], a[1], (a[1] - b[1]) / 1.7, cam.toCam([hz.pos[0] + hz.vel[0], hz.pos[1] + hz.vel[1]], 0)[0] < lo[0]);
+  }
   function drawHazard3D(cam, g, hz, pose, S) {
+    if (hazPhoto(cam, g, hz, S)) return;
     const r = hz.r, h = hz.height, c = hz.pos, face = pose.h + PI / 2;
     const moving = !hz.wasStopped || (hz.pauseLeft !== undefined && hz.pauseLeft <= 0), sw = moving ? Math.sin(performance.now() / 150) * 0.32 : 0;
     const u = [Math.cos(face), Math.sin(face)], v = [-Math.sin(face), Math.cos(face)];
@@ -469,7 +481,7 @@
     const st = sc.obs.map(o => [o.b.c[1], () => o.car ? car(o.b, o.b.h, o.model, light ? "clayL" : "clayD") : block(o.b, o.label === "기둥" ? 0.9 : 0.35)]);
     st.push([snap.body.c[1], () => car(snap.body, snap.pose.h, spec.key, "own", true)]);
     if (snap.hazard) { const hz = snap.hazard, x = hz.pos[0], y = hz.pos[1]; st.push([y, () => { const ring = []; for (let i = 0; i < 24; i++) ring.push([x + Math.cos(i / 24 * 2 * PI) * (hz.r + 0.45), y + Math.sin(i / 24 * 2 * PI) * (hz.r + 0.45)]); fill(ring, "rgba(255,70,70,.30)"); line(ring, "#FF4646", Math.max(2, 0.06 * scale), null, true);
-      if (hz.type === "cart") return block({ c: [x, y], h: 0, hx: 0.45, hy: 0.3 }, 0.9); const tall = hz.type === "child" ? 1.15 : 1.7, k = sAt(x, y), a = P(x, y, 0), b = P(x, y, tall * 0.62), c = P(x, y, tall - 0.14); g.strokeStyle = light ? "#5B606E" : "#E4E6EE"; g.lineCap = "round"; g.lineWidth = 0.42 * k; g.beginPath(); g.moveTo(a[0], a[1] - 0.2 * k); g.lineTo(b[0], b[1]); g.stroke(); g.fillStyle = g.strokeStyle; g.beginPath(); g.arc(c[0], c[1], 0.17 * k, 0, 7); g.fill(); }]); }
+      const a = P(x, y, 0); hazSprite(g, hz, S, a[0], a[1], sAt(x, y) * 1.25, hz.vel[0] < 0); }]); }   // 작은 그림이라 1.25배
     st.sort((a, b) => b[0] - a[0]).forEach(q => q[1]());
     { const fg = g.createLinearGradient(0, 0, 0, H * 0.09); fg.addColorStop(0, C.floor); fg.addColorStop(1, light ? "rgba(247,248,250,0)" : "rgba(29,30,33,0)"); g.fillStyle = fg; g.fillRect(0, 0, W, H * 0.09); }   // 먼 쪽은 옅게
     return { P, scale, X: x => P(x, T[1])[0], Y: y => P(T[0], y)[1] };
@@ -556,39 +568,12 @@
 
   /** 핸들 아이콘(요즘 현대 핸들): 더블 D컷 림(디 올 뉴 아반떼) · 9시·3시·6시 3스포크(더 뉴 투싼) · 가로 허브에 모스 부호 H 점 네 개 · 12시 파란 점(가운데 표시) */
   /** 플랫 핸들(플레오스 시스템 아이콘 꼴): 얇은 검정 선 림 + 3스포크 + 허브 점 네 개 + 12시 파란 점. 모양은 아래 입체 핸들과 같다 */
-  /** 핸들(플레오스 심플 + 질감, PM 2026-10-27 "그림판 같다"): 선 두 겹 픽토그램 → 가죽 림(라디얼 음영) · 박음질 · 베벨 스포크 · 허브(점 네 개 유지) · 12시 띠. 조명은 돌리지 않고 마지막에 덧칠해 돌려도 빛 방향이 그대로다. */
-  function drawWheelFlat(g, size, steer, col) {
-    const c = size / 2, r = size * 0.45, rw = size * 0.105; g.clearRect(0, 0, size, size); g.save(); g.translate(c, c);
-    const fy = r * 0.87, fx = Math.sqrt(1 - 0.87 * 0.87) * r, a = Math.atan2(fy, fx);
-    const dpath = () => { g.beginPath(); g.moveTo(-fx, -fy); g.lineTo(fx, -fy); g.arc(0, 0, r, -a, a); g.lineTo(-fx, fy); g.arc(0, 0, r, PI - a, PI + a); g.closePath(); };
-    g.lineJoin = "round"; g.lineCap = "round";
-    g.save(); g.rotate(steer * PI / 180);
-    // 림: 라디얼 그라데이션(안쪽 어둡게 → 가운데 밝게 → 바깥 어둡게) = 둥근 가죽
-    const rg = g.createRadialGradient(0, 0, r - rw / 2, 0, 0, r + rw / 2); rg.addColorStop(0, "#15171b"); rg.addColorStop(0.42, "#3a3e46"); rg.addColorStop(0.62, "#2c2f36"); rg.addColorStop(1, "#111216");
-    g.strokeStyle = rg; g.lineWidth = rw; dpath(); g.stroke();
-    // 박음질
-    g.setLineDash([size * 0.012, size * 0.014]); g.strokeStyle = "rgba(255,255,255,.22)"; g.lineWidth = Math.max(1, size * 0.004); dpath(); g.stroke(); g.setLineDash([]);
-    // 12시 띠(가운데 표시)
-    g.fillStyle = "#00AAD2"; g.beginPath(); if (g.roundRect) g.roundRect(-size * 0.05, -fy - rw * 0.3, size * 0.1, rw * 0.6, size * 0.012); else g.rect(-size * 0.05, -fy - rw * 0.3, size * 0.1, rw * 0.6); g.fill();
-    // 스포크 셋(9시 · 3시 · 6시): 그림자 → 몸통 → 윗면 하이라이트 = 베벨
-    const spoke = (x0, y0, x1, y1) => { g.lineWidth = size * 0.08; g.strokeStyle = "#0e0f12"; g.beginPath(); g.moveTo(x0, y0 + size * 0.012); g.lineTo(x1, y1 + size * 0.012); g.stroke();
-      g.lineWidth = size * 0.07; g.strokeStyle = "#262930"; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
-      g.lineWidth = size * 0.028; g.strokeStyle = "#3d414a"; g.beginPath(); g.moveTo(x0, y0 - size * 0.016); g.lineTo(x1, y1 - size * 0.016); g.stroke(); };
-    spoke(-r + rw * 0.35, 0, -size * 0.2, size * 0.012); spoke(r - rw * 0.35, 0, size * 0.2, size * 0.012);
-    g.lineWidth = size * 0.07; g.strokeStyle = "#0e0f12"; g.beginPath(); g.moveTo(size * 0.012, size * 0.12); g.lineTo(size * 0.012, fy - size * 0.03); g.stroke();
-    g.lineWidth = size * 0.06; g.strokeStyle = "#262930"; g.beginPath(); g.moveTo(0, size * 0.12); g.lineTo(0, fy - size * 0.03); g.stroke();
-    g.lineWidth = size * 0.022; g.strokeStyle = "#3d414a"; g.beginPath(); g.moveTo(-size * 0.014, size * 0.13); g.lineTo(-size * 0.014, fy - size * 0.04); g.stroke();
-    // 허브: 바깥 판(그라데이션) + 안쪽 판 + 점 네 개(PM "핸들은 유지" — 엠블럼 아님)
-    const hw = size * 0.2, hh = size * 0.105; const hg = g.createLinearGradient(0, -hh, 0, hh); hg.addColorStop(0, "#33373f"); hg.addColorStop(1, "#1a1c21");
-    g.fillStyle = "#0e0f12"; g.beginPath(); if (g.roundRect) g.roundRect(-hw, -hh + size * 0.012, hw * 2, hh * 2, size * 0.045); else g.rect(-hw, -hh, hw * 2, hh * 2); g.fill();
-    g.fillStyle = hg; g.beginPath(); if (g.roundRect) g.roundRect(-hw, -hh, hw * 2, hh * 2, size * 0.045); else g.rect(-hw, -hh, hw * 2, hh * 2); g.fill();
-    g.strokeStyle = "rgba(255,255,255,.1)"; g.lineWidth = 1; g.beginPath(); if (g.roundRect) g.roundRect(-hw + 1, -hh + 1, hw * 2 - 2, hh * 2 - 2, size * 0.04); else g.rect(-hw, -hh, hw * 2, hh * 2); g.stroke();
-    g.fillStyle = "#15171b"; g.beginPath(); if (g.roundRect) g.roundRect(-hw * 0.78, -hh * 0.5, hw * 1.56, hh, size * 0.03); else g.rect(-hw * 0.78, -hh * 0.5, hw * 1.56, hh); g.fill();
-    for (const k of [-1.5, -0.5, 0.5, 1.5]) { const x = k * size * 0.06; g.fillStyle = "#07080a"; g.beginPath(); g.arc(x, size * 0.004, size * 0.021, 0, 7); g.fill(); g.fillStyle = "#4a4f59"; g.beginPath(); g.arc(x, 0, size * 0.018, 0, 7); g.fill(); g.fillStyle = "#2a2d34"; g.beginPath(); g.arc(x, size * 0.004, size * 0.011, 0, 7); g.fill(); }
-    g.restore();
-    // 조명(돌지 않음): 위는 밝게 아래는 어둡게, 이미 그린 픽셀 위에만
-    g.globalCompositeOperation = "source-atop"; const lg = g.createLinearGradient(0, -r - rw, 0, r + rw); lg.addColorStop(0, "rgba(255,255,255,.2)"); lg.addColorStop(0.45, "rgba(255,255,255,0)"); lg.addColorStop(1, "rgba(0,0,0,.28)");
-    g.fillStyle = lg; g.fillRect(-c, -c, size, size); g.globalCompositeOperation = "source-over"; g.restore(); }
+  /** 핸들 = 2026 투싼 실제 핸들 사진(preview/ctl/wheel.webp). 사진 가운데 = 림의 중심 */
+  let wheelIm = null;
+  function drawWheelFlat(g, size, steer) {
+    g.clearRect(0, 0, size, size); if (!wheelIm) { if (typeof Image === "undefined") return; wheelIm = new Image(); wheelIm.src = PVB + "../preview/ctl/wheel.webp"; } if (!wheelIm.complete || !wheelIm.naturalWidth) return;
+    g.save(); g.imageSmoothingQuality = "high"; g.translate(size / 2, size / 2); g.rotate(steer * PI / 180); g.drawImage(wheelIm, -size / 2, -size / 2, size, size); g.restore();
+  }
   function drawWheel(g, size, steer, flat) { if (flat) return drawWheelFlat(g, size, steer, typeof flat === "object" ? flat : null); const c = size / 2, r = size * 0.42; g.clearRect(0, 0, size, size); g.save(); g.translate(c, c); g.rotate(steer * PI / 180);
     const fy = r * 0.87, fx = Math.sqrt(1 - 0.87 * 0.87) * r, a = Math.atan2(fy, fx);   // 위아래 평평한 림
     const rim = () => { g.beginPath(); g.moveTo(-fx, -fy); g.lineTo(fx, -fy); g.arc(0, 0, r, -a, a); g.lineTo(-fx, fy); g.arc(0, 0, r, PI - a, PI + a); g.closePath(); };

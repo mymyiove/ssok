@@ -155,7 +155,6 @@ object TopDraw {
 
 class TopView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = null) : View(ctx, attrs) {
     /** 운전 화면의 어라운드뷰는 낮에도 어두운 그림(조작 띠가 늘 어둡다, 2026-12-03). 홈 미리보기는 테마를 따른다 */
-    var forceDark = false
     var engine: GameEngine? = null
     var snap: GameSnapshot? = null
     var steer = 0.0
@@ -185,6 +184,6 @@ class TopView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = nul
     override fun onDraw(c: Canvas) {
         val e = engine ?: return; val s = snap ?: return
         val W = width.toFloat(); val H = height.toFloat(); if (W <= 0 || H <= 0) return
-        TopDraw.drawTopView(c, W, H, e.model, s, e.scenario, steer, guide, blink, pdw, minText = 16 * resources.displayMetrics.density, light = !forceDark && !Scene.night(context), stopMark = stopMark, ghost = ghost, ghostCar = ghostCar, frame = frame(e, s), hi = preview)
+        TopDraw.drawTopView(c, W, H, e.model, s, e.scenario, steer, guide, blink, pdw, minText = 16 * resources.displayMetrics.density, light = !Scene.night(context), stopMark = stopMark, ghost = ghost, ghostCar = ghostCar, frame = frame(e, s), hi = preview)
     }
 }

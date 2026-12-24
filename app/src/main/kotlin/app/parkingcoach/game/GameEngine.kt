@@ -42,6 +42,13 @@ class Hazard(val type: HazType, val origin: Vec, val nrm: Vec, side: Double, val
         val wall = blocked(q); if (!wall) pos = q
         return hitT >= HIT_HOLD && (wall || hitT > HIT_HOLD + (lat + 0.6) / type.speed)
     }
+    /** 동작 사진(preview/3d/h_*.webp, 10칸 = 5×2)에서 지금 보일 칸: 0~5 걷기 · 6 서기 · 7 인사 · 8, 9 놀람. sim.js hazFrame 과 같다 */
+    fun frame(): Int {
+        if (hitT >= 0 && hitT < HIT_HOLD) return if (hitT < 0.45) 8 else if (hitT < 1.6) 9 else 6
+        if (bowT > 0) return if (bowT > 1.55 || bowT < 0.4) 6 else 7
+        if (hitT < 0 && crossed && pauseLeft > 0) return 6
+        val d = pos.dot(vel) / type.speed / (if (type == HazType.WALKER) 1.45 else 1.25); return ((d - Math.floor(d)) * 6).toInt() % 6
+    }
     companion object { const val BOW = 2.0; const val HIT_BACK = 0.5; const val HIT_HOLD = 2.0 }   // sim.js 와 같은 값
     fun advance(dt: Double) {
         life -= dt

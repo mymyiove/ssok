@@ -7,3 +7,5 @@
 - *_pv_*.webp, site/preview/3d/*-27.glb: 위와 같은 사진에서 복원한 3D 차. 권리 관계도 위와 같다.
 - site/preview/3d/t_*.webp · sky.webp: ElevenLabs 이미지 생성(바닥 · 벽 · 천장 재질, 바깥 풍경).
 - *_hq_*.webp, site/preview/prep/*.webp: ElevenLabs 이미지 생성(유료 요금제). 아반떼 · 그랜저 · 투싼 모습은 현대자동차 홈페이지 사진을 참고 그림으로 넣었다. 사람은 실제 인물이 아니다.
+- site/preview/3d/h_*.webp: ElevenLabs 이미지 생성(보행자 · 아이 · 카트, 동작 열 칸). 실제 인물이 아니다.
+- site/preview/ctl/*.webp: 현대자동차 홈페이지의 투싼 실내 사진(핸들 · 기어 레버)을 참고 그림으로 넣어 ElevenLabs 로 정면 사진을 만들고, 버튼마다 크기에 맞춰 잘랐다. 상표는 넣지 않았다. 디자인의 권리는 현대자동차에 있다.

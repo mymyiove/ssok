@@ -36,7 +36,7 @@ import kotlin.random.Random
 object Scene {
     data class CamParams(val h: Double, val pitch: Double, val hfov: Double, val near: Double, val fish: Double, val mirror: Boolean)
     // 120° · 31° 숙임 · near 0.15(view.js 2026-10-28): 140° 는 50 cm 옆 차가 가장자리에서 지느러미처럼 늘어났다
-    val REAR = CamParams(0.95, Math.toRadians(31.0), Math.toRadians(120.0), 0.15, 0.95, true)
+    val REAR = CamParams(0.95, Math.toRadians(24.0), Math.toRadians(120.0), 0.15, 0.95, true)
     val FRONT = CamParams(0.95, Math.toRadians(31.0), Math.toRadians(120.0), 0.15, 0.95, false)
     val SIDE = CamParams(1.0, Math.toRadians(8.0), Math.toRadians(78.0), 0.12, 0.5, true)       // 볼록 거울 + 바깥 18°
     val SIDE_DOWN = SIDE.copy(pitch = Math.toRadians(15.0))                                       // R 연동 하향 미러
@@ -289,7 +289,23 @@ object Scene {
         val cs = o.box.corners(); BIAS = 0.2; for (i in 0 until 4) { val a = cs[i]; val d = cs[(i + 1) % 4]; if (cam.sees(o.box.c, a, d)) fillPoly(c, cam.quad(a, d, 0.45, 0.6), shade(Color.rgb(232, 185, 42), cam.light(a, d) * 0.9)) }; BIAS = 0.0
     }
     /** 돌발 인물·카트(view.js drawHazard3D 와 같다): 둥근 그림자 · 철망 바구니 카트 · 보폭 있는 다리와 흔드는 팔(아래팔 살색) */
+    private val hzSrc = android.graphics.Rect(); private val hzDst = android.graphics.RectF(); private val hzP = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    /** 동작 사진을 발 자리에 세운다(웹 view.js hazPhoto 와 같다). 사진이 아직 없으면 false */
+    private fun hazPhoto(cam: Cam, c: Canvas, hz: Hazard): Boolean {
+        val k = when (hz.type) { HazType.CART -> "cart"; HazType.CHILD -> "child"; else -> "person" }; val px = if (k == "child") 420.0 else 300.0; val pad = 12.0
+        val im = Sprites.load("hz:$k", "preview/3d/h_$k.webp") ?: return false; val cw = im.width / 5; val ch = im.height / 2
+        val lo = cam.toCam(hz.pos, 0.0).copyOf(); val hi = cam.toCam(hz.pos, (ch - pad) / px).copyOf(); if (lo[2] < 0.3 || hi[2] < 0.3) return true
+        val a = cam.toScreen(lo); val b = cam.toScreen(hi); hazSprite(c, hz, a[0], a[1], ((a[1] - b[1]) / ((ch - pad) / px)).toFloat(), cam.toCam(hz.pos + hz.vel, 0.0)[0] < lo[0]); return true
+    }
+    /** 동작 사진 한 칸: 발 (x, y) · 1 m = s 화소. 어라운드뷰도 같은 그림을 쓴다 */
+    fun hazSprite(c: Canvas, hz: Hazard, x: Float, y: Float, s: Float, left: Boolean) {
+        val k = when (hz.type) { HazType.CART -> "cart"; HazType.CHILD -> "child"; else -> "person" }; val px = if (k == "child") 420f else 300f; val sw = when (k) { "cart" -> 1.7f; "child" -> 0.55f; else -> 0.75f }
+        val im = Sprites.load("hz:$k", "preview/3d/h_$k.webp") ?: return; val cw = im.width / 5; val ch = im.height / 2; val h = ch / px * s; val w = cw / px * s; val n = hz.frame(); val flip = left && !(k != "cart" && n > 5); val a = floatArrayOf(x, y); val t = y - h + 12f / px * s
+        val sx = sw * 0.6f * s; hzP.color = rgba(0, 0, 0, 0.28); hzDst.set(a[0] - sx, a[1] - h * 0.035f, a[0] + sx, a[1] + h * 0.035f); c.drawOval(hzDst, hzP); hzP.color = Color.WHITE
+        hzSrc.set(n % 5 * cw, n / 5 * ch, (n % 5 + 1) * cw, (n / 5 + 1) * ch); c.save(); c.translate(a[0], t); if (flip) c.scale(-1f, 1f); hzDst.set(-w / 2, 0f, w / 2, h); c.drawBitmap(im, hzSrc, hzDst, hzP); c.restore()
+    }
     fun drawHazard3D(cam: Cam, c: Canvas, hz: Hazard, pose: Pose) {
+        if (hazPhoto(cam, c, hz)) return
         val r = hz.type.r; val h = hz.type.height; val p = hz.pos; val face = pose.heading + Math.PI / 2
         val moving = !hz.wasStopped || hz.pauseLeft <= 0; val sw = if (moving) sin(System.nanoTime() / 1.5e8) * 0.32 else 0.0
         val u = Vec(cos(face), sin(face)); val v = Vec(-sin(face), cos(face))

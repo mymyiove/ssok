@@ -118,3 +118,32 @@ html.port .prep .glass{height:auto;aspect-ratio:4/3;align-self:center}
 :root[data-theme="light"] .dv-ssok p,:root[data-theme="light"] .dv-ssok b{color:#FFF}:root[data-theme="light"] .dv-ssok b::before,:root[data-theme="light"] .dv-ssok b::after{background:#FFF}
 :root[data-theme="light"] .dv-turn.ok,:root[data-theme="light"] .dv .dv-ssok button,:root[data-theme="light"] .dv .hazBanner{color:#FFF}
 :root[data-theme="light"] .dv .dv-mir .mirSw{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23131417' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9h15M15.5 5.5 19 9M20 15H5M8.5 18.5 5 15'/%3E%3C/svg%3E")}
+
+/* ── 조종칸 = 실제 부품 사진(PM 2026-12-24): 검은 유리 버튼 · 고무 페달(preview/ctl, 버튼 크기마다 한 장 — 늘여 쓰면 이음매가 보인다). 낮 · 밤 같은 부품이라 글자는 늘 흰색 ── */
+.dv .dv-gear,.dv .dv-haz,.dv .dv-haz.on,.dv .dv-p,.dv .dv-p.on,.dv .dv-pedal{background:#0B0C0E center/100% 100% no-repeat;border-radius:26px;color:#FFF}
+.dv .dv-haz,.dv .dv-haz.on,.dv .dv-p{background-image:url(../preview/ctl/btn.webp)}
+.dv.wide .dv-haz,.dv.wide .dv-haz.on,.dv.wide .dv-p{background-image:url(../preview/ctl/btn_n.webp)}
+html.port .dv .dv-haz,html.port .dv .dv-haz.on,html.port .dv .dv-p{background-image:url(../preview/ctl/btn_w.webp)}
+.dv .dv-gear{background-image:url(../preview/ctl/gear.webp)}.dv.wide .dv-gear{background-image:url(../preview/ctl/gear_w.webp)}
+.dv .dv-pedal{background-color:#3A3B3D;background-image:url(../preview/ctl/pedal.webp)}html.port .dv .dv-pedal{background-image:url(../preview/ctl/pedal_w.webp)}
+.dv .dv-haz:active,.dv .dv-p:active{filter:brightness(1.5)}
+.dv .dv-gear span{border-radius:20px;background-clip:content-box;color:rgba(255,255,255,.72)}
+.dv .dv-gear span.on,.dv .dv-p.on{background:#F4F5F7;color:#131417}
+.dv .dv-haz{color:rgba(255,255,255,.8)}.dv .dv-haz.on,:root[data-theme="light"] .dv .dv-haz.on{color:#FF8A00}.dv .dv-haz.on.blink,:root[data-theme="light"] .dv .dv-haz.on.blink{color:rgba(255,138,0,.4)}
+.dv .dv-pedal .cap{color:#FFF}.dv .dv-pedal .stop{background:rgba(255,255,255,.8)}
+.dv .dv-pedal .fill,:root[data-theme="light"] .dv .dv-pedal .fill{background:rgba(255,255,255,.1)}.dv .dv-pedal.on .fill,:root[data-theme="light"] .dv .dv-pedal.on .fill{background:rgba(255,255,255,.16)}
+
+/* 계기판 = 2026 투싼 운전석 화면과 같은 짜임(PM 2026-12-24): 검은 유리 · 흰 숫자 가운데 · 단위 아래 · 가는 막대(0~10 km/h) · 위 양 끝 깜빡이 */
+.dv .dv-spd{background:#0B0C0E url(../preview/ctl/spd.webp) center/100% 100% no-repeat;border-radius:24px;align-items:center;gap:6px;padding:8px 24px;color:rgba(255,255,255,.72)}
+.dv .dv-spd > span:first-child,.dv .dv-spd > span{align-items:center}.dv .dv-spd b{color:#FFF!important;text-align:center}
+.dv .dv-spd > .tr + span{flex-direction:column;gap:2px}.dv .dv-spd > .tr + span b{font-size:72px;line-height:60px}
+.dv .dv-spd > span:last-child{align-items:baseline;gap:6px}
+.dv .dv-spd .bar{width:128px;height:3px;border-radius:2px;background:rgba(255,255,255,.28)}.dv .dv-spd .bar i{display:block;height:100%;width:0;border-radius:2px;background:#FFF}
+.dv .dv-spd .tl,.dv .dv-spd .tr{position:absolute;top:20px;width:20px;height:20px;background:#35D07A;clip-path:polygon(0 50%,55% 0,55% 28%,100% 28%,100% 72%,55% 72%,55% 100%);visibility:hidden}
+.dv .dv-spd .tl{left:20px}.dv .dv-spd .tr{right:20px;transform:scaleX(-1)}.dv .dv-spd.hz .tl,.dv .dv-spd.hz .tr{visibility:visible}
+.dv.wide .dv-spd{background-image:url(../preview/ctl/btn.webp);gap:0;padding:6px 8px}.dv.wide .dv-spd > .tr + span{gap:0}.dv.wide .dv-spd > .tr + span b{font-size:36px;line-height:36px}.dv.wide .dv-spd .bar{display:none}.dv.wide .dv-spd .tl,.dv.wide .dv-spd .tr{top:16px;width:16px;height:16px}.dv.wide .dv-spd .tl{left:10px}.dv.wide .dv-spd .tr{right:10px}
+html.port .dv .dv-spd{height:64px;bottom:216px;padding:0 56px;background:#0B0C0E url(../preview/ctl/spd_w.webp) center/100% 100% no-repeat;border-radius:22px}
+html.port .dv .dv-spd > .tr + span{flex-direction:row;align-items:baseline;gap:8px}html.port .dv .dv-spd > .tr + span b,html.port .dv .dv-spd > span:last-child b{font-size:36px;line-height:64px}html.port .dv .dv-spd .bar{display:none}html.port .dv .dv-spd .tl,html.port .dv .dv-spd .tr{top:22px}
+html.port .dv .dv-foot .dv-p,html.port .dv .dv-foot .dv-haz{height:92px}
+.dv .dv-haz.want,.dv .dv-p.want,.dv .dv-gear span.want{color:#FFF;box-shadow:inset 0 0 0 4px #4D8BFF}
+.dv.wide .hazBanner{left:344px;top:calc(var(--nav) + 16px)}   /* 휴대폰: P · 비상등을 덮지 않게 카메라 위에 */

@@ -1,7 +1,6 @@
 package app.parkingcoach.render
 
 import android.content.Context
-import app.parkingcoach.R
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
@@ -63,20 +62,20 @@ class ClusterView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? =
         c = null
     }
 
-    /** 높은 칸(새 운전 화면의 계기판, 216×164): 판 위에 속도 크게 · km/h, 그 아래 시간(+실수 초), 위 양 끝에 깜빡이. 안내 팝업은 칸 가득 */
-    private fun col(id: Int) = context.getColor(id)
+    /** 높은 칸(운전 화면의 계기판, 216×164): 2026 투싼 운전석 화면과 같은 짜임 — 검은 유리 위에 속도 크게 가운데 · 단위 아래 · 가는 막대(0~10 km/h) · 시간(+실수 초), 위 양 끝에 깜빡이. 안내 팝업은 칸 가득 */
+    init { Sprites.attach(this) }
     private fun drawTall(cv: Canvas, W: Float, H: Float, d: ClusterData) {
-        val dp = resources.displayMetrics.density; rect.set(0f, 0f, W, H); pFill.shader = null; pFill.color = col(R.color.plate); cv.drawRoundRect(rect, 32 * dp, 32 * dp, pFill)
-        val lx = 22 * dp; val ah = 16 * dp
-        fun tri(x: Float, dir: Int, on: Boolean) { if (!on) return; val y = 26 * dp; pFill.color = col(R.color.green); path.reset(); path.moveTo(x + dir * ah, y); path.lineTo(x, y - ah * 0.62f); path.lineTo(x, y + ah * 0.62f); path.close(); cv.drawPath(path, pFill) }
-        tri(W - lx - ah * 2.4f, -1, d.sigL); tri(W - lx - ah, 1, d.sigR)
-        val sw = text(d.kmh.roundToInt().toString(), lx, H * 0.62f, 64 * dp, col(R.color.fg), Paint.Align.LEFT, bold); text("km/h", lx + sw + 8 * dp, H * 0.62f, 20 * dp, col(R.color.fg3), Paint.Align.LEFT)
-        val tw = text("%.1f".format(d.elapsed), lx, H * 0.87f, 28 * dp, col(R.color.fg2), Paint.Align.LEFT, bold); val uw = text("초", lx + tw + 8 * dp, H * 0.87f, 20 * dp, col(R.color.fg3), Paint.Align.LEFT)
-        if (d.hits > 0) text("+${d.hits * 5}", lx + tw + uw + 20 * dp, H * 0.87f, 20 * dp, col(R.color.red), Paint.Align.LEFT)
+        val dp = resources.displayMetrics.density; val lx = 22 * dp; val m = W / 2; rect.set(0f, 0f, W, H); Part.draw(cv, "spd", 0f, 0f, W, H, 24 * dp)
+        fun arrow(x: Float, dir: Int) { val y = 30 * dp; val s = 20 * dp; pFill.color = GREEN; path.reset(); path.moveTo(x, y); path.lineTo(x - dir * s * .55f, y - s / 2); path.lineTo(x - dir * s * .55f, y - s * .22f); path.lineTo(x - dir * s, y - s * .22f); path.lineTo(x - dir * s, y + s * .22f); path.lineTo(x - dir * s * .55f, y + s * .22f); path.lineTo(x - dir * s * .55f, y + s / 2); path.close(); cv.drawPath(path, pFill) }
+        if (d.sigL) arrow(20 * dp, -1); if (d.sigR) arrow(W - 20 * dp, 1)
+        text(d.kmh.roundToInt().toString(), m, 75 * dp, 72 * dp, WH, Paint.Align.CENTER, bold); text("km/h", m, 98 * dp, 20 * dp, Part.DIM, Paint.Align.CENTER)
+        val bw = 128 * dp; pFill.color = Scene.rgba(255, 255, 255, 0.28); cv.drawRect(m - bw / 2, 108 * dp, m + bw / 2, 111 * dp, pFill); pFill.color = Part.WHITE; cv.drawRect(m - bw / 2, 108 * dp, m - bw / 2 + bw * (d.kmh / 10).coerceIn(0.0, 1.0).toFloat(), 111 * dp, pFill)
+        val t = "%.1f".format(d.elapsed); pText.typeface = bold; pText.textSize = 24 * dp; val tw = pText.measureText(t); val x0 = m - (tw + 26 * dp) / 2; text(t, x0, 139 * dp, 24 * dp, WH, Paint.Align.LEFT, bold); text("초", x0 + tw + 6 * dp, 139 * dp, 20 * dp, Part.DIM, Paint.Align.LEFT)
+        if (d.hits > 0) text("+${d.hits * 5}", x0 + tw + 34 * dp, 139 * dp, 20 * dp, RED, Paint.Align.LEFT)
         // 안내 팝업: '✓ D' 같은 확인 표시는 그리지 않는다(기어 칸에 D 가 켜지고 위 줄이 다음 단계로 넘어가는 것으로 충분, PM 2026-12-03 "왜 필요하냐"). 해야 할 일을 알리는 말(브레이크를 밟고 변속하세요 등)만 칸 가득
         pText.typeface = bold; pText.textSize = 22 * dp
-        if (d.msg.isNotEmpty() && !d.msg.startsWith("✓")) { pFill.color = col(R.color.ink); cv.drawRoundRect(rect, 32 * dp, 32 * dp, pFill); pText.typeface = bold; pText.textSize = 22 * dp
+        if (d.msg.isNotEmpty() && !d.msg.startsWith("✓")) { Part.draw(cv, "spd", 0f, 0f, W, H, 24 * dp); pText.typeface = bold; pText.textSize = 22 * dp
             val words = d.msg.split(" "); val lines = ArrayList<String>(); var cur = ""; for (w in words) { val t = if (cur.isEmpty()) w else "$cur $w"; if (pText.measureText(t) > W - 2 * lx && cur.isNotEmpty()) { lines.add(cur); cur = w } else cur = t }; if (cur.isNotEmpty()) lines.add(cur)
-            val lh = 30 * dp; var y = H / 2 - (lines.size - 1) * lh / 2 + 8 * dp; for (l in lines) { text(l, W / 2, y, 22 * dp, col(R.color.inkFg), Paint.Align.CENTER, bold); y += lh } }
+            val lh = 30 * dp; var y = H / 2 - (lines.size - 1) * lh / 2 + 8 * dp; for (l in lines) { text(l, W / 2, y, 22 * dp, WH, Paint.Align.CENTER, bold); y += lh } }
     }
 }
