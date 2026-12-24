@@ -104,7 +104,7 @@ class PrepView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = nu
         val bx0 = G.H[0] + 30; val by0 = 250.0; val bx1 = bx0 + 2.9 * u * sin(G.lean); val by1 = by0 - 2.9 * u * cos(G.lean)
         stroke(c, listOf(doubleArrayOf(bx0, by0), doubleArrayOf(bx1, by1)), 30.0, seatC); stroke(c, listOf(doubleArrayOf(bx1 + 6, by1 - 10), doubleArrayOf(bx1 + 12, by1 - 34)), 24.0, seatC)
         rr(c, G.sx - 62, 226.0, 112.0, 28.0, 12.0, seatC); rr(c, G.sx - 48, 250.0, 86.0, 34.0, 6.0, seat2); rr(c, G.sx - 70, 284.0, 130.0, 8.0, 0.0, seatC); rr(c, G.sx - 40, 292.0, 10.0, 8.0, 0.0, seatC); rr(c, G.sx + 20, 292.0, 10.0, 8.0, 0.0, seatC)
-        pT.textSize = 11f; pT.color = dim; c.drawText("◀ 의자 ▶", (G.sx - 6).toFloat(), 320f, pT)
+       
         // 핸들: 기둥(대시보드 몸통 안에서 나와 핸들까지) + 옆에서 본 림
         run { val A = doubleArrayOf(116.0, 192.0); val mxx = A[0] + (G.W[0] - A[0]) * 0.42; val myy = A[1] + (G.W[1] - A[1]) * 0.42
             stroke(c, listOf(A, doubleArrayOf(mxx, myy)), 22.0, dash); stroke(c, listOf(doubleArrayOf(mxx, myy), doubleArrayOf(G.W[0] - 3, G.W[1] + 3)), 10.0, seat2) }

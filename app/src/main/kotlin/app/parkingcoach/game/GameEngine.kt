@@ -209,12 +209,12 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
         val out = ArrayList<String>(); val sc = scenario; val fl = firstLock
         if (fl != null) {
             val d = (fl.x - sc.formulaX) * (if (sc.forward) 1 else -1) * (if (sc.kind == app.parkingcoach.sim.Kind.PARALLEL) -1 else 1)
-            out += when { abs(d) < 0.3 -> "알맞은 자리에서 핸들을 끝까지 돌렸어요."; d > 0 -> "알맞은 자리보다 %.1f m 지나서 핸들을 돌렸어요.".format(d); else -> "알맞은 자리보다 %.1f m 먼저 핸들을 돌렸어요.".format(-d) }
-        } else out += "핸들을 끝까지 돌리지 않고 들어갔어요. 끝까지 돌려야 좁은 곳에서도 돌 수 있어요."
-        out += if (hazLightsBeforeLock) "주차 전에 비상등을 켜서 뒤차에 알렸어요." else "주차 전에 비상등을 안 켰어요(+2초). 다음에는 먼저 켜고 시작해요."
+            out += when { abs(d) < 0.3 -> "알맞은 자리에서 핸들을 끝까지 돌렸어요."; d > 0 -> "핸들을 %.1f m 더 일찍 돌려요. 알맞은 자리를 지나서 돌렸어요.".format(d); else -> "%.1f m 더 가서 핸들을 돌려요. 알맞은 자리보다 먼저 돌렸어요.".format(-d) }
+        } else out += "핸들을 끝까지 돌려요. 그래야 좁은 곳에서도 돌 수 있어요."
+        out += if (hazLightsBeforeLock) "주차 전에 비상등을 켜서 뒤차에 알렸어요." else "비상등을 먼저 켜고 시작해요. 이번에는 안 켰어요(+2초)."
         val expect = expectDirChanges()
-        out += if (dirChanges <= expect) (if (expect == 2) "한 번만 빼고 들어갔어요." else "자리 잡고 한 번에 들어갔어요.") else "앞뒤로 ${dirChanges}번 바꿔 움직였어요(${dirChanges - expect}번 더)."
-        if (steerFlips > (if (sc.kind == app.parkingcoach.sim.Kind.PARALLEL) 1 else if (expect > 0) 2 else 0) + 1) out += "핸들 방향을 ${steerFlips}번 뒤집었어요. 한 번 정한 방향으로 끝까지 돌려 보세요."
+        if (dirChanges <= expect && phase == Phase.ENDED) Unit else out += if (dirChanges <= expect) (if (expect == 2) "한 번만 빼고 들어갔어요." else "자리 잡고 한 번에 들어갔어요.") else "앞뒤로 ${dirChanges}번 바꿔 움직였어요. ${dirChanges - expect}번 줄일 수 있어요."
+        if (steerFlips > (if (sc.kind == app.parkingcoach.sim.Kind.PARALLEL) 1 else if (expect > 0) 2 else 0) + 1) out += "한 번 정한 방향으로 핸들을 끝까지 돌려요. 이번에는 ${steerFlips}번 뒤집었어요."
         return out
     }
 
@@ -234,7 +234,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
         if (hdDeg >= sc.tolDeg) out += "차가 칸과 ${hdDeg.toInt()}° 틀어져 있어요(기준 ${sc.tolDeg.toInt()}°)"
         val ux = cos(sc.slot.heading); val uy = sin(sc.slot.heading); val dx = pose.x - sc.slot.c.x; val dy = pose.y - sc.slot.c.y
         val along = dx * ux + dy * uy; val across = dx * -uy + dy * ux
-        if (!b.inside(OBB(sc.slot.c, sc.slot.heading, sc.slot.hx + 0.3, sc.slot.hy + 0.15))) { if (abs(across) > sc.slot.hy * 0.5) out += "옆으로 %.1f m 치우쳤어요".format(abs(across)) else out += "칸 밖이에요(${if (abs(along) > sc.slot.hx) "덜 들어갔어요" else "앞뒤가 걸쳐 있어요"})" }
+        if (!b.inside(OBB(sc.slot.c, sc.slot.heading, sc.slot.hx + 0.3, sc.slot.hy + 0.15))) { if (abs(across) > sc.slot.hy * 0.5) out += "옆으로 %.1f m 치우쳤어요".format(abs(across)) else out += "칸에 다 들어가기 전에 P를 눌렀어요" }
         return if (out.isEmpty()) "아직이에요. 조금만 더 맞춰 보세요." else "아직이에요. " + out.joinToString(" · ") + "."
     }
     data class Gap(val cm: Int, val what: String)

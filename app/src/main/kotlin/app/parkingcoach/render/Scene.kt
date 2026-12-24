@@ -311,9 +311,10 @@ object Scene {
         val lw = r * 0.26; val legH = h * 0.47; val legX = r * 0.42; val st = if (moving) sw * 0.9 else 0.12; val arm = if (moving) -sw * 0.8 else -0.08
         drawBox(cam, c, OBB(at(st, legX), face, lw, lw), 0.0, legH, pants, pants); drawBox(cam, c, OBB(at(-st, -legX), face, lw, lw), 0.0, legH, pants, pants)
         drawBox(cam, c, OBB(at(st + 0.03, legX), face, lw * 1.3, lw * 1.1), 0.0, 0.07, shoe, shoe); drawBox(cam, c, OBB(at(-st + 0.03, -legX), face, lw * 1.3, lw * 1.1), 0.0, 0.07, shoe, shoe)
-        drawBox(cam, c, OBB(p, face, r * 0.55, r * 1.0), legH, h * 0.85, shirt, shirt)
-        val armX = r * 1.0 + lw * 0.7
-        for (sd in doubleArrayOf(1.0, -1.0)) { val ab = OBB(at(arm * sd, armX * sd), face, lw * 0.85, lw * 0.85); drawBox(cam, c, ab, h * 0.5, h * 0.66, skin, skin); drawBox(cam, c, ab, h * 0.66, h * 0.84, shirt, shirt) }
+        // 먼 쪽 팔 → 몸통 → 가까운 쪽 팔 순서(먼 팔이 몸통 위에 그려져 손이 배에 붙어 보였다)
+        val armX = r * 1.0 + lw * 0.7; val near = if (hypot(at(0.0, armX).x - cam.c.x, at(0.0, armX).y - cam.c.y) < hypot(at(0.0, -armX).x - cam.c.x, at(0.0, -armX).y - cam.c.y)) 1.0 else -1.0
+        for (sd in doubleArrayOf(-near, near)) { if (sd == near) drawBox(cam, c, OBB(p, face, r * 0.55, r * 1.0), legH, h * 0.85, shirt, shirt)
+            val ab = OBB(at(arm * sd, armX * sd), face, lw * 0.85, lw * 0.85); drawBox(cam, c, ab, h * 0.5, h * 0.66, skin, skin); drawBox(cam, c, ab, h * 0.66, h * 0.84, shirt, shirt) }
         drawBox(cam, c, OBB(p, face, r * 0.5, r * 0.5), h * 0.85, h, skin, skin)
         drawBox(cam, c, OBB(p, face, r * 0.52, r * 0.52), h * 0.97, h + 0.03, hair, hair)
     }

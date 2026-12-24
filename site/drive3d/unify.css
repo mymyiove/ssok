@@ -2,9 +2,9 @@
    고른 것 = 흰 면 · 지금 누를 것(주 버튼) = 초록 · 켜진 비상등 = 주황. 강조색은 이것뿐 */
 :root{--r-view:32px;--r-ctl:24px}
 /* 낮(밝은 화면) · 밤(어두운 화면): 차 설정을 따른다. 운전 화면(.dv)은 카메라 화면이라 늘 어둡다 */
-:root,:root[data-theme="light"]{--bg:#F2F3F5;--s1:#FFFFFF;--s2:#E4E6EA;--line:#D7D9DE;--fg:#131417;--fg2:#4D5058;--fg3:#676A72;--accent:#1A66F0;--accentT:#1557D6;--onAccent:#FFFFFF;--green:#1F6FFF;--red:#D92D20;--warn:#FF8A00;--ink:#131417;--ink-fg:#FFFFFF;--card:#FFFFFF;--panel:#FFFFFF;--muted:#C9CCD2;--muted2:#E4E6EA;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131417;--s1:#1E2024;--s2:#2A2C31;--line:#313236;--fg:#FFFFFF;--fg2:#B9BBC1;--fg3:#8E9097;--accent:#1A66F0;--accentT:#6AA5FF;--onAccent:#FFFFFF;--green:#1F6FFF;--red:#FF4339;--warn:#FF8A00;--ink:#FFFFFF;--ink-fg:#131417;--card:#1E2024;--panel:#1E2024;--muted:#3A3C42;--muted2:#2A2C31;color-scheme:dark}}
-:root[data-theme="dark"],.dv{--bg:#131417;--s1:#1E2024;--s2:#2A2C31;--line:#313236;--fg:#FFFFFF;--fg2:#B9BBC1;--fg3:#8E9097;--accent:#1A66F0;--accentT:#6AA5FF;--onAccent:#FFFFFF;--green:#1F6FFF;--red:#FF4339;--warn:#FF8A00;--ink:#FFFFFF;--ink-fg:#131417;--card:#1E2024;--panel:#1E2024;--muted:#3A3C42;--muted2:#2A2C31;color-scheme:dark}
+:root,:root[data-theme="light"]{--bg:#F2F3F5;--s1:#FFFFFF;--s2:#E4E6EA;--line:#D7D9DE;--fg:#131417;--fg2:#4D5058;--fg3:#676A72;--accent:#1A66F0;--accentT:#1557D6;--onAccent:#FFFFFF;--green:#1A66F0;--red:#D92D20;--warn:#FF8A00;--ink:#131417;--ink-fg:#FFFFFF;--card:#FFFFFF;--panel:#FFFFFF;--muted:#C9CCD2;--muted2:#E4E6EA;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131417;--s1:#1E2024;--s2:#2A2C31;--line:#313236;--fg:#FFFFFF;--fg2:#B9BBC1;--fg3:#8E9097;--accent:#1A66F0;--accentT:#6AA5FF;--onAccent:#FFFFFF;--green:#1A66F0;--red:#FF4339;--warn:#FF8A00;--ink:#FFFFFF;--ink-fg:#131417;--card:#1E2024;--panel:#1E2024;--muted:#3A3C42;--muted2:#2A2C31;color-scheme:dark}}
+:root[data-theme="dark"],.dv{--bg:#131417;--s1:#1E2024;--s2:#2A2C31;--line:#313236;--fg:#FFFFFF;--fg2:#B9BBC1;--fg3:#8E9097;--accent:#1A66F0;--accentT:#6AA5FF;--onAccent:#FFFFFF;--green:#1A66F0;--red:#FF4339;--warn:#FF8A00;--ink:#FFFFFF;--ink-fg:#131417;--card:#1E2024;--panel:#1E2024;--muted:#3A3C42;--muted2:#2A2C31;color-scheme:dark}
 .dv{color:var(--fg)}
 /* 왼쪽 메뉴 */
 .dock button.cur{background:var(--ink);color:var(--ink-fg)}
@@ -363,3 +363,9 @@ html.lowH .mirprac .chk{margin-bottom:8px}
 html.lowH #stepsCv{display:none}
 #review li.good{color:var(--fg2)}#review li.good::before,#review li.good::marker{content:"✓ "}
 #prepHand[hidden]{display:none}
+.mirprac .chk .pass,.stg .ok{color:var(--accentT)}
+.recGrid.none{align-items:center;justify-content:center}.recNone{display:flex;flex-direction:column;align-items:center;text-align:center}.recNone h4,.recNone p{margin-left:0;margin-right:0}.recNone button{position:static;margin-top:8px}
+.recNone svg{width:88px;height:88px;margin-bottom:20px;fill:none;stroke:var(--fg2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.dv .hazBanner{background:#D93A34}.hazBanner.show{animation:none}
+#nameIn::placeholder{color:var(--fg2);opacity:1}
+.dv-ib,.dv-tb,.dv-say,.dv-top #dvCount:not(:empty){box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}

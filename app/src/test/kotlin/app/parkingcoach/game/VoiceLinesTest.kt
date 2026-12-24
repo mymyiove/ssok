@@ -24,10 +24,10 @@ class VoiceLinesTest {
             add("결과", "쏙! 한 번도 부딪히지 않았어요."); add("결과", "아직이에요. 조금만 더 맞춰 보세요."); add("시연", "이제 직접 해 보세요")
             for (spec in CarSpec.ALL) for (opt in Stages.ALL) for (seed in listOf(1L, 2L, 3L, 5L, 8L)) {
                 val sc = Scenario.build(spec, opt, seed, noStartJitter = true)
-                for (st in sc.coach) { add("코치", st.text); if (st.guide.isNotEmpty()) add("코치", st.guide); add("연습", st.guide.ifEmpty { st.text }.replace(Regex("\\([^)]*\\)"), "")) }
+                for (st in sc.coach) { add("코치", st.guide.ifEmpty { st.text }); add("연습", st.guide.ifEmpty { st.text }.replace(Regex("\\([^)]*\\)"), "")) }
                 for (o in sc.obstacles) add("충돌", "${o.label}에 닿았어요. 반대로 빼요")
                 for (mistake in listOf<String?>(null, "early")) { val e = GameEngine(spec, seed = seed); e.load(sc); val d = DemoDriver(sc, opt, mistake); var t = 0.0
-                    while (t < 240) { t += 0.02; val inp = d.step(e, 0.02); e.tick(inp.copy(gear = GearState.PARK, sourceName = "demo"), 0.02); add("시연", d.caption); add("안내", e.hint); if (d.done) break } }
+                    while (t < 240) { t += 0.02; val inp = d.step(e, 0.02); e.tick(inp.copy(gear = GearState.PARK, sourceName = "demo"), 0.02); add("시연", d.caption); if (sc.coach.none { it.guide.isNotEmpty() && it.text == e.hint }) add("안내", e.hint); if (d.done) break } }
             }
             return out
         }

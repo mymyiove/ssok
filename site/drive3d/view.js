@@ -439,7 +439,7 @@
       g.beginPath(); C.forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.setLineDash([5, 6]); g.strokeStyle = light ? "rgba(40,44,52,.55)" : "rgba(255,255,255,.6)"; g.lineWidth = 1.5; g.stroke(); g.setLineDash([]);
       let acc = 0; for (let i = 1; i < C.length; i++) { acc += Math.hypot(C[i][0] - C[i - 1][0], C[i][1] - C[i - 1][1]); if (acc >= 2) { const dx = C[i][0] - C[i - 1][0], dy = C[i][1] - C[i - 1][1], n = Math.hypot(dx, dy) || 1, nx = -dy / n * 0.35, ny = dx / n * 0.35;
         g.beginPath(); g.moveTo(X(C[i][0] - nx), Y(C[i][1] - ny)); g.lineTo(X(C[i][0] + nx), Y(C[i][1] + ny)); g.strokeStyle = light ? "rgba(40,44,52,.75)" : "rgba(255,255,255,.85)"; g.lineWidth = 2; g.stroke();
-        g.font = `600 ${Math.max(11, 0.38 * scale)}px Pretendard, sans-serif`; g.fillStyle = light ? "rgba(40,44,52,.8)" : "rgba(255,255,255,.85)"; g.textAlign = "center"; g.textBaseline = "bottom"; ft(g, opts, "2m", X(C[i][0] + nx * 1.9), Y(C[i][1] + ny * 1.9)); break; } } }
+        g.font = `600 ${Math.max(11, 0.38 * scale)}px Pretendard, sans-serif`; g.fillStyle = light ? "rgba(40,44,52,.8)" : "rgba(255,255,255,.85)"; g.textAlign = "center"; g.textBaseline = "bottom"; ft(g, opts, "2 m", X(C[i][0] + nx * 1.9), Y(C[i][1] + ny * 1.9)); break; } } }
     // 실시간 고스트 차(연습 모드): 공식 경로를 1.5 m 앞서 가는 반투명 파란 차 윤곽(리서치 2026-10-27)
     if (opts.ghostCar) { const gc = opts.ghostCar, off = (spec.length - 2 * spec.rearOverhang) / 2, cx = gc.x + Math.cos(gc.h) * off, cy = gc.y + Math.sin(gc.h) * off;
       g.save(); g.translate(X(cx), Y(cy)); g.rotate(-gc.h); const L = spec.length * scale, Wd = spec.width * scale; g.globalAlpha = 0.55; g.fillStyle = "rgba(47,109,246,.35)"; g.strokeStyle = "#2f6df6"; g.lineWidth = Math.max(1.5, 0.06 * scale);
@@ -480,12 +480,12 @@
     const { X, Y, scale } = drawTopView(g, W, H, S, spec, snap, sc, tp.steer, { guide: false, pdw: false, light, ghost: false });
     const line = (pts, col, lw, dash) => { if (pts.length < 2) return; g.beginPath(); pts.forEach((p, k) => k ? g.lineTo(X(p.x), Y(p.y)) : g.moveTo(X(p.x), Y(p.y))); g.setLineDash(dash || []); g.strokeStyle = col; g.lineWidth = lw; g.lineCap = "round"; g.lineJoin = "round"; g.stroke(); g.setLineDash([]); };
     if (ghost && ghost.length) line(ghost, light ? "rgba(30,34,40,.7)" : "rgba(255,255,255,.75)", Math.max(2, 0.08 * scale), [8, 7]);
-    line(trace.slice(0, i + 1).map(t => t.pose).filter(Boolean), "#FFC224", Math.max(2.5, 0.1 * scale));
+    line(trace.slice(0, i + 1).map(t => t.pose).filter(Boolean), "#4D8BFF", Math.max(2.5, 0.1 * scale));
     // 아래 글(시간 · 핸들 / 범례)은 알약 바탕 위에: 벽 띠와 겹쳐 읽히지 않던 것(2026-10-28)
     const fs = Math.max(20, W / 30); g.font = `600 ${fs}px 'Asta Sans', system-ui, sans-serif`; g.textBaseline = "middle";
     const pill = (txt, x, right, col) => { const w = g.measureText(txt).width + fs * 1.1, h = fs * 1.8, x0 = right ? x - w : x, y0 = H - 8 - h; g.fillStyle = light ? "rgba(255,255,255,.88)" : "rgba(16,18,22,.82)"; g.beginPath(); if (g.roundRect) g.roundRect(x0, y0, w, h, h / 2); else g.rect(x0, y0, w, h); g.fill(); g.fillStyle = col; g.textAlign = "left"; g.fillText(txt, x0 + fs * 0.55, y0 + h / 2); };
     pill(`${tp.t.toFixed(1)}초 · 핸들 ${tp.steer >= 0 ? "+" : ""}${Math.round(tp.steer)}°`, 8, false, light ? "#14161b" : "#f4f5f7");
-    pill("노란 선 내가 간 길 · 점선 모범 길", W - 8, true, light ? "#3a3f48" : "#c9ced8"); g.textBaseline = "alphabetic"; g.textAlign = "left";
+    pill("파란 선 내가 간 길 · 점선 모범 길", W - 8, true, light ? "#3a3f48" : "#c9ced8"); g.textBaseline = "alphabetic"; g.textAlign = "left";
   }
 
   /** 핸들 아이콘(요즘 현대 핸들): 더블 D컷 림(디 올 뉴 아반떼) · 9시·3시·6시 3스포크(더 뉴 투싼) · 가로 허브에 모스 부호 H 점 네 개 · 12시 파란 점(가운데 표시) */

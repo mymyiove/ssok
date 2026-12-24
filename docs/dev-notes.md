@@ -232,3 +232,9 @@ tests/ui-copy-lint.mjs   `node tests/ui-copy-lint.mjs` — **앱 화면 글자 �
 - 판단: '기본 앱'은 MAU 를 크게 늘리지 않는다(설치율만 100%, 월 활성은 필요할 때만). 기본 앱 논리의 지표는 MAU 가 아니라 '신차 인도 때 도달률 · 인도 첫 30일 사용률'. 돈 내는 쪽은 ① 카셰어링(차 한 대당 월 이용료, 처음 타는 차종 출발 전 1분) ② 현대차(신차 인도·자동주차 온보딩) ③ PBV·법인(2027 하반기 PV7 부터).
 - 마켓 등록: Pleos App Market Console 심사. 개인 개발자 자격 · 사업자 · 수수료 · 열린 국가는 문서에 없음 → partnership@pleos.ai 문의. 심사에 IARC 등급 · 한국 게임은 게임물관리위원회 심의 → 카테고리는 교육/운전 연습으로.
 - 확인 못 한 숫자: 쏘카 전체 차량 대수 · 사고 수리비 총액(DART 사업보고서), 대물 사고 평균 손해액(보험개발원 통계연보), 차 한 대당 월 이용료는 가정일 뿐.
+
+## 문구 · 화면 다듬기 (2026-12-24)
+- `site/drive3d` 와 `site/preview/index.html` 은 이제 직접 고친다. `tools/drive3d/sync.py` 는 돌리면 멈춘다. `site/drive3d/drive.html` 은 `site/preview/index.html` 과 늘 같은 파일이다.
+- 정지선(초록)은 앞 범퍼가 닿을 자리다. 코치 화면 글(text)은 읽지 않고 guide 만 읽으므로, text 는 녹음 없이 고칠 수 있다.
+- 돌발이 나오면 앞 카메라를 0.45 m 올리고 25° 든다(다리만 보이던 것). 빨간 판 한 곳에서만 알린다.
+- `npm run test:ui` 는 옛 화면(classic.html)을 재는 `ui-rules.cjs` 와 실제 화면을 눌러 보는 `ui-open.cjs` 둘을 돌린다.

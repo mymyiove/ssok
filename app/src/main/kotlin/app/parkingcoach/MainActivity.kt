@@ -170,11 +170,11 @@ class MainActivity : AppCompatActivity() {
         prefs.edit().putString(lbKey(), topL.joinToString(";") { "%.2f|%s|%s|%.0f|%s".format(it.total, it.name, it.date, it.pen, if (it.clean) "1" else "0") }).apply(); return topL.indexOf(r) + 1 }
     private fun renderLb() { val l = lbList()
         v<TextView>(R.id.lbTitle).text = "TOP 5 · ${spec.name}"   // 스테이지는 오른쪽 제목이 말한다(PM 2026-10-28)
-        v<TextView>(R.id.lbBody).typeface = if (l.isEmpty()) android.graphics.Typeface.DEFAULT_BOLD else android.graphics.Typeface.MONOSPACE; v<View>(R.id.lbEmpty).visibility = if (l.isEmpty()) View.VISIBLE else View.GONE; v<TextView>(R.id.lbBody).text = if (l.isEmpty()) "아직 기록이 없어요" else l.take(5).mapIndexed { i, r -> "%d. %-8s %6.1f초 %s%s  %s".format(i + 1, r.name, r.total, if (r.pen > 0) "+%.0f".format(r.pen) else "", if (r.clean) " ✓" else "", r.date) }.joinToString("\n") }
+        v<TextView>(R.id.lbBody).typeface = if (l.isEmpty()) android.graphics.Typeface.DEFAULT_BOLD else android.graphics.Typeface.MONOSPACE; v<android.widget.LinearLayout>(R.id.lbBox).gravity = if (l.isEmpty()) android.view.Gravity.CENTER else android.view.Gravity.TOP; v<View>(R.id.lbTitle).visibility = if (l.isEmpty()) View.GONE else View.VISIBLE; v<View>(R.id.lbIcon).visibility = if (l.isEmpty()) View.VISIBLE else View.GONE; v<TextView>(R.id.lbBody).gravity = if (l.isEmpty()) android.view.Gravity.CENTER else android.view.Gravity.START; v<TextView>(R.id.lbBody).textSize = if (l.isEmpty()) 32f else 24f; v<View>(R.id.lbEmpty).visibility = if (l.isEmpty()) View.VISIBLE else View.GONE; v<TextView>(R.id.lbBody).text = if (l.isEmpty()) "아직 기록이 없어요" else l.take(5).mapIndexed { i, r -> "%d. %-8s %6.1f초 %s%s  %s".format(i + 1, r.name, r.total, if (r.pen > 0) "+%.0f".format(r.pen) else "", if (r.clean) " ✓" else "", r.date) }.joinToString("\n") }
 
     // ---- 홈 ----
     // 스테이지 줄(PM 2026-10-28 "글뿐이라 싫다"): 번호 · 위에서 본 그림(방식·옆 차·기둥) · 짧은 이름 · 돌발 사람 아이콘 · 기록 — 시안 renderList 와 같다
-    private fun KSHORT(st: StageOpt) = when (st.kind) { Kind.PERP_REV -> "후면 직각"; Kind.PERP_FWD -> "전면 직각"; Kind.PARALLEL -> "평행"; Kind.ANGLED -> "사선" }
+    private fun KSHORT(st: StageOpt) = when (st.kind) { Kind.PERP_REV -> "후면 주차"; Kind.PERP_FWD -> "전면 주차"; Kind.PARALLEL -> "평행 주차"; Kind.ANGLED -> "사선 주차" }
     private fun stageBtn(title: String, sub: String, right: String, sel: Boolean, st: StageOpt? = null, onClick: () -> Unit): View {
         val b = LinearLayout(this); b.orientation = LinearLayout.HORIZONTAL; b.gravity = android.view.Gravity.CENTER_VERTICAL; b.setBackgroundResource(if (sel) R.drawable.bg_row_sel else R.drawable.bg_stage)
         val d = resources.displayMetrics.density; b.setPadding((24 * d).toInt(), (8 * d).toInt(), (20 * d).toInt(), (8 * d).toInt()); b.minimumHeight = (124 * d).toInt()   // 다섯 줄이 실제 앱 높이(약 912dp)에 스크롤 없이 들어가게(에뮬레이터 캡처에서 다섯째 줄이 잘렸다)
@@ -247,7 +247,7 @@ class MainActivity : AppCompatActivity() {
         mir.side = if (opt.side == Side.L) -1 else 1; mirAdj.clear(); mir.pitchDeg = null; mir.yawDeg = null; mirLabel()   // 칸 쪽 미러가 먼저(PM 2026-10-27)
         demo = if (withDemo) DemoDriver(sc, opt, mistake) else null; demoDone = false; demoSteer0 = vs.steeringDeg; demoHold = null; demoLast = null; demoCapShown = ""
         top.ghostPoses = if (mode == "guide" && !withDemo) ghostPoses() else emptyList()   // 실시간 고스트 차(연습 모드)
-        v<View>(R.id.demoBar).visibility = if (withDemo) View.VISIBLE else View.GONE; setT(R.id.demoCap, ""); demoArrived = false; v<View>(R.id.ssokBox).visibility = View.GONE
+        v<View>(R.id.demoBar).visibility = if (withDemo) View.VISIBLE else View.GONE; setT(R.id.demoCap, ""); demoArrived = false; v<View>(R.id.ssokBox).visibility = View.GONE; v<View>(R.id.ssokDim).visibility = View.GONE
         saved = false; lastScore = null
         v<TextView>(R.id.stageName).text = sc.title
         done.visibility = View.GONE; if (running) v<View>(R.id.dock).visibility = View.GONE; v<View>(R.id.hazBanner).visibility = View.GONE
@@ -293,6 +293,9 @@ class MainActivity : AppCompatActivity() {
     /** 결과 피드백: 가장 먼저 고칠 것 하나를 크게, 나머지는 작게, 된 것은 ✓ 로 */
     private fun showReview(eng: GameEngine, all: List<String>) { val (good, fix) = all.partition { eng.isGood(it) }; val top = v<TextView>(R.id.reviewTop); top.visibility = if (fix.isEmpty()) View.GONE else View.VISIBLE; if (fix.isNotEmpty()) top.text = keep(fix[0])
         v<TextView>(R.id.reviewHead).text = if (fix.isEmpty()) "이번에 된 것" else "다음엔 이렇게"; v<TextView>(R.id.review).text = (fix.drop(1).map { "• " + keep(it) } + good.map { "✓ " + keep(it) }).joinToString("\n") }
+    /** 첫 코치 문장은 할 일이 셋(비상등 · D · 자리)이라 하나씩 보인다(점수 모드 · 중급 · 고급). 웹 firstHint 와 같다 */
+    private fun firstHint(s: GameSnapshot, hazOn: Boolean): String { val t = engine.scenario.coach.firstOrNull()?.text; if (s.hint != t || !t.startsWith("비상등 켜고 D")) return s.hint
+        return if (!hazOn) "비상등을 켜요" else if (s.gear != "D") "브레이크 밟고 기어를 D로" else t.removePrefix("비상등 켜고 D").trimStart('.', ',', ' ') }
     private class GStep(val t: String, val say: String, val ok: String, val done: Boolean)
     private fun guideSteps(snap: GameSnapshot): List<GStep> { val c = engine.scenario.coach; val out = ArrayList<GStep>()
         out += GStep("비상등을 켜요", "비상등을 켜 보세요", "비상등", gd.haz); out += GStep("브레이크 밟고 기어를 D로", "브레이크를 밟은 채 위 버튼을 한 번 눌러 D를 넣어요", "D", gd.d)
@@ -347,7 +350,7 @@ class MainActivity : AppCompatActivity() {
         if (guide) v<View>(R.id.nameRow).visibility = View.GONE
         lastScore = sc
         val T = eng.trace; val rev = T.count { it.v < 0 }
-        v<TextView>(R.id.doneTitle).text = if (isCourse() && c != null && c.i >= 2) (if (sc.clean) (if (stageIdx == DAILY3) "오늘 3개 끝! 실수 없이" else "졸업! 실수 없이") else (if (stageIdx == DAILY3) "오늘 3개 끝!" else "졸업!")) else if (isCourse() && c != null) "${c.i + 1}/3 쏙" else if (sc.clean) "쏙! 실수 없이" else if (eng.hits == 0 && hz.hit == 0) "쏙!" else "쏙! 들어갔지만 부딪혔어요"
+        v<TextView>(R.id.doneTitle).text = if (isCourse() && c != null && c.i >= 2) (if (sc.clean) (if (stageIdx == DAILY3) "오늘 3개 끝!" else "졸업!") else (if (stageIdx == DAILY3) "오늘 3개 끝!" else "졸업!")) else if (isCourse() && c != null) "${c.i + 1}/3 쏙" else if (sc.clean) "쏙!" else if (eng.hits == 0 && hz.hit == 0) "쏙!" else "쏙! 들어갔지만 부딪혔어요"
         v<View>(R.id.statRow).visibility = if (guide) View.VISIBLE else View.GONE; setT(R.id.statTime, "%.1f초".format(eng.elapsed)); setT(R.id.statHit, "${eng.hits}회"); setT(R.id.statHaz, if (sc.noHazLights) "안 켬" else "켬")
         v<TextView>(R.id.doneTxt).text = stripNo(eng.scenario.title) + (if (guide) "" else " · 충돌 ${eng.hits}회") + (if (hz.total > 0) " · 돌발 멈춤 ${hz.avoided}/${hz.total} · 사고 ${hz.hit}" else "") + (if (sc.corrections > 0) " · 고쳐 넣기 ${sc.corrections}회" else "")
         v<TextView>(R.id.recBig).text = "%.1f초".format(sc.total) + (if (isCourse() && c != null) (if (c.i >= 2) "  (3개 합계)" else "  (누적 %.1f초)".format(c.sum)) else "")
@@ -373,18 +376,18 @@ class MainActivity : AppCompatActivity() {
         for ((id, on) in listOf(R.id.prepTabSeat to !room, R.id.prepTabRoom to room)) { v<Button>(id).setBackgroundResource(if (on) R.drawable.bg_btn_on else R.drawable.bg_btn); v<Button>(id).setTextColor(col(if (on) R.color.inkFg else R.color.fg)) }
         setT(R.id.prepTitle, if (room) "룸미러" else if (tab == "wheel") "핸들 높이·거리" else "의자 위치")
         setT(R.id.prepSub, if (room) "미러를 끌어서 뒷유리가 한가운데 오게" else "의자를 좌우로, 핸들을 위아래·앞뒤로 끌어 보세요"); setT(R.id.prepHand, if (room) "미러를 끌어서 맞추기" else "의자 · 핸들을 끌어서 맞추기")
-        setT(R.id.pp1, if (room) "1  뒷유리 전체가 미러 한가운데" else "1  브레이크를 밟아도 무릎이 살짝 굽어요"); setT(R.id.pp2, if (room) "2  머리를 안 움직여도 뒤가 보여요" else "2  등을 붙이고 팔을 뻗으면 손목이 핸들 위에 닿아요")
+        setT(R.id.pp1, if (room) "1  뒷유리 전체가 미러 한가운데" else "1  브레이크를 밟아도 무릎이 살짝 굽어요"); setT(R.id.pp2, if (room) "2  머리를 안 움직여도 뒤가 보여요" else "2  팔을 뻗으면 손목이 핸들에 닿아요")
         v<View>(R.id.pp3).visibility = if (room) View.GONE else View.VISIBLE
         tips.visibility = View.GONE; prep.visibility = View.VISIBLE; setDock(R.id.dTips); prepView.invalidate(); prepUpdate()
     }
     /** 판정 글: 시안 drawPrep 의 pp1~3 · prepAngle · prepPass 와 같은 규칙 */
     private fun prepUpdate() {
         if (prepView.tab == "room") { val ok = prepView.roomOk; for (id in listOf(R.id.pp1, R.id.pp2)) v<TextView>(id).setTextColor(col(if (ok) R.color.green else R.color.fg2))
-            setT(R.id.prepAngle, "미러 좌우 ${if (prepView.mx > 0) "+" else ""}${Math.round(prepView.mx)} · 위아래 ${if (prepView.my > 0) "+" else ""}${Math.round(prepView.my)}"); setT(R.id.prepPass, if (ok) "✓ 룸미러 됐어요" else ""); prepMark("room", ok); return }
+            setT(R.id.prepAngle, "미러 좌우 ${if (prepView.mx > 0) "+" else ""}${Math.round(prepView.mx)} · 위아래 ${if (prepView.my > 0) "+" else ""}${Math.round(prepView.my)}"); setT(R.id.prepPass, if (ok) "✓ 룸미러를 맞췄어요" else ""); prepMark("room", ok); return }
         val G = prepView.geom(); val u = G.u
         for ((id, ok) in listOf(R.id.pp1 to G.okKnee, R.id.pp2 to G.okReach, R.id.pp3 to G.okView)) v<TextView>(id).setTextColor(col(if (ok) R.color.green else R.color.fg2))
         setT(R.id.prepAngle, if (!G.reach) "의자가 너무 뒤, 페달에 발이 안 닿아요" else "무릎 굽힘 ${Math.round(G.bend)}°" + (if (G.da > 2.5 * u - 1) " · 핸들이 멀어요" else if (G.da < 2.5 * u - 10) " · 핸들이 가까워요" else " · 팔 거리 좋아요") + (if (!G.okView) (if (G.W[1] + G.R >= G.K[1] - 6) " · 핸들이 무릎에 닿아요" else " · 계기판이 가려요") else ""))
-        setT(R.id.prepPass, if (G.okKnee && G.okReach && G.okView) "✓ 의자·핸들 됐어요" else ""); prepMark("seat", G.okKnee); prepMark("wheel", G.okReach && G.okView)
+        setT(R.id.prepPass, if (G.okKnee && G.okReach && G.okView) "✓ 의자와 핸들을 맞췄어요" else ""); prepMark("seat", G.okKnee); prepMark("wheel", G.okReach && G.okView)
     }
 
     // ---- 거울 맞추기 ----
@@ -399,7 +402,7 @@ class MainActivity : AppCompatActivity() {
         val body = mpYaw in 12.0..26.0; val wheelOk = mpPitch in 11.0..24.0; val line = mpPitch >= 9 && mpYaw <= 28; prepMark("side", body && wheelOk && line)
         for ((id, ok) in listOf(R.id.mp1 to body, R.id.mp2 to wheelOk, R.id.mp3 to line)) v<TextView>(id).setTextColor(col(if (ok) R.color.green else R.color.fg2))
         v<TextView>(R.id.mpAngle).text = "아래로 %.0f° · 바깥으로 %.0f°".format(mpPitch, mpYaw)
-        v<TextView>(R.id.mpPass).text = if (body && wheelOk && line) "✓ 주차 각도 완성. 뒷바퀴와 주차선이 같이 보여요" else if (mpPitch < 11) "미러를 더 아래로(↓ 끌기)" else if (mpYaw > 26) "미러를 안쪽으로(← 끌기), 차체가 보여야 거리감이 생겨요" else if (mpYaw < 12) "미러를 바깥으로(→ 끌기), 차체가 너무 많이 보여요" else ""
+        v<TextView>(R.id.mpPass).text = if (body && wheelOk && line) "✓ 주차 각도 완성. 뒷바퀴와 주차선이 같이 보여요" else if (mpPitch < 11) "미러를 더 아래로 끌어요" else if (mpYaw > 26) "미러를 안쪽으로 끌어요. 차체가 보여야 거리감이 생겨요" else if (mpYaw < 12) "미러를 바깥으로 끌어요. 차체가 너무 많이 보여요" else ""
     }
 
     // ---- 프레임 루프 ----
@@ -418,7 +421,7 @@ class MainActivity : AppCompatActivity() {
                 else { demoHold = null; val di = d.step(engine, dt); val ni = di.copy(signal = if (running) di.signal else Signal.OFF, gear = GearState.PARK); val was = demoLast
                     if (d.caption != demoCapShown && sound && coach.speakingNow && was != null && lastSpeed == 0.0) { demoHold = was; demoHoldUntil = now + 5000; inp = was } else { inp = ni; demoLast = ni; demoCapShown = d.caption
                     simSteer = di.steeringDeg.toDouble(); simSignal = di.signal; simBrakeD = if (di.brake) 1.0 else 0.0; simHaz = di.hazardLights; brake.set(simBrakeD, di.brake); syncHaz()
-                    setT(R.id.demoCap, d.caption); v<View>(R.id.ssokBox).visibility = if (d.done && d.mistake == null) View.VISIBLE else View.GONE   // 쏙 순간: 시연이 끝나면 가운데 판
+                    setT(R.id.demoCap, d.caption); v<View>(R.id.ssokBox).visibility = if (d.done && d.mistake == null) View.VISIBLE else View.GONE; v<View>(R.id.ssokDim).visibility = v<View>(R.id.ssokBox).visibility   // 쏙 순간: 시연이 끝나면 가운데 판
                     if (d.done && !demoDone) { demoDone = true; if (d.mistake != null) sfx.hit() else { sfx.parked(); v<TextView>(R.id.demoCap).postDelayed({ if (demo != null) setT(R.id.demoCap, "이제 직접 해 보세요") }, 1200) } } } } }
             val snap = engine.tick(inp, dt); lastSpeed = snap.v
             if (snap.gearRefused && demo == null) { simSignal = GameEngine.sigOfGear(snap.gear); clusterMsg = "브레이크를 밟고 변속하세요"; clusterMsgUntil = now + 2000; sfx.gear(); coach.sayRecorded("브레이크를 밟고 변속하세요") }
@@ -477,7 +480,7 @@ class MainActivity : AppCompatActivity() {
                 val want = if (over) View.VISIBLE else View.GONE; val dk = v<View>(R.id.dock); if (dk.visibility != want) dk.visibility = want }   // 위 줄 안이라 자리를 비운다(종전: 투명)
             val steps = if (snap.coachCount == 5) STEPS5 else STEPS4; val gn = guideNow
             setT(R.id.step, if (gn != null) "${gn.k + 1}/${gn.n}" else if (snap.phase == Phase.PARKED || snap.inSlot) "${snap.coachCount}/${snap.coachCount}" else "${min(snap.coachStep, snap.coachCount - 1) + 1}/${snap.coachCount}")   // 점수 모드도 숫자로(종전 S Signal · K Keep 은 뜻을 알 수 없었다, PM 2026-12-04)
-            if (snap.hazard == null) setT(R.id.hintTxt, gn?.t ?: snap.hint); val hc = 0xFFFFFFFF.toInt();   /* 돌발 경고는 카메라 위 빨간 판 한 곳에서만(PM 2026-12-04) — 그동안 위 줄은 하던 일을 그대로 보인다 */   /* 위 줄은 늘 어두운 판: 흰 글자(돌발은 연한 빨강) */ if (v<TextView>(R.id.hintTxt).currentTextColor != hc) v<TextView>(R.id.hintTxt).setTextColor(hc)
+            if (snap.hazard == null) setT(R.id.hintTxt, gn?.t ?: firstHint(snap, hazOn)); val hc = 0xFFFFFFFF.toInt();   /* 돌발 경고는 카메라 위 빨간 판 한 곳에서만(PM 2026-12-04) — 그동안 위 줄은 하던 일을 그대로 보인다 */   /* 위 줄은 늘 어두운 판: 흰 글자(돌발은 연한 빨강) */ if (v<TextView>(R.id.hintTxt).currentTextColor != hc) v<TextView>(R.id.hintTxt).setTextColor(hc)
             val cal = Calendar.getInstance(); setT(R.id.clock, "%02d:%02d".format(cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE)))
             run { val block = !sim && (vs.gear == GearState.OTHER || vs.driving); v<View>(R.id.gate).visibility = if (block) View.VISIBLE else View.GONE
                 if (vs.driving != wasDriving) { wasDriving = vs.driving; if (vs.driving) { v<TextView>(R.id.gate).text = "주행 중에는 쓸 수 없어요.\n차를 세우고 P에 두면 이어서 합니다."; if (music.playing) music.toggle(); sfx.engine(false, 0.0); coach.stop(); if (sound) coach.sayRecorded("주행 중에는 쓸 수 없어요. 차를 세우고 P에 두면 이어서 합니다.") } else v<TextView>(R.id.gate).text = GATE_P } }
@@ -523,8 +526,8 @@ class MainActivity : AppCompatActivity() {
         sfx.onDuck = { music.duck() }; coach.onDuck = { music.duck() }
         v<Button>(R.id.mPlay).setOnClickListener { music.toggle() }; v<Button>(R.id.mPrev).setOnClickListener { music.prev() }; v<Button>(R.id.mNext).setOnClickListener { music.next() }
         // R 연동 미러: 양쪽(기본) · 오른쪽 · 끔 (⋯ 안, PM 2026-10-27 "왼쪽은 안 되나")
-        val dipL = mapOf("both" to "양쪽", "right" to "오른쪽", "off" to "끔"); var dip = prefs.getString("mirDip", "both") ?: "both"; mir.dip = dip; v<Button>(R.id.dipBtn).text = "R 미러 " + dipL[dip]
-        v<Button>(R.id.dipBtn).setOnClickListener { val o = listOf("both", "right", "off"); dip = o[(o.indexOf(dip) + 1) % 3]; prefs.edit().putString("mirDip", dip).apply(); mir.dip = dip; v<Button>(R.id.dipBtn).text = "R 미러 " + dipL[dip] }
+        val dipL = mapOf("both" to "양쪽", "right" to "오른쪽", "off" to "끔"); var dip = prefs.getString("mirDip", "both") ?: "both"; mir.dip = dip; v<Button>(R.id.dipBtn).text = "후진 미러 " + dipL[dip]
+        v<Button>(R.id.dipBtn).setOnClickListener { val o = listOf("both", "right", "off"); dip = o[(o.indexOf(dip) + 1) % 3]; prefs.edit().putString("mirDip", dip).apply(); mir.dip = dip; v<Button>(R.id.dipBtn).text = "후진 미러 " + dipL[dip] }
         // 미러 하나: 탭 = 반대쪽(라벨 옆 칩도), 끌기 = 각도, 두 번 = 원위치
         mir.adjustable = true; mir.onReset = { mirReset() }; mir.onTap = { mirFlip() }; v<Button>(R.id.mirSw).setOnClickListener { mirFlip() }
         v<Button>(R.id.hazBtn).setOnClickListener { if (!hazOnScreen) { toast("차의 비상등 버튼을 눌러 주세요"); return@setOnClickListener }; userInput(); simHaz = !simHaz; syncHaz() }
@@ -582,7 +585,7 @@ class MainActivity : AppCompatActivity() {
         v<Button>(R.id.prepShuffle).setOnClickListener { if (prepView.tab == "room") { prepView.mx = (Math.random() - 0.5) * 70; prepView.my = (Math.random() - 0.5) * 50 } else { prepView.seat = Math.random(); prepView.wx = Math.random(); prepView.wy = Math.random() }; prepView.invalidate(); prepUpdate() }
         v<Button>(R.id.prepClose).setOnClickListener { prep.visibility = View.GONE; tips.visibility = View.VISIBLE; setDock(R.id.dTips) }
         prepView.onChange = { prepUpdate() }; prepBadges()
-        v<TextView>(R.id.hpCam).text = Html.fromHtml("<font color='#FFD228'>노란 선</font> 갈 길 · <font color='#FF6B6B'>빨간 선</font> 0.5 m", Html.FROM_HTML_MODE_LEGACY)
+        v<TextView>(R.id.hpCam).text = Html.fromHtml("<font color='#FFD228'>노란 선</font> 갈 길 · <font color='#FF6B6B'>빨간 선</font> 0.5 m · <font color='#00E074'>초록 선</font> 멈출 자리", Html.FROM_HTML_MODE_LEGACY)
         v<Button>(R.id.dSound).setOnClickListener { sound = !sound; sfx.enabled = sound; prefs.edit().putBoolean("sound", sound).apply(); v<Button>(R.id.dSound).text = if (sound) "소리" else "무음"; v<Button>(R.id.dSound).alpha = if (sound) 1f else 0.45f
             if (sound) { sfx.gear(); if (musicMuted) { musicMuted = false; music.toggle() } } else { coach.stop(); if (music.playing) { musicMuted = true; music.toggle() } } }   // 무음 = 음악도 멈춤, 다시 켜면 이어서(PM 2026-10-28, 시안과 같다)
         // 거울 맞추기

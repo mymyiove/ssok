@@ -110,7 +110,7 @@ object TopDraw {
             line(c, m, C, if (light) Scene.rgba(40, 44, 52, 0.55) else Scene.rgba(255, 255, 255, 0.6), 1.5f, floatArrayOf(5f, 6f))
             var acc = 0.0; for (i in 1 until C.size) { acc += hypot(C[i].x - C[i - 1].x, C[i].y - C[i - 1].y); if (acc >= 2) { val dx = C[i].x - C[i - 1].x; val dy = C[i].y - C[i - 1].y; val n = hypot(dx, dy).coerceAtLeast(1e-6); val nx = -dy / n * 0.35; val ny = dx / n * 0.35
                 line(c, m, listOf(Vec(C[i].x - nx, C[i].y - ny), Vec(C[i].x + nx, C[i].y + ny)), if (light) Scene.rgba(40, 44, 52, 0.75) else Scene.rgba(255, 255, 255, 0.85), 2f)
-                pText.textSize = max(minText, 0.38f * scale); pText.color = if (light) Scene.rgba(40, 44, 52, 0.8) else Scene.rgba(255, 255, 255, 0.85); pText.isFakeBoldText = true; c.drawText("2m", m.X(C[i].x + nx * 1.9), m.Y(C[i].y + ny * 1.9), pText); break } } }
+                pText.textSize = max(minText, 0.38f * scale); pText.color = if (light) Scene.rgba(40, 44, 52, 0.8) else Scene.rgba(255, 255, 255, 0.85); pText.isFakeBoldText = true; c.drawText("2 m", m.X(C[i].x + nx * 5.2), m.Y(C[i].y + ny * 5.2), pText); break } } }
         // 실시간 고스트 차(연습 모드): 공식 경로를 1.5 m 앞서 가는 반투명 파란 차(리서치 2026-10-27)
         if (ghostCar != null) { val off = (spec.wheelbase + spec.frontOverhang - spec.rearOverhang) / 2; val cx = ghostCar.x + cos(ghostCar.heading) * off; val cy = ghostCar.y + sin(ghostCar.heading) * off
             c.save(); c.translate(m.X(cx), m.Y(cy)); c.rotate(-Math.toDegrees(ghostCar.heading).toFloat()); val L = (spec.length * scale).toFloat(); val Wd = (spec.width * scale).toFloat()
