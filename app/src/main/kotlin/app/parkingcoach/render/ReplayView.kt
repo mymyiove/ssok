@@ -27,6 +27,7 @@ class ReplayView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
     var trace: List<TracePoint> = emptyList()
     var ghost: List<Vec> = emptyList()
     private var t0 = 0L
+    init { Sprites.attach(this) }
     private val pText = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = android.graphics.Typeface.DEFAULT_BOLD }
     private val pLine = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
     private val path = Path()
@@ -44,7 +45,7 @@ class ReplayView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
         val light = !Scene.night(context)
         val map = TopDraw.drawTopView(c, W, H, m, snap, sc, tp?.steeringDeg ?: 0.0, guide = false, blink = false, pdw = false, light = light, ghost = false)
         fun line(pts: List<Vec>, col: Int, lw: Float, dash: FloatArray?) { if (pts.size < 2) return
-            path.reset(); pts.forEachIndexed { k, p -> if (k == 0) path.moveTo(map.X(p.x), map.Y(p.y)) else path.lineTo(map.X(p.x), map.Y(p.y)) }
+            path.reset(); pts.forEachIndexed { k, p -> if (k == 0) path.moveTo(map.px(p), map.py(p)) else path.lineTo(map.px(p), map.py(p)) }
             pLine.color = col; pLine.strokeWidth = lw; pLine.pathEffect = dash?.let { android.graphics.DashPathEffect(it, 0f) }; c.drawPath(path, pLine); pLine.pathEffect = null }
         if (ghost.isNotEmpty()) line(ghost, if (light) Scene.rgba(30, 34, 40, 0.7) else Scene.rgba(255, 255, 255, 0.75), max(2f, 0.08f * map.scale), floatArrayOf(8f, 7f))
         run { val go = T.take(i + 1).map { Vec(it.pose.x, it.pose.y) }; val w = max(3f, 0.11f * map.scale); line(go, if (light) Color.rgb(20, 22, 27) else Color.WHITE, w * 1.9f, null); line(go, Scene.rgba(80, 170, 255, 1.0), w, null) }   // 흰 테두리: 파란 차 위에서도 보이게

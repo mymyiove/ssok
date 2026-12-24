@@ -26,6 +26,8 @@ import kotlin.math.abs
 class StepsView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = null) : View(ctx, attrs) {
     private var eng: GameEngine? = null
     private var shots: List<GameSnapshot> = emptyList()
+    private var fr: DoubleArray? = null
+    init { Sprites.attach(this) }
     private val clip = Path(); private val rect = RectF()
     private val pBg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(28, 29, 33) }
 
@@ -40,7 +42,7 @@ class StepsView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = n
             val iR = all.indexOfFirst { it.gear == "R" }.let { if (it < 0) all.size / 2 else it }
             val h0 = all[iR].pose.heading
             val iTurn = (iR until all.size).firstOrNull { abs(all[it].pose.heading - h0) > 0.7 } ?: ((iR + all.size) / 2)
-            shots = listOf(all[0], all[(iD + iR) / 2], all[iR], all[iTurn], all.last()); eng = e
+            shots = listOf(all[0], all[(iD + iR) / 2], all[iR], all[iTurn], all.last()); val sl = sc.slot.c; fr = doubleArrayOf(sl.x - 4.6, sl.x + 6.2, sl.y - 2.9, shots.maxOf { it.pose.y } + 3.4); eng = e
         } catch (_: Exception) { shots = emptyList() }
     }
 
@@ -49,7 +51,7 @@ class StepsView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = n
         val d = resources.displayMetrics.density; val gap = 16 * d; val w = (width - gap * 4) / 5f; val h = height.toFloat(); val r = 24 * d
         for (i in 0 until 5) { val x = i * (w + gap)
             c.save(); rect.set(x, 0f, x + w, h); clip.reset(); clip.addRoundRect(rect, r, r, Path.Direction.CW); c.clipPath(clip); c.drawRect(rect, pBg); c.translate(x, 0f)
-            TopDraw.drawTopView(c, w, h, e.model, shots[i], e.scenario, 0.0, guide = false, blink = i == 0, pdw = false, light = false, stopMark = null, ghost = i < 4, ghostCar = null)
+            TopDraw.drawTopView(c, w, h, e.model, shots[i], e.scenario, 0.0, guide = false, blink = i == 0, pdw = false, light = false, stopMark = null, ghost = i < 4, ghostCar = null, frame = fr)
             c.restore() }
     }
 }

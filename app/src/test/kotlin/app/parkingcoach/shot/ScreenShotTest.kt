@@ -75,10 +75,10 @@ class ScreenShotTest {
         root.v<TextView>(R.id.step).text = "3/7"; root.v<TextView>(R.id.hintTxt).text = "칸을 지나쳐 뒷차축이 옆 칸을 지날 때까지 천천히."; root.v<TextView>(R.id.modeChip).text = "연습"
         root.v<TextView>(R.id.modeChip).backgroundTintList = android.content.res.ColorStateList.valueOf(root.context.getColor(R.color.accent)); root.v<TextView>(R.id.modeChip).setTextColor(android.graphics.Color.WHITE)
         paparazzi.snapshot(root, "play-01-guide") }
-    /** 타기 전 준비(PM 2026-10-27): 옆모습 운전석 — 의자·핸들 끌기, 판정 고리 */
+    /** 타기 전 준비(PM 2026-10-27): 옆에서 본 운전석 사진, 의자 끌기 */
     @Test fun prep_seat() { val root = paparazzi.inflate<View>(R.layout.activity_main); play(root, 0, 1, 0.0, true)
-        root.v<View>(R.id.prep).visibility = View.VISIBLE; val pv = root.v<app.parkingcoach.render.PrepView>(R.id.prepView); val G = pv.geom()
-        root.v<TextView>(R.id.prepAngle).text = "무릎 굽힘 ${Math.round(G.bend)}° · 팔 거리 좋아요"; root.v<TextView>(R.id.prepPass).text = if (G.okKnee && G.okReach && G.okView) "✓ 의자·핸들 됐어요" else ""
+        root.v<View>(R.id.prep).visibility = View.VISIBLE; val pv = root.v<app.parkingcoach.render.PrepView>(R.id.prepView); pv.seat = 2.0
+        root.v<TextView>(R.id.prepAngle).text = ""; root.v<TextView>(R.id.prepPass).text = "✓ 의자를 맞췄어요"
         paparazzi.snapshot(root, "prep-seat") }
     @Test fun done() { val root = paparazzi.inflate<View>(R.layout.activity_main); play(root, 1, 3, 0.0, true)
         root.v<View>(R.id.done).visibility = View.VISIBLE

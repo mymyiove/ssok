@@ -53,7 +53,7 @@ import java.time.Duration
 class PleosWindowTest {
     private val W = 1280; private val H = 912
     private val outDir = File("build/pleos-shots").apply { mkdirs() }
-    @Before fun pauseChoreographer() { ShadowChoreographer.setPaused(true); ShadowChoreographer.setFrameDelay(Duration.ofMillis(16)) }
+    @Before fun pauseChoreographer() { app.parkingcoach.render.Sprites.sync = true; MainActivity.use3d = false; ShadowChoreographer.setPaused(true); ShadowChoreographer.setFrameDelay(Duration.ofMillis(16)) }
     private fun frames(n: Int) { repeat(n) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(40)) } }
     private fun layout(a: MainActivity): View { val root = a.window.decorView
         root.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(H, View.MeasureSpec.EXACTLY)); root.layout(0, 0, W, H); return root }
@@ -160,15 +160,16 @@ class PleosWindowTest {
         a.findViewById<Button>(R.id.prepSeatBtn).performClick(); frames(2); layout(a)
         val prep = a.findViewById<View>(R.id.prep); val pv = a.findViewById<PrepView>(R.id.prepView); assertEquals(View.VISIBLE, prep.visibility); assertEquals("seat", pv.tab)
         assertTrue("준비 화면이 그려질 크기 ${pv.width}×${pv.height}", pv.width >= 400 && pv.height >= 200)
-        val k = pv.width / 640f; val G = pv.geom()
-        val sx = G.sx.toFloat(); val s0 = pv.seat; tap(pv, (sx + 10) * k, 300 * k, MotionEvent.ACTION_DOWN); tap(pv, (sx + 70) * k, 300 * k, MotionEvent.ACTION_MOVE); tap(pv, (sx + 70) * k, 300 * k, MotionEvent.ACTION_UP)
-        assertEquals("의자를 60px 끌면 +0.5", s0 + 0.5, pv.seat, 0.03)
-        val w0 = pv.wy; tap(pv, G.W[0].toFloat() * k, G.W[1].toFloat() * k, MotionEvent.ACTION_DOWN); tap(pv, G.W[0].toFloat() * k, (G.W[1] + 35).toFloat() * k, MotionEvent.ACTION_MOVE); tap(pv, G.W[0].toFloat() * k, (G.W[1] + 35).toFloat() * k, MotionEvent.ACTION_UP)
-        assertEquals("핸들을 35px 내리면 wy +0.5", w0 + 0.5, pv.wy, 0.03)
-        assertTrue(a.findViewById<TextView>(R.id.prepAngle).text.isNotEmpty()); shot(a, "pleos-4a-prep-seat")
+        val say = a.findViewById<TextView>(R.id.prepAngle); val pass = a.findViewById<TextView>(R.id.prepPass)
+        fun drag(dx: Float, dy: Float) { val x = pv.width / 2f; val y = pv.height / 2f; tap(pv, x, y, MotionEvent.ACTION_DOWN); tap(pv, x + dx, y + dy, MotionEvent.ACTION_MOVE); tap(pv, x + dx, y + dy, MotionEvent.ACTION_UP) }
+        assertEquals("처음은 너무 뒤", 4, pv.seatStep); assertTrue(say.text.contains("의자를 앞으로")); drag(-pv.width.toFloat(), 0f)
+        assertEquals("끝까지 당기면 핸들에 닿는 자리", 0, pv.seatStep); assertTrue(say.text.contains("의자를 뒤로")); assertEquals("", pass.text.toString()); shot(a, "pleos-4a-prep-seat0")
+        pv.seat = 2.0; pv.onChange?.invoke(); assertEquals("✓ 의자를 맞췄어요", pass.text.toString()); assertEquals("", say.text.toString()); shot(a, "pleos-4a-prep-seat")
+        a.findViewById<Button>(R.id.prepTabWheel).performClick(); frames(1); assertEquals("wheel", pv.tab); assertEquals(0, pv.wheelStep); assertTrue(say.text.contains("핸들을 위로")); drag(0f, -pv.height.toFloat())
+        assertEquals("끝까지 올리면 계기판이 가린다", 2, pv.wheelStep); assertTrue(say.text.contains("핸들을 아래로")); shot(a, "pleos-4a-prep-wheel")
         a.findViewById<Button>(R.id.prepTabRoom).performClick(); frames(1); assertEquals("room", pv.tab)
-        val mx0 = pv.mx; tap(pv, 320 * k, 140 * k, MotionEvent.ACTION_DOWN); tap(pv, 270 * k, 140 * k, MotionEvent.ACTION_MOVE); tap(pv, 270 * k, 140 * k, MotionEvent.ACTION_UP)
-        assertEquals("룸미러를 왼쪽으로 50px 끌면 -40", mx0 - 40, pv.mx, 0.5); assertTrue(a.findViewById<TextView>(R.id.prepAngle).text.toString().startsWith("미러를 오른쪽으로")); shot(a, "pleos-4b-prep-room")
+        drag(-pv.width.toFloat(), 0f); assertEquals("왼쪽 끝", -40.0, pv.mx, 0.1); assertTrue(say.text.toString().startsWith("미러를 오른쪽으로"))
+        pv.mx = 0.0; pv.my = 0.0; pv.onChange?.invoke(); assertEquals("✓ 룸미러를 맞췄어요", pass.text.toString()); shot(a, "pleos-4b-prep-room")
         a.findViewById<Button>(R.id.prepTabSide).performClick(); frames(2)
         assertEquals("사이드미러 탭 = 미러 맞추기", View.VISIBLE, a.findViewById<View>(R.id.mirprac).visibility); assertEquals(View.GONE, prep.visibility); shot(a, "pleos-4c-mirror-practice")
         a.findViewById<Button>(R.id.mpClose).performClick(); assertEquals(View.VISIBLE, a.findViewById<View>(R.id.tips).visibility)

@@ -27,7 +27,8 @@ import kotlin.math.sin
 
 /** 어라운드뷰 탑뷰(view.js drawTopView): 아스팔트·주차선·현대차 꼴 탑뷰 차·가이드라인·앞바퀴·주차 거리 경고 호·돌발. 리플레이·미리보기도 같은 그리기를 쓴다. */
 object TopDraw {
-    class Map(val ox: Float, val oy: Float, val scale: Float) { fun X(x: Double) = ox + (x * scale).toFloat(); fun Y(y: Double) = oy - (y * scale).toFloat() }
+    class Map(val ox: Float, val oy: Float, val scale: Float, val proj: ParkDraw.Proj? = null) { fun X(x: Double) = ox + (x * scale).toFloat(); fun Y(y: Double) = oy - (y * scale).toFloat()
+        /** 바닥점 → 화면(비스듬한 그림이면 원근까지) */ fun px(p: Vec) = proj?.x(p.x, p.y) ?: X(p.x); fun py(p: Vec) = proj?.y(p.y) ?: Y(p.y) }
     private val pFill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val pStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
     private val pText = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
@@ -78,12 +79,18 @@ object TopDraw {
         c.restore()
     }
 
-    fun drawTopView(c: Canvas, W: Float, H: Float, model: CarModel, snap: GameSnapshot, sc: Scenario, steer: Double, guide: Boolean, blink: Boolean, pdw: Boolean, light: Boolean = false, stopMark: Vec? = null, ghost: Boolean = true, ghostCar: Pose? = null, minText: Float = 11f): Map {
+    fun drawTopView(c: Canvas, W: Float, H: Float, model: CarModel, snap: GameSnapshot, sc: Scenario, steer: Double, guide: Boolean, blink: Boolean, pdw: Boolean, light: Boolean = false, stopMark: Vec? = null, ghost: Boolean = true, ghostCar: Pose? = null, minText: Float = 11f, frame: DoubleArray? = null, hi: Boolean = false): Map {
         val spec = model.spec
         // 보이는 범위 = 장면 범위 + 시작 자세(출발할 때 차가 어라운드뷰 밖으로 잘리던 것, view.js _vb)
         val VB = (if (vbSc === sc) vbBox else null) ?: run { var x0 = sc.bounds.c.x - sc.bounds.hx; var x1 = sc.bounds.c.x + sc.bounds.hx; var y0 = sc.bounds.c.y - sc.bounds.hy; var y1 = sc.bounds.c.y + sc.bounds.hy
             for (q in model.body(sc.start).corners()) { x0 = min(x0, q.x - 1.2); x1 = max(x1, q.x + 1.2); y0 = min(y0, q.y - 0.8); y1 = max(y1, q.y + 0.8) }
             OBB(Vec((x0 + x1) / 2, (y0 + y1) / 2), 0.0, (x1 - x0) / 2, (y1 - y0) / 2).also { vbSc = sc; vbBox = it } }
+        // 비스듬히 내려다본 그림(ParkDraw). 그림을 읽는 동안은 바닥만, 못 읽으면 아래 종전 그림
+        val pj = ParkDraw.Proj(W, H, frame ?: doubleArrayOf(VB.c.x - VB.hx, VB.c.x + VB.hx, VB.c.y - VB.hy, VB.c.y + VB.hy))
+        when (ParkDraw.state(pj, spec.key, snap.pose.heading, sc, light, hi)) {
+            Sprites.State.READY -> { ParkDraw.draw(c, pj, model, snap, sc, ParkDraw.Opts(steer, guide, blink, pdw, light, stopMark, ghost, hi)); return Map(0f, 0f, pj.scale.toFloat(), pj) }
+            Sprites.State.LOADING -> { pFill.shader = null; pFill.color = ParkDraw.floor(light); c.drawRect(0f, 0f, W, H, pFill); return Map(0f, 0f, pj.scale.toFloat(), pj) }
+            Sprites.State.FAILED -> {} }
         val scale = min(W / (VB.hx * 2).toFloat(), H / (VB.hy * 2).toFloat()) * 0.96f
         val m = Map(W / 2 - (VB.c.x * scale).toFloat(), H / 2 + (VB.c.y * scale).toFloat(), scale)
         val env = sc.env; val under = env == "underground"
@@ -162,12 +169,22 @@ class TopView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = nul
     /** 연습 모드 실시간 고스트 차: 공식 경로 자세 목록 + 지금 보일 자세 */
     var ghostPoses: List<Pose> = emptyList()
     var ghostCar: Pose? = null
+    /** 홈 미리보기: 칸과 출발 자리만 크게, 내 차는 큰 옆모습 그림 */
+    var preview = false
+    private var fxSc: Scenario? = null; private var fx: DoubleArray? = null
+    init { Sprites.attach(this) }
+    /** 보일 범위(시안 dvTop · drawPreview): 장면마다 한 번 정하고, 차가 벗어날 때만 넓힌다 */
+    private fun frame(e: GameEngine, s: GameSnapshot): DoubleArray { val sc = e.scenario; val t = sc.slot.c
+        if (preview) { val st = sc.start; return doubleArrayOf(min(t.x - 5.4, st.x - 1.9), max(t.x + 5.4, st.x + e.model.spec.length - 0.3), t.y - (if (kotlin.math.abs(cos(sc.slot.heading)) > 0.7) 1.9 else 3.3), max(st.y + 2.5, t.y + 4.4)) }
+        val c = s.body.c; var f = if (fxSc === sc) fx else null
+        if (f == null) { val hd = cos(s.pose.heading); val d = if (kotlin.math.abs(hd) > 0.5) kotlin.math.sign(hd) * 6.5 else 0.0; f = doubleArrayOf(min(min(c.x, t.x), t.x + d) - 3, max(max(c.x, t.x), t.x + d) + 3, min(c.y, t.y) - 3, max(c.y, t.y) + 3); fxSc = sc; fx = f }
+        val m = 2.6; f[0] = min(f[0], c.x - m); f[1] = max(f[1], c.x + m); f[2] = min(f[2], c.y - m); f[3] = max(f[3], c.y + m); return f }
     fun ghostCarNow(pose: Pose): Pose? { val P = ghostPoses; if (P.isEmpty()) return null; var bi = 0; var bd = 1e9
         for (i in P.indices) { val d = (P[i].x - pose.x) * (P[i].x - pose.x) + (P[i].y - pose.y) * (P[i].y - pose.y); if (d < bd) { bd = d; bi = i } }
         val gi = minOf(P.size - 1, bi + 31); return if (gi <= bi || bd > 9) null else P[gi] }   // 4틱마다 한 점 ≈ 4.8 cm → 31점 ≈ 1.5 m 앞, 3 m 넘게 벗어나면 숨김
     override fun onDraw(c: Canvas) {
         val e = engine ?: return; val s = snap ?: return
         val W = width.toFloat(); val H = height.toFloat(); if (W <= 0 || H <= 0) return
-        TopDraw.drawTopView(c, W, H, e.model, s, e.scenario, steer, guide, blink, pdw, minText = 16 * resources.displayMetrics.density, light = !forceDark && !Scene.night(context), stopMark = stopMark, ghost = ghost, ghostCar = ghostCar)
+        TopDraw.drawTopView(c, W, H, e.model, s, e.scenario, steer, guide, blink, pdw, minText = 16 * resources.displayMetrics.density, light = !forceDark && !Scene.night(context), stopMark = stopMark, ghost = ghost, ghostCar = ghostCar, frame = frame(e, s), hi = preview)
     }
 }

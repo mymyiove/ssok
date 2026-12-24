@@ -27,6 +27,8 @@ class CameraView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
     var snap: GameSnapshot? = null
     var steer = 0.0
     var guide = true
+    /** 3D 장면이 뒤에서 그리는 중이면 여기는 비워 둔다(LiveScene) */
+    var live = false
     var stopMark: Vec? = null   // 앞범퍼가 닿을 자리(초록 선 + 여기서 멈춤) — 웹 drive3d/view.js 와 같다
     private val pText = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Scene.rgba(255, 255, 255, 0.92); typeface = android.graphics.Typeface.DEFAULT_BOLD   /* 화면 글자와 같은 글꼴(종전 고정폭은 다른 화면과 따로 놀았다, 검수 2026-12-03) */ }
     private val pBump = Paint(Paint.ANTI_ALIAS_FLAG); private val bumpPath = android.graphics.Path()
@@ -38,6 +40,7 @@ class CameraView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
     private val pOut = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeJoin = Paint.Join.ROUND; color = Scene.rgba(10, 12, 16, 0.75); typeface = android.graphics.Typeface.DEFAULT_BOLD }
 
     override fun onDraw(c: Canvas) {
+        if (live) return
         val e = engine ?: return; val s = snap ?: return
         val W = width.toFloat(); val H = height.toFloat(); if (W <= 0 || H <= 0) return
         val rev = s.reverse; val pose = s.pose; val spec = e.model.spec; val sc = e.scenario

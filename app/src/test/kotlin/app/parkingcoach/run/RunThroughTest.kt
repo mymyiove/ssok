@@ -42,7 +42,7 @@ import java.time.Duration
 class RunThroughTest {
     private val outDir = File("build/run-shots").apply { mkdirs() }
     /** Choreographer 를 '멈춤' 모드로: 프레임 콜백이 시계가 16ms 갈 때만 돈다(기본 모드는 되감기 콜백이 idle 안에서 무한히 돈다 → 엔진 dt 0) */
-    @Before fun pauseChoreographer() { ShadowChoreographer.setPaused(true); ShadowChoreographer.setFrameDelay(Duration.ofMillis(16)) }
+    @Before fun pauseChoreographer() { app.parkingcoach.render.Sprites.sync = true; MainActivity.use3d = false; ShadowChoreographer.setPaused(true); ShadowChoreographer.setFrameDelay(Duration.ofMillis(16)) }
     private fun frames(n: Int) { repeat(n) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(40)) } }   // 한 프레임 40ms(엔진 dt 상한 50ms)
     private fun shot(a: MainActivity, name: String) {
         if (System.getProperty("ssok.shots") == null) return
@@ -107,8 +107,8 @@ class RunThroughTest {
         // 타기 전 준비(팁 안): 의자·핸들 → 끌어 보기 → 사이드미러(거울 맞추기)
         a.findViewById<Button>(R.id.dTips).performClick(); a.findViewById<Button>(R.id.prepSeatBtn).performClick(); frames(2); assertEquals(View.VISIBLE, a.findViewById<View>(R.id.prep).visibility); shot(a, "06-prep-seat")
         val pv = a.findViewById<app.parkingcoach.render.PrepView>(R.id.prepView); pv.measure(View.MeasureSpec.makeMeasureSpec(640, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(360, View.MeasureSpec.EXACTLY)); pv.layout(0, 0, 640, 360)
-        val s0 = pv.seat; tap(pv, 400f, 250f, MotionEvent.ACTION_DOWN); tap(pv, 460f, 250f, MotionEvent.ACTION_MOVE); tap(pv, 460f, 250f, MotionEvent.ACTION_UP)
-        assertEquals("의자를 오른쪽으로 60px 끌면 +0.5", s0 + 0.5, pv.seat, 0.02)
+        tap(pv, 400f, 250f, MotionEvent.ACTION_DOWN); tap(pv, 100f, 250f, MotionEvent.ACTION_MOVE); tap(pv, 100f, 250f, MotionEvent.ACTION_UP)
+        assertEquals("의자를 끝까지 앞으로", 0, pv.seatStep)
         a.findViewById<Button>(R.id.prepTabSide).performClick(); frames(2); assertEquals(View.VISIBLE, a.findViewById<View>(R.id.mirprac).visibility); shot(a, "06-mirror-practice"); a.findViewById<Button>(R.id.mpClose).performClick(); a.findViewById<Button>(R.id.tipsClose).performClick()
         // 미러 하나: 탭 = 반대쪽
         val mir = a.findViewById<app.parkingcoach.render.MirrorView>(R.id.mir); val side0 = mir.side; a.findViewById<Button>(R.id.mirSw).performClick(); assertEquals(-side0, mir.side); a.findViewById<Button>(R.id.mirSw).performClick(); assertEquals(side0, mir.side)

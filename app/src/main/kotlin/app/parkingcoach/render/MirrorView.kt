@@ -29,6 +29,8 @@ class MirrorView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
     var engine: GameEngine? = null
     var snap: GameSnapshot? = null
     var side = 1
+    /** 3D 장면이 뒤에서 그리는 중이면 여기는 비워 둔다(LiveScene) */
+    var live = false
     var blink = false
     var pitchDeg: Double? = null
     var yawDeg: Double? = null
@@ -64,6 +66,7 @@ class MirrorView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
     val glass = RectF()
 
     override fun onDraw(c: Canvas) {
+        if (live) return
         val W = width.toFloat(); val H = height.toFloat(); if (W <= 0 || H <= 0) return
         if (housing) {
             val d = resources.displayMetrics.density; glass.set(0f, 0f, W, H)

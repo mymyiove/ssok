@@ -28,7 +28,7 @@ import java.time.Duration
 @Config(sdk = [34], qualifiers = "w1280dp-h720dp-land-mdpi")
 @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)   // LEGACY 는 그리기를 글로 기록해 수백 MB 가 잡힌다
 class AllocTest {
-    @Before fun pause() { ShadowChoreographer.setPaused(true); ShadowChoreographer.setFrameDelay(Duration.ofMillis(16)) }
+    @Before fun pause() { app.parkingcoach.render.Sprites.sync = true; MainActivity.use3d = false; ShadowChoreographer.setPaused(true); ShadowChoreographer.setFrameDelay(Duration.ofMillis(16)) }
     private fun frames(n: Int) { repeat(n) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(40)) } }
     private fun field(a: Any, name: String) = a.javaClass.getDeclaredField(name).apply { isAccessible = true }
     private fun sized(v: View, w: Int, h: Int) { v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY)); v.layout(0, 0, w, h) }

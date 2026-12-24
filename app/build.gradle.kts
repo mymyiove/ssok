@@ -33,9 +33,16 @@ android {
     useLibrary("android.car")   // AAOS CarPropertyManager: 기어(GEAR_SELECTION) 폴백 — Pleos Gear 도메인은 deprecated
     sourceSets["main"].kotlin.srcDir("src/main/kotlin"); sourceSets["main"].java.srcDir("src/main/java")
     sourceSets["test"].kotlin.srcDir("src/test/kotlin")
+    sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("siteAssets"))   // 사진 · 차 그림: 원본은 site/ 하나
     sourceSets["web3d"].kotlin.srcDir("src/web3d/kotlin")
     sourceSets["web3d"].assets.srcDir(layout.buildDirectory.dir("web3dAssets"))
 }
+// 앱이 쓰는 사진(타기 전 준비) · 차 그림(주차 화면) · 3D 장면(카메라와 미러) → assets/site/. 저장소에 두 벌 두지 않는다
+val siteAssets by tasks.registering(Sync::class) {
+    from(rootProject.file("site")) { include("drive3d/live.html", "drive3d/view.js", "preview/sim.js", "preview/view3d.js", "preview/vendor/**", "preview/3d/*-27.glb", "preview/3d/*.hdr", "preview/3d/*.webp", "drive3d/cars/*", "preview/prep/*.webp") }
+    into(layout.buildDirectory.dir("siteAssets/site"))
+}
+tasks.named("preBuild") { dependsOn(siteAssets) }
 // 시험판에 넣을 화면 파일: site/preview(소리 · 목소리 · 3D 모델 · sim.js) + site/drive3d(새 배치) → assets/site/
 val web3dAssets by tasks.registering(Copy::class) {
     from(rootProject.file("site")) { include("preview/**", "drive3d/**"); exclude("preview/music/**") }
