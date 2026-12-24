@@ -170,7 +170,7 @@ html.port .dv .dv-foot .dv-p,html.port .dv .dv-foot .dv-haz{height:92px}
 /* ivi_system_popup */
 .ask .card{width:808px;max-width:calc(100% - 48px);padding:48px;border-radius:48px;background:var(--card);border:1px solid var(--btn5);text-align:center;display:flex;flex-direction:column;gap:40px;box-shadow:0 8px 32px rgba(0,0,0,.16)}
 .ask h3{margin:0;font-size:40px;line-height:52px;font-weight:800}.ask p{margin:-16px 0 0;font-size:30px;line-height:38px;color:var(--fg2)}
-.ask .acts{gap:24px}.ask .acts .pri{order:-1}
+.ask .acts{gap:24px}
 /* 목록(vehicle_setting_popup_content/List): 고른 줄 = 검정 5% 보다 한 단계 진하게 */
 .stg .t{font-weight:700}.stg.solo{flex:none;height:148px}
 /* ivi_switch 64×40: 설정의 켬 · 끔 */
@@ -192,5 +192,40 @@ html.port .dv .dv-foot .dv-p,html.port .dv .dv-foot .dv-haz{height:92px}
 /* 화면 보는 법: 왼쪽 끝선 맞춤, 세로 창은 카메라 위 · 두 줄 아래 */
 .hp section{padding-left:0}.hp section + section{padding-left:24px}
 html.port .hp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;height:auto}html.port .hp .hp-cam{grid-column:1/3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;align-items:center}html.port .hp .hp-cam h3{grid-column:1/3}html.port .hp .hp-cam ul{height:auto}html.port .hp section{padding-left:0}
+/* 자유 연습: 고르는 칸은 그림 위에 뜨지 않고 제목과 그림 사이 한 줄 */
+.setup .pane #freeOpts{position:static;order:1;flex:none;margin-top:16px;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.setup .pane #setupPrev{order:2}.setup .pane .lb{order:3}
+#freeOpts label{font-size:24px;line-height:32px;font-weight:600;color:var(--fg3)}#freeOpts select{height:80px;width:100%;padding:0 20px;border:0;border-radius:24px;background-color:var(--btn5);color:var(--fg);font-size:30px;font-weight:700;text-overflow:ellipsis}
+html.port .setup .pane #freeOpts{grid-template-columns:repeat(6,minmax(0,1fr))}html.port #freeOpts label{grid-column:span 2}html.port #freeOpts label:nth-child(n+4){grid-column:span 3}
+html.lowH .setup .pane #freeOpts{gap:8px;margin-top:8px}html.lowH #freeOpts select{height:64px;font-size:24px;padding:0 12px}html.lowH #freeOpts label{gap:0}
+/* 화면 보는 법: 줄마다 같은 높이 */
+.hp,.hp-cam{padding-left:0!important}.hp{gap:48px}.hp section + section{padding-left:0}.hp dl > div,.hp-cam li{flex:1 0 auto;min-height:96px;box-sizing:border-box}.hp dt,.hp dd{white-space:nowrap}.hp h3{font-size:30px;line-height:38px;font-weight:700;color:var(--fg);margin:0 0 16px}
+.hp-cam li{min-height:72px}.hp-cam li:first-child{border-top:0}html.port .hp{gap:32px 24px}html.port .hp dl > div{min-height:104px}
+html.lowH .help{overflow-y:auto}html.lowH .help .wrap{height:auto;min-height:100%}
+/* 타기 전 준비: 고르는 탭 하나 + 섞기. 점검 두 줄 아래에 지금 할 일 */
+.prep .chk{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}.prep .chk .it{min-height:40px;font-size:30px}.prep #prepAngle,.prep #prepPass{grid-column:1/-1;font-size:30px;line-height:40px;font-weight:700;min-height:0}.prep #prepPass:empty,.prep #prepAngle:empty{display:none}
+.prep #prepClose{display:none}.prep .acts .prepSeg{flex:4;height:100px;border-radius:32px;padding:8px}.prep .acts .prepSeg button{flex:1;height:84px;min-height:84px;border-radius:24px;background:none;color:var(--fg2);font-size:30px}.prep .acts .prepSeg button.on,:root[data-theme="light"] .prep .acts .prepSeg button.on{background:#FFF;color:#131417}:root[data-theme="dark"] .prep .acts .prepSeg button.on{background:#44464E;color:#FFF}
+.mirprac:not(.prep) .chk .it{font-size:30px;min-height:40px}.mirprac:not(.prep) .chk .pass{grid-column:1/3;grid-row:2;font-weight:700}.mirprac:not(.prep) .chk .angle{grid-column:3;grid-row:2;color:var(--fg3)}
+/* 돌발 경고: 할 일 줄 바로 아래를 꽉 채운 빨간 띠(사람 · 차를 가리지 않는다) */
+.dv .hazBanner,.dv.wide .hazBanner{left:0;right:0;top:var(--nav);height:72px;box-sizing:border-box;border-radius:0;justify-content:center;font-size:40px;line-height:72px;padding:0}.dv.wide .hazBanner{left:376px;right:288px}
+/* 브레이크 글자가 세게 밟는 선에 닿지 않게 */
+.dv:not(.wide) .dv-pedal .cap{font-size:24px}html.port .dv .dv-pedal .cap{font-size:30px}.dv.wide .dv-pedal .cap{font-size:24px}
+/* 설정: 다른 화면으로 가는 줄은 › */
+.dv .dv-menuIn > button#mHelp{display:flex;align-items:center;justify-content:space-between!important}.dv .dv-menuIn > button#mHelp::after{content:"";width:14px;height:14px;margin-right:6px;border:solid var(--fg3);border-width:3px 3px 0 0;transform:rotate(45deg)}
+/* 휴대폰 가로: 양옆 조작부가 위아래를 꽉 채운다 */
+.dv.wide .dv-cam > canvas{left:376px;width:calc(100% - 376px - 288px)}
+.dv.wide .dv-wheelWrap{width:328px;height:328px}.dv.wide .dv-gear{width:328px;height:98px;bottom:344px}.dv.wide .dv-gear span{width:98px;height:84px}
+.dv.wide .dv-p,.dv.wide .dv-haz{width:96px;height:132px;bottom:458px}.dv.wide .dv-haz{left:108px}.dv.wide .dv-spd{left:216px;width:112px;height:132px;bottom:458px}
+.dv.wide .dv-tv{height:250px;bottom:140px}.dv.wide .dv-mir{height:198px;bottom:406px}
 /* 결과(세로) */
 html.port .done .acts{gap:12px}html.port .done .acts button{padding:0 8px;flex:1;min-width:0}html.port .done .acts .pri{flex:1.4}html.port .done #review{margin-bottom:24px}
+
+/* 자유 연습의 고르는 칸: 글자가 잘리지 않게 24, 화살표는 다른 줄과 같은 꼴 */
+#freeOpts select{appearance:none;-webkit-appearance:none;font-size:24px;padding:0 32px 0 12px;letter-spacing:-.02em;text-overflow:clip;background:var(--btn5) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808289' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 8px center/20px 20px no-repeat}
+#freeOpts select option{color:#131417;background:#FFF}
+/* 거리 경고: 카메라 아래 가운데 */
+.dv:not(.wide) .dv-cam .pdw{right:calc(50% - 20px);bottom:344px;transform-origin:50% 100%}html.port .dv:not(.wide) .dv-cam .pdw{right:calc(50% - 20px);bottom:668px}.dv.wide .dv-cam .pdw{right:calc(288px + (100% - 664px) / 2 - 20px);bottom:20px;transform-origin:50% 100%}
+.dv.wide .dv-tag{left:392px}
+/* 결과: 틀린 값은 읽히는 빨강 */
+:root[data-theme="light"] .done .cells .bad b{color:#D92D20}
+/* 세로: 점검은 한 줄에 하나 */
+html.port .mirprac .chk{grid-template-columns:minmax(0,1fr);row-gap:8px}html.port .mirprac:not(.prep) .chk .pass,html.port .mirprac:not(.prep) .chk .angle{grid-column:1;grid-row:auto}

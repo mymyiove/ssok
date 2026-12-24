@@ -71,16 +71,16 @@ class DemoDriver(private val sc: Scenario, private val opt: StageOpt, val mistak
                 if (phase == 2) { target = 0.0; cap = say(3) }
             } else { signal = GameEngine.sigOfGear("D"); val h = -eng.pose.heading * side
                 if (phase == 0) phase = 1
-                if (phase == 1) { target = 540 * side; cap = say(1); if (h >= Math.toRadians(35.0)) { phase = 2; t0 = trav } }
-                if (phase == 2) { target = -540 * side; signal = GameEngine.sigOfGear("R"); cap = say(2); if (trav - t0 >= 2.0) phase = 3 }
-                if (phase == 3) { target = 540 * side; cap = say(3); if (hd < Math.toRadians(0.7)) phase = 4 }
-                if (phase == 4) { target = 0.0; cap = say(4) }
+                if (phase == 1) { target = 540 * side; cap = say(if (abs(steer) > 400) 2 else 1); if (h >= Math.toRadians(35.0)) { phase = 2; t0 = trav } }
+                if (phase == 2) { target = -540 * side; signal = GameEngine.sigOfGear("R"); cap = say(3); if (trav - t0 >= 2.0) phase = 3 }
+                if (phase == 3) { target = 540 * side; cap = say(4); if (hd < Math.toRadians(0.7)) phase = 4 }
+                if (phase == 4) { target = 0.0; cap = say(5) }
             }
             Kind.PARALLEL -> { signal = GameEngine.sigOfGear("R")
                 if (phase == 0) phase = 1
-                if (phase == 1) { target = 540 * side; cap = say(1); if (hd > Math.toRadians(44.5)) phase = 2 }
-                if (phase == 2) { target = -540 * side; cap = say(2); if (hd < Math.toRadians(0.7)) phase = 3 }
-                if (phase == 3) { target = 0.0; cap = say(3) }
+                if (phase == 1) { target = 540 * side; cap = say(if (abs(steer) > 400) 2 else 1); if (hd > Math.toRadians(44.5)) phase = 2 }
+                if (phase == 2) { target = -540 * side; cap = say(3); if (hd < Math.toRadians(0.7)) phase = 3 }
+                if (phase == 3) { target = 0.0; cap = say(4) }
             }
         }
         var brake = false

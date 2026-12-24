@@ -114,12 +114,12 @@ data class Scenario(
     companion object {
         // 코칭 표(PM 2026-10-27 "글자 극단적으로 줄여": 코치 ≤ 22자 · 연습 ≤ 24자 · 완료 이름 ≤ 8자) = sim.js COACH
         private val COACH: Map<String, List<CoachStep>> = mapOf(
-            "perp_rev" to listOf(CoachStep("뒷바퀴가 옆 칸을 지날 때까지 가요", 'X', "자리 잡기"), CoachStep("멈추고 R에 넣은 뒤 핸들을 {R} 끝까지 돌려요", '>', "핸들 끝까지"), CoachStep("노란 선이 칸 안에 오면 핸들을 풀어요", '0', "핸들 풀기"), CoachStep("핸들을 가운데로 두고 뒤 벽 앞에서 멈춰요", 'A', "나란히")),
-            "perp_fwd" to listOf(CoachStep("칸 입구가 {R} 미러 옆에 올 때까지 가요", 'X', "자리 잡기"), CoachStep("핸들을 {R} 끝까지 돌려요", '>', "핸들 끝까지"), CoachStep("노란 선이 주차선과 나란해지면 핸들을 풀어요", '0', "핸들 풀기"), CoachStep("빨간 선이 앞 벽에 닿기 전에 멈춰요", 'A', "멈추기")),
-            "perp_fwd_tight" to listOf(CoachStep("바깥쪽에 붙어 운전석이 칸 중앙을 지날 때까지 가요", 'X', "자리 잡기"), CoachStep("핸들을 {R} 끝까지 돌려 35°에서 멈춰요", '>', "핸들 끝까지"), CoachStep("R에 넣고 핸들을 {L} 끝까지 돌려 2 m 후진해요", 'R', "한 번 빼기"), CoachStep("다시 D에 넣고 핸들을 {R} 끝까지 돌려요", 'A', "다시 들어가기"), CoachStep("빨간 선이 앞 벽에 닿기 전에 멈춰요", 'A', "멈추기")),
-            "parallel" to listOf(CoachStep("뒷바퀴가 앞차 뒤 범퍼와 나란할 때까지 가요", 'X', "자리 잡기"), CoachStep("R에 넣고 핸들을 {R} 끝까지 돌려 45°에서 멈춰요", 'D', "45°"), CoachStep("핸들을 {L} 끝까지 돌려 칸 안으로 들어가요", '<', "핸들 반대로"), CoachStep("연석과 나란해지면 핸들을 가운데로 두고 멈춰요", 'A', "나란히")),
-            "parallel_none" to listOf(CoachStep("뒷바퀴가 주차선 앞쪽 끝에 올 때까지 가요", 'X', "자리 잡기"), CoachStep("R에 넣고 핸들을 {R} 끝까지 돌려 45°에서 멈춰요", 'D', "45°"), CoachStep("핸들을 {L} 끝까지 돌려 칸 안으로 들어가요", '<', "핸들 반대로"), CoachStep("연석과 나란해지면 핸들을 가운데로 두고 멈춰요", 'A', "나란히")),
-            "angled" to listOf(CoachStep("칸 입구가 {R} 미러 옆에 올 때까지 가요", 'X', "자리 잡기"), CoachStep("핸들을 {R} 끝까지 돌려요", '>', "핸들 끝까지"), CoachStep("칸과 나란해지면 핸들을 풀고 곧게 들어가요", 'A', "나란히"), CoachStep("빨간 선이 앞 벽에 닿기 전에 멈춰요", 'A', "멈추기")),
+            "perp_rev" to listOf(CoachStep("뒷바퀴가 옆 칸을 지날 때까지 가요", 'X', "자리 잡기"), CoachStep("R에 넣고 핸들을 {R} 끝까지 돌려요", '>', "핸들 끝까지"), CoachStep("노란 선이 칸 안에 오면 핸들을 풀어요", '0', "핸들 풀기"), CoachStep("곧게 후진해 뒤 벽 앞에서 멈춰요", 'A', "나란히")),
+            "perp_fwd" to listOf(CoachStep("{R} 미러가 칸 입구에 올 때까지 가요", 'X', "자리 잡기"), CoachStep("핸들을 {R} 끝까지 돌려요", '>', "핸들 끝까지"), CoachStep("노란 선이 칸과 나란하면 핸들을 풀어요", '0', "핸들 풀기"), CoachStep("빨간 선이 앞 벽에 닿기 전에 멈춰요", 'A', "멈추기")),
+            "perp_fwd_tight" to listOf(CoachStep("운전석이 칸 가운데를 지날 때까지 가요", 'X', "자리 잡기"), CoachStep("핸들을 {R} 끝까지 돌려요", '>', "핸들 끝까지"), CoachStep("차가 35° 돌면 멈춰 R에 넣어요", 'R', "35°"), CoachStep("핸들을 {L} 끝까지 돌려 2 m 빼요", 'F', "한 번 빼기"), CoachStep("D에 넣고 핸들을 {R} 끝까지 돌려요", 'A', "다시 들어가기"), CoachStep("빨간 선이 앞 벽에 닿기 전에 멈춰요", 'A', "멈추기")),
+            "parallel" to listOf(CoachStep("뒷바퀴가 앞차 끝과 나란할 때까지 가요", 'X', "자리 잡기"), CoachStep("R에 넣고 핸들을 {R} 끝까지 돌려요", '>', "핸들 끝까지"), CoachStep("차가 45° 돌면 멈춰요", 'D', "45°"), CoachStep("핸들을 {L} 끝까지 돌려 들어가요", '<', "핸들 반대로"), CoachStep("연석과 나란하면 핸들을 풀고 멈춰요", 'A', "나란히")),
+            "parallel_none" to listOf(CoachStep("뒷바퀴가 주차선 앞 끝에 올 때까지 가요", 'X', "자리 잡기"), CoachStep("R에 넣고 핸들을 {R} 끝까지 돌려요", '>', "핸들 끝까지"), CoachStep("차가 45° 돌면 멈춰요", 'D', "45°"), CoachStep("핸들을 {L} 끝까지 돌려 들어가요", '<', "핸들 반대로"), CoachStep("연석과 나란하면 핸들을 풀고 멈춰요", 'A', "나란히")),
+            "angled" to listOf(CoachStep("{R} 미러가 칸 입구에 올 때까지 가요", 'X', "자리 잡기"), CoachStep("핸들을 {R} 끝까지 돌려요", '>', "핸들 끝까지"), CoachStep("칸과 나란하면 핸들을 풀고 들어가요", 'A', "나란히"), CoachStep("빨간 선이 앞 벽에 닿기 전에 멈춰요", 'A', "멈추기")),
         )
 
         val CAR_COLORS = intArrayOf(0xFFE8E8EA.toInt(), 0xFFC9CCD2.toInt(), 0xFF2B2D33.toInt(), 0xFF6B6F78.toInt(), 0xFF3D5A99.toInt(), 0xFF8A2B2B.toInt(), 0xFFD8D2C2.toInt(), 0xFF4A5D4F.toInt())

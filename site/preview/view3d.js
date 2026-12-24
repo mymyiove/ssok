@@ -30,7 +30,7 @@ function prep(gltf, wx, wr, drop = 0) {
 }
 /** 외관 사진을 입힌 재질. 흰 차 사진이라 도장 부분에만 색을 곱해 다른 색 차를 만든다(유리 · 타이어는 그대로) */
 function paint(M, hex) { const key = M.map.uuid + hex; if (!paintCache.has(key)) { const m = new THREE.MeshStandardMaterial({ map: M.map, roughness: 0.38, metalness: 0.05, envMapIntensity: 0.9 }), u = { value: new THREE.Color(hex) };
-    m.onBeforeCompile = s => { s.uniforms.uPaint = u; s.fragmentShader = "uniform vec3 uPaint;\n" + s.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n{ float lo = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)); diffuseColor.rgb *= mix(vec3(1.0), uPaint, smoothstep(0.10, 0.34, lo)); }"); };
+    m.onBeforeCompile = s => { s.uniforms.uPaint = u; s.fragmentShader = "uniform vec3 uPaint;\n" + s.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n{ float hi = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)), lo = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)), sat = smoothstep(0.35, 0.6, (hi - lo) / max(hi, 0.02)); vec3 dyed = max(diffuseColor.rgb * uPaint, min(diffuseColor.rgb, vec3(0.018))); diffuseColor.rgb = mix(dyed, diffuseColor.rgb, sat); }"); };
     m.customProgramCacheKey = () => "ssokpaint"; paintCache.set(key, m); } return paintCache.get(key); }
 /** 차 한 대: OBB(b.c · b.h · b.hx · b.hy)에 길이·폭을 맞춘다 → 보이는 차와 부딪히는 상자가 같다 */
 function makeCar(kind, hex) { const M = MODELS[kind], grp = new THREE.Group(), mat = paint(M, hex);
@@ -39,16 +39,12 @@ function makeCar(kind, hex) { const M = MODELS[kind], grp = new THREE.Group(), m
   grp.userData.wheels = M.wheels.map(w => { const spin = new THREE.Group(); spin.position.copy(w.c); add(w.geo, spin); grp.add(spin); return { spin, r: w.r }; });
   grp.userData.M = M; return grp; }
 /** 멀리 서 있는 차 여러 대: 차종 · 색마다 한 번에 그린다. list = [[차종, 색, OBB]] */
-const whole = {};
-/** 멀리 있는 차용 가벼운 모형: 가까운 꼭짓점(cell m, 같은 면 방향)을 하나로 모은다 */
-function lite(geo, cell) { const P = geo.attributes.position, N = geo.attributes.normal, U = geo.attributes.uv, at = new Map(), id = new Int32Array(P.count), p = [], n = [], u = [], ix = [];
-  for (let i = 0; i < P.count; i++) { const ax = Math.abs(N.getX(i)), ay = Math.abs(N.getY(i)), az = Math.abs(N.getZ(i)), d = ax > ay && ax > az ? (N.getX(i) > 0 ? 0 : 1) : ay > az ? (N.getY(i) > 0 ? 2 : 3) : N.getZ(i) > 0 ? 4 : 5, k = Math.round(P.getX(i) / cell) + "," + Math.round(P.getY(i) / cell) + "," + Math.round(P.getZ(i) / cell) + "," + d + "," + Math.floor(U.getX(i) * 6) + "," + Math.floor(U.getY(i) * 6);
-    let j = at.get(k); if (j === undefined) { j = p.length / 3; at.set(k, j); p.push(P.getX(i), P.getY(i), P.getZ(i)); n.push(N.getX(i), N.getY(i), N.getZ(i)); u.push(U.getX(i), U.getY(i)); } id[i] = j; }
-  for (let i = 0; i < P.count; i += 3) { const a = id[i], b = id[i + 1], c = id[i + 2]; if (a !== b && b !== c && a !== c) ix.push(a, b, c); }
-  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(n, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(u, 2)); g.setIndex(ix); g.userData.keep = true; return g; }
+const FAR = {};
+/** 멀리 있는 차용 가벼운 모형(-27s.glb, 삼각형 5천): 같은 사진을 입혔고 바퀴는 붙어 있다. 길이 1 로 줄인다 */
+function small(gltf, drop = 0) { let m; gltf.scene.updateMatrixWorld(true); gltf.scene.traverse(o => { if (o.isMesh) m = o; }); const g = m.geometry, P = g.attributes.position; if (drop) for (let i = 0; i < P.count; i++) P.setY(i, Math.max(0, P.getY(i) - drop)); g.computeBoundingBox(); const s = g.boundingBox.getSize(new THREE.Vector3()), L = s.x; g.scale(1 / L, 1 / L, 1 / L); g.computeBoundingSphere(); g.userData.keep = true; const map = m.material.map; map.anisotropy = 8; return { geo: g, map, width: s.z / L }; }
 function crowd(scene, list, cx, cy) { const by = {}; for (const q of list) { const k = q[0] + q[1] + (q[2].c[0] > cx) + (q[2].c[1] > cy); (by[k] = by[k] || []).push(q); }   // 네 구석으로 나눠 안 보이는 쪽은 건너뛴다
-  for (const L of Object.values(by)) { const [kd, hex] = L[0], M = MODELS[kd]; if (!whole[kd]) { whole[kd] = lite(mergeGeometries([M.body, ...M.wheels.map(w => w.geo.clone().translate(w.c.x, w.c.y, w.c.z))]), 0.016); }
-    const im = new THREE.InstancedMesh(whole[kd], paint(M, hex), L.length), o = new THREE.Object3D(); L.forEach((q, i) => { const b = q[2], l = b.hx * 2; o.scale.set(l, l, l * (b.hy * 2) / (M.width * l)); o.position.set(b.c[0], 0, -b.c[1]); o.rotation.y = b.h; o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.receiveShadow = true; im.computeBoundingSphere(); scene.add(im); } }
+  for (const L of Object.values(by)) { const [kd, hex] = L[0], M = FAR[kd];
+    const im = new THREE.InstancedMesh(M.geo, paint(M, hex), L.length), o = new THREE.Object3D(); L.forEach((q, i) => { const b = q[2], l = b.hx * 2; o.scale.set(l, l, l * (b.hy * 2) / (M.width * l)); o.position.set(b.c[0], 0, -b.c[1]); o.rotation.y = b.h; o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.receiveShadow = true; im.computeBoundingSphere(); scene.add(im); } }
 const PAINTS = ["#ffffff", "#aeb4bd", "#5c626d", "#ffffff", "#3a4a63", "#c9ccd2"];   // 옆 차 색: 흰 · 은 · 회 · 남
 function placeCar(grp, b) { const M = grp.userData.M, L = b.hx * 2, sW = (b.hy * 2) / (M.width * L); grp.scale.set(L, L, L * sW); grp.position.set(b.c[0], 0, -b.c[1]); grp.rotation.y = b.h; }
 
@@ -231,11 +227,11 @@ function stat(t) { let e = document.getElementById("g3stat"); const host = docum
     cv.addEventListener("webglcontextlost", e => { e.preventDefault(); }); cv.addEventListener("webglcontextrestored", () => { cur = null; });
     pm = new THREE.PMREMGenerator(R);
     const base = new URL("./3d/", import.meta.url).href;
-    const [hdr, g1, g2, g3] = await Promise.all([new RGBELoader().loadAsync(base + "parking_garage_1k.hdr"), ...["avante", "grandeur", "tucson"].map(n => new GLTFLoader().loadAsync(base + n + "-27.glb"))]);
+    const [hdr, g1, g2, g3, s1, s2, s3] = await Promise.all([new RGBELoader().loadAsync(base + "parking_garage_1k.hdr"), ...["avante", "grandeur", "tucson"].map(n => new GLTFLoader().loadAsync(base + n + "-27b.glb")), ...["avante", "grandeur", "tucson"].map(n => new GLTFLoader().loadAsync(base + n + "-27s.glb"))]);
     envTex = pm.fromEquirectangular(hdr).texture; hdr.dispose();
     await Promise.all(["epoxy", "wall", "asphalt", "ceil", "sky", "h_person", "h_child", "h_cart"].map(async k => { const t = TX[k] = await new THREE.TextureLoader().loadAsync(base + (k === "sky" || k[1] === "_" ? k : "t_" + k) + ".webp"); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = THREE.RepeatWrapping; if (k[1] === "_") { t.wrapS = THREE.ClampToEdgeWrapping; t.repeat.set(0.2, 0.5); } else if (k !== "sky") t.wrapT = THREE.RepeatWrapping; }));
-    MODELS.avante = prep(g1, [1.4825, -1.2675], 0.335); MODELS.grandeur = prep(g2, [1.595, -1.3], 0.352, 0.04); MODELS.tucson = prep(g3, [1.44, -1.315], 0.355);
+    FAR.avante = small(s1); FAR.grandeur = small(s2, 0.04); FAR.tucson = small(s3); MODELS.avante = prep(g1, [1.4825, -1.2675], 0.335); MODELS.grandeur = prep(g2, [1.595, -1.3], 0.352, 0.04); MODELS.tucson = prep(g3, [1.44, -1.315], 0.355);
     blobTex = BLOB(); stripeTex = tex(256, 256, (c, w, h) => { c.fillStyle = "#f2c21a"; c.fillRect(0, 0, w, h); c.fillStyle = "#151515"; for (let i = -4; i < 8; i++) { c.beginPath(); c.moveTo(i * 64, 0); c.lineTo(i * 64 + 32, 0); c.lineTo(i * 64 + 32 + h, h); c.lineTo(i * 64 + h, h); c.fill(); } });
-    API.core = { R, envTex, MODELS, build }; API.ready = true; stat(""); self.dispatchEvent(new Event("ssok3d"));
+    API.core = { R, envTex, MODELS, build }; API._mk = makeCar; API.ready = true; stat(""); self.dispatchEvent(new Event("ssok3d"));
   } catch (e) { console.warn("3D 준비 실패 — 종전 그림으로 그립니다", e); API.failed = true; API.why = String(e && e.message || e).slice(0, 60); self.dispatchEvent(new Event("ssok3d")); stat("3D 꺼짐 · " + API.why); setTimeout(() => stat(""), 8000); }
 })();

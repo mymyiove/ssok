@@ -19,7 +19,7 @@ class VoiceLinesTest {
             val out = LinkedHashMap<String, String>(); fun add(kind: String, t: String) { val s = spoken(t); if (s.isNotEmpty() && s !in out) out[s] = kind }
             val e0 = GameEngine(CarSpec.AVANTE)
             add("시작", e0.startHint); add("연습", "비상등을 켜 보세요"); add("연습", "브레이크를 밟은 채 D에 넣어요"); add("연습", "다 들어왔으면 멈추고 P를 눌러요")
-            for (h in HazType.values()) { add("돌발", "${h.label}! 멈춰요"); add("돌발", "${h.label}! 멈춰요."); add("돌발", "${h.label}와 부딪혔어요. 보이면 바로 멈춰요") }
+            for (h in HazType.values()) { add("돌발", "${h.label}! 멈춰요"); add("돌발", "${h.label}! 멈춰요."); add("돌발", "${h.label}와 부딪혔어요. 보이면 멈춰요") }
             add("돌발", "잘 멈췄어요. 이어서 가요"); add("돌발", "지나갔어요. 다음엔 보이면 바로 멈춰요")
             add("안내", "다시 천천히 가요"); add("안내", "5분이 지났어요. 오늘은 여기까지 해요"); add("충돌", "연습 구역 끝에 닿았어요. 반대로 빼요"); add("안내", "기어를 P에 두면 계속할 수 있어요")
             add("결과", "쏙! 한 번도 부딪히지 않았어요."); add("결과", "아직이에요. 조금만 더 맞춰 보세요."); add("시연", "이제 직접 해 보세요")

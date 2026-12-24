@@ -185,7 +185,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
             hz.advance(dt); if (hz.crossed && hz.pauseLeft <= 0 && blocked(hz.pos, hz.type.r)) hz.life = 0.0   // 건너간 뒤 벽·차에 닿으면 사라진다
             val d = model.body(pose).distTo(hz.pos)
             if (d <= hz.type.r + 0.1) {
-                if (v != 0.0) { hits++; hazStats.hit++; phase = Phase.HIT; hint = "${hz.type.emoji} ${hz.type.label}와 부딪혔어요. 보이면 바로 멈춰요"; hz.hit(pose); lastV = 0.0; rampV = 0.0; return snapshot(vs) }
+                if (v != 0.0) { hits++; hazStats.hit++; phase = Phase.HIT; hint = "${hz.type.emoji} ${hz.type.label}와 부딪혔어요. 보이면 멈춰요"; hz.hit(pose); lastV = 0.0; rampV = 0.0; return snapshot(vs) }
             } else if (v == 0.0 && d < 3.0) hz.stopped()
             if (hazard != null && hz.life <= 0) { hazard = null; hazStats.avoided++; hint = if (hz.wasStopped) "잘 멈췄어요. 이어서 가요" else "지나갔어요. 다음엔 보이면 바로 멈춰요"; stepAt = elapsed }
         } else if (v != 0.0 && hazPlan.isNotEmpty() && travelled >= hazPlan[0].first) spawnHazard(hazPlan.removeAt(0).second, v)
@@ -219,7 +219,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
 
     /** 기록(리더보드용): 주행 시간 + 패널티 초. 충돌 5 · 사람/카트 사고 15 · 비상등 안 켬 2. 전후진 보정은 감점 없음. (sim.js score() 와 같은 규칙) */
     data class Score(val drive: Double, val pen: Double, val total: Double, val corrections: Int, val noHazLights: Boolean, val clean: Boolean, val align: Double = 0.0, val angDeg: Int = 0, val offCm: Int = 0)
-    private fun expectDirChanges() = if (scenario.kind == app.parkingcoach.sim.Kind.PERP_FWD && scenario.coach.size == 5) 2 else if (scenario.forward) 0 else 1   // 접근(D) 뒤 R 한 번은 기본
+    private fun expectDirChanges() = if (scenario.kind == app.parkingcoach.sim.Kind.PERP_FWD && scenario.coach.size == 6) 2 else if (scenario.forward) 0 else 1   // 접근(D) 뒤 R 한 번은 기본
     fun score(): Score {
         val corrections = maxOf(0, dirChanges - expectDirChanges()); val noHaz = !hazLightsBeforeLock
         val pen = hits * 5.0 + hazStats.hit * 15.0 + (if (noHaz) 2.0 else 0.0)   // 전후진 보정은 감점 없음(시간에 이미 들어감, PM 2026-10-28)

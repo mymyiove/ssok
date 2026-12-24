@@ -383,7 +383,6 @@
     const sp = g.createLinearGradient(0, 0, W * 0.55, H); sp.addColorStop(0, "rgba(255,255,255,.16)"); sp.addColorStop(0.28, "rgba(255,255,255,.05)"); sp.addColorStop(0.42, "rgba(255,255,255,0)"); g.fillStyle = sp; g.fillRect(0, 0, W, H);
     const vg = g.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, H * 0.95); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.22)"); g.fillStyle = vg; g.fillRect(0, 0, W, H);
     g.globalAlpha = 0.04; g.fillStyle = noise(g); g.fillRect(0, 0, W, H); g.globalAlpha = 1;
-    g.strokeStyle = "rgba(0,0,0,.55)"; g.lineWidth = Math.max(3, W / 60); g.strokeRect(0, 0, W, H);
   }
 
   // ===================== 어라운드뷰 탑뷰 =====================
@@ -566,7 +565,7 @@
     if (ghost && ghost.length) line(ghost, dk ? "rgba(30,34,40,.7)" : "rgba(255,255,255,.9)", Math.max(2, 0.08 * scale), [8, 7]);
     { const go = trace.slice(0, i + 1).map(t => t.pose).filter(Boolean), w = Math.max(3, 0.11 * scale); line(go, dk ? "#14161B" : "#FFFFFF", w * 1.9); line(go, "#4D8BFF", w); }   // 흰 테두리: 파란 차 위에서도 보이게
     // 아래 글(시간 · 핸들 / 범례)은 알약 바탕 위에: 벽 띠와 겹쳐 읽히지 않던 것(2026-10-28)
-    const fs = Math.max(20, W / 30); g.font = `600 ${fs}px 'Asta Sans', system-ui, sans-serif`; g.textBaseline = "middle";
+    const fs = 24 * W / (g.canvas.clientWidth || W); g.font = `600 ${fs}px 'Asta Sans', system-ui, sans-serif`; g.textBaseline = "middle";
     const pill = (txt, x, right, col) => { const w = g.measureText(txt).width + fs * 1.1, h = fs * 1.8, x0 = right ? x - w : x, y0 = H - 8 - h; g.fillStyle = light ? "rgba(255,255,255,.88)" : "rgba(16,18,22,.82)"; g.beginPath(); if (g.roundRect) g.roundRect(x0, y0, w, h, h / 2); else g.rect(x0, y0, w, h); g.fill(); g.fillStyle = col; g.textAlign = "left"; g.fillText(txt, x0 + fs * 0.55, y0 + h / 2); };
     if (gaps) { const b = S.body(spec, pose), u = [Math.cos(pose.h), Math.sin(pose.h)], v = [-u[1], u[0]], sg = sc.forward ? 1 : -1;   // 내려서 보면: 차 옆에 간격(cm)
       const tag = (du, dv, cm) => { const [x, y] = PP(b.c[0] + u[0] * du + v[0] * dv, b.c[1] + u[1] * du + v[1] * dv), tx = `${cm} cm`, w = g.measureText(tx).width + fs * 0.8, h = fs * 1.5; g.fillStyle = "#0064FF"; g.beginPath(); if (g.roundRect) g.roundRect(x - w / 2, y - h / 2, w, h, h / 2); else g.rect(x - w / 2, y - h / 2, w, h); g.fill(); g.fillStyle = "#fff"; g.textAlign = "center"; g.fillText(tx, x, y + 1); };
