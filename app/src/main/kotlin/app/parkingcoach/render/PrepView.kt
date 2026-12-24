@@ -137,7 +137,6 @@ class PrepView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = nu
     /** 룸미러: 앞유리 위쪽 + 거울, 거울 속 뒷유리는 거울 반대로 밀린다 */
     private fun drawRoom(c: Canvas, dark: Boolean, ink: Int, dim: Int) {
         pF.color = if (dark) Color.rgb(38, 41, 50) else Color.rgb(217, 219, 224); c.drawRect(0f, 0f, 640f, 46f, pF)
-        pT.textSize = 13f; pT.color = dim; c.drawText("앞유리 위 · 룸미러를 끌어 보세요", 320f, 30f, pT)
         val mxx = (320 + mx * 0.4).toFloat(); val myy = (140 + my * 0.4).toFloat()
         pS.color = ink; pS.strokeWidth = 6f; pS.pathEffect = null; c.drawLine(mxx, 46f, mxx, myy - 36, pS)
         rect.set(mxx - 110, myy - 36, mxx + 110, myy + 36); pF.color = Color.rgb(27, 29, 34); c.drawRoundRect(rect, 14f, 14f, pF); pS.strokeWidth = 4f; pS.color = if (dark) Color.rgb(58, 63, 75) else Color.rgb(42, 45, 53); c.drawRoundRect(rect, 14f, 14f, pS)

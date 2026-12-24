@@ -78,7 +78,7 @@ object TopDraw {
         c.restore()
     }
 
-    fun drawTopView(c: Canvas, W: Float, H: Float, model: CarModel, snap: GameSnapshot, sc: Scenario, steer: Double, guide: Boolean, blink: Boolean, pdw: Boolean, light: Boolean = false, stopMark: Vec? = null, ghost: Boolean = true, ghostCar: Pose? = null): Map {
+    fun drawTopView(c: Canvas, W: Float, H: Float, model: CarModel, snap: GameSnapshot, sc: Scenario, steer: Double, guide: Boolean, blink: Boolean, pdw: Boolean, light: Boolean = false, stopMark: Vec? = null, ghost: Boolean = true, ghostCar: Pose? = null, minText: Float = 11f): Map {
         val spec = model.spec
         // 보이는 범위 = 장면 범위 + 시작 자세(출발할 때 차가 어라운드뷰 밖으로 잘리던 것, view.js _vb)
         val VB = (if (vbSc === sc) vbBox else null) ?: run { var x0 = sc.bounds.c.x - sc.bounds.hx; var x1 = sc.bounds.c.x + sc.bounds.hx; var y0 = sc.bounds.c.y - sc.bounds.hy; var y1 = sc.bounds.c.y + sc.bounds.hy
@@ -110,7 +110,7 @@ object TopDraw {
             line(c, m, C, if (light) Scene.rgba(40, 44, 52, 0.55) else Scene.rgba(255, 255, 255, 0.6), 1.5f, floatArrayOf(5f, 6f))
             var acc = 0.0; for (i in 1 until C.size) { acc += hypot(C[i].x - C[i - 1].x, C[i].y - C[i - 1].y); if (acc >= 2) { val dx = C[i].x - C[i - 1].x; val dy = C[i].y - C[i - 1].y; val n = hypot(dx, dy).coerceAtLeast(1e-6); val nx = -dy / n * 0.35; val ny = dx / n * 0.35
                 line(c, m, listOf(Vec(C[i].x - nx, C[i].y - ny), Vec(C[i].x + nx, C[i].y + ny)), if (light) Scene.rgba(40, 44, 52, 0.75) else Scene.rgba(255, 255, 255, 0.85), 2f)
-                pText.textSize = max(11f, 0.38f * scale); pText.color = if (light) Scene.rgba(40, 44, 52, 0.8) else Scene.rgba(255, 255, 255, 0.85); pText.isFakeBoldText = true; c.drawText("2m", m.X(C[i].x + nx * 1.9), m.Y(C[i].y + ny * 1.9), pText); break } } }
+                pText.textSize = max(minText, 0.38f * scale); pText.color = if (light) Scene.rgba(40, 44, 52, 0.8) else Scene.rgba(255, 255, 255, 0.85); pText.isFakeBoldText = true; c.drawText("2m", m.X(C[i].x + nx * 1.9), m.Y(C[i].y + ny * 1.9), pText); break } } }
         // 실시간 고스트 차(연습 모드): 공식 경로를 1.5 m 앞서 가는 반투명 파란 차(리서치 2026-10-27)
         if (ghostCar != null) { val off = (spec.wheelbase + spec.frontOverhang - spec.rearOverhang) / 2; val cx = ghostCar.x + cos(ghostCar.heading) * off; val cy = ghostCar.y + sin(ghostCar.heading) * off
             c.save(); c.translate(m.X(cx), m.Y(cy)); c.rotate(-Math.toDegrees(ghostCar.heading).toFloat()); val L = (spec.length * scale).toFloat(); val Wd = (spec.width * scale).toFloat()
@@ -121,7 +121,7 @@ object TopDraw {
             c.save(); c.translate(m.X(sc.slot.c.x), m.Y(sc.slot.c.y)); c.rotate(-Math.toDegrees(gh).toFloat()); val L = (spec.length * scale).toFloat(); val Wd = (spec.width * scale).toFloat()
             rect.set(-L / 2, -Wd / 2, L / 2, Wd / 2); pStroke.color = col; pStroke.strokeWidth = max(1.5f, 0.06f * scale); pStroke.pathEffect = android.graphics.DashPathEffect(floatArrayOf(6f, 5f), 0f); c.drawRoundRect(rect, Wd * 0.22f, Wd * 0.22f, pStroke); pStroke.pathEffect = null
             path.reset(); path.moveTo(L / 2 - Wd * 0.05f, 0f); path.lineTo(L / 2 - Wd * 0.45f, -Wd * 0.3f); path.lineTo(L / 2 - Wd * 0.45f, Wd * 0.3f); path.close(); pFill.shader = null; pFill.color = col; c.drawPath(path, pFill); c.restore()
-            pText.textSize = max(11f, 0.5f * scale); pText.color = col; pText.isFakeBoldText = true; c.drawText(if (sc.forward) "전진" else "후진", m.X(sc.slot.c.x), m.Y(sc.slot.c.y) + pText.textSize * 0.35f, pText) }
+            pText.textSize = max(minText * 0.8f, 0.42f * scale); pText.color = col; pText.isFakeBoldText = true; c.drawText(if (sc.forward) "전진" else "후진", m.X(sc.slot.c.x), m.Y(sc.slot.c.y) + pText.textSize * 0.35f, pText) }
         drawCarTop(c, m, snap.body, Color.rgb(47, 109, 246), true, blink, spec.key)
         val wr = model.wheelAngleRad(steer); val p = snap.pose
         for (sy in doubleArrayOf(spec.width / 2 - 0.12, -(spec.width / 2 - 0.12))) { val cx = p.x + spec.wheelbase * cos(p.heading) - sy * sin(p.heading); val cy = p.y + spec.wheelbase * sin(p.heading) + sy * cos(p.heading)
@@ -132,9 +132,9 @@ object TopDraw {
                     pStroke.color = if (k <= lv) Scene.PDW_COL[lv] else if (light) Scene.rgba(0, 0, 0, 0.07) else Scene.PDW_COL[0]; pStroke.strokeWidth = max(2f, 0.1f * scale)
                     // 캔버스 각은 시계 방향(y 아래) 이라 -(ang) 부터 0.28 rad
                     c.drawArc(rect, Math.toDegrees(-(ang + 0.14)).toFloat(), Math.toDegrees(0.28).toFloat(), false, pStroke) } } }
-        if (stopMark != null) { val x = m.X(stopMark.x); pStroke.color = Color.rgb(0, 170, 210); pStroke.strokeWidth = max(2f, 0.06f * scale); pStroke.pathEffect = android.graphics.DashPathEffect(floatArrayOf(6f, 5f), 0f)
+        if (stopMark != null) { val x = m.X(stopMark.x); pStroke.color = Color.rgb(0, 224, 116); pStroke.strokeWidth = max(2f, 0.06f * scale); pStroke.pathEffect = android.graphics.DashPathEffect(floatArrayOf(6f, 5f), 0f)
             c.drawLine(x, m.Y(stopMark.y + 2.4), x, m.Y(stopMark.y - 2.4), pStroke); pStroke.pathEffect = null
-            pText.textSize = max(11f, 0.45f * scale); pText.color = Color.rgb(0, 170, 210); pText.isFakeBoldText = true; c.drawText("여기서 멈춤", x, m.Y(stopMark.y + 2.4) - 6, pText) }   // 연습 모드: 핸들을 돌릴 자리
+            pText.textSize = max(minText * 1.12f, 0.45f * scale); pText.color = Color.rgb(0, 224, 116); pText.isFakeBoldText = true; val hw = pText.measureText("여기서 멈춤") / 2 + 8; c.drawText("여기서 멈춤", x.coerceIn(hw, max(hw, W - hw)), m.Y(stopMark.y + 2.4) - 6, pText) }   // 연습 모드: 핸들을 돌릴 자리
         snap.hazard?.let { hz -> val x = m.X(hz.pos.x); val y = m.Y(hz.pos.y); val rr = max(8f, ((hz.type.r + 0.12) * scale).toFloat())
             pFill.color = Scene.rgba(255, 70, 70, 0.28); c.drawCircle(x, y, rr * 1.6f, pFill)                                                 // 경고 테
             pStroke.color = Color.rgb(255, 70, 70); pStroke.strokeWidth = 2f; pStroke.pathEffect = null
@@ -168,6 +168,6 @@ class TopView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = nul
     override fun onDraw(c: Canvas) {
         val e = engine ?: return; val s = snap ?: return
         val W = width.toFloat(); val H = height.toFloat(); if (W <= 0 || H <= 0) return
-        TopDraw.drawTopView(c, W, H, e.model, s, e.scenario, steer, guide, blink, pdw, light = !forceDark && !Scene.night(context), stopMark = stopMark, ghost = ghost, ghostCar = ghostCar)
+        TopDraw.drawTopView(c, W, H, e.model, s, e.scenario, steer, guide, blink, pdw, minText = 16 * resources.displayMetrics.density, light = !forceDark && !Scene.night(context), stopMark = stopMark, ghost = ghost, ghostCar = ghostCar)
     }
 }

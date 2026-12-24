@@ -1,6 +1,8 @@
 """저쪽(브랜치 claude/ssok-redesign, site/redesign)의 새 배치에 3D 장면을 끼운 판을 site/drive3d 에 만든다.
 쓰는 법: git fetch origin claude/ssok-redesign && python3 tools/drive3d/sync.py   (배치가 바뀌면 다시 돌린다. site/drive3d 는 손으로 고치지 않는다)"""
 import subprocess, pathlib, re
+# 2026-12-24 부터 site/drive3d 와 site/preview/index.html 을 직접 고친다. 다시 돌리면 그 고침이 사라지므로 막아 둔다.
+raise SystemExit("site/drive3d 는 이제 직접 고칩니다(2026-12-24). sync.py 는 쓰지 않습니다.")
 SRC = "origin/claude/ssok-redesign"; OUT = pathlib.Path("site/drive3d"); OUT.mkdir(parents=True, exist_ok=True)
 names = subprocess.check_output(["git", "ls-tree", "-r", "--name-only", SRC, "site/redesign"], text=True).split()
 def rep(s, a, b, what):

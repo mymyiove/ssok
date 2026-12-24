@@ -2,9 +2,9 @@
    고른 것 = 흰 면 · 지금 누를 것(주 버튼) = 초록 · 켜진 비상등 = 주황. 강조색은 이것뿐 */
 :root{--r-view:32px;--r-ctl:24px}
 /* 낮(밝은 화면) · 밤(어두운 화면): 차 설정을 따른다. 운전 화면(.dv)은 카메라 화면이라 늘 어둡다 */
-:root,:root[data-theme="light"]{--bg:#F2F3F5;--s1:#FFFFFF;--s2:#E4E6EA;--line:#D7D9DE;--fg:#131417;--fg2:#4D5058;--fg3:#676A72;--accent:#1F6FFF;--accentT:#1557D6;--onAccent:#FFFFFF;--green:#1F6FFF;--red:#D92D20;--warn:#FF8A00;--ink:#131417;--ink-fg:#FFFFFF;--card:#FFFFFF;--panel:#FFFFFF;--muted:#C9CCD2;--muted2:#E4E6EA;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131417;--s1:#1E2024;--s2:#2A2C31;--line:#313236;--fg:#FFFFFF;--fg2:#B9BBC1;--fg3:#8E9097;--accent:#1F6FFF;--accentT:#6AA5FF;--onAccent:#FFFFFF;--green:#1F6FFF;--red:#FF4339;--warn:#FF8A00;--ink:#FFFFFF;--ink-fg:#131417;--card:#1E2024;--panel:#1E2024;--muted:#3A3C42;--muted2:#2A2C31;color-scheme:dark}}
-:root[data-theme="dark"],.dv{--bg:#131417;--s1:#1E2024;--s2:#2A2C31;--line:#313236;--fg:#FFFFFF;--fg2:#B9BBC1;--fg3:#8E9097;--accent:#1F6FFF;--accentT:#6AA5FF;--onAccent:#FFFFFF;--green:#1F6FFF;--red:#FF4339;--warn:#FF8A00;--ink:#FFFFFF;--ink-fg:#131417;--card:#1E2024;--panel:#1E2024;--muted:#3A3C42;--muted2:#2A2C31;color-scheme:dark}
+:root,:root[data-theme="light"]{--bg:#F2F3F5;--s1:#FFFFFF;--s2:#E4E6EA;--line:#D7D9DE;--fg:#131417;--fg2:#4D5058;--fg3:#676A72;--accent:#1A66F0;--accentT:#1557D6;--onAccent:#FFFFFF;--green:#1F6FFF;--red:#D92D20;--warn:#FF8A00;--ink:#131417;--ink-fg:#FFFFFF;--card:#FFFFFF;--panel:#FFFFFF;--muted:#C9CCD2;--muted2:#E4E6EA;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131417;--s1:#1E2024;--s2:#2A2C31;--line:#313236;--fg:#FFFFFF;--fg2:#B9BBC1;--fg3:#8E9097;--accent:#1A66F0;--accentT:#6AA5FF;--onAccent:#FFFFFF;--green:#1F6FFF;--red:#FF4339;--warn:#FF8A00;--ink:#FFFFFF;--ink-fg:#131417;--card:#1E2024;--panel:#1E2024;--muted:#3A3C42;--muted2:#2A2C31;color-scheme:dark}}
+:root[data-theme="dark"],.dv{--bg:#131417;--s1:#1E2024;--s2:#2A2C31;--line:#313236;--fg:#FFFFFF;--fg2:#B9BBC1;--fg3:#8E9097;--accent:#1A66F0;--accentT:#6AA5FF;--onAccent:#FFFFFF;--green:#1F6FFF;--red:#FF4339;--warn:#FF8A00;--ink:#FFFFFF;--ink-fg:#131417;--card:#1E2024;--panel:#1E2024;--muted:#3A3C42;--muted2:#2A2C31;color-scheme:dark}
 .dv{color:var(--fg)}
 /* 왼쪽 메뉴 */
 .dock button.cur{background:var(--ink);color:var(--ink-fg)}
@@ -22,7 +22,7 @@
 .setup .actions .pri{min-height:100px;border-radius:32px;font-size:36px;background:var(--accent);color:var(--onAccent)}
 /* 결과 */
 #doneTitle{color:var(--fg)}
-#doneTxt{font-size:36px;line-height:1.25;font-weight:800;letter-spacing:-.01em}
+#doneTxt{font-size:36px;line-height:1.25;font-weight:700;letter-spacing:-.01em}
 .done #gaps{font-size:22px;color:var(--fg2)}
 .done #review{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
 .done #review li{font-size:22px;line-height:1.35;color:var(--fg2);padding:0 4px}
@@ -30,7 +30,7 @@
 .done #review li.next::before{content:"다음엔 이렇게";display:block;margin-bottom:4px;font-size:20px;font-weight:600;color:var(--fg2)}
 .done .rpbar{align-self:start}.done .rpbar button{background:var(--bg);color:var(--fg);border-radius:16px}
 .done .acts button{background:var(--s1);font-size:24px}
-.done .acts .pri,.done .card:has(#next.hidden) #again{order:-1;flex:1.8;min-height:100px;border-radius:32px;font-size:32px;font-weight:800;background:var(--accent);color:var(--onAccent)}
+.done .acts .pri,.done .card:has(#next.hidden) #again{order:-1;flex:1.8;min-height:100px;border-radius:32px;font-size:32px;font-weight:700;background:var(--accent);color:var(--onAccent)}
 .done .acts{align-items:flex-end}
 .done .rec .clean{color:var(--onAccent)}
 /* 오프닝: 한 구도(아이콘 → 이름)만 */
@@ -54,17 +54,17 @@
 .dv-menuIn > button{background:#2A2C31}
 .dv-menuIn > button.is-on,.dv-menuIn > button.on{background:var(--w);color:var(--k)}
 .dv-menuIn > #tourBtn{display:none}
-.dv-menuHd{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;height:64px;font-size:32px;font-weight:800}
+.dv-menuHd{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;height:64px;font-size:32px;font-weight:700}
 .dv .dv-menuHd button{width:64px;height:64px;min-height:0;padding:0;border-radius:16px;background:#2A2C31;display:grid;place-items:center}
 .dv-menuHd svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 /* "쏙" 순간 */
 .dv-ssok{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(19,20,23,.72)}
 .dv-ssok.show{display:flex;animation:ssokBg .3s ease both}
-.dv-ssok b{position:relative;padding:0 56px;font-size:200px;line-height:1.05;font-weight:800;letter-spacing:-.04em;animation:ssokIn .55s cubic-bezier(.3,1.35,.5,1) both}
+.dv-ssok b{position:relative;padding:0 56px;font-size:200px;line-height:1.05;font-weight:700;letter-spacing:-.04em;animation:ssokIn .55s cubic-bezier(.3,1.35,.5,1) both}
 .dv-ssok b::before,.dv-ssok b::after{content:"";position:absolute;top:8%;bottom:8%;width:10px;border-radius:5px;background:var(--w);animation:lineIn .3s ease both}
 .dv-ssok b::before{left:0}.dv-ssok b::after{right:0}
 .dv-ssok p{margin:0 0 32px;font-size:32px;line-height:40px;font-weight:600;color:var(--w84)}
-.dv .dv-ssok button{width:340px;height:100px;border-radius:32px;background:var(--goal);color:var(--k);font-size:36px;font-weight:800}
+.dv .dv-ssok button{width:340px;height:100px;border-radius:32px;background:var(--goal);color:var(--k);font-size:36px;font-weight:700}
 @keyframes ssokBg{from{opacity:0}}
 /* 정렬 격자(1284×1030): 위 20 · 제목 줄 20~84 · 고르는 줄 100~172 · 본문 188~ · 아래 1006, 왼쪽 96 · 오른쪽 1260 */
 .dock{padding:20px 0 24px}
@@ -157,11 +157,11 @@ p,li,h2,h3,.note{word-break:keep-all;text-wrap:pretty}
 .recs .wrap{display:flex;flex-direction:column;height:100%;box-sizing:border-box}
 .recGrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .recGrid section{display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:24px;background:var(--s1);overflow:auto}
-.recGrid h3{margin:0 0 4px;font-size:26px;line-height:36px;font-weight:800}
+.recGrid h3{margin:0 0 4px;font-size:26px;line-height:36px;font-weight:700}
 .recRow{display:flex;align-items:center;gap:16px;min-height:72px;padding:0 20px;border-radius:16px;background:var(--s2)}
 .recRow .no{flex:none;width:32px;font-size:22px;font-weight:700;color:var(--fg3);font-variant-numeric:tabular-nums}
 .recRow .t{flex:1;min-width:0;font-size:24px;font-weight:700;line-height:1.2}.recRow .t small{display:block;font-size:20px;font-weight:500;color:var(--fg2)}
-.recRow b{flex:none;font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}.recRow b.none{font-size:20px;font-weight:500;color:var(--fg3)}
+.recRow b{flex:none;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}.recRow b.none{font-size:20px;font-weight:500;color:var(--fg3)}
 /* 거울 맞추기 · 타기 전 준비: 한 화면 전체 */
 .mirprac{align-items:stretch;justify-content:stretch}
 .mirprac .card{flex:1;width:auto;max-height:none;padding:32px 32px 32px 16px;border-radius:0;background:none;grid-template-columns:minmax(0,1fr);grid-template-rows:64px minmax(0,1fr) auto 100px;gap:16px}
@@ -195,17 +195,17 @@ p,li,h2,h3,.note{word-break:keep-all;text-wrap:pretty}
 /* 초보 팁 */
 #tips .wrap{display:flex;flex-direction:column;gap:0;justify-content:space-between}
 #tips h2{flex:none}
-.tp h3{margin:0 0 16px;font-size:28px;line-height:36px;font-weight:800}.tp h3 small{margin-left:12px;font-size:22px;font-weight:500;color:var(--fg2)}
+.tp h3{margin:0 0 16px;font-size:28px;line-height:36px;font-weight:700}.tp h3 small{margin-left:12px;font-size:22px;font-weight:500;color:var(--fg2)}
 .tp ol,.tp ul{margin:0;padding:0;list-style:none}
 .tp-ssok ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .tp-ssok li{display:flex;align-items:center;gap:20px;padding:0 24px;border-left:2px solid var(--line)}.tp-ssok li:first-child{padding-left:0;border-left:0}
-.tp-ssok li > b{flex:none;font-size:96px;line-height:1;font-weight:800;letter-spacing:-.04em}
+.tp-ssok li > b{flex:none;font-size:96px;line-height:1;font-weight:700;letter-spacing:-.04em}
 .tp-ssok strong{display:block;font-size:26px;line-height:32px;font-weight:700;color:var(--fg2)}
 .tp-ssok p{margin:4px 0 0;font-size:22px;line-height:1.35;color:var(--fg)}
 .tp-prep .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 #tips .tip.prep{position:relative;display:flex;flex-direction:row;align-items:center;gap:16px;min-height:128px;padding:0 20px;border-radius:24px;background:var(--s1);box-sizing:border-box}
 #tips .tip.prep .tx{flex:1;min-width:0}
-#tips .tip.prep h4{margin:0 0 4px;font-size:24px;line-height:32px;font-weight:800;white-space:nowrap}
+#tips .tip.prep h4{margin:0 0 4px;font-size:24px;line-height:32px;font-weight:700;white-space:nowrap}
 #tips .tip.prep p{margin:0;font-size:20px;line-height:1.35;color:var(--fg2)}
 #tips .tip.prep .ok{flex:none;margin:0;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--s2);color:var(--fg3);font-size:0}
 #tips .tip.prep .ok.on{background:var(--green);color:var(--onAccent)}
@@ -227,7 +227,7 @@ p,li,h2,h3,.note{word-break:keep-all;text-wrap:pretty}
 .hp{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px;align-content:start;padding-top:16px}
 .hp h3{margin:0 0 8px;font-size:22px;line-height:32px;font-weight:600;color:var(--fg3)}
 .hp dl{margin:0}.hp dl > div{padding:20px 0;border-top:2px solid var(--line)}
-.hp dt{font-size:28px;line-height:36px;font-weight:800}.hp dd{margin:4px 0 0}
+.hp dt{font-size:28px;line-height:36px;font-weight:700}.hp dd{margin:4px 0 0}
 /* 기록: 줄을 누르면 그 연습으로 */
 .recGrid section{background:none;padding:0;border-radius:0}
 .recGrid h3{font-size:22px;font-weight:600;color:var(--fg3)}
@@ -246,9 +246,9 @@ button.recRow{width:100%;text-align:left;background:var(--s1);border-radius:24px
 #doneTxt small{display:block;margin-top:8px;font-size:22px;line-height:1.4;font-weight:500;color:var(--fg2);letter-spacing:0}
 /* 기록이 하나도 없을 때 */
 .recGrid.none{display:flex;align-items:center}
-.recNone h3{margin:0 0 12px;font-size:40px;line-height:1.2;font-weight:800}
+.recNone h3{margin:0 0 12px;font-size:40px;line-height:1.2;font-weight:700}
 .recNone p{margin:0 0 32px;font-size:26px;line-height:1.45;color:var(--fg2)}
-.recNone button{height:100px;min-width:320px;padding:0 48px;border-radius:32px;font-size:32px;font-weight:800;background:var(--accent);color:var(--onAccent)}
+.recNone button{height:100px;min-width:320px;padding:0 48px;border-radius:32px;font-size:32px;font-weight:700;background:var(--accent);color:var(--onAccent)}
 /* 낮 · 밤은 차 설정을 따른다(운전 화면은 늘 어두워 바꿀 것이 없다) */
 #themeBtn{display:none}
 .done #doneTitle::before,.done #doneTitle::after{display:none}
@@ -292,8 +292,8 @@ html.lowH .mirprac .chk{margin-bottom:8px}
 /* 초보 팁 = 주차 요령 | 화면 보는 법 (왼쪽 메뉴의 도움말 칸은 뺌) */
 #dHelp{display:none}
 .tips h2{display:flex;align-items:center;justify-content:space-between}
-.seg2{display:flex;gap:4px;padding:4px;height:64px;box-sizing:border-box;border-radius:20px;background:var(--s1)}
-.seg2 button{height:56px;min-height:0;min-width:168px;padding:0 24px;border-radius:16px;background:none;font-size:22px;font-weight:600;color:var(--fg2)}
+.seg2{display:flex;gap:4px;height:64px;box-sizing:border-box;border-radius:20px;background:var(--s1)}
+.seg2 button{height:64px;min-height:0;min-width:168px;padding:0 24px;border-radius:16px;background:none;font-size:22px;font-weight:600;color:var(--fg2)}
 .seg2 button.on{background:var(--ink);color:var(--ink-fg)}
 /* 주차 요령: 세 덩어리가 본문을 고르게 나눠 쓴다 */
 .tp-ssok li > b{font-size:120px}
@@ -324,7 +324,7 @@ html.lowH .mirprac .chk{margin-bottom:8px}
 #tips .tip.prep p{text-wrap:balance}
 #recs h2{justify-content:flex-start}
 /* 비평 반영 */
-.recNone h4{margin:0 0 12px 32px;font-size:40px;line-height:1.2;font-weight:800}
+.recNone h4{margin:0 0 12px 32px;font-size:40px;line-height:1.2;font-weight:700}
 .recs .wrap{position:relative}
 .recNone button{position:absolute;left:16px;bottom:32px}
 .done.ok #review li:first-child::before{content:"다음엔 이렇게";display:block;margin-bottom:8px;font-size:20px;font-weight:600;color:var(--fg2)}
@@ -355,3 +355,11 @@ html.lowH .mirprac .chk{margin-bottom:8px}
 .dv-turn.ok,.dv-ssok button{color:#fff}
 .dv-ssok b{color:#fff}
 .mirprac .chk .it.ok i,.tip.prep h3 .ok.on,#tips .tip.prep .ok.on{color:#fff}
+
+/* 2026-12-24 다듬기: 팁 빈 띠 없애기(순서 그림 다섯 장) · 결과에서 고칠 것 / 된 것 나누기 */
+#tips .tp-prep{margin-top:28px;padding-top:24px}#tips .tp-order{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:28px;padding-top:24px}
+#stepsCv{flex:1;min-height:0;width:calc(100% - 32px);margin-left:32px;border-radius:0}#tips .tp-order ol{margin-top:14px;flex:none}
+#tips .tp-order li{flex-direction:row;align-items:flex-start}#tips .tp-order li{gap:10px}#tips .tp-order li span{width:34px;height:34px;font-size:20px}#tips .tp-order li p{font-size:22px;word-break:keep-all}
+html.lowH #stepsCv{display:none}
+#review li.good{color:var(--fg2)}#review li.good::before,#review li.good::marker{content:"✓ "}
+#prepHand[hidden]{display:none}

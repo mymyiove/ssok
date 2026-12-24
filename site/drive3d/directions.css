@@ -50,12 +50,12 @@ html.v-c{--bg:#17181B;--s1:#232428;--s2:#313236;--line:#3A3C42;--fg:#FFFFFF;--fg
 html.v-c .main{position:relative;display:grid;grid-template-columns:412px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
 html.v-c .stepList{grid-area:1/1/3/2;display:flex;flex-direction:column;gap:8px;margin:0;padding:16px 4px 132px 16px;list-style:none;overflow:hidden}
 html.v-c .stepList li{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:0 14px;padding:14px 18px;border-radius:12px;background:var(--s1);color:var(--fg2)}
-html.v-c .stepList li i{font-style:normal;font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+html.v-c .stepList li i{font-style:normal;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
 html.v-c .stepList li b{font-size:26px;font-weight:700}html.v-c .stepList li span{display:none}
 html.v-c .stepList li.done{background:none;color:var(--fg3)}html.v-c .stepList li.done b{text-decoration:line-through}
 html.v-c .stepList li.now{flex:1;align-content:center;background:#FFD228;color:#131417;padding:22px 20px}
 html.v-c .stepList li.now i{grid-row:1;font-size:40px}html.v-c .stepList li.now b{font-size:26px}
-html.v-c .stepList li.now span{display:block;grid-column:1/-1;margin-top:10px;font-size:52px;font-weight:800;line-height:1.14;letter-spacing:-.02em;text-wrap:balance}
+html.v-c .stepList li.now span{display:block;grid-column:1/-1;margin-top:10px;font-size:52px;font-weight:700;line-height:1.14;letter-spacing:-.02em;text-wrap:balance}
 html.v-c .top{grid-area:1/2;height:96px;padding:0 12px}html.v-c .coach,html.v-c .stepBar{display:none}
 html.v-c .where{font-size:26px;color:var(--fg);font-weight:700}
 html.v-c .views{grid-area:2/2;padding:0 12px 12px;gap:12px;grid-template-columns:repeat(24,minmax(0,1fr));grid-template-rows:minmax(0,1.55fr) minmax(0,1fr) 120px}
@@ -103,7 +103,7 @@ html.v-a .back{width:80px;height:80px;border-radius:20px;background:var(--s2);fo
 html.v-a .stepBar{display:none}html.v-a .where{font-size:20px;line-height:24px;color:var(--fg2)}
 html.v-a .modeChip{background:var(--s2);color:var(--fg);border-radius:999px}
 html.v-a .coach .step{background:#44464E;color:#fff;border-radius:16px;font-size:26px;font-weight:700;padding:0 16px;height:52px;display:inline-grid;place-items:center}
-html.v-a .coach .txt{font-size:40px;line-height:52px;font-weight:800}
+html.v-a .coach .txt{font-size:40px;line-height:52px;font-weight:700}
 html.v-a .btns{gap:12px}html.v-a .btns>button{height:80px;min-width:120px;padding:0 28px;border-radius:24px;background:var(--s2);font-size:28px;font-weight:700;color:var(--fg)}
 html.v-a .clock{font-size:26px;color:var(--fg2)}
 html.v-a .ivi .views{padding:0 16px 16px!important;gap:16px;background:var(--bg);grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:minmax(0,1.85fr) minmax(0,1fr) 132px}
@@ -114,10 +114,10 @@ html.v-a .mirSw{border-radius:16px;height:64px;background:rgba(255,255,255,.92);
 html.v-a .wheelCol{grid-area:3/1/4/3;display:flex;align-items:center;justify-content:center;padding:0 8px}
 html.v-a .arc .trk{stroke:#E0E1E6}html.v-a .arc .ndl{stroke:#0064FF}html.v-a .arc text{font-size:48px!important;stroke:#F7F8FA}
 html.v-a .gauge .g{grid-area:3/3/4/5;background:none;padding:0 8px;flex-direction:row;flex-wrap:wrap;align-items:baseline;align-content:center;gap:0 8px}
-html.v-a .gauge .g small{flex:0 0 100%;font-size:20px;line-height:24px;color:var(--fg2)}html.v-a .gauge .g b{margin:0;font-size:56px;line-height:72px;font-weight:800}html.v-a .gauge .g i{font-size:26px;color:var(--fg2)}
+html.v-a .gauge .g small{flex:0 0 100%;font-size:20px;line-height:24px;color:var(--fg2)}html.v-a .gauge .g b{margin:0;font-size:56px;line-height:72px;font-weight:700}html.v-a .gauge .g i{font-size:26px;color:var(--fg2)}
 html.v-a .pedal{grid-area:3/5/4/7;background:none;border-radius:0;min-width:0}
 html.v-a .pedal .cap{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:flex-start;padding:22px 8px 0;color:var(--fg2)}html.v-a .pedal .cap::before{font-size:20px;font-weight:400;line-height:24px}
-html.v-a .pedal::after{content:"뗌";position:absolute;left:8px;top:50px;font-size:40px;line-height:52px;font-weight:800;color:rgba(19,20,23,.32)}
+html.v-a .pedal::after{content:"뗌";position:absolute;left:8px;top:50px;font-size:40px;line-height:52px;font-weight:700;color:rgba(19,20,23,.32)}
 html.v-a .pedal.on::after{content:"밟음";color:var(--red)}
 html.v-a .stalkCol{grid-area:3/7/4/11;align-self:center;height:100px;padding:0}
 html.v-a .stalk{height:100px;gap:0;background:var(--s2);border-radius:32px;padding:8px}
@@ -128,7 +128,7 @@ html.v-a .gblock span.on{background:#fff;color:#131417;box-shadow:0 6px 24px rgb
 html.v-a .hazBtn{grid-area:3/11/4/12;align-self:center;height:100px;border-radius:32px;background:var(--s2);padding:0;justify-content:center}
 html.v-a .hazBtn span{display:none}html.v-a .hazBtn svg{width:52px;height:52px;stroke:#131417}
 html.v-a .hazBtn.on,html.v-a .hazBtn.on.blink{background:#44464E}html.v-a .hazBtn.on svg{stroke:#FF8A00}
-html.v-a .pBtn{grid-area:3/12/4/13;align-self:center;width:auto;height:100px;border-radius:32px;background:#44464E;color:#fff;font-size:40px;font-weight:800}
+html.v-a .pBtn{grid-area:3/12/4/13;align-self:center;width:auto;height:100px;border-radius:32px;background:#44464E;color:#fff;font-size:40px;font-weight:700}
 html.v-a .pBtn.on{background:#131417}
 html.v-a .label.kind{background:rgba(19,20,23,.84)}
 html.v-a .view .label{display:inline-flex;align-items:center;line-height:1}

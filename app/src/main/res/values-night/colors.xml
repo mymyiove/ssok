@@ -14,6 +14,7 @@
     <color name="muted">#FF4A4D55</color>
     <color name="muted2">#FF2E3036</color>
     <color name="accent">#FF2F6DF6</color>
+    <color name="accentT">#FF4D8BFF</color><!-- 어두운 바탕 위 파란 글자(대비 4.5 이상) -->
     <color name="green">#FF3AD17C</color>
     <color name="red">#FFFF4D4D</color>
     <color name="amber">#FFF0B429</color>

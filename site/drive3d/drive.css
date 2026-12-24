@@ -37,7 +37,7 @@
 .dv-say{display:inline-flex;align-items:center;gap:16px;height:88px;max-width:920px;margin-top:12px;padding:0 28px 0 20px;border-radius:24px;background:var(--plate)}
 .dv-pic{flex:none;width:56px;height:56px;display:grid;place-items:center}
 .dv-pic svg{width:56px;height:56px;stroke-width:2}
-.dv-say p{margin:0;font-size:48px;line-height:64px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.dv-say p{margin:0;font-size:48px;line-height:64px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .dv-say p.long{font-size:40px;line-height:52px}
 
 .dv-tag{position:absolute;left:16px;top:196px;height:40px;padding:0 14px;border-radius:16px;background:var(--plate);font-size:20px;line-height:40px;font-weight:600;color:var(--w);z-index:2}
@@ -65,7 +65,7 @@
 .dv .dv-haz,.dv .dv-haz.on,.dv .dv-p,.dv .dv-p.on{background:var(--plate)}
 .dv-haz span{display:none}.dv-haz svg{width:52px;height:52px}
 .dv .dv-haz.on{color:#FF8A00}.dv .dv-haz.on.blink{color:var(--w32)}
-.dv .dv-p{font-size:40px;line-height:52px;font-weight:800}
+.dv .dv-p{font-size:40px;line-height:52px;font-weight:700}
 .dv .dv-haz:active,.dv .dv-p:active{background:#313236}
 /* 브레이크 페달: 채워진 만큼 밟은 것. 세로 금 = 이 너머로 밟고 떼면 정지 고정 */
 .dv-pedal{grid-area:b;justify-self:end;width:100%;max-width:420px;position:relative;height:132px;border-radius:32px;overflow:hidden;background:var(--plate);touch-action:none;cursor:pointer}
@@ -73,12 +73,12 @@
 .dv-pedal.on .fill{background:rgba(255,255,255,.32)}
 .dv-pedal .stop{position:absolute;left:70%;top:20px;bottom:20px;width:3px;border-radius:2px;background:var(--w64)}
 .dv-pedal > i{display:none}
-.dv-pedal .cap{position:absolute;left:28px;top:0;bottom:0;display:grid;place-items:center;font-size:32px;line-height:40px;font-weight:800;color:var(--w);pointer-events:none}
+.dv-pedal .cap{position:absolute;left:28px;top:0;bottom:0;display:grid;place-items:center;font-size:32px;line-height:40px;font-weight:700;color:var(--w);pointer-events:none}
 .dv-pedal .hint{position:absolute;bottom:10px;font-size:20px;line-height:24px;color:var(--w64);pointer-events:none}
 .dv-pedal .hint{display:none}.dv-pedal .hint.l{left:20px}.dv-pedal .hint.r{right:20px}
 .dv-lamp{grid-area:l;display:none}
 .dv-spd{position:absolute;right:124px;bottom:144px;height:64px;padding:0 20px;border-radius:16px;background:var(--plate);display:inline-flex;align-items:baseline;gap:8px;white-space:nowrap;font-size:20px;line-height:64px;color:var(--w64)}
-.dv-spd b{font-size:36px;font-weight:800;color:var(--w);font-variant-numeric:tabular-nums;min-width:24px;text-align:right}
+.dv-spd b{font-size:36px;font-weight:700;color:var(--w);font-variant-numeric:tabular-nums;min-width:24px;text-align:right}
 .dv-gear{display:flex;flex-direction:column;align-items:center;width:112px;padding:8px;border-radius:32px;background:var(--plate);touch-action:none;cursor:pointer}
 .dv-gear span{width:96px;height:76px;border-radius:24px;display:grid;place-items:center;font-size:36px;line-height:44px;font-weight:700;color:var(--w64)}
 .dv-gear span.on{background:var(--w);color:var(--k)}
@@ -91,7 +91,7 @@ html.real .dv-pedal{display:none}html.real .dv-wheel{pointer-events:none}
 html.real .dv-lamp{display:inline-grid;grid-template-columns:auto auto;gap:0 10px;align-content:center;justify-self:start;height:100px;padding:0 24px;border-radius:32px;background:var(--plate);font-size:20px;line-height:28px;color:var(--w64);white-space:nowrap}
 html.real .dv-lamp > span{grid-column:1/-1}
 html.real .dv-lamp i{align-self:center;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 3px var(--w32)}
-html.real .dv-lamp b{font-size:32px;line-height:40px;font-weight:800;color:var(--w64)}
+html.real .dv-lamp b{font-size:32px;line-height:40px;font-weight:700;color:var(--w64)}
 html.real .dv-lamp.on i{background:var(--w);box-shadow:none}html.real .dv-lamp.on b{color:var(--w)}
 html.real .dv-spd{grid-area:s;position:static;justify-self:end;height:100px;border-radius:32px;line-height:100px;padding:0 24px}
 

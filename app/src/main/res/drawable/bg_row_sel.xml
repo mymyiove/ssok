@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 고른 상황 줄: 파란 연습하기보다 먼저 보이지 않게 흰 면 대신 밝은 회색 면(웹 .stg.sel 과 같다) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+  <solid android:color="#FF3B3E47"/>
+  <stroke android:width="2dp" android:color="#FF8D95A3"/>
+  <corners android:radius="24dp"/>
+</shape>

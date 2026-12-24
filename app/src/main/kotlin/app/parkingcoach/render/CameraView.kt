@@ -27,6 +27,7 @@ class CameraView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
     var snap: GameSnapshot? = null
     var steer = 0.0
     var guide = true
+    var stopMark: Vec? = null   // 앞범퍼가 닿을 자리(초록 선 + 여기서 멈춤) — 웹 drive3d/view.js 와 같다
     private val pText = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Scene.rgba(255, 255, 255, 0.92); typeface = android.graphics.Typeface.DEFAULT_BOLD   /* 화면 글자와 같은 글꼴(종전 고정폭은 다른 화면과 따로 놀았다, 검수 2026-12-03) */ }
     private val pBump = Paint(Paint.ANTI_ALIAS_FLAG); private val bumpPath = android.graphics.Path()
     private var bumpH = -1f; private var bumpSh: Shader? = null
@@ -39,6 +40,11 @@ class CameraView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
         val rev = s.reverse; val pose = s.pose; val spec = e.model.spec; val sc = e.scenario
         val cam = Scene.Cam(e.model.bumper(pose, rev), if (rev) pose.heading + Math.PI else pose.heading, if (rev) Scene.REAR else Scene.FRONT, W, H)
         Scene.drawScene(cam, c, W, H, spec, s, sc, ownBody = false, blink = false)
+        val sm = stopMark
+        if (sm != null && !rev) { val segs = cam.path(listOf(Vec(sm.x, sm.y - 2.6), Vec(sm.x, sm.y + 2.6)), 0.01); Scene.strokeSegs(c, segs, Color.rgb(0, 224, 116), W / 90)
+            if (segs.isNotEmpty()) { var x0 = 1e9f; var x1 = -1e9f; var y = 0f; var n = 0; for (sg in segs) for (p in listOf(sg.first, sg.second)) { x0 = min(x0, p[0]); x1 = max(x1, p[0]); y += p[1]; n++ }
+                pText.textSize = W / 36; pOut.textSize = pText.textSize; pOut.strokeWidth = max(4f, W / 200); pText.textAlign = Paint.Align.CENTER; pOut.textAlign = Paint.Align.CENTER
+                val cx = ((x0 + x1) / 2).coerceIn(W * 0.2f, W * 0.8f); val cy = y / n - W / 60; c.drawText("여기서 멈춤", cx, cy, pOut); c.drawText("여기서 멈춤", cx, cy, pText); pText.textAlign = Paint.Align.LEFT; pOut.textAlign = Paint.Align.LEFT } }
         if (guide && rev) {   // 가이드선 · 거리 눈금은 후진(R)에서만 — 실차도 후방 카메라에만 나온다(PM 2026-12-04 "드라이브인데 왜 눈금이")
             // 가이드는 바닥 선이라 벽·차를 만나면 거기서 끊는다(낮은 연석은 가리지 않는다) — view.js drawCamera 와 같다
             // 카메라에서 바닥점까지 시선이 장애물 상자를 지나면 그 점도 가려진다(차 옆 바닥을 지나는 선이 차 몸통 위에 그려지던 것, 에뮬레이터 2026-11-03) — view.js sight 와 같다

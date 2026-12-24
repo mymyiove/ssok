@@ -202,6 +202,8 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
         val align = Math.round((minOf(angDeg, 20) * 0.3 + minOf(offCm, 100) / 10.0 * 0.3) * 10) / 10.0; val drive = Math.round(elapsed * 0.5 * 10) / 10.0
         return Score(drive, pen, drive + pen + align, corrections, noHaz, hits == 0 && hazStats.hit == 0 && hazStats.total == hazStats.avoided && !noHaz, align, angDeg, offCm)
     }
+    /** 피드백 한 줄이 '된 것'인가(결과 화면이 고칠 것과 나눠 보인다). 웹 index.html GOOD 과 같은 규칙 */
+    fun isGood(t: String) = Regex("알맞은 자리에서|켜서 뒤차에|한 번에 들어갔|한 번만 빼고").containsMatchIn(t)
     /** 끝난 뒤 피드백: 공식 자리와 비교, 보정 횟수, 핸들 뒤집기 (sim.js review() 와 같은 규칙) */
     fun review(): List<String> {
         val out = ArrayList<String>(); val sc = scenario; val fl = firstLock
