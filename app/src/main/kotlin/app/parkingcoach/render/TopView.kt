@@ -102,8 +102,6 @@ object TopDraw {
         sc.marks.forEach { if (sc.kind != app.parkingcoach.sim.Kind.ANGLED) poly(c, m, it.corners(), null, markCol, max(1.5f, 0.12f * scale))
             else { val cs = it.corners(); pStroke.color = markCol; pStroke.strokeWidth = max(1.5f, 0.12f * scale); pStroke.pathEffect = null; for (i in intArrayOf(1, 3)) c.drawLine(m.X(cs[i].x), m.Y(cs[i].y), m.X(cs[(i + 1) % 4].x), m.Y(cs[(i + 1) % 4].y), pStroke) } }   // 사선 칸은 칸 사이 긴 선만
         poly(c, m, sc.slot.corners(), if (snap.phase == Phase.PARKED) Scene.rgba(58, 209, 124, 0.3) else Scene.rgba(58, 209, 124, if (light) 0.12 else 0.08), slotCol, max(2f, 0.12f * scale))
-        run { val u = Vec(cos(sc.slot.heading), sin(sc.slot.heading)); val cc = Vec(sc.slot.c.x + u.x * sc.slot.hx * 0.4, sc.slot.c.y + u.y * sc.slot.hx * 0.4)
-            pText.textSize = max(12f, 0.6f * scale); pText.color = if (light) Color.rgb(31, 157, 85) else Scene.rgba(58, 209, 124, 0.8); pText.isFakeBoldText = true; c.drawText("P", m.X(cc.x), m.Y(cc.y) + pText.textSize * 0.35f, pText) }
         for (o in sc.obstacles) {
             if (o.isCar) { drawCarTop(c, m, o.box, o.color, false, false, o.model); continue }
             if (o.label == "기둥") { poly(c, m, o.box.corners(), Color.rgb(142, 139, 132), Color.rgb(240, 192, 32), max(2f, 0.08f * scale)); continue }
@@ -127,8 +125,7 @@ object TopDraw {
         if (ghost && snap.phase != Phase.PARKED) { val gh = if (sc.kind == app.parkingcoach.sim.Kind.PERP_FWD) sc.slot.heading + Math.PI else sc.slot.heading; val col = if (light) Scene.rgba(40, 44, 52, 0.6) else Scene.rgba(255, 255, 255, 0.6)
             c.save(); c.translate(m.X(sc.slot.c.x), m.Y(sc.slot.c.y)); c.rotate(-Math.toDegrees(gh).toFloat()); val L = (spec.length * scale).toFloat(); val Wd = (spec.width * scale).toFloat()
             rect.set(-L / 2, -Wd / 2, L / 2, Wd / 2); pStroke.color = col; pStroke.strokeWidth = max(1.5f, 0.06f * scale); pStroke.pathEffect = android.graphics.DashPathEffect(floatArrayOf(6f, 5f), 0f); c.drawRoundRect(rect, Wd * 0.22f, Wd * 0.22f, pStroke); pStroke.pathEffect = null
-            path.reset(); path.moveTo(L / 2 - Wd * 0.05f, 0f); path.lineTo(L / 2 - Wd * 0.45f, -Wd * 0.3f); path.lineTo(L / 2 - Wd * 0.45f, Wd * 0.3f); path.close(); pFill.shader = null; pFill.color = col; c.drawPath(path, pFill); c.restore()
-            pText.textSize = max(minText * 0.8f, 0.42f * scale); pText.color = col; pText.isFakeBoldText = true; c.drawText(if (sc.forward) "전진" else "후진", m.X(sc.slot.c.x), m.Y(sc.slot.c.y) + pText.textSize * 0.35f, pText) }
+            path.reset(); path.moveTo(L / 2 - Wd * 0.05f, 0f); path.lineTo(L / 2 - Wd * 0.45f, -Wd * 0.3f); path.lineTo(L / 2 - Wd * 0.45f, Wd * 0.3f); path.close(); pFill.shader = null; pFill.color = col; c.drawPath(path, pFill); c.restore() }   // 글자(P · 후진)는 화살표와 겹쳐 뺐다(PM 2026-12-24)
         drawCarTop(c, m, snap.body, Color.rgb(47, 109, 246), true, blink, spec.key)
         val wr = model.wheelAngleRad(steer); val p = snap.pose
         for (sy in doubleArrayOf(spec.width / 2 - 0.12, -(spec.width / 2 - 0.12))) { val cx = p.x + spec.wheelbase * cos(p.heading) - sy * sin(p.heading); val cy = p.y + spec.wheelbase * sin(p.heading) + sy * cos(p.heading)

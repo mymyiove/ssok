@@ -428,7 +428,7 @@ function renderSetupPane() {
   const pv = $("setupPrev"), [pw, ph] = fit(pv); if (pw > 0 && ph > 0) V.drawPreview(pv.getContext("2d"), pw, ph, SSOK, S.spec, SSOK.build(S.spec, opt, S.seed), !isDark()); else requestAnimationFrame(() => { if ($("setup").classList.contains("show")) renderSetupPane(); });
   renderLb();
 }
-addEventListener("ssokcars", () => { if ($("setup").classList.contains("show")) renderSetupPane(); });   // 차 그림이 늦게 와도 홈 미리보기를 다시 그린다
+for (const e of ["ssokcars", "ssok3d"]) addEventListener(e, () => { if ($("setup").classList.contains("show")) renderSetupPane(); });   // 차 그림이 늦게 와도 홈 미리보기를 다시 그린다
 $("carSeg").querySelectorAll("button").forEach(b => b.onclick = () => { S.spec = SSOK.SPECS[b.dataset.v]; $("carSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); $("car").value = b.dataset.v; renderList(); renderSetupPane(); });
 ["fKind", "fTier", "fNeigh", "fSide", "fHaz"].forEach(id => $(id).onchange = renderSetupPane);
 $("coachBtn").onclick = () => { const order = ["on", "hint", "off"]; S.coach = order[(order.indexOf(S.coach) + 1) % 3]; S.coachOverride = S.coach; $("coachBtn").innerHTML = COACH_LABEL[S.coach]; $("hintBtn").classList.toggle("hidden", S.coach !== "hint"); };
