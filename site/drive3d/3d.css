@@ -18,14 +18,14 @@
 /* 속도 · 시간 = P · 비상등 위 계기판 한 칸: 윗선을 기어 칸 윗선에 맞춘다(기어 244 − 버튼 100 − 간격 16 = 128) */
 .dv-spd{grid-area:auto;position:absolute;left:424px;right:auto;bottom:116px;width:216px;height:164px;padding:10px 22px;border-radius:24px;line-height:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px}
 .dv-spd > span{display:inline-flex;align-items:baseline;gap:8px;font-size:20px;line-height:1}
-.dv-spd > span:first-child b{font-size:64px;line-height:64px;min-width:0}
-.dv-spd > span:last-child b{font-size:28px;line-height:28px;min-width:0;color:var(--w84)}
+.dv-spd > span:first-child b{font-size:72px;line-height:64px;min-width:0}
+.dv-spd > span:last-child b{font-size:24px;line-height:28px;min-width:0;color:var(--w84)}
 html.real .dv-foot{grid-template-columns:112px 100px 100px minmax(0,1fr) 280px minmax(0,1fr);grid-template-areas:"g p h l w ."}html.real .dv-spd{left:128px;height:64px;line-height:64px;border-radius:16px;padding:0 18px}
 /* 지금 할 일은 위 줄 안(< 버튼 옆). 진행 점은 뺀다(몇 번째인지는 숫자 칸이 말한다). 앞 유리 이름표는 없앤다(후진 때만 '후방 카메라') */
 .dv-prog{display:none}
 .dv-bar .dv-say{flex:0 1 auto;min-width:0;height:64px;margin:0;max-width:none;border-radius:16px;padding:0 22px 0 16px;gap:12px}
-.dv-bar .dv-say p,.dv-bar .dv-say p.long{font-size:34px;line-height:64px}
-.dv-bar .dv-say p.long{font-size:28px}
+.dv-bar .dv-say p,.dv-bar .dv-say p.long{font-size:36px;line-height:64px}
+.dv-bar .dv-say p.long{font-size:24px}
 .dv-bar .dv-pic{width:40px;height:40px}.dv-bar .dv-pic svg{width:40px;height:40px}
 .dv-bar .dv-pic:empty{display:none}
 .dv-tag{left:24px;right:auto;top:104px;height:40px;line-height:40px;font-size:20px}
@@ -34,7 +34,7 @@ html.real .dv-foot{grid-template-columns:112px 100px 100px minmax(0,1fr) 280px m
 .dv-msg,.dv-cam .toast{left:24px;top:160px}
 .dv-cam .pdw{right:640px;bottom:290px}
 .dv-tag:empty{display:none}
-.dv-pedal .cap{font-size:26px;left:24px}.dv-pedal .stop{left:82%}
+.dv-pedal .cap{font-size:24px;left:24px}.dv-pedal .stop{left:82%}
 /* 앞 · 뒤 화면은 늘 조작 띠 위쪽에만 그린다(PM 2026-12-03 "드라이브에서도 검정 박고 보닛만 조금"). 띠 뒤는 어두운 판. 후진은 가이드선 0.5 m 끝까지, 전진은 아래에 보닛 앞머리만.
    낮은 화면(폰)은 가로를 줄여 세로 시야를 지킨다 */
 .dv .dv-cam > canvas{left:50%;right:auto;transform:translateX(-50%);width:var(--camW,100%);height:calc(100% - 320px)}
@@ -52,9 +52,9 @@ html.real .dv-foot{grid-template-columns:112px 100px 100px minmax(0,1fr) 280px m
 .dv.wide .dv-p{left:0;bottom:404px;width:76px;height:100px}
 .dv.wide .dv-haz{left:88px;bottom:404px;width:76px;height:100px}
 .dv.wide .dv-spd{left:176px;bottom:404px;width:104px;height:100px;padding:8px 12px;gap:4px;border-radius:24px}
-.dv.wide .dv-spd > span{font-size:16px;gap:4px}
-.dv.wide .dv-spd > span:first-child b{font-size:40px;line-height:40px}
-.dv.wide .dv-spd > span:last-child b{font-size:22px;line-height:22px}
+.dv.wide .dv-spd > span{font-size:20px;gap:4px}
+.dv.wide .dv-spd > span:first-child b{font-size:36px;line-height:40px}
+.dv.wide .dv-spd > span:last-child b{font-size:20px;line-height:22px}
 /* 오른쪽 = 폭 240 한 기둥: 미러 · 어라운드뷰 · 브레이크 */
 .dv.wide .dv-pedal{right:0;bottom:0;width:240px;height:100px}
 .dv.wide .dv-tv{right:24px;bottom:140px;width:240px;height:230px}
@@ -66,6 +66,6 @@ html.real .dv-foot{grid-template-columns:112px 100px 100px minmax(0,1fr) 280px m
 .stg{flex:1 1 0;min-height:64px}
 /* 세로로 쥔 폰의 안내(QR 로 들어오면 대개 세로): 폰 폭에 맞는 글자 · 큰 버튼 */
 .overlay.rotate{padding:32px 24px;text-align:center}
-.overlay.rotate h3{font-size:28px;line-height:36px;margin:16px 0 8px}
-.overlay.rotate p{font-size:18px;line-height:26px;max-width:320px}
-.overlay.rotate .acts button{min-height:56px;padding:0 24px;font-size:18px;border-radius:16px}
+.overlay.rotate h3{font-size:24px;line-height:36px;margin:16px 0 8px}
+.overlay.rotate p{font-size:20px;line-height:26px;max-width:320px}
+.overlay.rotate .acts button{min-height:56px;padding:0 24px;font-size:20px;border-radius:16px}

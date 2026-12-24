@@ -23,7 +23,7 @@
 .dv-bar{display:flex;align-items:center;gap:12px;height:64px}
 .dv-ib,.dv-tb{height:64px;border-radius:16px;background:var(--plate);display:inline-flex;align-items:center;justify-content:center;gap:10px;flex:none}
 .dv .dv-ib{width:64px;padding:0;font-size:0}.dv-ib svg{width:32px;height:32px}
-.dv-tb{min-width:100px;padding:0 22px;font-size:26px;line-height:34px;font-weight:700;white-space:nowrap}.dv-tb svg{width:28px;height:28px}
+.dv-tb{min-width:100px;padding:0 22px;font-size:24px;line-height:34px;font-weight:700;white-space:nowrap}.dv-tb svg{width:28px;height:28px}
 .dv-ib:active,.dv-tb:active{background:#313236}
 .dv-sp{flex:1}
 /* 진행 = 주차 칸(위가 막히고 아래가 열린 칸). 끝낸 칸에는 차가 서 있고, 지금 칸은 흰 면 */
@@ -32,13 +32,13 @@
 .dv-prog span.done::after{content:"";width:24px;height:42px;border-radius:8px;background:var(--w64)}
 .dv-prog span.now{background:var(--w)}
 .dv-prog span.now::after{content:"";width:24px;height:42px;border-radius:8px;box-shadow:inset 0 0 0 3px var(--k)}
-.dv-count{height:64px;padding:0 18px;border-radius:16px;background:var(--plate);font-size:26px;line-height:64px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dv-count{height:64px;padding:0 18px;border-radius:16px;background:var(--plate);font-size:24px;line-height:64px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .dv-stage{display:none}
 .dv-say{display:inline-flex;align-items:center;gap:16px;height:88px;max-width:920px;margin-top:12px;padding:0 28px 0 20px;border-radius:24px;background:var(--plate)}
 .dv-pic{flex:none;width:56px;height:56px;display:grid;place-items:center}
 .dv-pic svg{width:56px;height:56px;stroke-width:2}
-.dv-say p{margin:0;font-size:48px;line-height:64px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.dv-say p.long{font-size:40px;line-height:52px}
+.dv-say p{margin:0;font-size:36px;line-height:64px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.dv-say p.long{font-size:36px;line-height:52px}
 
 .dv-tag{position:absolute;left:16px;top:196px;height:40px;padding:0 14px;border-radius:16px;background:var(--plate);font-size:20px;line-height:40px;font-weight:600;color:var(--w);z-index:2}
 .dv-side{position:absolute;right:16px;top:92px;width:316px;display:grid;grid-template-rows:348px 178px;gap:12px;z-index:2}
@@ -48,7 +48,7 @@
 .dv-mir .label{position:absolute;left:12px;top:12px;height:40px;padding:0 14px;border-radius:16px;background:var(--plate);font-size:20px;line-height:40px;font-weight:600;color:var(--w)}
 .dv .dv-mir .mirSw{position:absolute;right:0;top:0;width:64px;height:64px;padding:0;border-radius:0 24px 0 16px;background:var(--plate) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9h15M15.5 5.5 19 9M20 15H5M8.5 18.5 5 15'/%3E%3C/svg%3E") center/32px no-repeat;font-size:0}
 .dv-cam .pdw{right:356px;bottom:200px}
-.dv-msg{position:absolute;left:50%;bottom:200px;transform:translateX(-50%);height:56px;padding:0 24px;border-radius:16px;background:var(--w);color:var(--k);font-size:26px;line-height:56px;font-weight:700;white-space:nowrap;z-index:2}
+.dv-msg{position:absolute;left:50%;bottom:200px;transform:translateX(-50%);height:56px;padding:0 24px;border-radius:16px;background:var(--w);color:var(--k);font-size:24px;line-height:56px;font-weight:700;white-space:nowrap;z-index:2}
 .dv-msg:empty{display:none}
 .dv-cam .toast{bottom:288px}
 
@@ -58,14 +58,14 @@
 .dv-wheelWrap{grid-area:w;position:relative;height:236px;margin-bottom:-16px;overflow:hidden}
 .dv-wheel{position:absolute;left:0;top:68px;width:320px!important;height:320px!important;touch-action:none;cursor:grab}
 .dv-wheel canvas{width:100%;height:100%;display:block}
-.dv-turn{position:absolute;left:50%;top:0;transform:translateX(-50%);height:52px;padding:0 20px;border-radius:16px;background:var(--plate);font-size:26px;line-height:52px;font-weight:700;white-space:nowrap;z-index:1;display:none;pointer-events:none}
+.dv-turn{position:absolute;left:50%;top:0;transform:translateX(-50%);height:52px;padding:0 20px;border-radius:16px;background:var(--plate);font-size:24px;line-height:52px;font-weight:700;white-space:nowrap;z-index:1;display:none;pointer-events:none}
 .dv-turn.show{display:block}.dv-turn.ok{background:var(--goal);color:var(--k)}
 .dv-haz{grid-area:h}.dv-p{grid-area:p}.dv-gear{grid-area:g}
 .dv-haz,.dv-p{height:100px;border-radius:32px;display:grid;place-items:center;padding:0}
 .dv .dv-haz,.dv .dv-haz.on,.dv .dv-p,.dv .dv-p.on{background:var(--plate)}
 .dv-haz span{display:none}.dv-haz svg{width:52px;height:52px}
 .dv .dv-haz.on{color:#FF8A00}.dv .dv-haz.on.blink{color:var(--w32)}
-.dv .dv-p{font-size:40px;line-height:52px;font-weight:700}
+.dv .dv-p{font-size:36px;line-height:52px;font-weight:700}
 .dv .dv-haz:active,.dv .dv-p:active{background:#313236}
 /* 브레이크 페달: 채워진 만큼 밟은 것. 세로 금 = 이 너머로 밟고 떼면 정지 고정 */
 .dv-pedal{grid-area:b;justify-self:end;width:100%;max-width:420px;position:relative;height:132px;border-radius:32px;overflow:hidden;background:var(--plate);touch-action:none;cursor:pointer}
@@ -73,7 +73,7 @@
 .dv-pedal.on .fill{background:rgba(255,255,255,.32)}
 .dv-pedal .stop{position:absolute;left:70%;top:20px;bottom:20px;width:3px;border-radius:2px;background:var(--w64)}
 .dv-pedal > i{display:none}
-.dv-pedal .cap{position:absolute;left:28px;top:0;bottom:0;display:grid;place-items:center;font-size:32px;line-height:40px;font-weight:700;color:var(--w);pointer-events:none}
+.dv-pedal .cap{position:absolute;left:28px;top:0;bottom:0;display:grid;place-items:center;font-size:36px;line-height:40px;font-weight:700;color:var(--w);pointer-events:none}
 .dv-pedal .hint{position:absolute;bottom:10px;font-size:20px;line-height:24px;color:var(--w64);pointer-events:none}
 .dv-pedal .hint{display:none}.dv-pedal .hint.l{left:20px}.dv-pedal .hint.r{right:20px}
 .dv-lamp{grid-area:l;display:none}
@@ -91,7 +91,7 @@ html.real .dv-pedal{display:none}html.real .dv-wheel{pointer-events:none}
 html.real .dv-lamp{display:inline-grid;grid-template-columns:auto auto;gap:0 10px;align-content:center;justify-self:start;height:100px;padding:0 24px;border-radius:32px;background:var(--plate);font-size:20px;line-height:28px;color:var(--w64);white-space:nowrap}
 html.real .dv-lamp > span{grid-column:1/-1}
 html.real .dv-lamp i{align-self:center;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 3px var(--w32)}
-html.real .dv-lamp b{font-size:32px;line-height:40px;font-weight:700;color:var(--w64)}
+html.real .dv-lamp b{font-size:36px;line-height:40px;font-weight:700;color:var(--w64)}
 html.real .dv-lamp.on i{background:var(--w);box-shadow:none}html.real .dv-lamp.on b{color:var(--w)}
 html.real .dv-spd{grid-area:s;position:static;justify-self:end;height:100px;border-radius:32px;line-height:100px;padding:0 24px}
 
@@ -99,5 +99,5 @@ html.real .dv-spd{grid-area:s;position:static;justify-self:end;height:100px;bord
 .dv-menu{position:absolute;inset:0;z-index:4;display:none;background:rgba(19,20,23,.5)}
 .dv-menu.open{display:block}
 .dv-menuIn{position:absolute;right:16px;top:92px;width:640px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:24px;border-radius:32px;background:#313236;box-shadow:0 20px 40px rgba(0,0,0,.24),0 2px 4px rgba(0,0,0,.2)}
-.dv-menuIn > button{height:80px;border-radius:24px;background:var(--btn);font-size:26px;font-weight:700;white-space:nowrap}
+.dv-menuIn > button{height:80px;border-radius:24px;background:var(--btn);font-size:24px;font-weight:700;white-space:nowrap}
 .dv-menuIn > button.hidden,.dv-menuIn .radio{display:none}
