@@ -107,14 +107,14 @@ ok(dbad === 0, `시연 실패 ${dbad}/${dn}`); console.log(`시연 ${dn}회 확�
 // 브레이크를 밟기 전엔 깜빡이를 올려도 안 움직인다
 { const spec = S.SPECS.AVANTE, sc = S.build(spec, S.STAGES[0]), eng = new S.Engine(spec, sc, 1); for (let i = 0; i < 50; i++) eng.tick({ steer: 0, signal: "RIGHT", brake: false, gearP: true }, 0.02);
   ok(eng.travelled === 0 && !eng.started && eng.gear === "N", "브레이크 없이 출발하거나 기어가 들어감"); eng.tick({ steer: 0, signal: "RIGHT", brake: true, gearP: true }, 0.02); ok(eng.gear === "D", "밟고 D 를 넣었는데 안 들어감");
-  for (let i = 0; i < 50; i++) eng.tick({ steer: 0, signal: "RIGHT", brake: false, gearP: true }, 0.02); ok(eng.travelled > 0.5, "브레이크를 뗐는데 크리핑하지 않음");
+  for (let i = 0; i < 80; i++) eng.tick({ steer: 0, signal: "RIGHT", brake: false, gearP: true }, 0.02); ok(eng.travelled > 0.5, "브레이크를 뗐는데 크리핑하지 않음");
   // 시프트 록: 안 밟고 R → 거부, D 그대로. 밟고 R → 들어감. N 은 언제나.
   let sn = eng.tick({ steer: 0, signal: "LEFT", brake: false, gearP: true }, 0.02); ok(sn.gearRefused && sn.gear === "D" && !sn.reverse, "안 밟고 R 이 들어감");
   sn = eng.tick({ steer: 0, signal: "LEFT", brake: true, gearP: true }, 0.02); ok(!sn.gearRefused && sn.gear === "R" && sn.reverse, "밟고 R 을 넣었는데 안 들어감(카메라 후방)");
   sn = eng.tick({ steer: 0, signal: "OFF", brake: false, gearP: true }, 0.02); ok(sn.gear === "N", "N 은 언제나 들어가야");
   // 살살 밟기: 깊이 0.3 이면 절반 속도, 0.6 부터 정지
   eng.tick({ steer: 0, signal: "RIGHT", brake: true, gearP: true }, 0.02); const t0 = eng.travelled; for (let i = 0; i < 50; i++) eng.tick({ steer: 0, signal: "RIGHT", brake: 0.3, gearP: true }, 0.02);
-  ok(Math.abs((eng.travelled - t0) - 0.3) < 0.02, `살살(0.3) 1초에 ${(eng.travelled - t0).toFixed(2)} m — 0.30 이어야`); const t1 = eng.travelled; for (let i = 0; i < 20; i++) eng.tick({ steer: 0, signal: "RIGHT", brake: 0.6, gearP: true }, 0.02); ok(eng.travelled === t1, "0.6 이면 정지여야");
+  ok(Math.abs((eng.travelled - t0) - eng.speed / 2) < 0.02, `살살(0.3) 1초에 ${(eng.travelled - t0).toFixed(2)} m — ${(eng.speed / 2).toFixed(2)} 이어야`); const t1 = eng.travelled; for (let i = 0; i < 20; i++) eng.tick({ steer: 0, signal: "RIGHT", brake: 0.6, gearP: true }, 0.02); ok(eng.travelled === t1, "0.6 이면 정지여야");
   console.log("브레이크 · 시프트 록 · 살살 규칙 확인"); }
 // 들어온 뒤 브레이크 + N 이어야 끝: 1번 스테이지를 공식대로 넣되 N 을 안 주면 PARKED 가 아니다
 { const spec = S.SPECS.AVANTE, sc = S.build(spec, S.STAGES[0]), eng = new S.Engine(spec, sc, 1); const dt = 0.02;

@@ -314,7 +314,7 @@ class MainActivity : AppCompatActivity() {
         fun add(t: String, ok: String, done: Boolean) { out += GStep(t, t, ok, done) }   // 화면 글 = 음성(한 동작 = 한 문장, 웹 guideSteps 와 같다)
         add("비상등을 켜 보세요", "비상등", gd.haz); add("브레이크를 밟은 채 D에 넣어요", "D", gd.d); add("브레이크를 떼면 천천히 움직여요", "출발", gd.d && snap.elapsed > 0.4)
         c.forEachIndexed { i, st -> add(st.text, st.ok, gd.d && (snap.coachStep > i || (i == c.size - 1 && snap.inSlot))) }
-        add("다 들어왔으면 멈추고 P를 눌러요", "P", snap.phase == Phase.PARKED || snap.phase == Phase.ENDED); return out }
+        add("P를 눌러 주차를 끝내요", "P", snap.phase == Phase.PARKED || snap.phase == Phase.ENDED); return out }
     private fun setDock(id: Int) { for (k in listOf(R.id.dHome, R.id.dPlay, R.id.dLb, R.id.dTips, R.id.dMir)) { val b = v<Button>(k); b.isSelected = k == id; b.setBackgroundResource(if (k == id) R.drawable.bg_dock_cur else R.drawable.bg_dock) } }
     /** 설정 창의 소리 칸: 켜진 것은 흰 면(다른 칸과 같은 규칙) */
     private fun syncSoundBtn() { val b = v<Button>(R.id.soundBtn); b.text = if (sound) "소리 켬" else "소리 끔"; b.setBackgroundResource(if (sound) R.drawable.bg_btn_on else R.drawable.bg_chip); b.setTextColor(col(if (sound) R.color.inkFg else R.color.fg)) }
@@ -487,7 +487,7 @@ class MainActivity : AppCompatActivity() {
                 val gs = guideSteps(snap); var k = gs.indexOfFirst { !it.done }; if (k < 0) k = gs.size - 1
                 if (gd.lastStep >= 0 && k > gd.lastStep) { clusterSay("✓ " + gs[gd.lastStep].ok, 1400); sfx.gear() }
                 if (k != gd.lastStep && coachMode == "hint") hintUntil = maxOf(hintUntil, now + 2500)   // 새 단계는 2.5초 보여 주고 사라진다
-                val alert = snap.hazard != null || snap.phase == Phase.HIT; gd.lastStep = k; guideNow = GuideNow(k, gs.size, if (alert) snap.hint else gs[k].t, if (alert) snap.hint else gs[k].say) } else guideNow = null
+                val alert = snap.hazard != null || snap.phase == Phase.HIT; gd.lastStep = k; guideNow = GuideNow(k, gs.size, if (alert || k >= 3) snap.hint else gs[k].t, if (alert || k >= 3) snap.hint else gs[k].say) } else guideNow = null
             if (engine.pose.x >= engine.scenario.formulaX - 0.1 || snap.gear == "R") demoArrived = true
             // 뒷바퀴가 아니라 앞범퍼가 닿을 자리에 긋는다(보는 사람은 앞코를 선에 맞춘다) — 웹 dvStop 과 같은 식
             val stop = if (guideNow?.k == 2 || guideNow?.k == 3 || (demo != null && !demoArrived && snap.gear == "D")) { val bp = engine.model.bumper(snap.pose, false); Vec(engine.scenario.formulaX - 0.15 + kotlin.math.hypot(bp.x - snap.pose.x, bp.y - snap.pose.y), engine.scenario.start.y) } else null

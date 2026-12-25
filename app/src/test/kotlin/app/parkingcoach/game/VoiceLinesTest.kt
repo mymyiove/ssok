@@ -21,12 +21,12 @@ class VoiceLinesTest {
             add("시작", e0.startHint); add("연습", "비상등을 켜 보세요"); add("연습", "브레이크를 밟은 채 D에 넣어요"); add("연습", "브레이크를 떼면 천천히 움직여요"); add("연습", "다 들어왔으면 멈추고 P를 눌러요")
             for (h in HazType.values()) { add("돌발", "${h.label}! 멈춰요"); add("돌발", "${h.label}! 멈춰요."); add("돌발", "${h.label}와 부딪혔어요. 보이면 멈춰요") }
             add("돌발", "잘 멈췄어요. 이어서 가요"); add("돌발", "지나갔어요. 다음엔 보이면 바로 멈춰요")
-            add("안내", "다시 천천히 가요"); add("안내", "5분이 지났어요. 오늘은 여기까지 해요"); add("충돌", "구역 끝에 닿았어요. 기어를 바꿔 빼요"); add("안내", "기어를 P에 두면 계속할 수 있어요")
+            add("안내", "다시 천천히 가요"); add("안내", "5분이 지났어요. 오늘은 여기까지 해요"); add("충돌", "너무 멀리 왔어요. 멈춰요"); for (t in listOf("지금 멈춰요", "다 들어왔어요. 지금 멈춰요", "P를 눌러 주차를 끝내요", "지나쳤어요. D로 조금 나가요", "지나쳤어요. R로 조금 빼요", "1 m쯤 빼요", "P를 누르고 다시 해 보세요")) add("코치", t); add("안내", "기어를 P에 두면 계속할 수 있어요")
             add("결과", "쏙! 한 번도 부딪히지 않았어요."); add("결과", "아직이에요. 조금만 더 맞춰 보세요."); add("시연", "이제 직접 해 보세요")
             for (spec in CarSpec.ALL) for (opt in Stages.ALL + Stages.ALL.map { it.copy(side = if (it.side == Side.L) Side.R else Side.L) }) for (seed in listOf(1L, 2L, 3L, 5L, 8L)) {
                 val sc = Scenario.build(spec, opt, seed, noStartJitter = true)
                 for (st in sc.coach) { add("코치", st.text) }
-                for (o in sc.obstacles) add("충돌", "${o.label}에 닿았어요. 기어를 바꿔 빼요")
+                for (o in sc.obstacles) add("충돌", "${o.label}에 닿았어요. 멈춰요")
                 for (mistake in listOf<String?>(null, "early")) { val e = GameEngine(spec, seed = seed); e.load(sc); val d = DemoDriver(sc, opt, mistake); var t = 0.0
                     while (t < 240) { t += 0.02; val inp = d.step(e, 0.02); e.tick(inp.copy(gear = GearState.PARK, sourceName = "demo"), 0.02); add("시연", d.caption); if (sc.coach.none { it.text == e.hint }) add("안내", e.hint); if (d.done) break } }
             }

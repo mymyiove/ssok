@@ -20,7 +20,7 @@ class BrakeRampTest {
     @Test fun releaseRampsUpToCreep() {
         val e = engine(); run(e, car(true), 0.2)            // 밟고 D
         val v03 = run(e, car(false), 0.3); val v1 = run(e, car(false), 0.7); val v2 = run(e, car(false), 1.0); val v6 = run(e, car(false), 4.0)
-        assertEquals(0.6 * (1 - Math.exp(-0.3)), v03, 0.005); assertEquals(0.6 * (1 - Math.exp(-1.0)), v1, 0.005); assertEquals(0.6 * (1 - Math.exp(-2.0)), v2, 0.005); assertEquals(e.speed, v6, 1e-9)
+        assertEquals(e.speed * (1 - Math.exp(-0.3)), v03, 0.005); assertEquals(e.speed * (1 - Math.exp(-1.0)), v1, 0.005); assertEquals(e.speed * (1 - Math.exp(-2.0)), v2, 0.005); assertEquals(e.speed, v6, 1e-9)
     }
 
     @Test fun pressStopsAtOnce() {
@@ -33,7 +33,7 @@ class BrakeRampTest {
         val e = engine(); run(e, car(true), 0.2)
         val x0 = e.pose.x; val y0 = e.pose.y; run(e, car(false), 0.3); run(e, car(true), 0.1)
         val d = Math.hypot(e.pose.x - x0, e.pose.y - y0)
-        assertTrue("0.3초 떼면 2~4 cm: $d", d in 0.02..0.04)
+        assertTrue("0.3초 떼면 1~3 cm: $d", d in 0.01..0.03)
     }
 
     @Test fun screenPedalAndDemoKeepDepthModel() {

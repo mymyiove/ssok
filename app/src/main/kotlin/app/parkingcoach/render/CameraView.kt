@@ -78,8 +78,8 @@ class CameraView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
             for (d in doubleArrayOf(0.5, 1.0, 2.3)) { val bk = Vec(cos(pose.heading) * d * dir, sin(pose.heading) * d * dir)
                 val m = Vec((a.x + b.x) / 2, (a.y + b.y) / 2); if (hitOn(m, m + bk) != null) continue
                 val segs = cam.path(listOf(a + bk, b + bk), 0.01); Scene.strokeSegs(c, segs, Scene.rgba(255, 255, 255, 0.9), W / 480)
-                if (segs.isNotEmpty()) { val s0 = segs[0].first; val s1 = segs[0].second; val tx = max(s0[0], s1[0]) + 8; val ty = s1[1] + 6
-                    pOut.textSize = pText.textSize; pOut.strokeWidth = max(3f, W / 260); val lab = (if (d % 1.0 == 0.0) d.toInt().toString() else d.toString()) + " m"; c.drawText(lab, tx, ty, pOut); c.drawText(lab, tx, ty, pText) } }   // 글자 테두리: 흰 주차선 위에서도 읽히게
+                if (segs.isNotEmpty()) { val s0 = segs[0].first; val s1 = segs[0].second; val tx = (s0[0] + s1[0]) / 2; val ty = (s0[1] + s1[1]) / 2 - W / 80
+                    pOut.textSize = pText.textSize; pOut.strokeWidth = max(3f, W / 260); val lab = (if (d % 1.0 == 0.0) d.toInt().toString() else d.toString()) + " m"; if (ty > H - 4) continue; val al = pText.textAlign; pOut.textAlign = Paint.Align.CENTER; pText.textAlign = Paint.Align.CENTER; c.drawText(lab, tx, ty, pOut); c.drawText(lab, tx, ty, pText); pOut.textAlign = al; pText.textAlign = al } }   // 글자 테두리: 흰 주차선 위에서도 읽히게
         }
         if (sc.env == "rain") Scene.drawRain(c, W, H); if (sc.env == "night") Scene.drawNight(c, W, H)
         // 화면 아래 파란 범퍼 띠는 뺐다(PM 2026-12-03, 웹 시안과 같다): 빨간 0.5 m 구간이 내 차 끝을 알려 준다

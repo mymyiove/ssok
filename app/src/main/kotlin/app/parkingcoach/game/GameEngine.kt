@@ -87,7 +87,7 @@ data class GameSnapshot(
 
 /**
  * 규칙(PM 2026-10-25 · 방향 10-27): 오토 차 주차처럼 '브레이크를 밟은 채 시작 → 기어로 방향(입력 signal 칸: RIGHT = D 전진, LEFT = R 후진, 화면 레버가 넣는다 PM 2026-11-03) → 브레이크를 떼면
- * 크리핑 속도(0.6 m/s)로 움직이고 밟으면 선다'. 가속 페달 없음. 브레이크를 한 번 밟기 전에는 기어를 넣어도 움직이지 않는다.
+ * 크리핑 속도(0.45 m/s)로 움직이고 밟으면 선다'. 가속 페달 없음. 브레이크를 한 번 밟기 전에는 기어를 넣어도 움직이지 않는다.
  * 기어가 P 가 아니면 멈춘다(정차 전용 앱 정책). site/preview/sim.js Engine 과 같은 규칙.
  */
 class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Long = 7L) {
@@ -105,6 +105,8 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
     private var rng = Lcg(seed)
     private var coachStep = 0
     private var stepAt = 0.0; private var stepTrav = 0.0
+    private class Stuck(val label: String, val dir: Int) { var back = 0.0 }
+    private var stuck: Stuck? = null; private var over = false; private var met = false; private var told = ""
     var hint = ""
     private var lastV = 0.0
     private var lastReverse = true
@@ -120,7 +122,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
     val startHint = "비상등을 켜 보세요"
     var hazLightsBeforeLock = false; private set       // 처음 핸들을 끝까지 돌리기 전에 비상등을 켰나(주차 전 알림)
 
-    val speed = 0.6  // m/s ≈ 2.2 km/h (주차 속도 고정)
+    val speed = 0.45  // m/s ≈ 1.6 km/h. 문장을 읽고 0.8초 뒤에 밟아도 늦지 않는 속도(평행은 2/3)
     companion object { /** 조사 이/가 (sim.js ga 와 같다) */ fun ga(w: String) = w + if ((w.last().code - 0xAC00) % 28 != 0) "이" else "가"
         const val BRAKE_STOP = 0.6; const val CREEP_TAU = 1.0; /** 깜빡이 레버 = 가상 기어(PM 2026-10-27, 컬럼 레버와 같은 방향): 레버 위(오른쪽) = D · 아래(왼쪽) = R. 종전 왼쪽 = D 는 뒤집었다 */ fun sigOfGear(g: String) = when (g) { "D" -> Signal.RIGHT; "R" -> Signal.LEFT; else -> Signal.OFF } }
     val sessionLimitSec = 300.0  // EPS 과부하·드라이 스티어링 고려: 5분
@@ -136,7 +138,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
     fun load(s: Scenario) { scenario = s; reset() }
     fun reset() {
         pose = scenario.start; phase = Phase.READY; hits = 0; elapsed = 0.0; travelled = 0.0; trace.clear()
-        coachStep = 0; stepAt = 0.0; stepTrav = 0.0; hint = startHint; started = false; hazLightsBeforeLock = false; lastV = 0.0; rampV = 0.0; lastReverse = false   // 어느 주차나 앞으로 가며 시작한다
+        coachStep = 0; stepAt = 0.0; stepTrav = 0.0; stuck = null; over = false; met = false; told = ""; hint = startHint; started = false; hazLightsBeforeLock = false; lastV = 0.0; rampV = 0.0; lastReverse = false   // 어느 주차나 앞으로 가며 시작한다
         gear = "N"; inSlot = false; gearRefused = false; brakeD = 1.0
         hazard = null; hazStats.total = 0; hazStats.hit = 0; hazStats.avoided = 0; rng = Lcg(seed); hazPlan.clear()
         firstLock = null; dirChanges = 0; steerFlips = 0; lastDir = 0; lastSteerSign = 0
@@ -171,7 +173,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
         if (!started) { if (braked) { started = true; hint = scenario.coach.first().text } else { lastV = 0.0; rampV = 0.0; return snapshot(vs) } }
         // 끝내기 = P 버튼(PM 2026-10-27, 멈춘 상태에서만, finish()). 시연(autoPark)만 들어온 뒤 브레이크 + N 이면 저절로 끝
         if (autoPark && inSlot && braked && gear == "N") { phase = Phase.PARKED; hint = doneText(); lastV = 0.0; rampV = 0.0; return snapshot(vs) }   // 서 있으니 0(계기판에 2 km/h 가 남던 것, 에뮬레이터 2026-11-03) — sim.js 와 같다
-        val creep = speed * maxOf(0.0, 1 - bd / BRAKE_STOP)
+        val creep = (if (scenario.kind == app.parkingcoach.sim.Kind.PARALLEL) speed * 2 / 3 else speed) * maxOf(0.0, 1 - bd / BRAKE_STOP)
         val target = when (gear) { "D" -> creep; "R" -> -creep; else -> 0.0 }
         // 실차 브레이크는 밟음/뗌 두 값뿐(Pleos SDK BrakePedalStatus, 2026-12-01 에뮬레이터 확인): 밟으면 바로 서고 떼면 크리핑까지 서서히 오른다 → 짧게 떼었다 밟아 속도를 조절(PM 2026-12-01). 강도(brakeDepth)가 오는 화면 페달·시연은 그대로
         val v = if (vs.brakeDepth == null && vs.sourceName == "pleos") ramp(target, dt) else { rampV = target; target }
@@ -186,9 +188,9 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
             hz.advance(dt); if (hz.crossed && hz.pauseLeft <= 0 && blocked(hz.pos, hz.type.r)) hz.life = 0.0   // 건너간 뒤 벽·차에 닿으면 사라진다
             val d = model.body(pose).distTo(hz.pos)
             if (d <= hz.type.r + 0.1) {
-                if (v != 0.0) { hits++; hazStats.hit++; phase = Phase.HIT; hint = "${hz.type.emoji} ${hz.type.label}와 부딪혔어요. 보이면 멈춰요"; hz.hit(pose); lastV = 0.0; rampV = 0.0; return snapshot(vs) }
+                if (v != 0.0) { hits++; hazStats.hit++; phase = Phase.HIT; hint = "${hz.type.emoji} ${hz.type.label}와 부딪혔어요"; hz.hit(pose); lastV = 0.0; rampV = 0.0; return snapshot(vs) }
             } else if (v == 0.0 && d < 3.0 && !hz.wasStopped) { hz.stopped(); hint = "${hz.type.emoji} ${ga(hz.type.label)} 지나갈 때까지 기다려요" }
-            if (hazard != null && hz.life <= 0) { hazard = null; hazStats.avoided++; hint = if (hz.wasStopped) "잘 멈췄어요. 이어서 가요" else "지나갔어요. 다음엔 보이면 바로 멈춰요"; stepAt = elapsed }
+            if (hazard != null && hz.life <= 0) { hazard = null; hazStats.avoided++; hint = if (hz.wasStopped) "잘 멈췄어요. 이어서 가요" else "지나갔어요. 다음엔 바로 멈춰요"; stepAt = elapsed }
         } else if (v != 0.0 && hazPlan.isNotEmpty() && travelled >= hazPlan[0].first) spawnHazard(hazPlan.removeAt(0).second, v)
 
         if (v != 0.0) {
@@ -198,7 +200,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
             val hit = scenario.collides(body)
             if (hit != null) {
                 if (phase != Phase.HIT) hits++
-                phase = Phase.HIT; hint = "${hit.label}에 닿았어요. 기어를 바꿔 빼요"
+                phase = Phase.HIT; stuck = Stuck(hit.label, if (v > 0) 1 else -1); told = nextHint(vs, v, true); hint = told
             } else {
                 pose = next; phase = Phase.DRIVING
                 elapsed += dt; travelled += abs(v) * dt
@@ -207,14 +209,16 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
                 if (firstLock == null && abs(vs.steeringDeg) > 500) firstLock = pose
                 val dir = if (v > 0) 1 else -1; if (lastDir != 0 && dir != lastDir) dirChanges++; lastDir = dir
                 val ss = if (abs(vs.steeringDeg) > 150) (if (vs.steeringDeg > 0) 1 else -1) else 0; if (ss != 0 && lastSteerSign != 0 && ss != lastSteerSign) steerFlips++; if (ss != 0) lastSteerSign = ss
-                if (hazard == null) advanceCoach(vs)
-                inSlot = scenario.parked(body, pose.heading); if (inSlot) hint = "다 들어왔으면 멈추고 P를 눌러요"
+                inSlot = scenario.parked(body, pose.heading); over = past(body)
+                stuck?.let { if (v * it.dir < 0) { it.back += abs(v) * dt; if (it.back >= 1 || inSlot) stuck = null } }
+                if (hazard == null) { told = nextHint(vs, v, braked); hint = told }
             }
         } else if (phase == Phase.HIT) {
             phase = Phase.DRIVING   // 멈춘 상태에서 반대 방향으로 움직이면 다시 DRIVING 으로
-        } else if (hazard == null && !inSlot) advanceCoach(vs, true)   // 서서 하는 일(기어 · 핸들)도 하는 즉시 다음 문장으로
+        }
+        if (v == 0.0 && hazard == null) { val h = nextHint(vs, 0.0, braked); if (h != told) { told = h; hint = h } }   // 서서 하는 일(기어 · 핸들)도 하는 즉시 다음 문장으로
         lastV = v
-        if (elapsed > sessionLimitSec) hint = "5분이 지났어요. 오늘은 여기까지 해요"
+        if (elapsed > sessionLimitSec && elapsed < sessionLimitSec + 6 && !inSlot) hint = "5분이 지났어요. 오늘은 여기까지 해요"
         return snapshot(vs)
     }
 
@@ -240,7 +244,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
             val d = (fl.x - sc.formulaX)   // 자리 잡기는 어느 주차나 앞으로(+x) 간다
             out += when { abs(d) < 0.3 -> "알맞은 자리에서 핸들을 끝까지 돌렸어요."; d > 0 -> "다음에는 %.1f m 먼저 돌려요.".format(d); else -> "다음에는 %.1f m 더 가서 돌려요.".format(-d) }
         } else out += "핸들을 끝까지 돌려요. 그래야 좁은 곳도 돌아요."
-        out += if (hazLightsBeforeLock) "주차 전에 비상등을 켜서 뒤차에 알렸어요." else "비상등을 먼저 켜고 시작해요. 이번에는 안 켰어요(+2초)."
+        out += if (hazLightsBeforeLock) "주차 전에 비상등을 켜서 뒤차에 알렸어요." else "비상등을 먼저 켜고 시작해요. 이번에는 안 켰어요."
         val expect = expectDirChanges()
         if (dirChanges <= expect && phase == Phase.ENDED) Unit else out += if (dirChanges <= expect) (if (expect == 2) "한 번만 빼고 들어갔어요." else "자리 잡고 한 번에 들어갔어요.") else "앞뒤로 ${dirChanges}번 바꿔 움직였어요. ${dirChanges - expect}번 줄일 수 있어요."
         if (steerFlips > (if (sc.kind == app.parkingcoach.sim.Kind.PARALLEL) 1 else if (expect > 0) 2 else 0) + 1) out += "한 번 정한 방향으로 핸들을 끝까지 돌려요. 이번에는 ${steerFlips}번 뒤집었어요."
@@ -263,7 +267,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
         if (hdDeg >= sc.tolDeg) out += "차가 칸과 ${hdDeg.toInt()}° 틀어져 있어요(기준 ${sc.tolDeg.toInt()}°)"
         val ux = cos(sc.slot.heading); val uy = sin(sc.slot.heading); val dx = pose.x - sc.slot.c.x; val dy = pose.y - sc.slot.c.y
         val along = dx * ux + dy * uy; val across = dx * -uy + dy * ux
-        if (!b.inside(OBB(sc.slot.c, sc.slot.heading, sc.slot.hx + 0.3, sc.slot.hy + 0.15))) { if (abs(across) > sc.slot.hy * 0.5) out += "옆으로 %.1f m 치우쳤어요".format(abs(across)) else out += "칸에 다 들어가기 전에 P를 눌렀어요" }
+        if (!b.inside(OBB(sc.slot.c, sc.slot.heading, sc.slot.hx + 0.3, sc.slot.hy + 0.15))) { if (abs(across) > sc.slot.hy * 0.5) out += "옆으로 %.1f m 치우쳤어요".format(abs(across)) else out += if (over) "칸을 지나쳐서 멈췄어요" else "칸에 다 들어가기 전에 P를 눌렀어요" }
         return if (out.isEmpty()) "아직이에요. 조금만 더 맞춰 보세요." else "아직이에요. " + out.joinToString(" · ") + "."
     }
     data class Gap(val cm: Int, val what: String)
@@ -291,23 +295,36 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
     }
 
     /** 코칭 진행: 단계마다 '떠나는 조건'(Scenario.CoachStep.cond)이 맞으면 다음 문장으로. */
-    private fun advanceCoach(vs: VehicleState, still: Boolean = false) {
-        val c = scenario.coach; val st = vs.steeringDeg.toDouble(); val hd = scenario.headingDiff(pose.heading); var moved = false
+    /** 칸 끝을 지나쳤나(sim.js past 와 같다) */
+    private fun past(b: OBB): Boolean { val sc = scenario; if (sc.kind == app.parkingcoach.sim.Kind.PARALLEL) return false; val ux = cos(sc.slot.heading); val uy = sin(sc.slot.heading); val c = sc.slot.c
+        fun al(p: Vec) = (p.x - c.x) * ux + (p.y - c.y) * uy
+        val ac = (b.c.y - c.y) * ux - (b.c.x - c.x) * uy
+        val inn = if (al(Vec(sc.start.x, sc.start.y)) > 0) -1 else 1; return abs(ac) < sc.slot.hy && b.corners().maxOf { al(it) * inn } > sc.slot.hx + 0.3 }
+    /** 지금 할 일 한 가지(sim.js nextHint 와 같다): 닿음 → 지나침 → 다 들어옴 → 단계 문장 */
+    private fun nextHint(vs: VehicleState, v: Double, braked: Boolean): String {
+        val c = scenario.coach; val st = vs.steeringDeg.toDouble(); val hd = scenario.headingDiff(pose.heading)
+        fun gearTxt(g: String) = "브레이크를 밟은 채 ${g}에 넣어요"
+        stuck?.let { val g = if (it.dir > 0) "R" else "D"; return if (gear == g) "1 m쯤 빼요" else if (v == 0.0 || braked && phase != Phase.HIT) gearTxt(g) else if (it.label == "구역 끝") "너무 멀리 왔어요. 멈춰요" else "${it.label}에 닿았어요. 멈춰요" }
+        if (over) return if (scenario.forward) "지나쳤어요. R로 조금 빼요" else "지나쳤어요. D로 조금 나가요"
+        if (inSlot) return if (v != 0.0) "다 들어왔어요. 지금 멈춰요" else "P를 눌러 주차를 끝내요"
+        if (hits >= 2) return if (v != 0.0) "지금 멈춰요" else "P를 누르고 다시 해 보세요"   // 두 번 닿으면 단계 문장이 더는 맞지 않는다
         while (coachStep < c.size - 1) {
-            val went = travelled - stepTrav
-            val go = when (c[coachStep].cond) {
-                'X' -> pose.x >= scenario.formulaX - 0.3
-                'R' -> gear == "R"; 'F' -> gear == "D"
-                '>' -> st > 400; '<' -> st < -400
-                'M' -> went > 0.5; 'B' -> went > 1.8
-                'Z' -> abs(st) < 200 && hd < Math.toRadians(15.0)
-                'T' -> hd < Math.toRadians(57.0); 'D' -> hd > Math.toRadians(42.0)
-                else -> false
+            val went = travelled - stepTrav; var go = false; var stop = false
+            when (c[coachStep].cond) {
+                'X' -> stop = pose.x >= scenario.formulaX - 0.3
+                'R' -> go = gear == "R"; 'F' -> go = gear == "D"
+                '>' -> go = st > 400; '<' -> go = st < -400
+                'M' -> go = went > 0.5; 'B' -> stop = went > 1.8
+                'Z' -> go = abs(st) < 200 && hd < Math.toRadians(15.0)
+                'T' -> stop = hd < Math.toRadians(59.0); 'D' -> stop = hd > Math.toRadians(42.5)
             }
+            if (stop) met = true
+            if (met) { if (v != 0.0) return "지금 멈춰요"; go = true }
             if (!go) break
-            coachStep++; stepAt = elapsed; stepTrav = travelled; moved = true
+            coachStep++; stepAt = elapsed; stepTrav = travelled; met = false
         }
-        if (!still || moved) hint = c[coachStep].text
+        var need = "D"; for (i in 0 until coachStep) if (c[i].cond == 'R') need = "R" else if (c[i].cond == 'F') need = "D"
+        return if (gear != "N" && gear != need && c[coachStep].cond != (if (need == "D") 'R' else 'F')) gearTxt(need) else c[coachStep].text
     }
 
     private fun snapshot(vs: VehicleState) = GameSnapshot(

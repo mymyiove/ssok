@@ -32,17 +32,17 @@ class DemoDriver(private val sc: Scenario, private val opt: StageOpt, val mistak
         // 실수 보기(오류 훈련, 리서치 2026-10-27): 핸들을 25° 남기고 일찍 풀어 비뚤게 들어가는 모습을 한 번
         // 실수 보기는 닿기 15 cm 전에 멈춘다(어라운드뷰에서 차가 겹쳐 박혀 보이던 것, sim.js nearHit)
         val nearHit = mistake == "early" && mT != null && run { val b = eng.model.body(eng.pose); val cs = b.corners(); sc.obstacles.any { o -> minOf(cs.minOf { o.box.distTo(it) }, o.box.corners().minOf { b.distTo(it) }) < 0.15 } }
-        if (mistake == "early" && (eng.phase == Phase.HIT || nearHit || (mT != null && trav - mT!! > 2.2))) { done = true; caption = "핸들을 일찍 풀면 이렇게 비뚤어져요. 이제 바르게 해 보세요"; return VehicleState(steeringDeg = 0f, signal = Signal.OFF, brake = true, hazardLights = true, gear = GearState.PARK, sourceName = "demo") }
+        if (mistake == "early" && (eng.phase == Phase.HIT || nearHit || (mT != null && trav - mT!! > 2.2))) { done = true; caption = "핸들을 일찍 풀면 비뚤어져요"; return VehicleState(steeringDeg = 0f, signal = Signal.OFF, brake = true, hazardLights = true, gear = GearState.PARK, sourceName = "demo") }
         // 평행(앞뒤 차 있음): 곧게 편 뒤(phase 3) 뒤차에 붙었으면 D 로 살짝 앞으로 가 앞뒤 틈을 맞춘다(sim.js 와 같다)
         if (centering && !eng.inSlot) centered = true
         if (eng.inSlot && opt.kind == Kind.PARALLEL && opt.neighbors != Neigh.NONE && phase == 3 && !centered) {
             val cs = eng.model.body(eng.pose).corners(); val cars = sc.obstacles.filter { it.isCar }
             fun gapOf(ps: List<app.parkingcoach.sim.Vec>) = minOf(9.0, cars.minOfOrNull { o -> ps.minOf { o.box.distTo(it) } } ?: 9.0)
             val gf = gapOf(listOf(cs[0], cs[1])); val gr = gapOf(listOf(cs[2], cs[3]))
-            if (gr < 0.45 && gf - gr > 0.06) { centering = true; caption = "앞뒤 간격이 맞게 D로 조금 앞으로 가요"; steer = 0.0; val sg = GameEngine.sigOfGear("D")
+            if (gr < 0.45 && gf - gr > 0.06) { centering = true; caption = "D로 앞뒤 간격을 맞춰요"; steer = 0.0; val sg = GameEngine.sigOfGear("D")
                 return VehicleState(steeringDeg = 0f, signal = sg, brake = GameEngine.sigOfGear(eng.gear) != sg, hazardLights = true, gear = GearState.PARK, sourceName = "demo") }
             centered = true }
-        if (eng.inSlot && !(opt.kind == Kind.PARALLEL && opt.neighbors != Neigh.NONE && phase < 3)) { caption = "다 들어왔으면 멈추고 P를 눌러요"; return VehicleState(steeringDeg = steer.toFloat(), signal = Signal.OFF, brake = true, hazardLights = true, gear = GearState.PARK, sourceName = "demo") }
+        if (eng.inSlot && !(opt.kind == Kind.PARALLEL && opt.neighbors != Neigh.NONE && phase < 3)) { caption = "P를 눌러 주차를 끝내요"; return VehicleState(steeringDeg = steer.toFloat(), signal = Signal.OFF, brake = true, hazardLights = true, gear = GearState.PARK, sourceName = "demo") }
         if (hold > 0) { hold -= dt; val lamp = hold > 1.0; caption = if (lamp) "비상등을 켜 보세요" else "브레이크를 밟은 채 D에 넣어요"
             return VehicleState(steeringDeg = 0f, signal = if (lamp) Signal.OFF else GameEngine.sigOfGear("D"), brake = true, hazardLights = true, gear = GearState.PARK, sourceName = "demo") }
         eng.hazard?.let { caption = "${it.type.emoji} ${ga(it.type.label)} 지나갈 때까지 기다려요"
@@ -58,7 +58,7 @@ class DemoDriver(private val sc: Scenario, private val opt: StageOpt, val mistak
             Kind.PERP_REV -> { signal = GameEngine.sigOfGear("R")
                 if (phase == 0) phase = 1
                 if (phase == 1) { target = 540 * side; cap = say(if (!lk) 2 else if (slow || mistake == "early") 3 else 4); if (hd < Math.toRadians(if (mistake == "early") 25.0 else 0.7)) { phase = 2; if (mistake == "early") mT = trav } }
-                if (phase == 2) { target = 0.0; cap = if (mistake == "early") "아직 비스듬한데 핸들을 일찍 풀었어요" else say(5) }
+                if (phase == 2) { target = 0.0; cap = if (mistake == "early") "아직 비스듬한데 풀었어요" else say(5) }
             }
             Kind.ANGLED -> { signal = GameEngine.sigOfGear("D")
                 if (phase == 0) phase = 1

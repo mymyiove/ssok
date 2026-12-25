@@ -221,7 +221,7 @@ html.lowH .help{overflow-y:auto}html.lowH .help .wrap{height:auto;min-height:100
 html.port .done .acts{gap:12px}html.port .done .acts button{padding:0 8px;flex:1;min-width:0}html.port .done .acts .pri{flex:1.4}html.port .done #review{margin-bottom:24px}
 
 /* 자유 연습의 고르는 칸: 글자가 잘리지 않게 24, 화살표는 다른 줄과 같은 꼴 */
-#freeOpts select{appearance:none;-webkit-appearance:none;font-size:24px;padding:0 32px 0 12px;letter-spacing:-.02em;text-overflow:clip;background:var(--btn5) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808289' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 8px center/20px 20px no-repeat}
+#freeOpts select{appearance:none;-webkit-appearance:none;font-size:24px;padding:0 32px 0 12px;letter-spacing:-.02em;text-overflow:clip;background:var(--btn5) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23686A72' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 8px center/20px 20px no-repeat}
 #freeOpts select option{color:#131417;background:#FFF}
 /* 거리 경고: 카메라 아래 가운데 */
 .dv:not(.wide) .dv-cam .pdw{right:calc(50% - 20px);bottom:344px;transform-origin:50% 100%}html.port .dv:not(.wide) .dv-cam .pdw{right:calc(50% - 20px);bottom:668px}.dv.wide .dv-cam .pdw{right:calc(288px + (100% - 664px) / 2 - 20px);bottom:20px;transform-origin:50% 100%}
@@ -251,3 +251,16 @@ html.lowH .hp dl > div{min-height:76px}html.lowH .hp dt{line-height:32px}html.lo
 /* 두 단의 윗선 맞추기(외부 평가 D7 · D8): 홈 제목 줄 = 탭 높이 80, 넓은 화면 미러 윗선 = P 윗선 */
 .setup .pane h3,html.port .setup .pane h3{height:80px;line-height:80px}.setup .pane .carRow{height:80px;align-items:center}
 .dv.wide .dv-mir{height:208px}
+
+/* ── 외부 평가 2차(2026-12-25) ── */
+:root[data-theme="dark"] #freeOpts select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A4A8AE' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
+.mirprac .chk .it.ok i{background:#007A3D;color:#fff;font-weight:700}
+html.port .dock button{min-width:72px;padding:0 20px}html.port .dock .logo{margin-right:8px}
+.done .cells div{border-radius:24px}
+.done .name input,.done .name button{height:64px;min-height:64px;border-radius:16px;background:var(--btn5);box-shadow:none;border:0}
+.done .card:has(.name:not(:empty)) #review{min-height:0}
+html.lowH .done:not(.guide):has(#saveRec:not(.hidden)) #review{display:none}   /* 낮은 화면: 기록을 저장하기 전에는 이름 줄만 */
+html.port .dv .dv-foot .dv-p,html.port .dv .dv-foot .dv-haz{height:100px}
+html.lowH #tips .tip.prep{min-height:104px}html.lowH #tips .wrap{gap:4px 48px}
+.dv.wide .dv-wheel{width:328px!important;height:328px!important}
+html:not(.port) .dv.setOpen .dv-menuIn{right:32px}
