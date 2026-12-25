@@ -222,8 +222,8 @@ class MainActivity : AppCompatActivity() {
     private fun renderList() {
         val el = v<LinearLayout>(R.id.stageList); el.removeAllViews(); val cleared = prefs.getStringSet("cleared", emptySet()) ?: emptySet()
         fun pick(idx: Int) { if ((idx == COURSE || idx == DAILY3) && stageIdx != idx) course = newCourse(idx)
-            if (idx == stageIdx && idx != FREE) { if (idx == COURSE || idx == DAILY3) course = newCourse(idx); load(false); start(); return }
-            stageIdx = idx; renderList(); renderSetupPane(); v<ScrollView>(R.id.paneScroll).scrollTo(0, 0) }
+            if (idx == stageIdx && idx != FREE) { if (idx == COURSE || idx == DAILY3) course = newCourse(idx); load(true); start(); return }
+            stageIdx = idx; newSeed(); renderList(); renderSetupPane(); v<ScrollView>(R.id.paneScroll).scrollTo(0, 0) }
         // 탭(새 디자인): 오늘 · 초급 · 중급 · 고급 · 코스 — 한 탭에 큰 줄 다섯 이하
         val d = resources.displayMetrics.density; val tabs = v<LinearLayout>(R.id.homeTabs); tabs.removeAllViews()
         val tierNames = Stages.ALL.map { it.tier.name }.distinct()
@@ -299,7 +299,7 @@ class MainActivity : AppCompatActivity() {
         bx = max(gap, min(W - bw - gap, bx))
         (bubble.layoutParams as android.widget.FrameLayout.LayoutParams).apply { leftMargin = bx.toInt(); topMargin = by.toInt() }; bubble.requestLayout() }
     private fun tourClose() { coach.stop(); tour.visibility = View.GONE; prefs.edit().putBoolean("tourSeen", true).apply() }
-    private fun goHome() { course = null; running = false; demo = null; v<View>(R.id.dock).visibility = View.VISIBLE; v<View>(R.id.lbBox).visibility = View.GONE; v<View>(R.id.preview).visibility = View.VISIBLE; v<View>(R.id.demoBar).visibility = View.GONE; done.visibility = View.GONE; tips.visibility = View.GONE; mirprac.visibility = View.GONE; prep.visibility = View.GONE; setup.visibility = View.VISIBLE; setDock(R.id.dHome); renderList(); renderSetupPane() }
+    private fun goHome() { course = null; running = false; demo = null; newSeed(); mode = "guide"; coachMode = if (prefs.getString("coach", "on") == "off") "off" else "on"; syncCoachUi(); v<View>(R.id.dock).visibility = View.VISIBLE; v<View>(R.id.lbBox).visibility = View.GONE; v<View>(R.id.preview).visibility = View.VISIBLE; v<View>(R.id.demoBar).visibility = View.GONE; done.visibility = View.GONE; tips.visibility = View.GONE; mirprac.visibility = View.GONE; prep.visibility = View.GONE; setup.visibility = View.VISIBLE; setDock(R.id.dHome); renderList(); renderSetupPane() }
     // ---- 미러 하나(PM 2026-10-27): 탭 = 반대쪽, 각도는 쪽마다 ----
     private fun mirLabel() { setT(R.id.mirLabel, if (mir.side > 0) "오른쪽 미러" else "왼쪽 미러"); v<Button>(R.id.mirSw).contentDescription = if (mir.side > 0) "왼쪽 미러로" else "오른쪽 미러로" }
     private fun mirFlip() { mirAdj[mir.side] = mir.pitchDeg to mir.yawDeg; mir.side = -mir.side; val a = mirAdj[mir.side]; mir.pitchDeg = a?.first; mir.yawDeg = a?.second; mirLabel(); sfx.gear() }
@@ -614,10 +614,10 @@ class MainActivity : AppCompatActivity() {
             true }
         // 홈
         for ((id, k) in listOf(R.id.carAvante to CarSpec.AVANTE, R.id.carGrandeur to CarSpec.GRANDEUR, R.id.carTucson to CarSpec.TUCSON)) v<Button>(id).setOnClickListener { spec = k; prefs.edit().putString("car", spec.key).apply(); renderList(); renderSetupPane() }
-        v<Button>(R.id.startBtn).setOnClickListener { prefs.edit().putInt("stage", min(stageIdx, Stages.ALL.size)).apply(); mode = "score"; load(false); start() }
-        v<Button>(R.id.startGuide).setOnClickListener { prefs.edit().putInt("stage", min(stageIdx, Stages.ALL.size)).apply(); mode = "guide"; load(false); start() }
-        v<Button>(R.id.startDemo).setOnClickListener { mode = "demo"; load(false, true); start() }
-        v<Button>(R.id.startMistake).setOnClickListener { mode = "demo"; load(false, true, "early"); start() }   // 실수 보기(오류 훈련)
+        v<Button>(R.id.startBtn).setOnClickListener { prefs.edit().putInt("stage", min(stageIdx, Stages.ALL.size)).apply(); mode = "score"; load(true); start() }   // 미리보기에서 본 그 상황으로
+        v<Button>(R.id.startGuide).setOnClickListener { prefs.edit().putInt("stage", min(stageIdx, Stages.ALL.size)).apply(); mode = "guide"; load(true); start() }
+        v<Button>(R.id.startDemo).setOnClickListener { mode = "demo"; load(true, true); start() }
+        v<Button>(R.id.startMistake).setOnClickListener { mode = "demo"; load(true, true, "early"); start() }   // 실수 보기(오류 훈련)
         v<Button>(R.id.toScore).setOnClickListener { mode = "score"; if (isCourse() && course != null) courseAgain() else load(true); start() }
         // 결과
         v<Button>(R.id.again).setOnClickListener { if (courseEnd()) courseAgain() else load(true) }; v<Button>(R.id.againNew).setOnClickListener { load(false) }
