@@ -360,3 +360,5 @@ html.lowH .setup .lb td{padding:4px}html.lowH .setup .lb td:first-child{padding-
 /* 외부 평가 19차: 비상등은 깜빡임의 어두운 순간에도 4.5:1, 이름 칸은 가장 넓은 여덟 글자(W 8개)까지 보이게 */
 .dv .dv-haz.on.blink,:root[data-theme="light"] .dv .dv-haz.on.blink{color:rgba(255,138,0,.78)}
 .done .name #nameIn{padding-left:12px;padding-right:12px}
+/* 외부 평가 20차: 계기판 왼쪽 깜빡이가 유리 반사(밝은 회색) 위에 놓여 2.95:1 이었다. 속도 단위 줄 양옆, 어두운 바탕으로 내린다 */
+html:not(.port) .dv:not(.wide) .dv-spd .tl,html:not(.port) .dv:not(.wide) .dv-spd .tr{top:80px}

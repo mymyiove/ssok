@@ -65,7 +65,7 @@ class ClusterView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? =
     init { Sprites.attach(this) }
     private fun drawTall(cv: Canvas, W: Float, H: Float, d: ClusterData) {
         val dp = resources.displayMetrics.density; val lx = 22 * dp; val m = W / 2; rect.set(0f, 0f, W, H); Part.draw(cv, "spd", 0f, 0f, W, H, 24 * dp)
-        fun arrow(x: Float, dir: Int) { val y = 30 * dp; val s = 20 * dp; pFill.color = GREEN; path.reset(); path.moveTo(x, y); path.lineTo(x - dir * s * .55f, y - s / 2); path.lineTo(x - dir * s * .55f, y - s * .22f); path.lineTo(x - dir * s, y - s * .22f); path.lineTo(x - dir * s, y + s * .22f); path.lineTo(x - dir * s * .55f, y + s * .22f); path.lineTo(x - dir * s * .55f, y + s / 2); path.close(); cv.drawPath(path, pFill) }
+        fun arrow(x: Float, dir: Int) { val y = 90 * dp; val s = 20 * dp; pFill.color = GREEN; path.reset(); path.moveTo(x, y); path.lineTo(x - dir * s * .55f, y - s / 2); path.lineTo(x - dir * s * .55f, y - s * .22f); path.lineTo(x - dir * s, y - s * .22f); path.lineTo(x - dir * s, y + s * .22f); path.lineTo(x - dir * s * .55f, y + s * .22f); path.lineTo(x - dir * s * .55f, y + s / 2); path.close(); cv.drawPath(path, pFill) }
         if (d.sigL) arrow(20 * dp, -1); if (d.sigR) arrow(W - 20 * dp, 1)
         text(d.kmh.roundToInt().toString(), m, 75 * dp, 72 * dp, WH, Paint.Align.CENTER, bold); text("km/h", m, 98 * dp, 20 * dp, Part.DIM, Paint.Align.CENTER)
         val bw = 128 * dp; pFill.color = Scene.rgba(255, 255, 255, 0.28); cv.drawRect(m - bw / 2, 108 * dp, m + bw / 2, 111 * dp, pFill); pFill.color = Part.WHITE; cv.drawRect(m - bw / 2, 108 * dp, m - bw / 2 + bw * (d.kmh / 10).coerceIn(0.0, 1.0).toFloat(), 111 * dp, pFill)

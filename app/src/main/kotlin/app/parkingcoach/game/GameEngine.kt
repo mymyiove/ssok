@@ -109,7 +109,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
     /** 순서대로 했는데 어긋나 길을 다시 찾는 중(단계 숫자가 안내와 맞지 않는다) */
     val rerouting get() = rec != null
     var lost = false; private set   // 길을 못 찾아 끝내라고 했다
-    private var rec: Rec? = null; val recovering get() = rec != null; private var hdMin = 9.0; private var replans = 0; private val tried = ArrayList<Pair<Pose, String>>(); private var refits = 0; private var clock = 0.0; private var cue = -1; private var halt: String? = null; private var haltBy: String? = null; private var haltTill = Double.MAX_VALUE; private var over = false; private var met = false; private var told = ""
+    private var rec: Rec? = null; val recovering get() = rec != null; private var hdMin = 9.0; private var replans = 0; private val tried = ArrayList<Pair<Pose, String>>(); private var refits = 0; private var clock = 0.0; private var cue = -1; private var halt: String? = null; private var haltBy: String? = null; private var haltTill = Double.MAX_VALUE; var over = false; private set; private var met = false; private var told = ""
     var hint = ""
     var lastV = 0.0; private set
     private var lastReverse = true
