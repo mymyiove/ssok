@@ -141,7 +141,7 @@ class StageTest {
         }
         check(6, 12345, "underground", -2.56867, 3.99911, -0.00807, 6, listOf(Car(-2.72428, -2.62929, 0xFF4A5D4F.toInt(), "AVANTE"), Car(2.69130, -2.65197, 0xFF3D5A99.toInt(), "TUCSON"), Car(-5.48385, -2.53298, 0xFFE8E8EA.toInt(), "TUCSON"), Car(5.31729, -2.69969, 0xFF6B6F78.toInt(), "TUCSON")))
         check(10, 777, "outdoor", -14.49127, 3.05791, -0.03444, 6, listOf(Car(-3.71267, -2.95206, 0xFFC9CCD2.toInt(), "GRANDEUR"), Car(3.73559, -2.74796, 0xFFD8D2C2.toInt(), "AVANTE"), Car(-7.50532, -2.92550, 0xFF6B6F78.toInt(), "GRANDEUR"), Car(7.65947, -2.94728, 0xFF6B6F78.toInt(), "TUCSON")))
-        check(14, 4242, "underground", -3.57426, 1.35624, -0.00570, 3, listOf(Car(6.05000, -1.11557, 0xFF3D5A99.toInt(), "GRANDEUR"), Car(-5.90750, -1.06704, 0xFF6B6F78.toInt(), "AVANTE")))
+        check(14, 4242, "underground", -3.57426, 1.35624, -0.00214, 3, listOf(Car(6.05000, -1.11557, 0xFF3D5A99.toInt(), "GRANDEUR"), Car(-5.90750, -1.06704, 0xFF6B6F78.toInt(), "AVANTE")))
         check(11, 6, "night", -2.67841, -3.36747, 0.01093, 6, listOf(Car(-2.57019, 2.29466, 0xFF6B6F78.toInt(), "AVANTE"), Car(2.56535, 2.29362, 0xFF3D5A99.toInt(), "TUCSON"), Car(-4.99550, 2.33371, 0xFF3D5A99.toInt(), "GRANDEUR"), Car(5.01748, 2.43920, 0xFFC9CCD2.toInt(), "TUCSON")))
         check(11, 30, "rain", -3.00954, -3.17063, -0.00102, 6, listOf(Car(-2.55010, 2.56682, 0xFF6B6F78.toInt(), "AVANTE"), Car(2.56757, 2.60808, 0xFFD8D2C2.toInt(), "AVANTE"), Car(-5.07554, 2.60467, 0xFF6B6F78.toInt(), "TUCSON"), Car(4.95182, 2.59487, 0xFF2B2D33.toInt(), "AVANTE")))
     }
@@ -205,7 +205,7 @@ class StageTest {
     }
     /** 비스듬히 시작해도 멈출 자리가 따라간다 (sim.js 와 같은 값) */
     @Test fun aimFollowsStartPose() {
-        val js = listOf(4.0103 to 0.7854, 3.9842 to 0.7854, -3.8945 to 0.7854, 3.8446 to 0.7727, -7.9779 to 0.7854, 3.9876 to 0.7854, -1.4172 to 0.7854, 3.9876 to 0.7854, 3.3299 to 0.7148, -7.3344 to 0.7854, 3.9910 to 0.7854, 3.9910 to 0.7854, -1.4138 to 0.7854, 2.9361 to 0.6907, 3.9910 to 0.7854)
+        val js = listOf(4.0103 to 0.7854, 3.9842 to 0.7854, -3.8945 to 0.7854, 3.8514 to 0.7754, -7.9779 to 0.7854, 3.9876 to 0.7854, -1.4172 to 0.7854, 3.9876 to 0.7854, 3.3992 to 0.7396, -7.3344 to 0.7854, 3.9910 to 0.7854, 3.9910 to 0.7854, -1.4138 to 0.7854, 3.0569 to 0.7324, 3.9910 to 0.7854)
         for ((i, st) in Stages.ALL.withIndex()) { val sc = Scenario.build(CarSpec.AVANTE, st, 21L); assertEquals("${st.no}번 멈출 자리", js[i].first, sc.formulaX, 1e-3); assertEquals("${st.no}번 도는 각", js[i].second, sc.swing, 1e-3) }
     }
 

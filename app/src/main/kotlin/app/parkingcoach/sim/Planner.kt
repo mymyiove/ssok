@@ -16,10 +16,10 @@ import kotlin.math.sin
  */
 object Planner {
     data class Seg(val gear: String, val steer: Int, val len: Double)
-    private class Node(val q: Pose, val g: Int, val k: Int, val d: Double, val cost: Double, val f: Double, val up: Node?)
+    private class Node(val q: Pose, val g: Int, val k: Int, val d: Double, val cost: Double, val f: Double, val up: Node?, val run: Double = 9.0, val end: Boolean = false)
     private class Box(val c: Vec, val ux: Double, val uy: Double, val hx: Double, val hy: Double)
     const val LOCK = 540.0
-    private const val H = PI / 36; private const val STEER = 1.2; private const val GEAR = 1.5; private const val MAX = 40000
+    private const val H = PI / 36; private const val STEER = 1.2; private const val GEAR = 1.5; private const val SHORT = 2.0; private const val MAX = 40000
 
     /** 칸 가운데에서 옆으로(m) */
     fun offSide(sc: Scenario, q: Pose) = abs((q.x - sc.slot.c.x) * -sin(sc.slot.heading) + (q.y - sc.slot.c.y) * cos(sc.slot.heading))
@@ -47,8 +47,10 @@ object Planner {
         open += Node(pose, if (gear == "R") -1 else 1, if (steer > 270) 1 else if (steer < -270) -1 else 0, 0.0, 0.0, est(pose), null)
         var n = 0
         while (open.isNotEmpty() && n < MAX) {
-            val a = open.poll()!!; if (!seen.add(key(a))) continue; n++
-            if (a.up != null && goal(a.q)) {
+            val a = open.poll()!!; if (!a.end) { if (!seen.add(key(a))) continue; n++ }
+            val at = a.end || a.up != null && goal(a.q); val pen = if (at && !a.end) (if (a.k != 0) SHORT else 0.0) + (if (a.run < 0.8) SHORT else 0.0) else 0.0   // 핸들을 돌린 채 · 짧게 가서 끝나는 길은 조금만 늦게 서도 지나친다
+            if (pen > 0) open += Node(a.q, a.g, a.k, a.d, a.cost, a.cost + pen + est(a.q) * 2, a.up, a.run, true)
+            else if (at) {
                 val out = ArrayList<Seg>(); var x: Node = a
                 while (x.up != null) { val g = if (x.g > 0) "D" else "R"; val h = out.lastOrNull(); if (h != null && h.gear == g && h.steer == x.k) out[out.size - 1] = h.copy(len = h.len + ds) else out += Seg(g, x.k, ds); x = x.up!! }
                 return out.reversed()
@@ -58,7 +60,7 @@ object Planner {
                 var q = a.q; var ok = true
                 for (i in 0 until 2) { q = model.step(q, k * LOCK, g.toDouble(), ds / 2); ok = free(model.body(q), if (a.d < 0.7) 0.0 else pad); if (!ok) break }
                 if (!ok) continue
-                val cost = a.cost + ds + (if (k != a.k) STEER else 0.0) + (if (g != a.g) GEAR else 0.0); open += Node(q, g, k, a.d + ds, cost, cost + est(q), a)
+                val turn = k != a.k || g != a.g; val cost = a.cost + ds + (if (k != a.k) STEER else 0.0) + (if (g != a.g) GEAR else 0.0) + (if (turn && a.run < 0.8) SHORT else 0.0); open += Node(q, g, k, a.d + ds, cost, cost + est(q) * 2, a, if (turn) ds else a.run + ds)
             }
         }
         return if (tight) null else plan(model, sc, pose, gear, steer, true, ban, fine)

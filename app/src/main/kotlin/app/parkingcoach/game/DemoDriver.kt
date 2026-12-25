@@ -51,7 +51,7 @@ class DemoDriver(private val sc: Scenario, private val opt: StageOpt, val mistak
             val cs = eng.model.body(eng.pose).corners(); val cars = sc.obstacles.filter { it.isCar }
             fun gapOf(ps: List<app.parkingcoach.sim.Vec>) = minOf(9.0, cars.minOfOrNull { o -> ps.minOf { o.box.distTo(it) } } ?: 9.0)
             val gf = gapOf(listOf(cs[0], cs[1])); val gr = gapOf(listOf(cs[2], cs[3]))
-            if (gr < 0.45 && gf - gr > 0.06) { centering = true; caption = "D로 앞뒤 간격을 맞춰요"; steer = 0.0; val sg = GameEngine.sigOfGear("D")
+            if (gr < 0.45 && gf - gr > 0.06) { centering = true; val sg = GameEngine.sigOfGear("D"); caption = if (GameEngine.sigOfGear(eng.gear) != sg) "브레이크를 밟은 채 D에 넣어요" else "브레이크를 떼고 천천히 앞으로 가요"; steer = 0.0
                 return VehicleState(steeringDeg = 0f, signal = sg, brake = GameEngine.sigOfGear(eng.gear) != sg, hazardLights = true, gear = GearState.PARK, sourceName = "demo") }
             centered = true }
         if (eng.inSlot && !(opt.kind == Kind.PARALLEL && phase < 3)) { caption = "P를 눌러 주차를 끝내요"; return VehicleState(steeringDeg = steer.toFloat(), signal = Signal.OFF, brake = true, hazardLights = true, gear = GearState.PARK, sourceName = "demo") }

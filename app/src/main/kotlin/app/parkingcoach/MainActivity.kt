@@ -363,7 +363,7 @@ class MainActivity : AppCompatActivity() {
         if (eng.inSlot) run { val g = eng.gaps(); v<TextView>(R.id.gapsTxt).text = Html.fromHtml("<small><font color='${hex(R.color.fg2)}'>내려서 보면</font></small><br><b>왼쪽 ${g.left.cm} cm</b> <font color='${hex(R.color.fg2)}'>${g.left.what}</font> · <b>오른쪽 ${g.right.cm} cm</b> <font color='${hex(R.color.fg2)}'>${g.right.what}</font> · <b>${g.endLabel} ${g.end.cm} cm</b> <font color='${hex(R.color.fg2)}'>${g.end.what}</font>", Html.FROM_HTML_MODE_LEGACY) }
         for (id in listOf(R.id.nameRow, R.id.recClean, R.id.recRank, R.id.recPen, R.id.next)) v<View>(id).visibility = if (ended) View.GONE else View.VISIBLE
         if (ended) { v<View>(R.id.statRow).visibility = View.GONE; lastScore = null; v<TextView>(R.id.doneTitle).text = "아직이에요"; v<TextView>(R.id.doneTxt).text = eng.hint.removePrefix("아직이에요. ") + " · %.1f초".format(eng.elapsed); v<TextView>(R.id.recBig).text = "%.1f초".format(eng.elapsed)
-            showReview(eng, listOf(if (eng.hits > 0) "부딪히기 전에 멈춰요" else "파란 칸에 다 들어간 뒤 P를 눌러요") + eng.review()); v<ReplayView>(R.id.replay).set(eng.model, eng.scenario, eng.trace.toList(), ghostPath()); return }
+            showReview(eng, listOf(if (" 뒤로 넣어" in eng.hint) "차 뒤쪽부터 파란 칸에 넣어요" else if (" 앞으로 넣어" in eng.hint) "차 앞쪽부터 파란 칸에 넣어요" else if (eng.hits > 0) "부딪히기 전에 멈춰요" else "파란 칸에 다 들어간 뒤 P를 눌러요") + eng.review()); v<ReplayView>(R.id.replay).set(eng.model, eng.scenario, eng.trace.toList(), ghostPath()); return }
         sfx.parked()
         val next = v<Button>(R.id.next); val c = course
         if (isCourse() && c != null) { c.sum += sc0.total; c.time += eng.elapsed; c.clean = c.clean && sc0.clean; val last = c.i >= 2

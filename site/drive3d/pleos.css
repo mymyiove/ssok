@@ -318,3 +318,7 @@ html.port .dv .dv-foot .dv-p,html.port .dv .dv-foot .dv-haz{height:80px}html.por
 .dv.wide .dv-gear{height:100px;bottom:352px}.dv.wide .dv-p,.dv.wide .dv-haz{width:84px;height:100px;bottom:476px}.dv.wide .dv-haz{left:96px}
 .dv.wide .dv-spd{left:192px;width:136px;height:100px;bottom:476px;gap:4px}.dv.wide .dv-spd > .tr + span{flex-direction:row;align-items:baseline;gap:4px}.dv.wide .dv-spd .tl,.dv.wide .dv-spd .tr{top:8px}
 .dv.wide .dv-mir{height:194px}
+/* 8차 외부 평가: 넓은 화면 미러 제목의 안내 줄 · 계기판 테두리와 깜빡이 화살표 */
+@media (min-aspect-ratio:2/1){#mirprac h3{height:auto;overflow:visible;line-height:52px;gap:0}#mirprac h3 small{display:block;margin-left:0;font-size:24px;line-height:32px;white-space:normal}}
+.dv.wide .dv-spd{background-image:url(../preview/ctl/spd_s.webp)}.dv.wide .dv-spd > span:last-child{gap:2px}
+.dv.wide .dv-spd .tl,.dv.wide .dv-spd .tr{top:65px;width:12px;height:12px}.dv.wide .dv-spd .tl{left:10px}.dv.wide .dv-spd .tr{right:10px}

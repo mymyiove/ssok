@@ -45,4 +45,9 @@ for (const st of K.STAGES) { const sp = K.SPECS.AVANTE, sc = K.build(sp, st, nul
   h = say(e, { steer: 0, signal: "RIGHT", brake: 1 }); chk("D 를 넣은 뒤", h, "브레이크를 떼고 천천히 앞으로 가요");
   for (let t = 0; t < 12 && !e.inSlot; t += 0.02) h = say(e, { steer: 0, signal: "RIGHT", brake: 0 }); chk("다시 칸 안", h, "다 들어왔어요. 지금 멈춰요");
   h = say(e, { steer: 0, signal: "RIGHT", brake: 1 }); chk("멈춘 뒤", h, "P를 눌러 주차를 끝내요"); }
+// 거꾸로 들어간 채 "쏙!"이 되면 안 된다 · 자리 잡기에서 벗어나면 곧 멈추라고 한다(외부 평가 8차)
+for (const no of [1, 2, 3, 6]) { const sp = K.SPECS.AVANTE, sc = K.build(sp, { ...K.STAGES[no - 1], hazards: 0 }, null), e = new K.Engine(sp, sc, null), h = sc.slot.h + (sc.forward ? 0 : Math.PI), w = sp.wheelbase / 2;
+  e.pose = { x: sc.slot.c[0] - Math.cos(h) * w, y: sc.slot.c[1] - Math.sin(h) * w, h }; e.started = true; n++; if (K.parked(sc, K.body(sp, e.pose), h)) { bad++; console.log(`  ✗ ${no}번: 거꾸로 들어갔는데 주차로 본다`); }
+  const f = new K.Engine(sp, sc, null); let t = 0, s = {}; f.autoPark = false; for (; t < 12 && !/벗어났어요|가까워요|닿았어요/.test(s.hint || ""); t += 0.02) s = f.tick({ steer: t < 2 ? 0 : 540, signal: "RIGHT", brake: t < 1 ? 1 : 0, gearP: true, hazardLights: true }, 0.02);
+  n++; if (t > 6) { bad++; console.log(`  ✗ ${no}번: 자리 잡기에서 벗어났는데 ${t.toFixed(0)}초 동안 말이 없다`); } }
 console.log(bad ? `실패 ${bad}/${n}` : `문장대로 따라 하기 통과(${n})`); process.exit(bad ? 1 : 0);

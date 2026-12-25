@@ -109,8 +109,8 @@ data class Scenario(
 ) {
     fun collides(body: OBB): Obstacle? = obstacles.firstOrNull { it.box.intersects(body) }
         ?: if (!body.inside(OBB(bounds.c, 0.0, bounds.hx + room, bounds.hy + room))) Obstacle(bounds, "구역 끝", isCar = false) else null   // 끝없이 후진해 사라지지 않게
-    /** 칸 축과 차 heading 의 차(0~90°) */
-    fun headingDiff(heading: Double): Double { val dh = ((heading - slot.heading) % PI + PI) % PI; return min(dh, PI - dh) }
+    /** 끝났을 때 차 앞머리가 향할 쪽과의 차(0~180°). 전면은 칸 안쪽, 후면은 칸 바깥쪽이라 거꾸로 들어가면 180° */
+    fun headingDiff(heading: Double): Double { val f = if (kind == Kind.PERP_FWD) slot.heading + PI else slot.heading; val dh = ((heading - f) % (2 * PI) + 2 * PI) % (2 * PI); return min(dh, 2 * PI - dh) }
     fun parked(body: OBB, heading: Double): Boolean =
         headingDiff(heading) < Math.toRadians(tolDeg) && body.inside(OBB(slot.c, slot.heading, slot.hx + 0.3, slot.hy + 0.15))
 
@@ -200,7 +200,7 @@ data class Scenario(
                     start = Pose(formulaX - APPROACH, y0, 0.0)
                 }
             }
-            if (lcg != null) { val dx = rnd(J.x); val dy = rnd(J.y); val dh = Math.toRadians(rnd(J.h)); if (!noStartJitter) start = Pose(start.x + dx, start.y + dy, start.heading + dh) }
+            if (lcg != null) { val dx = rnd(J.x); val dy = rnd(J.y); val dh = Math.toRadians(rnd(if (opt.kind == Kind.PARALLEL) min(J.h, 1.5) else J.h)); if (!noStartJitter) start = Pose(start.x + dx, start.y + dy, start.heading + dh) }
             // 멈출 자리는 실제 시작 자세에 맞춘다: 그 각에서 끝까지 꺾은 원이 칸 가운데로 끝나는 x. h = 0 이면 위 공식 그대로 (sim.js 와 같다)
             run { val h = start.heading; val t = tan(h); val cy = slot.c.y; val s2 = sqrt(0.5)
                 when (opt.kind) {
