@@ -124,6 +124,11 @@ ok(dbad === 0, `시연 실패 ${dbad}/${dn}`); console.log(`시연 ${dn}회 확�
   while (!eng.inSlot && n++ < 3000) { const hd = S.headingDiff(sc, eng.pose.h); if (ph === 1 && hd < rad(0.7)) ph = 2; eng.tick({ steer: ph === 1 ? 540 : 0, signal: "LEFT", brake: false, gearP: true, hazardLights: true }, dt); }
   ok(eng.inSlot && eng.phase !== "PARKED", "칸에 들어왔는데 N 없이 끝남"); eng.tick({ steer: 0, signal: "LEFT", brake: true, gearP: true }, dt); ok(eng.phase !== "PARKED", "R 인 채 밟기만 했는데 끝남");
   const fin = eng.tick({ steer: 0, signal: "OFF", brake: true, gearP: true }, dt); ok(fin.phase === "PARKED", "브레이크 + N 인데 안 끝남"); console.log("브레이크 + N 마무리 확인"); }
+// 내려서 본 간격: 전면이든 후면이든 치우친 쪽이 좁고, 양쪽을 더하면 칸 폭 - 차 폭(옆 차가 없을 때). 문장의 쪽과도 맞아야 한다
+for (const st of S.STAGES) for (const off of [-0.15, 0.15]) { const spec = S.SPECS.AVANTE, sc = S.build(spec, st), eng = new S.Engine(spec, sc, 1), h = sc.slot.h + (sc.kind === "perp_fwd" ? Math.PI : 0); sc.obs = [];
+  const bc = S.body(spec, { x: 0, y: 0, h }).c, u = [Math.cos(h), Math.sin(h)], v = [-u[1], u[0]]; eng.pose = { x: sc.slot.c[0] - bc[0] + v[0] * off, y: sc.slot.c[1] - bc[1] + v[1] * off, h };
+  const g = eng.gaps(), sum = (sc.slot.hy - S.body(spec, eng.pose).hy) * 200, t = eng.fitText(); ok(Math.abs(g.left.cm + g.right.cm - sum) <= 2 && (off > 0 ? g.left.cm < g.right.cm : g.left.cm > g.right.cm), `${st.no} 간격이 틀림: 왼 ${g.left.cm} 오 ${g.right.cm} 합 ${sum.toFixed(0)}`);
+  ok(t.includes(off > 0 ? "운전석 쪽" : "조수석 쪽"), `${st.no} 치우친 쪽 문장이 틀림: ${t}`); }
 // 돌발 사람: 멈추면 서서 인사하고 지나가고, 부딪히면 놀라서 서 있다가, 브레이크를 밟으면 비키고 그 뒤에야 차가 다시 움직인다
 for (const hit of [false, true]) { const spec = S.SPECS.AVANTE, st = S.STAGES.find(q => q.hazards), eng = new S.Engine(spec, S.build(spec, st), 11), seen = new Set(); let held = false, n = 0, gone = false, wait = 0;
   const tick = b => eng.tick({ steer: 0, signal: "RIGHT", brake: b, gearP: true, hazardLights: true }, 0.02); tick(true); tick(true);

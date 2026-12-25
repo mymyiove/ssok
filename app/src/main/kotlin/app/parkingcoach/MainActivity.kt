@@ -502,7 +502,7 @@ class MainActivity : AppCompatActivity() {
                 val alert = snap.hazard != null || snap.phase == Phase.HIT; gd.lastStep = k; guideNow = GuideNow(k, gs.size, if (alert || k >= 3) snap.hint else gs[k].t, if (alert || k >= 3) snap.hint else gs[k].say) } else guideNow = null
             if (engine.pose.x >= engine.scenario.formulaX - 0.1 || snap.gear == "R") demoArrived = true
             // 뒷바퀴가 아니라 앞범퍼가 닿을 자리에 긋는다(보는 사람은 앞코를 선에 맞춘다) — 웹 dvStop 과 같은 식
-            val stop = if (guideNow?.k == 2 || guideNow?.k == 3 || (demo != null && !demoArrived && snap.gear == "D")) { val bp = engine.model.bumper(snap.pose, false); Vec(engine.scenario.formulaX - 0.15 + kotlin.math.hypot(bp.x - snap.pose.x, bp.y - snap.pose.y), engine.scenario.start.y) } else null
+            val stop = if (snap.hazard == null && snap.phase != Phase.HIT && !engine.recovering && (guideNow?.k == 2 || guideNow?.k == 3 || (demo != null && !demoArrived && snap.gear == "D"))) { val bp = engine.model.bumper(snap.pose, false); Vec(engine.scenario.formulaX - 0.15 + kotlin.math.hypot(bp.x - snap.pose.x, bp.y - snap.pose.y), engine.scenario.start.y) } else null
             top.stopMark = stop; cam.stopMark = stop
             v<View>(R.id.coach).alpha = if (v<View>(R.id.ssokDim).visibility == View.VISIBLE) 0.25f else 1f
             // 지금 누를 것에 파란 테두리(웹 .want 와 같다)

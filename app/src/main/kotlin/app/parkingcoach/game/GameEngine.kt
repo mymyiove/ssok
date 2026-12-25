@@ -109,7 +109,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
     /** 순서대로 했는데 어긋나 길을 다시 찾는 중(단계 숫자가 안내와 맞지 않는다) */
     val rerouting get() = rec != null
     var lost = false; private set   // 길을 못 찾아 끝내라고 했다
-    private var rec: Rec? = null; private var hdMin = 9.0; private var replans = 0; private val tried = ArrayList<Pair<Pose, String>>(); private var refits = 0; private var clock = 0.0; private var cue = -1; private var halt: String? = null; private var haltBy: String? = null; private var haltTill = Double.MAX_VALUE; private var over = false; private var met = false; private var told = ""
+    private var rec: Rec? = null; val recovering get() = rec != null; private var hdMin = 9.0; private var replans = 0; private val tried = ArrayList<Pair<Pose, String>>(); private var refits = 0; private var clock = 0.0; private var cue = -1; private var halt: String? = null; private var haltBy: String? = null; private var haltTill = Double.MAX_VALUE; private var over = false; private var met = false; private var told = ""
     var hint = ""
     var lastV = 0.0; private set
     private var lastReverse = true
@@ -239,7 +239,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
     fun fitText(): String {
         val r = score(); val sl = scenario.slot; val right = (pose.x - sl.c.x) * sin(pose.heading) - (pose.y - sl.c.y) * cos(pose.heading) > 0
         if (r.offCm <= 5 && r.angDeg <= 2) return "칸 한가운데에 나란히 넣었어요."
-        return if (maxOf(0, r.offCm - 5) * 5 / 4.0 >= maxOf(0, r.angDeg - 2) * 5) "칸 가운데에 맞춰요. ${if (right) "오른쪽" else "왼쪽"}으로 ${r.offCm} cm 치우쳤어요." else "칸과 나란히 맞춰요. ${r.angDeg}도 비스듬해요."
+        return if (maxOf(0, r.offCm - 5) * 5 / 4.0 >= maxOf(0, r.angDeg - 2) * 5) "칸 가운데에 맞춰요. ${if (right) "조수석" else "운전석"} 쪽으로 ${r.offCm} cm 치우쳤어요." else "칸과 나란히 맞춰요. ${r.angDeg}도 비스듬해요."
     }
     /** 피드백 한 줄이 '된 것'인가(결과 화면이 고칠 것과 나눠 보인다). 웹 index.html GOOD 과 같은 규칙 */
     fun isGood(t: String) = Regex("한가운데에|알맞은 자리에서|켜서 뒤차에|한 번에 들어갔|한 번만 빼고").containsMatchIn(t)
@@ -285,17 +285,17 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
     fun gaps(): Gaps {
         val p = pose; val sc = scenario; val b = model.body(p); val u = Vec(cos(p.heading), sin(p.heading)); val v = Vec(-sin(p.heading), cos(p.heading))
         fun at(du: Double, dv: Double) = Vec(b.c.x + u.x * b.hx * du + v.x * b.hy * dv, b.c.y + u.y * b.hx * du + v.y * b.hy * dv)
-        val su = Vec(cos(sc.slot.heading), sin(sc.slot.heading)); val sv = Vec(-su.y, su.x)
-        fun lineGap(pt: Vec, sign: Double): Double { val d = (pt.x - sc.slot.c.x) * sv.x + (pt.y - sc.slot.c.y) * sv.y; return sc.slot.hy - sign * d }
+        val su = Vec(cos(sc.slot.heading), sin(sc.slot.heading)); val sv = Vec(-su.y, su.x); val flip = if (u.x * su.x + u.y * su.y < 0) -1.0 else 1.0   // 전면 주차는 차가 칸과 반대로 본다
+        fun lineGap(pt: Vec, sign: Double): Double { val d = (pt.x - sc.slot.c.x) * sv.x + (pt.y - sc.slot.c.y) * sv.y; return sc.slot.hy - sign * flip * d }
         fun side(sign: Double): Gap { var best = 1e9; var what = "주차선"
             for (du in doubleArrayOf(0.8, 0.0, -0.8)) { val pt = at(du, sign)
                 for (o in sc.obstacles) { val d = o.box.distTo(pt); if (d < best) { best = d; what = if (o.label == "기둥") "기둥" else if (o.isCar) "옆 차" else o.label.ifEmpty { "벽" } } }
                 val lg = lineGap(pt, sign); if (lg < best) { best = lg; what = "주차선" } }
-            return Gap(maxOf(0.0, best * 100).toInt(), what) }
+            return Gap(maxOf(0.0, best * 100).roundToInt(), what) }
         val endSign = if (sc.forward) 1.0 else -1.0; val nose = at(endSign, 0.0); var fb = 1e9; var fwhat = "주차선"
         for (o in sc.obstacles) { val d = o.box.distTo(nose); if (d < fb) { fb = d; fwhat = if (o.isCar) "앞차" else o.label.ifEmpty { "벽" } } }
         val along = (nose.x - sc.slot.c.x) * su.x + (nose.y - sc.slot.c.y) * su.y; val dl = sc.slot.hx - along * (if (along >= 0) 1 else -1); if (dl < fb) { fb = dl; fwhat = "칸 끝 선" }
-        return Gaps(side(1.0), side(-1.0), Gap(maxOf(0.0, fb * 100).toInt(), fwhat), if (sc.forward) "앞" else "뒤")
+        return Gaps(side(1.0), side(-1.0), Gap(maxOf(0.0, fb * 100).roundToInt(), fwhat), if (sc.forward) "앞" else "뒤")
     }
     fun doneText(): String {
         val base = if (hits == 0) "쏙! 한 번도 부딪히지 않았어요." else "쏙! ${hits}번 부딪혔어요. 다시 보기에서 부딪힌 곳을 확인해 보세요."

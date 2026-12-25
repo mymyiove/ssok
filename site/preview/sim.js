@@ -443,7 +443,7 @@
     /** 칸에 넣은 뒤 가장 먼저 고칠 것: 가운데 · 나란함 (점수를 많이 잃은 쪽 먼저) */
     fitText() { const S = this, sc = S.sc, r = S.score(), right = (S.pose.x - sc.slot.c[0]) * Math.sin(S.pose.h) - (S.pose.y - sc.slot.c[1]) * Math.cos(S.pose.h) > 0, lo = Math.max(0, r.offCm - 5) * 5 / 4, la = Math.max(0, r.angDeg - 2) * 5;
       if (r.offCm <= 5 && r.angDeg <= 2) return "칸 한가운데에 나란히 넣었어요.";
-      return lo >= la ? `칸 가운데에 맞춰요. ${right ? "오른쪽" : "왼쪽"}으로 ${r.offCm} cm 치우쳤어요.` : `칸과 나란히 맞춰요. ${r.angDeg}도 비스듬해요.`; }
+      return lo >= la ? `칸 가운데에 맞춰요. ${right ? "조수석" : "운전석"} 쪽으로 ${r.offCm} cm 치우쳤어요.` : `칸과 나란히 맞춰요. ${r.angDeg}도 비스듬해요.`; }
     /** 끝난 뒤 피드백: 공식과 비교(핸들을 처음 끝까지 돌린 자리), 보정 횟수, 핸들 뒤집기 */
     review() {
       const S = this, out = [], sc = S.sc;
@@ -473,8 +473,8 @@
     /** 내려서 보면(PM 2026-10-27 아이디어 ④): 끝난 자세에서 왼쪽·오른쪽·앞(또는 뒤) 간격(cm). 옆 = 차 옆면 세 점 → 가장 가까운 장애물(옆 차·기둥·벽) 또는 주차선 중 가까운 것. 앞/뒤 = 범퍼 → 벽·연석·앞 선 */
     gaps() { const S = this, s = S.spec, p = S.pose, sc = S.sc, b = body(s, p), u = [Math.cos(p.h), Math.sin(p.h)], v = [-Math.sin(p.h), Math.cos(p.h)];
       const at = (du, dv) => [b.c[0] + u[0] * b.hx * du + v[0] * b.hy * dv, b.c[1] + u[1] * b.hx * du + v[1] * b.hy * dv];
-      const slotU = [Math.cos(sc.slot.h), Math.sin(sc.slot.h)], slotV = [-slotU[1], slotU[0]];
-      const lineGap = (pt, sideSign) => { const d = (pt[0] - sc.slot.c[0]) * slotV[0] + (pt[1] - sc.slot.c[1]) * slotV[1]; return sc.slot.hy - sideSign * d; };   // 그쪽 주차선까지(왼쪽 = +v 쪽)
+      const slotU = [Math.cos(sc.slot.h), Math.sin(sc.slot.h)], slotV = [-slotU[1], slotU[0]], flip = u[0] * slotU[0] + u[1] * slotU[1] < 0 ? -1 : 1;
+      const lineGap = (pt, sideSign) => { const d = (pt[0] - sc.slot.c[0]) * slotV[0] + (pt[1] - sc.slot.c[1]) * slotV[1]; return sc.slot.hy - sideSign * flip * d; };   // 그쪽 주차선까지(왼쪽 = +v 쪽). 전면 주차는 차가 칸과 반대로 보니 뒤집는다
       const side = sign => { let best = 1e9, what = "주차선"; for (const du of [0.8, 0, -0.8]) { const pt = at(du, sign); for (const o of sc.obs) { const d = distPoint(o.b, pt); if (d < best) { best = d; what = o.label === "기둥" ? "기둥" : o.car ? "옆 차" : o.label || "벽"; } } const lg = lineGap(pt, sign); if (lg < best) { best = lg; what = "주차선"; } } return { cm: Math.max(0, Math.round(best * 100)), what }; };
       const endSign = sc.forward ? 1 : -1, nose = at(endSign, 0); let fb = 1e9, fwhat = "주차선";
       for (const o of sc.obs) { const d = distPoint(o.b, nose); if (d < fb) { fb = d; fwhat = o.car ? "앞차" : o.label || "벽"; } }
