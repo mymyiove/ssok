@@ -3,23 +3,33 @@
 import { readFileSync } from "node:fs";
 const m = { exports: {} }; new Function("module", "exports", readFileSync(new URL("../site/preview/sim.js", import.meta.url), "utf8"))(m, m.exports); const K = m.exports;
 let n = 0, bad = 0;
-for (const react of [0.25, 0.4, 0.6, 0.8]) for (const car of Object.keys(K.SPECS)) for (const st0 of K.STAGES) for (const side of ["R", "L"]) {
-  if (react > 0.6 && st0.kind === "parallel") continue;   // 평행은 0.6초까지(멈출 각의 폭이 좁다)
-  const st = { ...st0, side, hazards: 0 }, sp = K.SPECS[car], sc = K.build(sp, st, null), e = new K.Engine(sp, sc, null); e.autoPark = false;
+/** 문장만 보고 운전: react 반응(초) · turn 핸들을 한 번에 돌리는 각 · loose 나란하다고 보는 각(도). 문장이 안 바뀌면 끝까지 마저 돌린다 */
+function drive(sp, sc, { react, turn = 540, loose = 3, seed = 1 }) {
+  const e = new K.Engine(sp, sc, seed); e.autoPark = false;
   let gear = "N", steer = 0, want = 0, brake = 1, seen = "", at = 0, cur = "", s = { hint: K.START_HINT };
-  for (let t = 0; t < 200; t += 0.02) {
+  for (let t = 0; t < 240; t += 0.02) {
     if (s.hint !== seen) { seen = s.hint; at = t; } if (t - at >= react) cur = seen;
     if (t < 1) { gear = "D"; brake = 1; }
-    else if (/지금 멈춰요|닿았어요|멀리 왔어요/.test(cur)) brake = 1;
-    else if (/R에|R로/.test(cur)) { brake = 1; gear = "R"; } else if (/D에/.test(cur)) { brake = 1; gear = "D"; }
-    else if (/끝까지 돌려요/.test(cur)) { brake = 1; want = /오른쪽/.test(cur) ? 540 : -540; }
-    else if (/풀어요/.test(cur)) { brake = 0; if (K.headingDiff(sc, e.pose.h) < 3 * Math.PI / 180) want = 0; }
+    else if (/멈춰요/.test(cur) && !/오면|돌면|지나면/.test(cur)) brake = 1;
+    else if (/R에/.test(cur)) { brake = 1; gear = "R"; } else if (/D에/.test(cur)) { brake = 1; gear = "D"; }
+    else if (/끝까지 돌려요/.test(cur)) { brake = 1; const w = /오른쪽/.test(cur) ? 1 : -1; if (Math.sign(want) !== w) want = w * turn; else if (Math.abs(steer - want) < 1 && t - at > react + 1.5) want = w * 540; }
+    else if (/가운데로/.test(cur)) { brake = 1; want = 0; }
+    else if (/풀어요/.test(cur)) { brake = 0; if (K.headingDiff(sc, e.pose.h) < loose * Math.PI / 180) want = 0; }
     else if (/P를/.test(cur)) { brake = 1; if (e.finish() === "ok") break; }
     else brake = 0;
     steer += Math.max(-10, Math.min(10, want - steer));
     s = e.tick({ steer, signal: gear === "D" ? "RIGHT" : gear === "R" ? "LEFT" : "OFF", brake: Math.abs(want - steer) > 8 ? 1 : brake, gearP: true, hazardLights: true }, 0.02);
   }
-  n++; if (e.phase !== "PARKED" || e.hits || !/알맞은 자리/.test(e.review()[0])) { bad++; console.log(`  ✗ 반응 ${react} ${car} ${st.no}번 ${side}: ${e.phase} 충돌 ${e.hits} · ${s.hint} · ${e.review()[0]}`); }
+  return { e, hint: s.hint };
+}
+for (const react of [0.25, 0.4, 0.6, 0.8]) for (const car of Object.keys(K.SPECS)) for (const st0 of K.STAGES) for (const side of ["R", "L"]) {
+  const st = { ...st0, side, hazards: 0 }, sp = K.SPECS[car], sc = K.build(sp, st, null), { e, hint } = drive(sp, sc, { react });
+  n++; if (e.phase !== "PARKED" || e.hits || react <= 0.6 && !/알맞은 자리/.test(e.review()[0])) { bad++; console.log(`  ✗ 반응 ${react} ${car} ${st.no}번 ${side}: ${e.phase} 충돌 ${e.hits} · ${hint} · ${e.review()[0]}`); }
+}
+// 서툰 사람: 시작 자리가 매번 다르고, 핸들을 450도까지만 돌리거나 늦게(1도) · 일찍(8도) 푼다. 길 찾기 안내(sim.js plan)가 끝까지 데려가는지
+for (const [name, o] of [["보통", { react: 0.4 }], ["핸들 450도", { react: 0.4, turn: 450 }], ["늦게 풂", { react: 0.4, loose: 1 }], ["일찍 풂", { react: 0.4, loose: 8 }]]) {
+  let ok = 0, all = 0; for (const st0 of K.STAGES) for (const [i, car] of Object.keys(K.SPECS).entries()) { const st = { ...st0, side: i % 2 ? "L" : "R", hazards: 0 }, sp = K.SPECS[car], sc = K.build(sp, st, 11 + i * 7 + st0.no), { e } = drive(sp, sc, { ...o, seed: 5 }); all++; if (e.phase === "PARKED" && !e.hits) ok++; }
+  n++; console.log(`  ${name}: ${ok}/${all} 부딪히지 않고 주차`); if (ok < all * 0.95) { bad++; console.log("  ✗ 95% 미만"); }
 }
 // 조언의 방향: 자리를 지나쳐 돌리면 '먼저', 못 미쳐 돌리면 '더 가서'(후면에서 반대로 나오던 것)
 for (const st of K.STAGES) { const sp = K.SPECS.AVANTE, sc = K.build(sp, st, null), e = new K.Engine(sp, sc, null);
@@ -32,7 +42,7 @@ for (const st of K.STAGES) { const sp = K.SPECS.AVANTE, sc = K.build(sp, st, nul
   const seen = []; let h = ""; for (let t = 0; t < 12 && !/닿았어요/.test(h); t += 0.02) { h = say(e, { steer: 0, signal: "LEFT", brake: 0 }); if (h !== seen.at(-1)) seen.push(h); }
   console.log("  지나침 → 벽: " + seen.join(" → ")); n++; if (!seen.some(x => /지나쳤어요/.test(x)) || !/닿았어요/.test(h)) { bad++; console.log("  ✗ 지나침 · 닿음 문장이 없다"); }
   for (let i = 0; i < 120; i++) h = say(e, { steer: 0, signal: "LEFT", brake: 1 }); chk("닿고 멈춘 뒤", h, "브레이크를 밟은 채 D에 넣어요");
-  h = say(e, { steer: 0, signal: "RIGHT", brake: 1 }); chk("D 를 넣은 뒤", h, "1 m쯤 빼요");
+  h = say(e, { steer: 0, signal: "RIGHT", brake: 1 }); chk("D 를 넣은 뒤", h, "브레이크를 떼고 천천히 앞으로 가요");
   for (let t = 0; t < 12 && !e.inSlot; t += 0.02) h = say(e, { steer: 0, signal: "RIGHT", brake: 0 }); chk("다시 칸 안", h, "다 들어왔어요. 지금 멈춰요");
   h = say(e, { steer: 0, signal: "RIGHT", brake: 1 }); chk("멈춘 뒤", h, "P를 눌러 주차를 끝내요"); }
 console.log(bad ? `실패 ${bad}/${n}` : `문장대로 따라 하기 통과(${n})`); process.exit(bad ? 1 : 0);

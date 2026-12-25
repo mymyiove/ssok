@@ -105,8 +105,8 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
     private var rng = Lcg(seed)
     private var coachStep = 0
     private var stepAt = 0.0; private var stepTrav = 0.0
-    private class Stuck(val label: String, val dir: Int) { var back = 0.0 }
-    private var stuck: Stuck? = null; private var over = false; private var met = false; private var told = ""
+    private class Rec(var hit: String?) { var segs: List<app.parkingcoach.sim.Planner.Seg>? = null; var at = 0.0; var n = 0 }
+    private var rec: Rec? = null; private var hdMin = 9.0; private var over = false; private var met = false; private var told = ""
     var hint = ""
     private var lastV = 0.0
     private var lastReverse = true
@@ -138,7 +138,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
     fun load(s: Scenario) { scenario = s; reset() }
     fun reset() {
         pose = scenario.start; phase = Phase.READY; hits = 0; elapsed = 0.0; travelled = 0.0; trace.clear()
-        coachStep = 0; stepAt = 0.0; stepTrav = 0.0; stuck = null; over = false; met = false; told = ""; hint = startHint; started = false; hazLightsBeforeLock = false; lastV = 0.0; rampV = 0.0; lastReverse = false   // 어느 주차나 앞으로 가며 시작한다
+        coachStep = 0; stepAt = 0.0; stepTrav = 0.0; rec = null; hdMin = 9.0; over = false; met = false; told = ""; hint = startHint; started = false; hazLightsBeforeLock = false; lastV = 0.0; rampV = 0.0; lastReverse = false   // 어느 주차나 앞으로 가며 시작한다
         gear = "N"; inSlot = false; gearRefused = false; brakeD = 1.0
         hazard = null; hazStats.total = 0; hazStats.hit = 0; hazStats.avoided = 0; rng = Lcg(seed); hazPlan.clear()
         firstLock = null; dirChanges = 0; steerFlips = 0; lastDir = 0; lastSteerSign = 0
@@ -200,7 +200,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
             val hit = scenario.collides(body)
             if (hit != null) {
                 if (phase != Phase.HIT) hits++
-                phase = Phase.HIT; stuck = Stuck(hit.label, if (v > 0) 1 else -1); told = nextHint(vs, v, true); hint = told
+                phase = Phase.HIT; rec = Rec(hit.label); told = nextHint(vs, v, true); hint = told
             } else {
                 pose = next; phase = Phase.DRIVING
                 elapsed += dt; travelled += abs(v) * dt
@@ -210,7 +210,6 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
                 val dir = if (v > 0) 1 else -1; if (lastDir != 0 && dir != lastDir) dirChanges++; lastDir = dir
                 val ss = if (abs(vs.steeringDeg) > 150) (if (vs.steeringDeg > 0) 1 else -1) else 0; if (ss != 0 && lastSteerSign != 0 && ss != lastSteerSign) steerFlips++; if (ss != 0) lastSteerSign = ss
                 inSlot = scenario.parked(body, pose.heading); over = past(body)
-                stuck?.let { if (v * it.dir < 0) { it.back += abs(v) * dt; if (it.back >= 1 || inSlot) stuck = null } }
                 if (hazard == null) { told = nextHint(vs, v, braked); hint = told }
             }
         } else if (phase == Phase.HIT) {
@@ -256,7 +255,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
     enum class Finish { OK, MOVING, IDLE }
     /** P 버튼(PM 2026-10-27 "유저가 다 됐다고 P 누르면 그때 종료", 멈춘 상태에서만): 칸 안이면 PARKED(쏙), 아니면 ENDED(아직) */
     fun finish(): Finish {
-        if (phase == Phase.PARKED || phase == Phase.ENDED || !started) return Finish.IDLE
+        if (phase == Phase.PARKED || phase == Phase.ENDED || !started || travelled < 0.05) return Finish.IDLE
         if (lastV != 0.0) return Finish.MOVING
         if (inSlot) { phase = Phase.PARKED; hint = doneText() } else { phase = Phase.ENDED; hint = failText() }
         return Finish.OK
@@ -300,31 +299,58 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
         fun al(p: Vec) = (p.x - c.x) * ux + (p.y - c.y) * uy
         val ac = (b.c.y - c.y) * ux - (b.c.x - c.x) * uy
         val inn = if (al(Vec(sc.start.x, sc.start.y)) > 0) -1 else 1; return abs(ac) < sc.slot.hy && b.corners().maxOf { al(it) * inn } > sc.slot.hx + 0.3 }
-    /** 지금 할 일 한 가지(sim.js nextHint 와 같다): 닿음 → 지나침 → 다 들어옴 → 단계 문장 */
+    /** 이대로(핸들 그대로) 가면 0.35 m 안에 닿나 */
+    private fun danger(steer: Double, v: Double): Boolean { var q = pose; repeat(2) { q = model.step(q, steer, if (v > 0) 1.0 else -1.0, 0.175); if (scenario.collides(model.body(q)) != null) return true }; return false }
+    /** 핸들을 푼 채 곧게 가면 칸에 들어가나 */
+    private fun straightIn(dir: Double): Boolean { var q = pose; repeat(40) { val b = model.body(q); if (scenario.parked(b, q.heading)) return true; if (scenario.collides(b) != null) return false; q = model.step(q, 0.0, dir, 0.2) }; return false }
+    /** 지금 할 일 한 가지(sim.js nextHint 와 같다): 닿음 → 다 들어옴 → 길 찾기(어긋났을 때) → 단계 문장. 멈출 자리에서는 설 때까지 '지금 멈춰요' */
     private fun nextHint(vs: VehicleState, v: Double, braked: Boolean): String {
         val c = scenario.coach; val st = vs.steeringDeg.toDouble(); val hd = scenario.headingDiff(pose.heading)
         fun gearTxt(g: String) = "브레이크를 밟은 채 ${g}에 넣어요"
-        stuck?.let { val g = if (it.dir > 0) "R" else "D"; return if (gear == g) "1 m쯤 빼요" else if (v == 0.0 || braked && phase != Phase.HIT) gearTxt(g) else if (it.label == "구역 끝") "너무 멀리 왔어요. 멈춰요" else "${it.label}에 닿았어요. 멈춰요" }
-        if (over) return if (scenario.forward) "지나쳤어요. R로 조금 빼요" else "지나쳤어요. D로 조금 나가요"
-        if (inSlot) return if (v != 0.0) "다 들어왔어요. 지금 멈춰요" else "P를 눌러 주차를 끝내요"
-        if (hits >= 2) return if (v != 0.0) "지금 멈춰요" else "P를 누르고 다시 해 보세요"   // 두 번 닿으면 단계 문장이 더는 맞지 않는다
-        while (coachStep < c.size - 1) {
-            val went = travelled - stepTrav; var go = false; var stop = false
-            when (c[coachStep].cond) {
-                'X' -> stop = pose.x >= scenario.formulaX - 0.3
-                'R' -> go = gear == "R"; 'F' -> go = gear == "D"
-                '>' -> go = st > 400; '<' -> go = st < -400
-                'M' -> go = went > 0.5; 'B' -> stop = went > 1.8
-                'Z' -> go = abs(st) < 200 && hd < Math.toRadians(15.0)
-                'T' -> stop = hd < Math.toRadians(59.0); 'D' -> stop = hd > Math.toRadians(42.5)
+        fun goTxt(g: String) = if (g == "R") "브레이크를 떼고 천천히 후진해요" else "브레이크를 떼고 천천히 앞으로 가요"
+        rec?.let { r -> r.hit?.let { h -> if (v != 0.0 && phase == Phase.HIT) return if (h == "구역 끝") "너무 멀리 왔어요. 멈춰요" else "${h}에 닿았어요. 멈춰요"; if (v == 0.0) r.hit = null } }
+        if (inSlot) { if (rec != null) rec = Rec(null); return if (v != 0.0) "다 들어왔어요. 지금 멈춰요" else "P를 눌러 주차를 끝내요" }
+        if (rec == null && over) rec = Rec(null)
+        if (rec == null) {
+            while (coachStep < c.size - 1) {
+                val went = travelled - stepTrav; var go = false; var stop = false
+                when (c[coachStep].cond) {
+                    'X' -> stop = pose.x >= scenario.formulaX - 0.3
+                    'R' -> go = gear == "R"; 'F' -> go = gear == "D"
+                    '>' -> go = st > 515; '<' -> go = st < -515
+                    'M' -> go = went > 0.5; 'B' -> stop = went > 1.8
+                    'Z' -> go = abs(st) < 60 && hd < Math.toRadians(15.0)
+                    'T' -> stop = hd < Math.toRadians(59.0); 'D' -> stop = hd > Math.toRadians(42.5)
+                }
+                if (stop) met = true
+                if (met) { if (v != 0.0) return "지금 멈춰요"; go = true }
+                if (!go) break
+                coachStep++; stepAt = elapsed; stepTrav = travelled; met = false; hdMin = 9.0
             }
-            if (stop) met = true
-            if (met) { if (v != 0.0) return "지금 멈춰요"; go = true }
-            if (!go) break
-            coachStep++; stepAt = elapsed; stepTrav = travelled; met = false
+            val k = c[coachStep].cond; var need = "D"; for (i in 0 until coachStep) if (c[i].cond == 'R') need = "R" else if (c[i].cond == 'F') need = "D"
+            val last = coachStep == c.size - 1; val par = scenario.kind == app.parkingcoach.sim.Kind.PARALLEL; hdMin = minOf(hdMin, hd)
+            // 순서대로 했는데 어긋난 경우: 곧 닿음 · 나란함을 지나 더 돌아감 · 곧게 가도 칸에 안 들어감 → 여기서부터는 길을 찾아 알려 준다
+            if (v != 0.0 && danger(st, v) || (k == 'Z' || last) && hd > hdMin + Math.toRadians(5.0) && hdMin < Math.toRadians(15.0) || last && abs(st) < 60 && !straightIn(if (need == "R") -1.0 else 1.0)) rec = Rec(null)
+            else {
+                if (gear != "N" && gear != need && k != (if (need == "D") 'R' else 'F')) return gearTxt(need)
+                if (v == 0.0 && gear == need && travelled > 0 && (k in "XTD" || (k == 'Z' || last && par) && hd > Math.toRadians(12.0))) return goTxt(need)   // 서 있는데 움직이며 볼 일이 남았으면 먼저 출발
+                return c[coachStep].text
+            }
         }
-        var need = "D"; for (i in 0 until coachStep) if (c[i].cond == 'R') need = "R" else if (c[i].cond == 'F') need = "D"
-        return if (gear != "N" && gear != need && c[coachStep].cond != (if (need == "D") 'R' else 'F')) gearTxt(need) else c[coachStep].text
+        // ---- 길 찾기 안내 ----
+        val r = rec!!
+        if (v != 0.0) { val g = r.segs?.firstOrNull()
+            if (g == null || gear != g.gear || travelled - r.at >= maxOf(0.12, g.len - abs(v) * 0.45) || danger(st, v) || abs(st - g.steer * app.parkingcoach.sim.Planner.LOCK) > 60) return if (over && g == null) "지나쳤어요. 지금 멈춰요" else "지금 멈춰요"
+            return goTxt(g.gear) }
+        if (r.segs == null || travelled - r.at > 0.05) {   // 섰다: 남은 길이 아직 맞으면 이어 가고, 아니면 다시 찾는다
+            val old = r.segs ?: emptyList(); val g = old.firstOrNull(); val went = travelled - r.at
+            val rem = if (g != null && gear == g.gear && g.len - went > 0.3) listOf(g.copy(len = g.len - went)) + old.drop(1) else old.drop(1)
+            r.segs = if (rem.isNotEmpty() && app.parkingcoach.sim.Planner.ok(model, scenario, pose, rem)) rem else if (++r.n > 8) emptyList() else app.parkingcoach.sim.Planner.plan(model, scenario, pose, gear, st) ?: emptyList(); r.at = travelled
+        }
+        val g = r.segs!!.firstOrNull() ?: return "P를 누르고 다시 해 보세요"
+        if (gear != g.gear) return gearTxt(g.gear)
+        if (abs(st - g.steer * app.parkingcoach.sim.Planner.LOCK) > (if (g.steer != 0) 25 else 40)) return if (g.steer != 0) "핸들을 ${if (g.steer > 0) "오른쪽" else "왼쪽"} 끝까지 돌려요" else "핸들을 가운데로 돌려요"
+        return goTxt(g.gear)
     }
 
     private fun snapshot(vs: VehicleState) = GameSnapshot(

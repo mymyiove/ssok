@@ -111,7 +111,7 @@
     perp_fwd_tight: [["운전석이 칸 가운데를 지나면 멈춰요", "X", "자리 잡기"], ["핸들을 {R} 끝까지 돌려요", ">", "핸들 끝까지"], ["차가 30도쯤 돌면 멈춰요", "T", "30도"], ["브레이크를 밟은 채 R에 넣어요", "R", "R"], ["핸들을 {L} 끝까지 돌려요", "<", "핸들 반대로"], ["2 m쯤 뒤로 빼요", "B", "한 번 빼기"], ["브레이크를 밟은 채 D에 넣어요", "F", "D"], ["핸들을 {R} 끝까지 돌려요", ">", "핸들 끝까지"], ["차가 칸과 나란해지면 핸들을 풀어요", "Z", "핸들 풀기"], ["주차선 안까지 곧게 들어가요", "E", "멈추기"]],
     parallel: [["뒷바퀴가 앞차 뒷범퍼에 오면 멈춰요", "X", "자리 잡기"], ["브레이크를 밟은 채 R에 넣어요", "R", "R"], ["핸들을 {R} 끝까지 돌려요", ">", "핸들 끝까지"], ["브레이크를 떼고 천천히 후진해요", "M", "후진"], ["차가 45도쯤 돌면 멈춰요", "D", "45도"], ["핸들을 {L} 끝까지 돌려요", "<", "핸들 반대로"], ["연석과 나란해지면 핸들을 풀어요", "E", "나란히"]],
     parallel_none: [["뒷바퀴가 주차선 앞 끝에 오면 멈춰요", "X", "자리 잡기"], ["브레이크를 밟은 채 R에 넣어요", "R", "R"], ["핸들을 {R} 끝까지 돌려요", ">", "핸들 끝까지"], ["브레이크를 떼고 천천히 후진해요", "M", "후진"], ["차가 45도쯤 돌면 멈춰요", "D", "45도"], ["핸들을 {L} 끝까지 돌려요", "<", "핸들 반대로"], ["연석과 나란해지면 핸들을 풀어요", "E", "나란히"]],
-    angled: [["{R} 미러가 칸 입구에 오면 멈춰요", "X", "자리 잡기"], ["핸들을 {R} 끝까지 돌려요", ">", "핸들 끝까지"], ["브레이크를 떼고 천천히 들어가요", "M", "전진"], ["차가 칸과 나란해지면 핸들을 풀어요", "Z", "핸들 풀기"], ["주차선 안까지 곧게 들어가요", "E", "멈추기"]],
+    angled: [["초록 선에 오면 멈춰요", "X", "자리 잡기"], ["핸들을 {R} 끝까지 돌려요", ">", "핸들 끝까지"], ["브레이크를 떼고 천천히 들어가요", "M", "전진"], ["차가 칸과 나란해지면 핸들을 풀어요", "Z", "핸들 풀기"], ["주차선 안까지 곧게 들어가요", "E", "멈추기"]],
   };
   const FLIP = { ">": "<", "<": ">" };
 
@@ -199,6 +199,33 @@
   function headingDiff(sc, h) { const dh = ((h - sc.slot.h) % PI + PI) % PI; return Math.min(dh, PI - dh); }
   function parked(sc, b, h) { return headingDiff(sc, h) < rad(sc.tol) && inside(b, obb(sc.slot.c, sc.slot.h, sc.slot.hx + 0.3, sc.slot.hy + 0.15)); }
 
+  // ---- 길 찾기: 지금 자세에서 칸까지. 핸들은 왼쪽 끝 · 가운데 · 오른쪽 끝, 기어는 D · R 만(문장으로 말할 수 있는 동작) ----
+  const PLAN = { ds: 0.3, xy: 0.25, h: PI / 36, steer: 1.2, gear: 1.5, max: 40000, pad: 0.1 };
+  /** [{ gear, steer: -1|0|1, len }] · 길이 없으면 null (Kotlin Planner 와 같다) */
+  function plan(spec, sc, pose, gear, steer, tight) {
+    const ds = tight ? 0.2 : PLAN.ds, pad = tight ? 0.03 : PLAN.pad, xy = tight ? 0.15 : PLAN.xy;   // tight = 넉넉한 길이 없을 때 한 번 더 촘촘히
+    const s0 = steer > 270 ? 1 : steer < -270 ? -1 : 0, c = sc.slot, padded = q => { const b = body(spec, q); return obb(b.c, b.h, b.hx + pad, b.hy + pad); };
+    // 충돌은 collides 와 같은 분리축 검사. 장애물 쪽 값은 미리 구해 둔다
+    const pre = sc.obs.map(o => ({ c: o.b.c, u: [Math.cos(o.b.h), Math.sin(o.b.h)], hx: o.b.hx, hy: o.b.hy })), B = sc.bounds, bx = B.hx + (sc.room || 1.5), by = B.hy + (sc.room || 1.5);
+    const free = b => { const cs = Math.cos(b.h), sn = Math.sin(b.h); if (Math.abs(b.c[0] - B.c[0]) + Math.abs(cs) * b.hx + Math.abs(sn) * b.hy > bx || Math.abs(b.c[1] - B.c[1]) + Math.abs(sn) * b.hx + Math.abs(cs) * b.hy > by) return false;
+      for (const o of pre) { const dx = b.c[0] - o.c[0], dy = b.c[1] - o.c[1], k = Math.abs(cs * o.u[0] + sn * o.u[1]), z = Math.abs(sn * o.u[0] - cs * o.u[1]);
+        if (Math.abs(dx * o.u[0] + dy * o.u[1]) > o.hx + b.hx * k + b.hy * z || Math.abs(dy * o.u[0] - dx * o.u[1]) > o.hy + b.hx * z + b.hy * k || Math.abs(dx * cs + dy * sn) > b.hx + o.hx * k + o.hy * z || Math.abs(dy * cs - dx * sn) > b.hy + o.hx * z + o.hy * k) continue; return false; } return true; };
+    const aim = spec.wheelbase / 2, goal = q => tight ? parked(sc, body(spec, q), q.h) : headingDiff(sc, q.h) < rad(Math.min(3.5, sc.tol * 0.6)) && inside(body(spec, q), obb(c.c, c.h, c.hx + 0.1, Math.max(c.hy + 0.05, spec.width / 2 + 0.2)));
+    const est = q => Math.max(0, Math.hypot(q.x + aim * Math.cos(q.h) - c.c[0], q.y + aim * Math.sin(q.h) - c.c[1]) - 0.6) + headingDiff(sc, q.h) * 2.5;
+    const key = (q, g, k) => (((Math.round(q.x / xy) + 500) * 1000 + Math.round(q.y / xy) + 500) * 100 + Math.round((((q.h % (2 * PI)) + 2 * PI) % (2 * PI)) / PLAN.h)) * 10 + (g > 0 ? 3 : 0) + k + 1;
+    const open = [], push = n => { let i = open.push(n) - 1; while (i > 0) { const p = (i - 1) >> 1; if (open[p].f <= open[i].f) break; [open[p], open[i]] = [open[i], open[p]]; i = p; } };
+    const pop = () => { const t = open[0], l = open.pop(); if (open.length) { open[0] = l; let i = 0; for (;;) { let a = 2 * i + 1, m = i; if (a < open.length && open[a].f < open[m].f) m = a; if (a + 1 < open.length && open[a + 1].f < open[m].f) m = a + 1; if (m === i) break; [open[m], open[i]] = [open[i], open[m]]; i = m; } } return t; };
+    const seen = new Set(); push({ q: pose, g: gear === "R" ? -1 : 1, k: s0, d: 0, cost: 0, f: est(pose), up: null });
+    for (let n = 0; open.length && n < PLAN.max;) { const a = pop(), id = key(a.q, a.g, a.k); if (seen.has(id)) continue; seen.add(id); n++;
+      if (a.up && goal(a.q)) { const out = []; for (let x = a; x.up; x = x.up) { const h = out[0]; if (h && h.g === x.g && h.steer === x.k) h.len += ds; else out.unshift({ g: x.g, gear: x.g > 0 ? "D" : "R", steer: x.k, len: ds }); } return out; }
+      for (const g of [1, -1]) for (const k of [0, 1, -1]) { let q = a.q, ok = true;
+        for (let i = 0; i < 2 && ok; i++) { q = step(spec, q, k * spec.maxSteer, g, ds / 2); ok = free(a.d < 0.7 ? body(spec, q) : padded(q)); }
+        if (!ok) continue; const cost = a.cost + ds + (k !== a.k ? PLAN.steer : 0) + (g !== a.g ? PLAN.gear : 0); push({ q, g, k, d: a.d + ds, cost, f: cost + est(q), up: a }); } }
+    return tight ? null : plan(spec, sc, pose, gear, steer, true); }
+
+  /** 이 길대로 가면 부딪히지 않고 칸에 들어가나 */
+  function planOk(spec, sc, pose, segs) { let q = pose; for (const g of segs) for (let d = 0; d < g.len - 1e-6; d += 0.15) { q = step(spec, q, g.steer * spec.maxSteer, g.gear === "D" ? 1 : -1, Math.min(0.15, g.len - d)); const b = body(spec, q); if (collides(sc, b)) return false; if (parked(sc, b, q.h)) return true; } return false; }
+
   // ---- 엔진 (Kotlin GameEngine 과 같은 규칙) ----
   // 입력: {steer, signal: "OFF"|"LEFT"|"RIGHT", brake(true/false 또는 밟은 깊이 0~1), gearP, hazardLights}.
   // 실차 규칙(PM 2026-10-25): ① 가상 기어 D·R 은 브레이크를 밟고 있어야 들어간다(N 은 언제나) ② 카메라·가이드라인은 들어간 기어를 따른다
@@ -222,7 +249,7 @@
     constructor(spec, sc, seed) { this.spec = spec; this.speed = 0.45; this.limit = 300; this.seed = seed || 7; this.load(sc); }
     load(sc) { this.sc = sc; this.reset(); }
     reset() {
-      const S = this; S.pose = { ...S.sc.start }; S.phase = "READY"; S.hits = 0; S.elapsed = 0; S.trace = []; S.coach = 0; S.stepAt = 0; S.stepTrav = 0; S.stuck = null; S.over = false; S.met = false; S.told = "";
+      const S = this; S.pose = { ...S.sc.start }; S.phase = "READY"; S.hits = 0; S.elapsed = 0; S.trace = []; S.coach = 0; S.stepAt = 0; S.stepTrav = 0; S.over = false; S.met = false; S.told = ""; S.rec = null; S.hdMin = 9;
       S.hint = S.sc.coach[0][0]; S.lastV = 0; S.rampV = 0; S.lastReverse = false; S.travelled = 0;
       S.hazard = null; S.hazStats = { total: 0, hit: 0, avoided: 0 }; S.rng = lcg(S.seed);
       S.firstLock = null; S.dirChanges = 0; S.steerFlips = 0; S._lastDir = 0; S._lastSteerSign = 0;
@@ -298,13 +325,12 @@
       if (v !== 0) {
         if (S.phase === "READY") S.phase = "DRIVING";
         const nx = step(S.spec, S.pose, inp.steer, v, dt), b = body(S.spec, nx), hit = collides(S.sc, b);
-        if (hit) { if (S.phase !== "HIT") S.hits++; S.phase = "HIT"; S.stuck = { label: hit.label, dir: Math.sign(v), back: 0 }; S.hint = S.told = S.nextHint(inp, v, true); }
+        if (hit) { if (S.phase !== "HIT") S.hits++; S.phase = "HIT"; S.rec = { hit: hit.label, segs: null }; S.hint = S.told = S.nextHint(inp, v, true); }
         else { S.pose = nx; S.phase = "DRIVING"; S.elapsed += dt; S.travelled += Math.abs(v) * dt; S.trace.push({ t: S.elapsed, steer: inp.steer, v, pose: { x: nx.x, y: nx.y, h: nx.h } }); S.lastReverse = v < 0;
           if (!S.firstLock && Math.abs(inp.steer) > 500) S.firstLock = { ...S.pose, travelled: S.travelled };
           const dir = Math.sign(v); if (S._lastDir && dir !== S._lastDir) S.dirChanges++; S._lastDir = dir;
           const ss = Math.abs(inp.steer) > 150 ? Math.sign(inp.steer) : 0; if (ss && S._lastSteerSign && ss !== S._lastSteerSign) S.steerFlips++; if (ss) S._lastSteerSign = ss;
           S.inSlot = parked(S.sc, b, S.pose.h); S.over = S.past(b);
-          if (S.stuck && v * S.stuck.dir < 0) { S.stuck.back += Math.abs(v) * dt; if (S.stuck.back >= 1 || S.inSlot) S.stuck = null; }
           if (!S.hazard) S.hint = S.told = S.nextHint(inp, v, braked); }
       } else if (S.phase === "HIT") S.phase = "DRIVING";
       if (v === 0 && !S.hazard) { const h = S.nextHint(inp, 0, braked); if (h !== S.told) S.hint = S.told = h; }   // 서서 하는 일(기어 · 핸들)도 하는 즉시 다음 문장으로
@@ -315,30 +341,50 @@
     /** 칸 끝을 지나쳤나(직각 · 사선): 들어간 쪽 범퍼가 칸 끝 + 0.3 m 밖 */
     past(b) { const sc = this.sc; if (sc.kind === "parallel") return false; const u = [Math.cos(sc.slot.h), Math.sin(sc.slot.h)], c = sc.slot.c, al = p => (p[0] - c[0]) * u[0] + (p[1] - c[1]) * u[1], ac = p => (p[1] - c[1]) * u[0] - (p[0] - c[0]) * u[1];
       const inn = al([sc.start.x, sc.start.y]) > 0 ? -1 : 1; return Math.abs(ac(b.c)) < sc.slot.hy && Math.max(...corners(b).map(p => al(p) * inn)) > sc.slot.hx + 0.3; }
-    /** 지금 할 일 한 가지: 닿음 → 지나침 → 다 들어옴 → 단계 문장. 멈출 자리에 오면 설 때까지 '지금 멈춰요', 기어가 단계와 다르면 기어부터 */
+    /** 이대로(핸들 그대로) 가면 0.35 m 안에 닿나 */
+    danger(steer, v) { let q = this.pose; for (let i = 0; i < 2; i++) { q = step(this.spec, q, steer, Math.sign(v), 0.175); if (collides(this.sc, body(this.spec, q))) return true; } return false; }
+    /** 핸들을 푼 채 곧게 가면 칸에 들어가나 */
+    straightIn(dir) { let q = this.pose; for (let i = 0; i < 40; i++) { const b = body(this.spec, q); if (parked(this.sc, b, q.h)) return true; if (collides(this.sc, b)) return false; q = step(this.spec, q, 0, dir, 0.2); } return false; }
+    /** 지금 할 일 한 가지: 닿음 → 다 들어옴 → 길 찾기(어긋났을 때) → 단계 문장. 멈출 자리에서는 설 때까지 '지금 멈춰요' */
     nextHint(inp, v, braked) {
-      const S = this, c = S.sc.coach, st = inp.steer, hd = headingDiff(S.sc, S.pose.h), gearTxt = g => `브레이크를 밟은 채 ${g}에 넣어요`;
-      if (S.stuck) { const g = S.stuck.dir > 0 ? "R" : "D"; return S.gear === g ? "1 m쯤 빼요" : v === 0 || braked && S.phase !== "HIT" ? gearTxt(g) : S.stuck.label === "구역 끝" ? "너무 멀리 왔어요. 멈춰요" : `${S.stuck.label}에 닿았어요. 멈춰요`; }
-      if (S.over) return S.sc.forward ? "지나쳤어요. R로 조금 빼요" : "지나쳤어요. D로 조금 나가요";
-      if (S.inSlot) return v !== 0 ? "다 들어왔어요. 지금 멈춰요" : "P를 눌러 주차를 끝내요";
-      if (S.hits >= 2) return v !== 0 ? "지금 멈춰요" : "P를 누르고 다시 해 보세요";   // 두 번 닿으면 단계 문장이 더는 맞지 않는다
-      while (S.coach < c.length - 1) {
-        const went = S.travelled - S.stepTrav; let go = false, stop = false;
-        switch (c[S.coach][1]) {
-          case "X": stop = S.pose.x >= S.sc.formulaX - 0.3; break;
-          case "R": go = S.gear === "R"; break; case "F": go = S.gear === "D"; break;
-          case ">": go = st > 400; break; case "<": go = st < -400; break;
-          case "M": go = went > 0.5; break; case "B": stop = went > 1.8; break;
-          case "Z": go = Math.abs(st) < 200 && hd < rad(15); break;
-          case "T": stop = hd < rad(59); break; case "D": stop = hd > rad(42.5); break;
+      const S = this, c = S.sc.coach, st = inp.steer, hd = headingDiff(S.sc, S.pose.h), gearTxt = g => `브레이크를 밟은 채 ${g}에 넣어요`, goTxt = g => g === "R" ? "브레이크를 떼고 천천히 후진해요" : "브레이크를 떼고 천천히 앞으로 가요";
+      if (S.rec && S.rec.hit) { if (v !== 0 && S.phase === "HIT") return S.rec.hit === "구역 끝" ? "너무 멀리 왔어요. 멈춰요" : `${S.rec.hit}에 닿았어요. 멈춰요`; if (v === 0) S.rec.hit = null; }
+      if (S.inSlot) { S.rec = S.rec && { hit: null, segs: null }; return v !== 0 ? "다 들어왔어요. 지금 멈춰요" : "P를 눌러 주차를 끝내요"; }
+      if (!S.rec && S.over) S.rec = { hit: null, segs: null };
+      if (!S.rec) {
+        while (S.coach < c.length - 1) {
+          const went = S.travelled - S.stepTrav; let go = false, stop = false;
+          switch (c[S.coach][1]) {
+            case "X": stop = S.pose.x >= S.sc.formulaX - 0.3; break;
+            case "R": go = S.gear === "R"; break; case "F": go = S.gear === "D"; break;
+            case ">": go = st > 515; break; case "<": go = st < -515; break;
+            case "M": go = went > 0.5; break; case "B": stop = went > 1.8; break;
+            case "Z": go = Math.abs(st) < 60 && hd < rad(15); break;
+            case "T": stop = hd < rad(59); break; case "D": stop = hd > rad(42.5); break;
+          }
+          if (stop) S.met = true;
+          if (S.met) { if (v !== 0) return "지금 멈춰요"; go = true; }
+          if (!go) break;
+          S.coach++; S.stepAt = S.elapsed; S.stepTrav = S.travelled; S.met = false; S.hdMin = 9;
         }
-        if (stop) S.met = true;
-        if (S.met) { if (v !== 0) return "지금 멈춰요"; go = true; }
-        if (!go) break;
-        S.coach++; S.stepAt = S.elapsed; S.stepTrav = S.travelled; S.met = false;
-      }
-      let need = "D"; for (let i = 0; i < S.coach; i++) if (c[i][1] === "R") need = "R"; else if (c[i][1] === "F") need = "D";
-      return S.gear !== "N" && S.gear !== need && c[S.coach][1] !== (need === "D" ? "R" : "F") ? gearTxt(need) : c[S.coach][0];
+        const k = c[S.coach][1]; let need = "D"; for (let i = 0; i < S.coach; i++) if (c[i][1] === "R") need = "R"; else if (c[i][1] === "F") need = "D";
+        const last = S.coach === c.length - 1, par = S.sc.kind === "parallel"; S.hdMin = Math.min(S.hdMin, hd);
+        // 순서대로 했는데 어긋난 경우: 곧 닿음 · 나란함을 지나 더 돌아감 · 곧게 가도 칸에 안 들어감 → 여기서부터는 길을 찾아 알려 준다
+        if (v !== 0 && S.danger(st, v) || (k === "Z" || last) && hd > S.hdMin + rad(5) && S.hdMin < rad(15) || last && Math.abs(st) < 60 && !S.straightIn(need === "R" ? -1 : 1)) S.rec = { hit: null, segs: null };
+        else { if (S.gear !== "N" && S.gear !== need && k !== (need === "D" ? "R" : "F")) return gearTxt(need);
+          if (v === 0 && S.gear === need && S.travelled > 0 && ("XTD".includes(k) || (k === "Z" || last && par) && hd > rad(12))) return goTxt(need);   // 서 있는데 움직이며 볼 일이 남았으면 먼저 출발
+          return c[S.coach][0]; } }
+      // ---- 길 찾기 안내 ----
+      const R = S.rec;
+      if (v !== 0) { const g = R.segs && R.segs[0]; if (!g || S.gear !== g.gear || S.travelled - R.at >= Math.max(0.12, g.len - Math.abs(v) * 0.45) || S.danger(st, v) || Math.abs(st - g.steer * S.spec.maxSteer) > 60) return S.over && !g ? "지나쳤어요. 지금 멈춰요" : "지금 멈춰요";
+        return goTxt(g.gear); }
+      if (!R.segs || S.travelled - R.at > 0.05) {   // 섰다: 남은 길이 아직 맞으면 이어 가고, 아니면 다시 찾는다(설 때마다 새로 찾으면 앞뒤로 오가기만 한다)
+        const g = R.segs && R.segs[0], went = S.travelled - R.at; let rem = !g ? [] : S.gear === g.gear && g.len - went > 0.3 ? [{ ...g, len: g.len - went }, ...R.segs.slice(1)] : R.segs.slice(1);
+        R.segs = rem.length && planOk(S.spec, S.sc, S.pose, rem) ? rem : (R.n = (R.n || 0) + 1) > 8 ? [] : plan(S.spec, S.sc, S.pose, S.gear, st) || []; R.at = S.travelled; }
+      const g = R.segs[0]; if (!g) return "P를 누르고 다시 해 보세요";
+      if (S.gear !== g.gear) return gearTxt(g.gear);
+      if (Math.abs(st - g.steer * S.spec.maxSteer) > (g.steer ? 25 : 40)) return g.steer ? `핸들을 ${g.steer > 0 ? "오른쪽" : "왼쪽"} 끝까지 돌려요` : "핸들을 가운데로 돌려요";
+      return goTxt(g.gear);
     }
     /** 기록(리더보드용): 주행 시간 + 패널티 초. 충돌 5 · 사람/카트 사고 15 · 비상등 안 켬 2. 전후진 보정은 감점하지 않는다(시간에 이미 들어가고, 연수 때도 몇 번이든 고쳐 넣으라고 배운다 — PM 2026-10-28). 클린 = 충돌 0 · 사고 0 · 돌발 전원 멈춤 */
     score() {
@@ -365,7 +411,7 @@
       return out;
     }
     /** P 버튼(PM 2026-10-27 "유저가 다 됐다고 P 누르면 그때 종료"): 멈춘 상태에서만. 칸 안이면 PARKED(쏙), 아니면 ENDED(아직) — 왜 아닌지는 failText(). 돌려주는 값 = "ok" | "moving" | "idle" */
-    finish() { const S = this; if (S.phase === "PARKED" || S.phase === "ENDED") return "idle"; if (!S.started) return "idle"; if (S.lastV !== 0) return "moving";
+    finish() { const S = this; if (S.phase === "PARKED" || S.phase === "ENDED") return "idle"; if (!S.started || S.travelled < 0.05) return "idle"; if (S.lastV !== 0) return "moving";
       if (S.inSlot) { S.phase = "PARKED"; S.hint = S.doneText(); } else { S.phase = "ENDED"; S.hint = S.failText(); } return "ok"; }
     /** 칸에 못 들어간 채 P: 무엇이 모자랐나 — 각(틀어짐) · 칸 밖(앞뒤·옆) */
     failText() { const S = this, sc = S.sc, b = body(S.spec, S.pose), hdDeg = headingDiff(sc, S.pose.h) * 180 / PI, out = [];

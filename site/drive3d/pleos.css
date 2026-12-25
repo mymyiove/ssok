@@ -24,7 +24,7 @@
 /* ── 홈 ── */
 .setup .list h2,.setup .pane h3 .lv{display:none}
 .setup .list{padding:24px 12px 32px 32px}.setup .pane{padding:24px 32px 0 12px;position:relative}.setup .actions{padding:24px 32px 32px 12px}
-.tabs{margin-bottom:0}.tabs button,.seg button{border-radius:20px}.tabs,.seg{border-radius:24px}
+.tabs{margin-bottom:0}.tabs button,.seg button{border-radius:16px}.tabs,.seg{border-radius:24px}
 .setup .pane h3{height:72px;line-height:72px;padding-right:360px}
 .setup .pane .opts{position:absolute;right:32px;top:24px;margin:0}
 .setup .pane .carRow > svg,.setup .pane .carRow > i{display:none}
@@ -120,14 +120,14 @@ html.port .prep .glass{height:auto;aspect-ratio:4/3;align-self:center}
 :root[data-theme="light"] .dv .dv-mir .mirSw{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23131417' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9h15M15.5 5.5 19 9M20 15H5M8.5 18.5 5 15'/%3E%3C/svg%3E")}
 
 /* ── 조종칸 = 실제 부품 사진(PM 2026-12-24): 검은 유리 버튼 · 고무 페달(preview/ctl, 버튼 크기마다 한 장 — 늘여 쓰면 이음매가 보인다). 낮 · 밤 같은 부품이라 글자는 늘 흰색 ── */
-.dv .dv-gear,.dv .dv-haz,.dv .dv-haz.on,.dv .dv-p,.dv .dv-p.on,.dv .dv-pedal{background:#0B0C0E center/100% 100% no-repeat;border-radius:26px;color:#FFF}
+.dv .dv-gear,.dv .dv-haz,.dv .dv-haz.on,.dv .dv-p,.dv .dv-p.on,.dv .dv-pedal{background:#0B0C0E center/100% 100% no-repeat;border-radius:24px;color:#FFF}
 .dv .dv-haz,.dv .dv-haz.on,.dv .dv-p{background-image:url(../preview/ctl/btn.webp)}
 .dv.wide .dv-haz,.dv.wide .dv-haz.on,.dv.wide .dv-p{background-image:url(../preview/ctl/btn_n.webp)}
 html.port .dv .dv-haz,html.port .dv .dv-haz.on,html.port .dv .dv-p{background-image:url(../preview/ctl/btn_w.webp)}
 .dv .dv-gear{background-image:url(../preview/ctl/gear.webp)}.dv.wide .dv-gear{background-image:url(../preview/ctl/gear_w.webp)}
 .dv .dv-pedal{background-color:#3A3B3D;background-image:url(../preview/ctl/pedal.webp)}html.port .dv .dv-pedal{background-image:url(../preview/ctl/pedal_w.webp)}
 .dv .dv-haz:active,.dv .dv-p:active{filter:brightness(1.5)}
-.dv .dv-gear span{border-radius:20px;background-clip:content-box;color:rgba(255,255,255,.72)}
+.dv .dv-gear span{border-radius:16px;background-clip:content-box;color:rgba(255,255,255,.72)}
 .dv .dv-gear span.on,.dv .dv-p.on{background:#F4F5F7;color:#131417}
 .dv .dv-haz{color:rgba(255,255,255,.8)}.dv .dv-haz.on,:root[data-theme="light"] .dv .dv-haz.on{color:#FF8A00}.dv .dv-haz.on.blink,:root[data-theme="light"] .dv .dv-haz.on.blink{color:rgba(255,138,0,.4)}
 .dv .dv-pedal .cap{color:#FFF}.dv .dv-pedal .stop{background:rgba(255,255,255,.8)}
@@ -160,7 +160,7 @@ html.port .dv .dv-foot .dv-p,html.port .dv .dv-foot .dv-haz{height:92px}
 /* ivi_title + ivi_segmented_control/line */
 .dock .logo::after{font-size:40px;line-height:52px}.dock .logo svg{border-radius:16px;width:64px;height:64px}
 .dock button span{font-size:30px;line-height:38px;font-weight:700}
-.dock #dSound,.dock #dHelp,.dock #dSet{width:80px;height:80px;border-radius:20px}.dock #dSound:active,.dock #dSet:active{background:var(--btn10)}
+.dock #dSound,.dock #dHelp,.dock #dSet{width:80px;height:80px;border-radius:24px}.dock #dSound:active,.dock #dSet:active{background:var(--btn10)}
 /* ivi_segmented_control/solid(Medium 80 · 안쪽 64) */
 .tabs,.seg,.seg2,:root[data-theme="light"] :is(.tabs,.seg,.seg2){background:var(--btn5);border-radius:24px;padding:8px;height:80px;gap:0}
 :is(.tabs,.seg,.seg2) button{height:64px;min-height:64px;border-radius:16px;font-weight:700;color:var(--fg2)}
@@ -264,3 +264,10 @@ html.port .dv .dv-foot .dv-p,html.port .dv .dv-foot .dv-haz{height:100px}
 html.lowH #tips .tip.prep{min-height:104px}html.lowH #tips .wrap{gap:4px 48px}
 .dv.wide .dv-wheel{width:328px!important;height:328px!important}
 html:not(.port) .dv.setOpen .dv-menuIn{right:32px}
+/* 외부 평가 3차(2026-12-25) */
+.dv.wide .dv-msg{left:392px}
+html.port .recGrid:not(.none){grid-template-columns:minmax(0,1fr);gap:16px}html.port .recGrid:not(.none) section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;overflow:visible}html.port .recGrid h3{grid-column:1/-1}html.port button.recRow{min-height:74px;padding:0 20px}
+.dock button#helpBack{height:64px;min-height:64px;padding:0 24px;margin-right:12px;border-radius:16px;background:var(--btn5);color:var(--fg);font-size:30px;font-weight:700}.dock button#helpBack.hidden{display:none}
+.done .name #saveMsg{font-size:30px!important;line-height:64px;font-weight:700;color:var(--fg)!important}
+.done .name .hidden{display:none}
+.dock button#helpBack{white-space:nowrap}html.port .dock button#helpBack{padding:0 14px;margin-right:0;min-width:0}html.port .dock:has(#helpBack:not(.hidden)) button:not(#helpBack){padding:0 14px}html.port .dock:has(#helpBack:not(.hidden)) .logo::after{display:none}
