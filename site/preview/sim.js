@@ -274,7 +274,7 @@
     reset() {
       const S = this; S.pose = { ...S.sc.start }; S.phase = "READY"; S.hits = 0; S.elapsed = 0; S.trace = []; S.coach = 0; S.stepAt = 0; S.stepTrav = 0; S.over = false; S.met = false; S.told = ""; S.rec = null; S.lost = false; S.replans = 0; S.tried = []; S.refits = 0; S.clock = 0; S.cue = -1; S.halt = S.haltBy = ""; S.haltTill = Infinity; S.hdMin = 9;
       S.hint = S.sc.coach[0][0]; S.lastV = 0; S.rampV = 0; S.lastReverse = false; S.travelled = 0;
-      S.hazard = null; S.hazStats = { total: 0, hit: 0, avoided: 0 }; S.rng = lcg(S.seed);
+      S.hazard = null; S.hazStats = { total: 0, hit: 0, avoided: 0, missed: 0 }; S.touch = null; S.rng = lcg(S.seed);
       S.firstLock = null; S.dirChanges = 0; S.steerFlips = 0; S._lastDir = 0; S._lastSteerSign = 0;
       S.started = false; S.hint = START_HINT; S.hazLightsEver = false; S.hazLightsBeforeLock = false;
       S.gear = "N"; S.gearRefused = false; S.inSlot = false; S.brakeD = 1; if (S.autoPark === undefined) S.autoPark = true;   // 화면이 끈다(사람은 P 로 끝)
@@ -290,7 +290,7 @@
       const free = s => { for (let l = H.lat; l >= 0.6; l -= 0.1) { const q = [o[0] + nrm[0] * l * s, o[1] + nrm[1] * l * s]; if (!this.blocked(q, H.r)) return l; } return 0.6; };
       const la = free(side), lb = free(-side), sd = lb > la ? -side : side, lat = Math.max(la, lb);
       this.hazard = { type: plan.type, ...H, lat, side: sd, pos: [o[0] + nrm[0] * lat * sd, o[1] + nrm[1] * lat * sd], vel: [-nrm[0] * H.speed * sd, -nrm[1] * H.speed * sd],
-        origin: o, nrm, pauseLeft: H.pause, life: (2 * lat + 1.0) / H.speed + H.pause, wasStopped: false, bowT: 0, hitT: -1, away: [0, 0] };
+        origin: o, nrm, pauseLeft: H.pause, life: (2 * lat + 1.0) / H.speed + H.pause, wasStopped: false, halted: false, bowT: 0, hitT: -1, away: [0, 0] };
       this.hazStats.total++; this.hint = `${H.emoji} ${H.label}! 멈춰요`; this.flash = H.label;
     }
     /** 밟음/뗌 브레이크(실차 신호)의 속도: 밟으면 바로 정지, 떼면 크리핑까지 서서히(시정수 1초) — GameEngine.ramp 와 같다 */
@@ -329,7 +329,7 @@
           if (hz.hitT >= HIT_HOLD && (wall || hz.hitT > HIT_HOLD + (hz.lat + 0.6) / hz.speed)) { S.hazard = null; S.hint = "다시 천천히 가요"; S.stepAt = S.elapsed; }
           S.phase = "HIT"; S.lastV = 0; if (S.hazard === null) S.phase = "DRIVING"; return S.snap(inp);
         }
-        hz.life -= dt;
+        hz.life -= dt; if (v === 0) hz.halted = true;   // 돌발이 있는 동안 한 번이라도 섰나
         // 차가 멈추면 그 자리에서 인사하고(BOW) 바로 지나간다
         if (hz.bowT > 0) { hz.bowT -= dt; if (hz.bowT <= 0) hz.pauseLeft = 0; }
         // 경로 한가운데(옆 거리 0 을 지나는 순간) 에 pause 초 동안 멈춰 선다 — 안 멈추면 닿는다
@@ -343,13 +343,13 @@
         const d = distPoint(body(S.spec, S.pose), hz.pos);
         if (d <= hz.r + 0.1) { if (v !== 0) { S.hits++; S.hazStats.hit++; S.phase = "HIT"; S.hint = `${hz.emoji} ${hz.label}와 부딪혔어요. 멈춰요`; hz.hitT = 0; hz.bowT = 0; { const c = S.pose, dx = hz.pos[0] - c.x, dy = hz.pos[1] - c.y, k = Math.sign(dx * Math.cos(c.h) + dy * Math.sin(c.h)) || 1; hz.away = [Math.cos(c.h) * k, Math.sin(c.h) * k]; } S.lastV = 0; S.rampV = 0; return S.snap(inp); } }
         else if (v === 0 && d < 3.0 && !hz.wasStopped) { hz.wasStopped = true; hz.bowT = BOW; hz.life += BOW; S.hint = `${hz.emoji} ${ga(hz.label)} 지나갈 때까지 기다려요`; }
-        if (S.hazard && hz.life <= 0) { S.hazard = null; S.hazStats.avoided++; S.hint = hz.wasStopped ? "잘 멈췄어요. 이어서 가요" : "지나갔어요. 다음엔 바로 멈춰요"; S.stepAt = S.elapsed; }
+        if (S.hazard && hz.life <= 0) { S.hazard = null; if (hz.halted) S.hazStats.avoided++; else S.hazStats.missed++;   /* 멈추지 않고 지나친 것은 멈춤으로 세지 않는다(외부 평가 23차) */ S.hint = hz.halted ? "잘 멈췄어요. 이어서 가요" : "지나갔어요. 다음엔 바로 멈춰요"; S.stepAt = S.elapsed; }
       } else if (v !== 0 && S.hazPlan.length && S.travelled >= S.hazPlan[0].at) S.spawnHazard(S.hazPlan.shift(), v);
 
       if (v !== 0) {
         if (S.phase === "READY") S.phase = "DRIVING";
         const nx = step(S.spec, S.pose, inp.steer, v, dt), b = body(S.spec, nx), hit = collides(S.sc, b);
-        if (hit) { if (S.phase !== "HIT" && hit.label !== "구역 끝") S.hits++; S.phase = "HIT"; S.rec = { hit: hit.label, segs: null, ban: S.gear, banAt: S.travelled }; S.hint = S.told = S.nextHint(inp, v, true); }
+        if (hit) { if (hit.label !== "구역 끝") { const t = S.touch; if (!t || t.label !== hit.label || S.travelled - t.at > 0.3) S.hits++; S.touch = { label: hit.label, at: S.travelled }; }   /* 닿은 채 밀고 있으면 한 번이다: 0.3 m 넘게 떨어졌다 다시 닿아야 또 센다(외부 평가 23차) */ S.phase = "HIT"; S.rec = { hit: hit.label, segs: null, ban: S.gear, banAt: S.travelled }; S.hint = S.told = S.nextHint(inp, v, true); }
         else { S.pose = nx; S.phase = "DRIVING"; S.elapsed += dt; S.travelled += Math.abs(v) * dt; S.trace.push({ t: S.elapsed, steer: inp.steer, v, pose: { x: nx.x, y: nx.y, h: nx.h } }); S.lastReverse = v < 0;
           if (!S.firstLock && Math.abs(inp.steer) > 500) S.firstLock = { ...S.pose, travelled: S.travelled };
           const dir = Math.sign(v); if (S._lastDir && dir !== S._lastDir) S.dirChanges++; S._lastDir = dir;
@@ -437,7 +437,7 @@
       const S = this, sc = S.sc, expect = sc.kind === "perp_fwd" && sc.coach.length > 6 ? 2 : (sc.forward ? 0 : 1);
       const corrections = Math.max(0, S.dirChanges - expect), noHazLights = !S.hazLightsBeforeLock, u = [Math.cos(sc.slot.h), Math.sin(sc.slot.h)];
       const off = Math.abs((S.pose.x - sc.slot.c[0]) * -u[1] + (S.pose.y - sc.slot.c[1]) * u[0]) * 100, ang = headingDiff(sc, S.pose.h) * 180 / PI, part = (v, free, zero) => Math.max(0, Math.min(1, (zero - v) / (zero - free)));
-      const center = Math.round(50 * part(off, 5, 45)), align = Math.round(30 * part(ang, 2, 8)), safe = Math.max(0, 20 - S.hits * 10 - S.hazStats.hit * 10 - (noHazLights ? 5 : 0)), total = center + align + safe;
+      const center = Math.round(50 * part(off, 5, 45)), align = Math.round(30 * part(ang, 2, 8)), safe = Math.max(0, 20 - S.hits * 10 - (S.hazStats.hit + S.hazStats.missed) * 10 - (noHazLights ? 5 : 0)), total = center + align + safe;
       return { total, center, align, safe, elapsed: S.elapsed, angDeg: Math.round(ang), offCm: Math.round(off), hits: S.hits, hazHit: S.hazStats.hit, corrections, noHazLights, clean: S.hits === 0 && S.hazStats.hit === 0 && S.hazStats.total === S.hazStats.avoided && !noHazLights };
     }
     /** 칸에 넣은 뒤 가장 먼저 고칠 것: 가운데 · 나란함 (점수를 많이 잃은 쪽 먼저) */
@@ -447,7 +447,7 @@
     /** 끝난 뒤 피드백: 공식과 비교(핸들을 처음 끝까지 돌린 자리), 보정 횟수, 핸들 뒤집기 */
     review() {
       const S = this, out = [], sc = S.sc;
-      if (S.hazStats.hit) out.push("사람이나 카트가 보이면 바로 멈춰요."); else if (S.hits) out.push("부딪히기 전에 멈춰요.");
+      if (S.hazStats.hit || S.hazStats.missed) out.push("사람이나 카트가 보이면 바로 멈춰요."); else if (S.hits) out.push("부딪히기 전에 멈춰요.");
       if (S.inSlot) out.push(S.fitText());
       if (S.firstLock && sc.formulaX !== undefined) { const d = (S.firstLock.x - sc.formulaX);   // 자리 잡기는 어느 주차나 앞으로(+x) 간다
         // d > 0 = 공식 자리보다 더 지나쳐서(늦게) 꺾음
@@ -460,7 +460,7 @@
       return out;
     }
     /** P 버튼(PM 2026-10-27 "유저가 다 됐다고 P 누르면 그때 종료"): 멈춘 상태에서만. 칸 안이면 PARKED(쏙), 아니면 ENDED(아직) — 왜 아닌지는 failText(). 돌려주는 값 = "ok" | "moving" | "idle" */
-    finish() { const S = this; if (S.phase === "PARKED" || S.phase === "ENDED") return "idle"; if (!S.started || S.travelled < 0.05) return "idle"; if (S.lastV !== 0) return "moving";
+    finish() { const S = this; if (S.phase === "PARKED" || S.phase === "ENDED") return "idle"; if (!S.started || S.travelled < 0.05) return "idle"; if (S.lastV !== 0) return "moving"; if (S.hazard && S.hazard.hitT < 0) { S.hazard = null; S.hazStats.avoided++; }   // 서서 기다리다 P 를 눌렀으면 멈춘 것이다
       if (S.inSlot) { S.phase = "PARKED"; S.hint = S.doneText(); } else { S.phase = "ENDED"; S.hint = S.failText(); } return "ok"; }
     /** 칸에 못 들어간 채 P: 무엇이 모자랐나 — 각(틀어짐) · 칸 밖(앞뒤·옆) */
     failText() { const S = this, sc = S.sc, b = body(S.spec, S.pose), hdDeg = headingDiff(sc, S.pose.h) * 180 / PI, out = [];

@@ -336,7 +336,7 @@ class MainActivity : AppCompatActivity() {
     private fun syncHaz() { val on = if (hazOnScreen) simHaz else vs.hazardLights; val b = v<Button>(R.id.hazBtn); b.foregroundTintList = android.content.res.ColorStateList.valueOf(if (on) Color.rgb(255, 138, 0) else Part.DIM); }   // 켜면 그림만 주황(웹과 같다)
     /** 알림 통로(PM 2026-10-27): 달리는 중엔 계기판 팝업 한 곳, 그 밖엔 카메라 가운데 토스트 */
     private fun toast(msg: String) { if (running) { clusterSay(msg, 1600); return }; val t = v<TextView>(R.id.toast); t.text = msg; t.visibility = View.VISIBLE; toastUntil = System.currentTimeMillis() + 1400 }
-    private fun takeOver() { if (!(isCourse() && course != null && mode == "score")) mode = "guide"; load(true) }   // 3개 연속을 점수로 하다가 시연을 봤으면 점수로 돌아간다(웹과 같다)
+    private fun takeOver() { if (mode != "score") mode = "guide"; load(true) }   // 점수로 하다가 시연을 봤으면 점수로 돌아간다(웹과 같다)
     private fun userInput() { if (demo != null) takeOver() }   // 핸들·레버를 건드리면 시연이 끝나고 같은 상황을 직접
     private fun setSignal(s: Signal) { if (simSignal != s) sfx.gear(); simSignal = s }
 
@@ -372,7 +372,7 @@ class MainActivity : AppCompatActivity() {
         if (eng.inSlot) run { val g = eng.gaps(); v<TextView>(R.id.gapsTxt).text = Html.fromHtml("<small><font color='${hex(R.color.fg2)}'>내려서 보면</font></small><br><b>왼쪽 ${g.left.cm} cm</b> <font color='${hex(R.color.fg2)}'>${g.left.what}</font> · <b>오른쪽 ${g.right.cm} cm</b> <font color='${hex(R.color.fg2)}'>${g.right.what}</font> · <b>${g.endLabel} ${g.end.cm} cm</b> <font color='${hex(R.color.fg2)}'>${g.end.what}</font>", Html.FROM_HTML_MODE_LEGACY) }
         for (id in listOf(R.id.nameRow, R.id.recClean, R.id.recRank, R.id.recPen, R.id.next)) v<View>(id).visibility = if (ended) View.GONE else View.VISIBLE
         if (ended) { v<View>(R.id.statRow).visibility = View.GONE; lastScore = null; v<TextView>(R.id.doneTitle).text = "아직이에요"; v<TextView>(R.id.doneTxt).text = eng.hint.removePrefix("아직이에요. ") + " · %.1f초".format(eng.elapsed); v<TextView>(R.id.recBig).text = "%.1f초".format(eng.elapsed)
-            showReview(eng, listOf(if (" 뒤로 넣어" in eng.hint) "차 뒤쪽부터 파란 칸에 넣어요" else if (" 앞으로 넣어" in eng.hint) "차 앞쪽부터 파란 칸에 넣어요" else if (eng.lost) "다시를 눌러 처음부터 해요" else if (eng.over) "주차선 안에서 멈춘 뒤 P를 눌러요" else "파란 칸에 다 들어간 뒤 P를 눌러요") + eng.review()); v<ReplayView>(R.id.replay).set(eng.model, eng.scenario, eng.trace.toList(), ghostPath()); return }
+            showReview(eng, listOf(if (" 뒤로 넣어" in eng.hint) "차 뒤쪽부터 파란 칸에 넣어요" else if (" 앞으로 넣어" in eng.hint) "차 앞쪽부터 파란 칸에 넣어요" else if (eng.lost) "다시를 눌러 처음부터 해요" else if (eng.over) "주차선 안에서 멈춘 뒤 P를 눌러요" else if ("틀어져" in eng.hint && listOf("옆으로", "칸에 다", "지나쳐").none { it in eng.hint }) "칸과 나란히 맞춘 뒤 P를 눌러요" else "파란 칸에 다 들어간 뒤 P를 눌러요") + eng.review()); v<ReplayView>(R.id.replay).set(eng.model, eng.scenario, eng.trace.toList(), ghostPath()); return }
         sfx.parked()
         val next = v<Button>(R.id.next); val c = course
         if (isCourse() && c != null) { c.s[c.i] = sc0; val last = c.i >= 2   // 같은 판을 다시 하면 그 판 점수만 바뀐다
@@ -433,11 +433,11 @@ class MainActivity : AppCompatActivity() {
     }
     private fun drawMp() {
         val m = v<MirrorView>(R.id.mpMirror); m.pitchDeg = mpPitch; m.yawDeg = mpYaw; m.invalidate()
-        val body = mpYaw in 12.0..26.0; val e = mpEngine; val mw = if (m.width > 0) m.width.toFloat() else 1216f; val mh = if (m.height > 0) m.height.toFloat() else 445f
+        val body = mpYaw in 14.0..22.0; val e = mpEngine; val mw = if (m.width > 0) m.width.toFloat() else 1216f; val mh = if (m.height > 0) m.height.toFloat() else 445f
         val (wheelOk, line) = if (e == null) false to false else app.parkingcoach.render.Scene.mirrorSees(mw, mh, e.model.spec, mpSnap!!.pose, e.scenario, 1, mpPitch, mpYaw); prepMark("side", body && wheelOk && line)
         for ((id, ok) in listOf(R.id.mp1 to body, R.id.mp2 to wheelOk, R.id.mp3 to line)) v<TextView>(id).setTextColor(col(if (ok) R.color.green else R.color.fg2))
         v<TextView>(R.id.mpAngle).text = "%s %.0f° · 바깥으로 %.0f°".format(if (mpPitch <= -0.5) "위로" else "아래로", kotlin.math.abs(mpPitch), mpYaw)
-        v<TextView>(R.id.mpPass).text = if (body && wheelOk && line) "주차 각도 완성. 뒷바퀴와 주차선이 같이 보여요" else if (mpYaw > 26) "미러를 안쪽으로 끌어요. 차체가 보여야 거리감이 생겨요" else if (mpYaw < 12) "미러를 바깥으로 끌어요. 차체가 너무 많이 보여요" else if (!wheelOk) "미러를 더 아래로 끌어요" else "미러를 위로 끌어요"
+        v<TextView>(R.id.mpPass).text = if (body && wheelOk && line) "주차 각도 완성. 뒷바퀴와 주차선이 같이 보여요" else if (mpYaw > 22) "미러를 안쪽으로 끌어요. 차체가 보여야 거리감이 생겨요" else if (mpYaw < 14) "미러를 바깥으로 끌어요. 차체가 너무 많이 보여요" else if (!wheelOk) "미러를 더 아래로 끌어요" else "미러를 위로 끌어요"
     }
 
     // ---- 3D 장면(카메라 · 미러) ----
