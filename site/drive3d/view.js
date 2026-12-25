@@ -227,8 +227,8 @@
   /** 동작 사진 한 칸(sim.js hazPic · hazFrame): 발 (x, y) · 1 m = s 화소. 3D 를 못 쓰는 기기의 카메라와 어라운드뷰가 같이 쓴다. 사진이 아직 없으면 false */
   function hazSprite(g, hz, S, x, y, s, left) {
     const I = S.hazPic(hz.type); let im = HZI[I.k]; if (!im) { if (typeof Image === "undefined") return false; im = HZI[I.k] = new Image(); im.onload = () => { im.ok = true; }; im.src = PVB + "../preview/3d/h_" + I.k + ".webp"; } if (!im.ok) return false;
-    const cw = im.width / 5, ch = im.height / 2, h = ch / I.px * s, w = cw / I.px * s, n = S.hazFrame(hz); g.save(); g.fillStyle = "rgba(0,0,0,.28)"; g.beginPath(); g.ellipse(x, y, I.sw * 0.6 * s, h * 0.035, 0, 0, 7); g.fill();
-    g.translate(x, y - h + I.pad / I.px * s); if (left && (I.k === "cart" || n < 6)) g.scale(-1, 1); g.imageSmoothingQuality = "high"; g.drawImage(im, n % 5 * cw, n < 5 ? 0 : ch, cw, ch, -w / 2, 0, w, h); g.restore(); return true;
+    const cw = im.width / 5, ch = im.height / I.rows, h = ch / I.px * s, w = cw / I.px * s, n = S.hazFrame(hz); g.save(); g.fillStyle = "rgba(0,0,0,.28)"; g.beginPath(); g.ellipse(x, y, I.sw * 0.6 * s, h * 0.035, 0, 0, 7); g.fill();
+    g.translate(x, y - h + I.pad / I.px * s); if (left && (I.k === "cart" || n < 6 || n > 9)) g.scale(-1, 1); g.imageSmoothingQuality = "high"; g.drawImage(im, n % 5 * cw, Math.floor(n / 5) * ch, cw, ch, -w / 2, 0, w, h); g.restore(); return true;
   }
   function hazPhoto(cam, g, hz, S) {
     const lo = cam.toCam(hz.pos, 0), hi = cam.toCam(hz.pos, 1.7); if (lo[2] < 0.3 || hi[2] < 0.3) return true;

@@ -151,8 +151,8 @@ function build(S, spec, sc) {
 
 /** 돌발(보행자 · 아이 · 카트 미는 사람): 동작 사진 10칸(5×2) = 걷기 6 · 서기 · 인사 · 놀람 2. 카메라 쪽을 보게 세우고 칸을 넘겨 움직인다.
  *  크기와 칸 고르기는 sim.js hazPic · hazFrame(앱 Hazard.frame 과 같다) */
-function buildHazard(grp, h, S) { grp.clear(); const I = S.hazPic(h.type), k = I.k, t = TX["h_" + k], w = t.image.width / 5 / I.px, H = t.image.height / 2 / I.px;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, H).translate(0, H / 2 - I.pad / I.px, 0), new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.3, roughness: 0.95, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.22 })); m.castShadow = true; grp.add(m); grp.userData.card = m; t.repeat.set(0.2, 0.5);
+function buildHazard(grp, h, S) { grp.clear(); const I = S.hazPic(h.type), k = I.k, t = TX["h_" + k], w = t.image.width / 5 / I.px, H = t.image.height / I.rows / I.px;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, H).translate(0, H / 2 - I.pad / I.px, 0), new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.3, roughness: 0.95, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.22 })); m.castShadow = true; grp.add(m); grp.userData.card = m; t.repeat.set(0.2, 1 / I.rows);
   const s = new THREE.Mesh(new THREE.PlaneGeometry(I.sw * 1.3, Math.max(0.5, I.sw * 0.6)), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false })); s.rotation.x = -Math.PI / 2; s.position.y = 0.012; grp.add(s); }
 
 /** 장면 고르기: 최근 셋까지 들고 있는다(홈 미리보기 · 주차 순서 · 운전이 번갈아 그려도 다시 만들지 않게) */
@@ -161,7 +161,7 @@ function pick(S, spec, sc) { const env = API.env || sc.env || "underground"; cur
   if (cur !== shown) { shown = cur; shadowStamp = -1; } return cur; }
 let shown = null;
 function putHazard(S, hz, C) { cur.hz.visible = !!hz; if (!hz) return; if (cur.hzType !== hz.type) { buildHazard(cur.hz, hz, S); cur.hzType = hz.type; } cur.hz.position.set(hz.pos[0], 0, -hz.pos[1]); const rx = Math.sin(C.yaw), ry = -Math.cos(C.yaw), v = hz.vel || [rx, ry], away = Math.atan2(C.pos[1] - hz.pos[1], C.pos[0] - hz.pos[0]);
-  cur.hz.rotation.y = away + Math.PI / 2; const fr = S.hazFrame(hz), c = cur.hz.userData.card, t = c.material.map, front = hz.type !== "cart" && fr > 5; c.scale.x = !front && v[0] * rx + v[1] * ry < 0 ? -1 : 1; t.offset.set((fr % 5) / 5, fr < 5 ? 0.5 : 0); }
+  cur.hz.rotation.y = away + Math.PI / 2; const fr = S.hazFrame(hz), c = cur.hz.userData.card, t = c.material.map, front = hz.type !== "cart" && fr > 5 && fr < 10, rows = S.hazPic(hz.type).rows; c.scale.x = !front && v[0] * rx + v[1] * ry < 0 ? -1 : 1; t.offset.set((fr % 5) / 5, 1 - (Math.floor(fr / 5) + 1) / rows); }
 function shade() { const s = Math.floor(performance.now() / 30); R.shadowMap.needsUpdate = s !== shadowStamp; shadowStamp = s; }   // 그림자는 프레임에 한 번
 /** 위에서 비스듬히 본 주차장(홈 미리보기 · 어라운드뷰 · 주차 순서 · 결과). C = { T:[x,y] 바라보는 곳, D 거리, E 각도, f, cx, cy } = view.js drawParkView 의 투영과 같은 값.
  *  ink = 바닥에 붙일 표시(들어갈 칸 · 노란 선)를 화면 좌표로 그린 캔버스: 바닥 바로 위 판에 입혀 차가 자연스럽게 가린다. 천장은 걷고 벽 · 기둥은 낮게 자른다 */

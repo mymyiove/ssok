@@ -196,7 +196,7 @@ class PleosWindowTest {
         val p0 = hz.pos; brakeFull(a); frames(12); assertTrue("사람이 걸어 나온다", Math.hypot(hz.pos.x - p0.x, hz.pos.y - p0.y) > 0.3)
         shot(a, "pleos-5-stage8-walker")
         var j = 0; val seen = HashSet<Int>(); while (j < 600 && e.hazard != null) { e.hazard?.let { seen += it.frame() }; frames(1); j++ }
-        assertTrue("서서(6) 인사하고(7) 걸어서 지나간다: $seen", 6 in seen && 7 in seen && seen.any { it < 6 } && seen.none { it > 7 })
+        assertTrue("서서(6) 인사하고(7) 걸어서 지나간다: $seen", 6 in seen && 7 in seen && seen.any { it < 6 } && seen.any { it > 9 } && seen.none { it in 8..9 })
         assertEquals("멈춰 섰으니 사고 0", 0, e.hazStats.hit); assertEquals(1, e.hazStats.avoided); assertEquals(View.GONE, a.findViewById<View>(R.id.hazBanner).visibility)
     }
 
