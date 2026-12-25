@@ -105,7 +105,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
     private var rng = Lcg(seed)
     private var coachStep = 0
     private var stepAt = 0.0; private var stepTrav = 0.0
-    private class Rec(var hit: String?) { var segs: List<app.parkingcoach.sim.Planner.Seg>? = null; var at = 0.0; var early = false; var off = false; var ban: String? = null; var banAt = 0.0; var fine = false; var why = 0.0 }
+    private class Rec(var hit: String?) { var segs: List<app.parkingcoach.sim.Planner.Seg>? = null; var at = 0.0; var early = false; var off = false; var inn = false; var ban: String? = null; var banAt = 0.0; var fine = false; var why = 0.0 }
     /** 순서대로 했는데 어긋나 길을 다시 찾는 중(단계 숫자가 안내와 맞지 않는다) */
     val rerouting get() = rec != null
     private var rec: Rec? = null; private var hdMin = 9.0; private var replans = 0; private val tried = ArrayList<Pair<Pose, String>>(); private var refits = 0; private var clock = 0.0; private var cue = -1; private var halt: String? = null; private var haltBy: String? = null; private var haltTill = Double.MAX_VALUE; private var over = false; private var met = false; private var told = ""
@@ -175,7 +175,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
         if (!started) { if (braked) { started = true; hint = scenario.coach.first().text } else { lastV = 0.0; rampV = 0.0; return snapshot(vs) } }
         // 끝내기 = P 버튼(PM 2026-10-27, 멈춘 상태에서만, finish()). 시연(autoPark)만 들어온 뒤 브레이크 + N 이면 저절로 끝
         if (autoPark && inSlot && braked && gear == "N") { phase = Phase.PARKED; hint = doneText(); lastV = 0.0; rampV = 0.0; return snapshot(vs) }   // 서 있으니 0(계기판에 2 km/h 가 남던 것, 에뮬레이터 2026-11-03) — sim.js 와 같다
-        val creep = (if (scenario.kind == app.parkingcoach.sim.Kind.PARALLEL || rec != null) speed * 2 / 3 else speed) * maxOf(0.0, 1 - bd / BRAKE_STOP)
+        val creep = (if (aligning(vs.steeringDeg.toDouble())) speed * 0.4 else if (scenario.kind == app.parkingcoach.sim.Kind.PARALLEL || rec != null) speed * 2 / 3 else speed) * maxOf(0.0, 1 - bd / BRAKE_STOP)
         val target = when (gear) { "D" -> creep; "R" -> -creep; else -> 0.0 }
         // 실차 브레이크는 밟음/뗌 두 값뿐(Pleos SDK BrakePedalStatus, 2026-12-01 에뮬레이터 확인): 밟으면 바로 서고 떼면 크리핑까지 서서히 오른다 → 짧게 떼었다 밟아 속도를 조절(PM 2026-12-01). 강도(brakeDepth)가 오는 화면 페달·시연은 그대로
         val v = if (vs.brakeDepth == null && vs.sourceName == "pleos") ramp(target, dt) else { rampV = target; target }
@@ -309,8 +309,12 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
         val inn = if (al(Vec(sc.start.x, sc.start.y)) > 0) -1 else 1; return abs(ac) < sc.slot.hy && b.corners().maxOf { al(it) * inn } > sc.slot.hx + 0.3 }
     /** 이대로(핸들 그대로) 가면 n × 17.5 cm 안에 닿는 것의 이름(없으면 null) */
     private fun danger(steer: Double, v: Double, n: Int = 3): String? { var q = pose; repeat(n) { q = model.step(q, steer, if (v > 0) 1.0 else -1.0, 0.175); scenario.collides(model.body(q))?.let { return it.label } }; return null }
+    /** 멈출 자리 · 나란해지기 직전에는 천천히 간다: 반응이 빠르거나 늦어도 자리와 각이 크게 다르지 않다(sim.js aligning 과 같다) */
+    private fun aligning(steer: Double): Boolean { val k = scenario.coach[coachStep].cond; val r = rec
+        if (r != null) { val g = r.segs?.firstOrNull(); return g != null && g.len - (travelled - r.at) < 0.5 || danger(steer, if (gear == "R") -1.0 else 1.0) != null }   // 길 찾기에서는 멈출 자리 앞 · 무엇에 가까울 때
+        return scenario.kind != app.parkingcoach.sim.Kind.PARALLEL && (k == 'Z' && scenario.headingDiff(pose.heading) < Math.toRadians(18.0) || k == 'X' && scenario.formulaX - pose.x < 1.1) }
     /** 핸들을 푼 채 곧게 가면 칸에 들어가나 */
-    private fun straightIn(dir: Double): Boolean { var q = pose; repeat(40) { val b = model.body(q); if (scenario.parked(b, q.heading) && (refits >= 2 || app.parkingcoach.sim.Planner.fitOk(scenario, q))) return true; if (scenario.collides(b) != null) return false; q = model.step(q, 0.0, dir, 0.2) }; return false }
+    private fun straightIn(dir: Double, k: Double = 1.0): Boolean { var q = pose; repeat(40) { val b = model.body(q); if (scenario.parked(b, q.heading) && (refits >= 2 || app.parkingcoach.sim.Planner.fitOk(scenario, q, k))) return true; if (scenario.collides(b) != null) return false; q = model.step(q, 0.0, dir, 0.2) }; return false }
     /** 지금 할 일 한 가지(sim.js nextHint 와 같다): 닿음 → 다 들어옴 → 길 찾기(어긋났을 때) → 단계 문장. 멈출 자리에서는 설 때까지 '지금 멈춰요' */
     private fun nextHint(vs: VehicleState, v: Double, braked: Boolean): String {
         val c = scenario.coach; val st = vs.steeringDeg.toDouble(); val hd = scenario.headingDiff(pose.heading)
@@ -321,7 +325,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
         if (inSlot && !(scenario.kind == app.parkingcoach.sim.Kind.PARALLEL && rec == null && v < 0 && abs(st) > 300 && hd > Math.toRadians(3.0) && danger(st, v) == null)) {
             if (app.parkingcoach.sim.Planner.fitOk(scenario, pose, 1.1) || refits >= 2 && rec?.fine != true) { if (rec != null) rec = Rec(null); if (v == 0.0) { halt = null; haltBy = null; return "P를 눌러 주차를 끝내요" }; if (halt == null) { halt = "다 들어왔어요. 지금 멈춰요"; haltTill = if (rec != null) Double.MAX_VALUE else clock + 1.3 }; return halt!! }   // 서는 동안 멈춤 문장은 하나만
             // 들어왔지만 치우쳤거나 비스듬하다: 세우고, 왜인지 2초 알린 뒤 한 번 더 맞추는 길을 알려 준다
-            if (rec == null && !(v != 0.0 && abs(st) < 60 && straightIn(kotlin.math.sign(v)))) rec = Rec(null)
+            if (rec == null && !(v != 0.0 && abs(st) < 60 && straightIn(kotlin.math.sign(v)))) rec = Rec(null).also { it.inn = true }   // 들어온 것은 맞으니 "어긋났어요"라고 하지 않는다
             if (rec != null && !rec!!.fine && v == 0.0) { refits++; val s = app.parkingcoach.sim.Planner.plan(model, scenario, pose, gear, st, 0, null, true); if (s == null) { refits = 9; return "P를 눌러 주차를 끝내요" }; rec = Rec(null).also { it.segs = s; it.at = travelled; it.fine = true; it.why = clock + 2 } }
         }
         rec?.let { if (it.why > clock && v == 0.0) return if (app.parkingcoach.sim.Planner.offSide(scenario, pose) > 0.2) "옆으로 치우쳤어요. 한 번 더 맞춰요" else "아직 비스듬해요. 한 번 더 맞춰요" }
@@ -331,7 +335,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
             while (coachStep < c.size - 1) {
                 val went = travelled - stepTrav; var go = false; var stop = false
                 when (c[coachStep].cond) {
-                    'X' -> stop = pose.x >= scenario.formulaX - 0.35
+                    'X' -> stop = pose.x >= scenario.formulaX - (if (scenario.kind == app.parkingcoach.sim.Kind.PARALLEL) 0.35 else 0.14)
                     'R' -> go = gear == "R"; 'F' -> go = gear == "D"
                     '>' -> go = st > 515; '<' -> go = st < -515
                     'M' -> go = went > 0.5; 'B' -> stop = went > 1.8
@@ -350,11 +354,12 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
             val h0 = pose.heading - scenario.start.heading; val off = if (k == 'X') abs(kotlin.math.atan2(sin(h0), cos(h0))) > Math.toRadians(15.0) else k in "MTZ" && (!par || k == 'Z') && hd > hdMin + Math.toRadians(15.0)
             if (early) { rec = Rec(null); rec!!.early = true }
             else if (off) { rec = Rec(null); rec!!.off = true }
-            else if (v != 0.0 && danger(st, v) != null || (k == 'Z' || last) && hd > hdMin + Math.toRadians(5.0) && hdMin < Math.toRadians(15.0) || last && abs(st) < 60 && !straightIn(if (need == "R") -1.0 else 1.0)) rec = Rec(null)
+            else if (v != 0.0 && danger(st, v) != null || (k == 'Z' || last) && hd > hdMin + Math.toRadians(5.0) && hdMin < Math.toRadians(15.0) || last && abs(st) < 8 && !straightIn(if (need == "R") -1.0 else 1.0, 2.0)) rec = Rec(null)
             else {
                 if (gear != need && (gear != "N" || travelled > 0) && k != (if (need == "D") 'R' else 'F')) return gearTxt(need)
-                if (v == 0.0 && gear == need && travelled > 0 && (k in "XTBD" || (k == 'Z' || last && par) && hd > Math.toRadians(12.0))) return goTxt(need)   // 서 있는데 움직이며 볼 일이 남았으면 먼저 출발
-                if (k == 'Z' && v != 0.0 && (cue == coachStep || abs(st) > 300 && hd < abs(v) * kotlin.math.tan(Math.toRadians(model.spec.maxWheelDeg)) / model.spec.wheelbase * 1.15)) { cue = coachStep; return "지금 핸들을 풀어요" }   // 알아듣고 푸는 동안 더 도는 만큼 먼저 말한다
+                if (v == 0.0 && gear == need && travelled > 0 && (k in "XTBD" || last && abs(st) < 60 || (k == 'Z' || last && par) && hd > Math.toRadians(5.0) && (k != 'Z' || abs(st) > 300))) return goTxt(need)   // 서 있는데 움직이며 볼 일이 남았으면 먼저 출발
+                if (v == 0.0 && k == 'Z' && gear == need && travelled > 0) return "핸들을 풀어요"
+                if (k == 'Z' && v != 0.0 && (cue == coachStep || abs(st) > 300 && hd < abs(v) * kotlin.math.tan(Math.toRadians(model.spec.maxWheelDeg)) / model.spec.wheelbase * 1.2)) { cue = coachStep; return "지금 핸들을 풀어요" }   // 알아듣고 푸는 동안 더 도는 만큼 먼저 말한다
                 if (k == 'X' && v != 0.0 && abs(st) > 180) return "핸들을 풀어요"   // 자리 잡기는 곧게 간다
                 return c[coachStep].text
             }
@@ -364,7 +369,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
         if (v != 0.0) { if (clock < haltTill) halt?.let { return it }; val g = r.segs?.firstOrNull()   // 서는 동안에는 같은 문장을 둔다
             if (g == null || gear != g.gear || travelled - r.at >= maxOf(minOf(0.3, g.len), g.len - abs(v) * 0.8) || danger(st, v, 1) != null || abs(st - g.steer * app.parkingcoach.sim.Planner.LOCK) > 60) {
                 val near = danger(st, v, if (g != null) 1 else 3); haltTill = Double.MAX_VALUE; haltBy = if (near != null && r.segs == null) gear else null
-                val say = if (near != null) (if (near == "구역 끝") "너무 멀리 왔어요. 멈춰요" else "${near}에 가까워요. 지금 멈춰요") else if (g != null) "지금 멈춰요" else if (r.early) "일찍 풀었어요. 지금 멈춰요" else if (r.off) "길을 벗어났어요. 지금 멈춰요" else if (over) "지나쳤어요. 지금 멈춰요" else "조금 어긋났어요. 지금 멈춰요"
+                val say = if (near != null) (if (near == "구역 끝") "너무 멀리 왔어요. 멈춰요" else "${near}에 가까워요. 지금 멈춰요") else if (g != null || r.inn || r.fine) "지금 멈춰요" else if (r.early) "일찍 풀었어요. 지금 멈춰요" else if (r.off) "길을 벗어났어요. 지금 멈춰요" else if (over) "지나쳤어요. 지금 멈춰요" else "조금 어긋났어요. 지금 멈춰요"
                 halt = say; return say }
             return goTxt(g.gear) }
         if (r.segs == null || travelled - r.at > 0.05) {   // 섰다: 남은 길이 아직 맞으면 이어 가고, 아니면 다시 찾는다

@@ -6,9 +6,9 @@ let n = 0, bad = 0;
 /** 문장만 보고 운전: react 반응(초) · turn 핸들을 한 번에 돌리는 각 · loose 나란하다고 보는 각(도). 문장이 안 바뀌면 끝까지 마저 돌린다 */
 function drive(sp, sc, { react, turn = 540, loose = 3, seed = 1 }) {
   const e = new K.Engine(sp, sc, seed); e.autoPark = false;
-  let gear = "N", steer = 0, want = 0, brake = 1, seen = "", at = 0, cur = "", s = { hint: K.START_HINT };
+  let blamed = 0, gear = "N", steer = 0, want = 0, brake = 1, seen = "", at = 0, cur = "", s = { hint: K.START_HINT };
   for (let t = 0; t < 240; t += 0.02) {
-    if (s.hint !== seen) { seen = s.hint; at = t; } if (t - at >= react) cur = seen;
+    if (s.hint !== seen) { seen = s.hint; at = t; if (/어긋났|벗어났|일찍 풀/.test(seen)) blamed++; } if (t - at >= react) cur = seen;
     if (t < 1) { gear = "D"; brake = 1; }
     else if (/멈춰요/.test(cur) && !/오면|돌면|지나면|나란해지면/.test(cur)) brake = 1;
     else if (/R에/.test(cur)) { brake = 1; gear = "R"; } else if (/D에/.test(cur)) { brake = 1; gear = "D"; }
@@ -20,11 +20,11 @@ function drive(sp, sc, { react, turn = 540, loose = 3, seed = 1 }) {
     steer += Math.max(-10, Math.min(10, want - steer));
     s = e.tick({ steer, signal: gear === "D" ? "RIGHT" : gear === "R" ? "LEFT" : "OFF", brake: Math.abs(want - steer) > 8 ? 1 : brake, gearP: true, hazardLights: true }, 0.02);
   }
-  return { e, hint: s.hint };
+  return { e, hint: s.hint, blamed };
 }
-for (const react of [0.25, 0.4, 0.6, 0.8, 1, 1.2]) for (const car of Object.keys(K.SPECS)) for (const st0 of K.STAGES) for (const side of ["R", "L"]) {
-  const st = { ...st0, side, hazards: 0 }, sp = K.SPECS[car], sc = K.build(sp, st, null), { e, hint } = drive(sp, sc, { react });
-  n++; if (e.phase !== "PARKED" || e.hits || react <= 0.6 && !e.review().some(t => /알맞은 자리/.test(t))) { bad++; console.log(`  ✗ 반응 ${react} ${car} ${st.no}번 ${side}: ${e.phase} 충돌 ${e.hits} · ${hint} · ${e.review()[0]}`); }
+for (const react of [0.2, 0.4, 0.6, 0.8, 1, 1.2]) for (const car of Object.keys(K.SPECS)) for (const st0 of K.STAGES) for (const side of ["R", "L"]) {
+  const st = { ...st0, side, hazards: 0 }, sp = K.SPECS[car], sc = K.build(sp, st, null), { e, hint, blamed } = drive(sp, sc, { react });
+  n++; if (e.phase !== "PARKED" || e.hits || react <= 1 && blamed || react <= 0.6 && !e.review().some(t => /알맞은 자리/.test(t))) { bad++; console.log(`  ✗ 반응 ${react} ${car} ${st.no}번 ${side}: ${e.phase} 충돌 ${e.hits} · 어긋남 ${blamed} · ${hint} · ${e.review()[0]}`); }
 }
 // 서툰 사람: 시작 자리가 매번 다르고, 핸들을 450도까지만 돌리거나 늦게(1도) · 일찍(8도) 푼다. 길 찾기 안내(sim.js plan)가 끝까지 데려가는지
 for (const [name, o] of [["보통", { react: 0.4 }], ["핸들 450도", { react: 0.4, turn: 450 }], ["늦게 풂", { react: 0.4, loose: 1 }], ["일찍 풂", { react: 0.4, loose: 8 }]]) {

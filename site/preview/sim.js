@@ -312,7 +312,7 @@
       if (!S.started) { if (braked) { S.started = true; S.hint = S.sc.coach[0][0]; } else { S.lastV = 0; S.rampV = 0; return S.snap(inp); } }
       // 끝내기 = P 버튼(PM 2026-10-27 "P 가 종료", 멈춘 상태에서만, finish()). 시연(autoPark)만 들어온 뒤 브레이크 + N 이면 저절로 끝.
       if (S.autoPark && S.inSlot && braked && S.gear === "N") { S.phase = "PARKED"; S.hint = S.doneText(); S.lastV = 0; S.rampV = 0; return S.snap(inp); }   // 서 있으니 0(계기판에 2 km/h 가 남던 것, 에뮬레이터 2026-11-03)
-      const creep = (S.sc.kind === "parallel" || S.rec ? S.speed * 2 / 3 : S.speed) * Math.max(0, 1 - bd / BRAKE_STOP);   // 살살 밟으면 느리게
+      const creep = (S.aligning(inp.steer) ? S.speed * 0.4 : S.sc.kind === "parallel" || S.rec ? S.speed * 2 / 3 : S.speed) * Math.max(0, 1 - bd / BRAKE_STOP);   // 살살 밟으면 느리게
       const target = S.gear === "D" ? creep : S.gear === "R" ? -creep : 0;
       // 실차 브레이크는 밟음/뗌 두 값뿐(Pleos SDK, 2026-12-01): 밟으면 바로 정지, 떼면 크리핑까지 서서히 → 짧게 떼었다 밟아 속도 조절. 깊이(숫자)가 오는 화면 페달은 그대로(GameEngine.ramp 와 같다)
       const v = typeof inp.brake === "boolean" && inp.source === "pleos" ? S.ramp(target, dt) : (S.rampV = target);
@@ -364,8 +364,12 @@
       const inn = al([sc.start.x, sc.start.y]) > 0 ? -1 : 1; return Math.abs(ac(b.c)) < sc.slot.hy && Math.max(...corners(b).map(p => al(p) * inn)) > sc.slot.hx + 0.3; }
     /** 이대로(핸들 그대로) 가면 n × 17.5 cm 안에 닿는 것의 이름(없으면 "") */
     danger(steer, v, n = 3) { let q = this.pose; for (let i = 0; i < n; i++) { q = step(this.spec, q, steer, Math.sign(v), 0.175); const o = collides(this.sc, body(this.spec, q)); if (o) return o.label; } return ""; }
+    /** 나란해지기 직전(핸들을 풀 때)에는 천천히 간다: 반응이 빠르거나 늦어도 풀린 각이 크게 다르지 않다(외부 평가 10차) */
+    aligning(steer) { const S = this, k = S.sc.coach[S.coach][1], g = S.rec && S.rec.segs && S.rec.segs[0];
+      if (S.rec) return !!g && g.len - (S.travelled - S.rec.at) < 0.5 || !!S.danger(steer, S.gear === "R" ? -1 : 1);   // 길 찾기에서는 멈출 자리 앞 · 무엇에 가까울 때
+      return S.sc.kind !== "parallel" && (k === "Z" && headingDiff(S.sc, S.pose.h) < rad(18) || k === "X" && S.sc.formulaX - S.pose.x < 1.1); }
     /** 핸들을 푼 채 곧게 가면 칸에 들어가나 */
-    straightIn(dir) { let q = this.pose; for (let i = 0; i < 40; i++) { const b = body(this.spec, q); if (parked(this.sc, b, q.h) && (this.refits >= 2 || fitOk(this.sc, q))) return true; if (collides(this.sc, b)) return false; q = step(this.spec, q, 0, dir, 0.2); } return false; }
+    straightIn(dir, k = 1) { let q = this.pose; for (let i = 0; i < 40; i++) { const b = body(this.spec, q); if (parked(this.sc, b, q.h) && (this.refits >= 2 || fitOk(this.sc, q, k))) return true; if (collides(this.sc, b)) return false; q = step(this.spec, q, 0, dir, 0.2); } return false; }
     /** 지금 할 일 한 가지: 닿음 → 다 들어옴 → 길 찾기(어긋났을 때) → 단계 문장. 멈출 자리에서는 설 때까지 '지금 멈춰요' */
     nextHint(inp, v, braked) {
       const S = this, c = S.sc.coach, st = inp.steer, hd = headingDiff(S.sc, S.pose.h), gearTxt = g => `브레이크를 밟은 채 ${g}에 넣어요`, goTxt = g => g === "R" ? "브레이크를 떼고 천천히 후진해요" : "브레이크를 떼고 천천히 앞으로 가요";
@@ -375,7 +379,7 @@
         const ok = fitOk(S.sc, S.pose, 1.1) || S.refits >= 2 && !(S.rec && S.rec.fine);
         if (ok) { S.rec = S.rec && { hit: null, segs: null }; if (v === 0) { S.halt = S.haltBy = ""; return "P를 눌러 주차를 끝내요"; } if (!S.halt) { S.halt = "다 들어왔어요. 지금 멈춰요"; S.haltTill = S.rec ? Infinity : S.clock + 1.3; } return S.halt; }   // 서는 동안 멈춤 문장은 하나만
         // 들어왔지만 치우쳤거나 비스듬하다: 곧게 가면 맞는 중이 아니면 세우고, 왜인지 2초 알린 뒤 한 번 더 맞추는 길을 알려 준다
-        if (!S.rec && !(v !== 0 && Math.abs(st) < 60 && S.straightIn(Math.sign(v)))) S.rec = { hit: null, segs: null };
+        if (!S.rec && !(v !== 0 && Math.abs(st) < 60 && S.straightIn(Math.sign(v)))) S.rec = { hit: null, segs: null, inn: true };   // 들어온 것은 맞으니 "어긋났어요"라고 하지 않는다
         if (S.rec && !S.rec.fine && v === 0) { S.refits++; const segs = plan(S.spec, S.sc, S.pose, S.gear, st, false, null, true); if (!segs) { S.refits = 9; return "P를 눌러 주차를 끝내요"; } S.rec = { hit: null, segs, at: S.travelled, fine: true, why: S.clock + 2 }; } }
       if (S.rec && S.rec.why > S.clock && v === 0) return offSide(S.sc, S.pose) > 0.2 ? "옆으로 치우쳤어요. 한 번 더 맞춰요" : "아직 비스듬해요. 한 번 더 맞춰요";
       if (!S.rec && S.over) S.rec = { hit: null, segs: null };
@@ -384,7 +388,7 @@
         while (S.coach < c.length - 1) {
           const went = S.travelled - S.stepTrav; let go = false, stop = false;
           switch (c[S.coach][1]) {
-            case "X": stop = S.pose.x >= S.sc.formulaX - 0.35; break;
+            case "X": stop = S.pose.x >= S.sc.formulaX - (S.sc.kind === "parallel" ? 0.35 : 0.14); break;
             case "R": go = S.gear === "R"; break; case "F": go = S.gear === "D"; break;
             case ">": go = st > 515; break; case "<": go = st < -515; break;
             case "M": go = went > 0.5; break; case "B": stop = went > 1.8; break;
@@ -403,16 +407,17 @@
         const h0 = S.pose.h - S.sc.start.h, off = k === "X" ? Math.abs(Math.atan2(Math.sin(h0), Math.cos(h0))) > rad(15) : "MTZ".includes(k) && (!par || k === "Z") && hd > S.hdMin + rad(15);
         if (early) S.rec = { hit: null, segs: null, early: true };
         else if (off) S.rec = { hit: null, segs: null, off: true };
-        else if (v !== 0 && S.danger(st, v) || (k === "Z" || last) && hd > S.hdMin + rad(5) && S.hdMin < rad(15) || last && Math.abs(st) < 60 && !S.straightIn(need === "R" ? -1 : 1)) S.rec = { hit: null, segs: null };
+        else if (v !== 0 && S.danger(st, v) || (k === "Z" || last) && hd > S.hdMin + rad(5) && S.hdMin < rad(15) || last && Math.abs(st) < 8 && !S.straightIn(need === "R" ? -1 : 1, 2)) S.rec = { hit: null, segs: null };
         else { if (S.gear !== need && (S.gear !== "N" || S.travelled > 0) && k !== (need === "D" ? "R" : "F")) return gearTxt(need);
-          if (v === 0 && S.gear === need && S.travelled > 0 && ("XTBD".includes(k) || (k === "Z" || last && par) && hd > rad(12))) return goTxt(need);   // 서 있는데 움직이며 볼 일이 남았으면 먼저 출발
-          if (k === "Z" && v !== 0 && (S.cue === S.coach || Math.abs(st) > 300 && hd < Math.abs(v) * Math.tan(rad(S.spec.maxWheelDeg)) / S.spec.wheelbase * 1.15)) { S.cue = S.coach; return "지금 핸들을 풀어요"; }   // 알아듣고(0.45초) 푸는(1초) 동안 더 도는 만큼 먼저 말한다
+          if (v === 0 && S.gear === need && S.travelled > 0 && ("XTBD".includes(k) || last && Math.abs(st) < 60 || (k === "Z" || last && par) && hd > rad(5) && (k !== "Z" || Math.abs(st) > 300))) return goTxt(need);
+          if (v === 0 && k === "Z" && S.gear === need && S.travelled > 0) return "핸들을 풀어요";   // 서 있는데 움직이며 볼 일이 남았으면 먼저 출발
+          if (k === "Z" && v !== 0 && (S.cue === S.coach || Math.abs(st) > 300 && hd < Math.abs(v) * Math.tan(rad(S.spec.maxWheelDeg)) / S.spec.wheelbase * 1.2)) { S.cue = S.coach; return "지금 핸들을 풀어요"; }   // 알아듣고(0.45초) 푸는(1초) 동안 더 도는 만큼 먼저 말한다
           if (k === "X" && v !== 0 && Math.abs(st) > 180) return "핸들을 풀어요";   // 자리 잡기는 곧게 간다
           return c[S.coach][0]; } }
       // ---- 길 찾기 안내 ----
       const R = S.rec; if (v === 0) { if (S.haltBy) { R.ban = S.haltBy; R.banAt = S.travelled; R.segs = null; } S.halt = S.haltBy = ""; }   // 가까워서 섰으면 첫 움직임은 반대쪽
       if (v !== 0) { if (S.halt && S.clock < S.haltTill) return S.halt; const g = R.segs && R.segs[0]; if (!g || S.gear !== g.gear || S.travelled - R.at >= Math.max(Math.min(0.3, g.len), g.len - Math.abs(v) * 0.8) || S.danger(st, v, 1) || Math.abs(st - g.steer * S.spec.maxSteer) > 60) { const near = S.danger(st, v, g ? 1 : 3);   // 왜 멈추는지 한마디 붙인다. 서는 동안에는 같은 문장을 둔다(halt)
-          S.haltTill = Infinity; S.haltBy = near && !R.segs ? S.gear : ""; return S.halt = near ? (near === "구역 끝" ? "너무 멀리 왔어요. 멈춰요" : `${near}에 가까워요. 지금 멈춰요`) : g ? "지금 멈춰요" : R.early ? "일찍 풀었어요. 지금 멈춰요" : R.off ? "길을 벗어났어요. 지금 멈춰요" : S.over ? "지나쳤어요. 지금 멈춰요" : "조금 어긋났어요. 지금 멈춰요"; }
+          S.haltTill = Infinity; S.haltBy = near && !R.segs ? S.gear : ""; return S.halt = near ? (near === "구역 끝" ? "너무 멀리 왔어요. 멈춰요" : `${near}에 가까워요. 지금 멈춰요`) : g || R.inn || R.fine ? "지금 멈춰요" : R.early ? "일찍 풀었어요. 지금 멈춰요" : R.off ? "길을 벗어났어요. 지금 멈춰요" : S.over ? "지나쳤어요. 지금 멈춰요" : "조금 어긋났어요. 지금 멈춰요"; }
         return goTxt(g.gear); }
       if (!R.segs || S.travelled - R.at > 0.05) {   // 섰다: 남은 길이 아직 맞으면 이어 가고, 아니면 다시 찾는다(설 때마다 새로 찾으면 앞뒤로 오가기만 한다)
         const g = R.segs && R.segs[0], went = S.travelled - R.at; let rem = !g ? [] : S.gear === g.gear && g.len - went > 0.3 ? [{ ...g, len: g.len - went }, ...R.segs.slice(1)] : R.segs.slice(1);

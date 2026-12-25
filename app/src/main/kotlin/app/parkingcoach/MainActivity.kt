@@ -279,7 +279,7 @@ class MainActivity : AppCompatActivity() {
     private fun start() { running = true; v<View>(R.id.dock).visibility = View.GONE; setup.visibility = View.GONE; tips.visibility = View.GONE; help.visibility = View.GONE; setDock(R.id.dPlay) }   // 화면 안내는 저절로 뜨지 않는다(PM 2026-10-28) — ⋯ › 화면 안내
     /** 첫 진입 화면 안내(PM 2026-10-27): 번호 표식 10개 + 설명 카드. 닫으면 다시 안 뜨고 ⋯ › 화면 안내 · 도움말에서 다시 */
     /** 첫 진입 화면 안내(PM 2026-10-27 '한 단계씩'): 시안 TOUR 와 같은 여섯 단계. 구멍이 대상으로 미끄러지고 말풍선은 아래 → 위 → 옆 순으로 들어가는 자리에. */
-    private val TOUR = listOf(Triple(R.id.cam, "카메라", "노란 선은 갈 길, 빨간 선은 차 뒤 0.5 m예요"), Triple(R.id.topView, "어라운드뷰", "파란 칸에 차를 넣어요"), Triple(R.id.mirBox, "사이드미러", "누르면 반대쪽, 끌면 각도가 바뀌어요"), Triple(R.id.wheel, "핸들", "끌어서 돌려요"), Triple(R.id.stalk, "기어", "브레이크를 밟고, 위는 D, 아래는 R이에요"), Triple(R.id.brake, "브레이크", "누르면 밟고, 다시 누르면 떼요"), Triple(R.id.pBtn, "P", "다 되면 멈추고 P를 눌러요"))   // 말풍선 ≤ 36자
+    private val TOUR = listOf(Triple(R.id.cam, "카메라", "노란 선은 갈 길, 빨간 선은 차 뒤 0.5 m예요"), Triple(R.id.topView, "어라운드뷰", "위에서 본 내 차예요"), Triple(R.id.mirBox, "사이드미러", "누르면 반대쪽, 끌면 각도가 바뀌어요"), Triple(R.id.wheel, "핸들", "끌어서 돌려요"), Triple(R.id.stalk, "기어", "브레이크를 밟고, 위는 D, 아래는 R이에요"), Triple(R.id.brake, "브레이크", "누를 때마다 서거나 가요"), Triple(R.id.pBtn, "P", "다 되면 멈추고 P를 눌러요"))   // 말풍선 ≤ 36자
     private var tourI = 0
     private fun tourOpen() { v<app.parkingcoach.render.SpotlightView>(R.id.tourSpot).reset(); tour.visibility = View.VISIBLE; tour.post { tourStep(0) } }
     private fun tourStep(i: Int) { tourI = i; val (id, t, d) = TOUR[i]; if (sound && coach.has("P · 다 되면 멈추고 P를 눌러요")) coach.sayRecorded("$t · $d", urgent = true);   // 일곱 단계 녹음이 다 있을 때만
@@ -676,7 +676,7 @@ class MainActivity : AppCompatActivity() {
 <b><font color='#2F7BF5'>6 기어</font></b><br><b>브레이크 밟고</b> ▲ D · ▼ R<br><br>
 <b><font color='#2F7BF5'>7 P</font></b><br>다 되면 <b>멈추고 P</b><br><br>
 <b><font color='#2F7BF5'>8 비상등 · 음악</font></b><br>주차 전 비상등 켜기<br><br>
-<b><font color='#2F7BF5'>9 브레이크</font></b><br>누르면 밟고, 다시 누르면 떼요<br><br>
+<b><font color='#2F7BF5'>9 브레이크</font></b><br>누를 때마다 서거나 가요<br><br>
 <b><font color='#2F7BF5'>10 위 줄 버튼</font></b><br>시연 · 다시 · ⋯ 설정<br><br>
 <b><font color='#2F7BF5'>11 세 모드</font></b><br>시연 · 연습 · 점수<br><br>
 <b><font color='#2F7BF5'>12 타기 전 준비</font></b><br>의자 → 핸들 → 미러<br><br><b><font color='#2F7BF5'>13 기록</font></b><br>시간 ÷ 2 + 실수<br><br>"""
