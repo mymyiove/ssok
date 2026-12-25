@@ -259,7 +259,7 @@ html.port .dock button{min-width:72px;padding:0 20px}html.port .dock .logo{margi
 .done .cells div{border-radius:24px}
 .done .name input,.done .name button{height:64px;min-height:64px;border-radius:16px;background:var(--btn5);box-shadow:none;border:0}
 .done .card:has(.name:not(:empty)) #review{min-height:0}
-html.lowH .done:not(.guide):has(#saveRec:not(.hidden)) #review{display:none}   /* 낮은 화면: 기록을 저장하기 전에는 이름 줄만 */
+html.lowH .done:not(.guide):has(#saveRec:not(.hidden)) #review li:first-child::before{display:none!important}html.lowH .done:not(.guide):has(#saveRec:not(.hidden)) #review{margin-top:16px;overflow:visible}html.lowH .done:not(.guide):has(#saveRec:not(.hidden)) #review li:first-child{font-size:24px;line-height:32px;white-space:nowrap}html.lowH .done:not(.guide):has(#saveRec:not(.hidden)) #review br{display:none}   /* 낮은 화면: 제목은 빼고 고칠 것 한 줄은 이름 줄 위에 남긴다(치우침이 점수의 핵심) */
 html.port .dv .dv-foot .dv-p,html.port .dv .dv-foot .dv-haz{height:100px}
 html.lowH #tips .tip.prep{min-height:104px}html.lowH #tips .wrap{gap:4px 48px}
 .dv.wide .dv-wheel{width:328px!important;height:328px!important}
@@ -295,3 +295,7 @@ html.port .prep .acts > button{white-space:nowrap;flex:0 0 auto;padding:0 20px}h
 .stg .hz{width:32px;height:32px}.stg .hzs,:root[data-theme="light"] .stg .hzs{color:var(--fg2);gap:0}.stg .ok:empty{display:none}.stg .ok .ck{display:block}
 .stg:has(.hzs):has(.ok:not(:empty)) .hzs{top:calc(50% - 36px)}
 .stg .ok .ck{color:var(--accentT)}
+
+/* 외부 채점 5차(2026-12-25) */
+html.port .dv.demo .dv-tb#dvDemo{font-size:24px;padding:0 10px;min-width:0}html.port .dv.demo .dv-bar .dv-say{padding-right:0}
+html:not(.port) .dv:not(.wide) .dv-tv{left:680px;width:auto}   /* 남는 가로는 빈칸으로 두지 않고 어라운드뷰가 쓴다 */

@@ -79,10 +79,10 @@ class MirrorView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
     private fun drawGlass(c: Canvas, W: Float, H: Float) {
         val e = engine ?: return; val s = snap ?: return; val spec = e.model.spec; val sc = e.scenario
         val pose = s.pose; val h = pose.heading
-        val ahead = spec.wheelbase * 0.62; val lat = (spec.width / 2 + 0.12) * side
+        val ahead = spec.wheelbase * 0.62; val lat = (spec.width / 2 + 0.52) * side
         val rx = sin(h); val ry = -cos(h)
         val pos = Vec(pose.x + cos(h) * ahead + rx * lat, pose.y + sin(h) * ahead + ry * lat)
-        val yawOut = yawDeg ?: 18.0; val yaw = h + Math.PI + side * Math.toRadians(yawOut)
+        val yawOut = yawDeg ?: 18.0; val yaw = h + Math.PI + side * Math.toRadians(yawOut - 12)
         val dipHere = s.reverse && (dip == "both" || (dip == "right" && side > 0))
         val P = pitchDeg?.let { Scene.SIDE.copy(pitch = Math.toRadians(it)) } ?: (if (dipHere) Scene.SIDE_DOWN else Scene.SIDE)
         val cam = Scene.Cam(pos, yaw, P, W, H)

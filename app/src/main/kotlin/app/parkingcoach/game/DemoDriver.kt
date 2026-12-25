@@ -54,7 +54,7 @@ class DemoDriver(private val sc: Scenario, private val opt: StageOpt, val mistak
             if (gr < 0.45 && gf - gr > 0.06) { centering = true; caption = "D로 앞뒤 간격을 맞춰요"; steer = 0.0; val sg = GameEngine.sigOfGear("D")
                 return VehicleState(steeringDeg = 0f, signal = sg, brake = GameEngine.sigOfGear(eng.gear) != sg, hazardLights = true, gear = GearState.PARK, sourceName = "demo") }
             centered = true }
-        if (eng.inSlot && !(opt.kind == Kind.PARALLEL && opt.neighbors != Neigh.NONE && phase < 3)) { caption = "P를 눌러 주차를 끝내요"; return VehicleState(steeringDeg = steer.toFloat(), signal = Signal.OFF, brake = true, hazardLights = true, gear = GearState.PARK, sourceName = "demo") }
+        if (eng.inSlot && !(opt.kind == Kind.PARALLEL && phase < 3)) { caption = "P를 눌러 주차를 끝내요"; return VehicleState(steeringDeg = steer.toFloat(), signal = Signal.OFF, brake = true, hazardLights = true, gear = GearState.PARK, sourceName = "demo") }
         if (hold > 0) { hold -= dt; val lamp = hold > 1.0; caption = if (lamp) "비상등을 켜 보세요" else "브레이크를 밟은 채 D에 넣어요"
             return VehicleState(steeringDeg = 0f, signal = if (lamp) Signal.OFF else GameEngine.sigOfGear("D"), brake = true, hazardLights = true, gear = GearState.PARK, sourceName = "demo") }
         eng.hazard?.let { caption = "${it.type.emoji} ${ga(it.type.label)} 지나갈 때까지 기다려요"
@@ -90,7 +90,7 @@ class DemoDriver(private val sc: Scenario, private val opt: StageOpt, val mistak
             }
             Kind.PARALLEL -> { signal = GameEngine.sigOfGear("R")
                 if (phase == 0) phase = 1
-                if (phase == 1) { target = 540 * side; cap = say(if (!lk) 2 else if (slow) 3 else 4); if (hd > Math.toRadians(44.5)) phase = 2 }
+                if (phase == 1) { target = 540 * side; cap = say(if (!lk) 2 else if (slow) 3 else 4); if (hd > sc.swing - Math.toRadians(0.5)) phase = 2 }
                 if (phase == 2) { target = -540 * side; cap = say(if (steer * side > -400) 5 else 6); if (hd < Math.toRadians(0.7)) phase = 3 }
                 if (phase == 3) { target = 0.0; cap = say(6) }
             }

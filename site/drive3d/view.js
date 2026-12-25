@@ -360,11 +360,11 @@
   /** 사이드미러(side: -1 왼쪽, +1 오른쪽): A필러 옆에서 뒤를 본다. 내 차 옆구리가 안쪽에 보이고, 거울상. */
   function drawMirror(g, W, H, S, spec, snap, sc, side, opts) {
     const pose = snap.pose, h = pose.h;
-    const ahead = spec.wheelbase * 0.62, lat = (spec.width / 2 + 0.12) * side;
+    const ahead = spec.wheelbase * 0.62, lat = (spec.width / 2 + 0.52) * side;   // 거울에 비친 운전자 눈은 거울보다 바깥에 있다. 그래서 뒷바퀴 옆면까지 보인다
     // 차 기준 오른쪽 벡터 = (sin h, −cos h). 오른쪽 미러(side=+1)는 오른쪽으로, 왼쪽은 반대.
     const rx = Math.sin(h), ry = -Math.cos(h);
     const px = pose.x + Math.cos(h) * ahead + rx * lat, py = pose.y + Math.sin(h) * ahead + ry * lat;
-    const yawOut = opts && opts.yawDeg !== undefined ? opts.yawDeg : 18, yaw = h + PI + side * rad(yawOut);     // 뒤를 보되 바깥쪽으로 18° (오른쪽 미러는 오른쪽 뒤)
+    const yawOut = opts && opts.yawDeg !== undefined ? opts.yawDeg : 18, yaw = h + PI + side * rad(yawOut - 12);     // 뒤를 보되 바깥쪽으로 18° (오른쪽 미러는 오른쪽 뒤)
     // R 연동 하향(PM 2026-10-27 "왼쪽은 안 되나"): 기본 양쪽, 설정(⋯)에서 오른쪽만·끔
     const dip = (opts && opts.dip) || "both", dipHere = snap.reverse && (dip === "both" || (dip === "right" && side > 0));
     const P0 = opts && opts.pitchDeg !== undefined ? Object.assign({}, SIDE, { pitch: rad(opts.pitchDeg) }) : (dipHere ? SIDE_DOWN : SIDE), P = G3() ? flat3(P0, 70) : P0;

@@ -22,7 +22,7 @@ object Planner {
     private const val H = PI / 36; private const val STEER = 1.2; private const val GEAR = 1.5; private const val MAX = 40000
 
     /** 길이 없으면 null. tight = 넉넉한 길이 없을 때 한 번 더 촘촘히 */
-    fun plan(model: CarModel, sc: Scenario, pose: Pose, gear: String, steer: Double, tight: Boolean = false): List<Seg>? {
+    fun plan(model: CarModel, sc: Scenario, pose: Pose, gear: String, steer: Double, tight: Boolean = false, ban: String? = null): List<Seg>? {
         val ds = if (tight) 0.2 else 0.3; val pad = if (tight) 0.03 else 0.1; val xy = if (tight) 0.15 else 0.25; val spec = model.spec; val c = sc.slot
         val pre = sc.obstacles.map { Box(it.box.c, cos(it.box.heading), sin(it.box.heading), it.box.hx, it.box.hy) }; val bc = sc.bounds.c; val bx = sc.bounds.hx + sc.room; val by = sc.bounds.hy + sc.room
         fun free(b: OBB, p: Double): Boolean {
@@ -49,13 +49,14 @@ object Planner {
                 return out.reversed()
             }
             for (g in intArrayOf(1, -1)) for (k in intArrayOf(0, 1, -1)) {
+                if (ban != null && a.up == null && (g > 0) == (ban == "D")) continue   // 방금 닿은 쪽으로는 첫 움직임을 하지 않는다(웹 sim.js plan 과 같다)
                 var q = a.q; var ok = true
                 for (i in 0 until 2) { q = model.step(q, k * LOCK, g.toDouble(), ds / 2); ok = free(model.body(q), if (a.d < 0.7) 0.0 else pad); if (!ok) break }
                 if (!ok) continue
                 val cost = a.cost + ds + (if (k != a.k) STEER else 0.0) + (if (g != a.g) GEAR else 0.0); open += Node(q, g, k, a.d + ds, cost, cost + est(q), a)
             }
         }
-        return if (tight) null else plan(model, sc, pose, gear, steer, true)
+        return if (tight) null else plan(model, sc, pose, gear, steer, true, ban)
     }
 
     /** 이 길대로 가면 부딪히지 않고 칸에 들어가나 */

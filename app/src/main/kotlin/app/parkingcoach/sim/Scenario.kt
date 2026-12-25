@@ -2,10 +2,12 @@ package app.parkingcoach.sim
 
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.acos
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 import kotlin.math.sqrt
+import kotlin.math.tan
 
 /**
  * 주차 과제(스테이지). site/preview/sim.js 의 build() 와 같은 수식 — 둘을 같이 고친다.
@@ -40,7 +42,7 @@ data class StageOpt(
 ) {
     val title: String get() {
         val bits = ArrayList<String>(); bits += kind.label
-        if (side == Side.L) bits += "왼쪽 칸"
+        if (side == Side.L) bits += if (neighbors == Neigh.PILLAR) "왼쪽 기둥 칸" else "왼쪽 칸"
         bits += if (kind == Kind.PARALLEL) (if (neighbors == Neigh.NONE) "앞뒤 차 없음" else if (tier == Tier.ADVANCED) "좁은 틈" else "앞뒤 차") else neighbors.label
         if (lane != null) bits += "차로 $lane m"
         if (hazards > 0) bits += if (hazards > 1) "돌발 ${hazards}회" else "돌발"
@@ -101,6 +103,7 @@ data class Scenario(
     val seed: Long? = null,
     val lane: Double = 6.0,
     val formulaX: Double = 0.0,       // 공식대로라면 핸들을 끝까지 돌리는 뒷차축 x (끝난 뒤 비교용 · 코칭 'X' 조건)
+    val swing: Double = PI / 4,       // 평행: 첫 번째로 꺾어 도는 각. 시작 자세에 맞춘다(코칭 'D' 조건)
     val approach: Double = APPROACH,  // 시작 → 공식 자리까지 D 로 다가가는 거리
     val room: Double = 1.5,           // 연습 구역 여유(화면 범위 밖으로 이만큼, 초급 3 m)
 ) {
@@ -144,7 +147,7 @@ data class Scenario(
                 val color = colorOf(); val M = modelOf(); val hx = M.length / 2; val hy = M.width / 2; val shift = bumperAt * hx
                 return Obstacle(OBB(c + u * (dl + shift) + v * dw, h, hx, hy), label, isCar = true, color = color, model = M.key)
             }
-            var formulaX = 0.0
+            var formulaX = 0.0; var swing = PI / 4
             val lane = opt.lane ?: when { opt.kind == Kind.ANGLED -> T.aLane; opt.kind == Kind.PERP_FWD && opt.neighbors != Neigh.NONE -> maxOf(T.lane, 6.5); else -> T.lane }
             val obs = ArrayList<Obstacle>(); val marks = ArrayList<OBB>()
             var slot: OBB; var start: Pose; var forward = false; var coachKey = when (opt.kind) { Kind.PERP_REV -> "perp_rev"; Kind.PERP_FWD -> "perp_fwd"; Kind.PARALLEL -> "parallel"; Kind.ANGLED -> "angled" }
@@ -168,7 +171,7 @@ data class Scenario(
                     val y0 = lane / 2 + 0.2 + (if (forward && opt.neighbors != Neigh.NONE) 0.7 else 0.0)
                     // 후면: 뒷차축이 칸 중심선에서 R 앞에 있으면 가득 꺾은 후진 사분원 뒤 칸에 정렬(+0.15 여유). 고급은 offset 만큼 더 지나친 자리.
                     // 전면: 뒷차축이 칸 중심선에서 R 뒤일 때 가득 꺾으면 정렬(옆 차 없을 때). 그 1 m 전에서 시작.
-                    formulaX = if (forward) (if (opt.neighbors == Neigh.NONE) -R else -R + 2.5) else R + 0.15
+                    formulaX = if (forward) (if (opt.neighbors == Neigh.NONE) -R else -R + 2.5) else R + 0.05
                     start = Pose(formulaX - APPROACH, y0, 0.0)   // 칸이 앞에 보이는 자리에서 D 로 다가가 자리를 잡는다
                 }
                 Kind.PARALLEL -> {
@@ -198,6 +201,13 @@ data class Scenario(
                 }
             }
             if (lcg != null) { val dx = rnd(J.x); val dy = rnd(J.y); val dh = Math.toRadians(rnd(J.h)); if (!noStartJitter) start = Pose(start.x + dx, start.y + dy, start.heading + dh) }
+            // 멈출 자리는 실제 시작 자세에 맞춘다: 그 각에서 끝까지 꺾은 원이 칸 가운데로 끝나는 x. h = 0 이면 위 공식 그대로 (sim.js 와 같다)
+            run { val h = start.heading; val t = tan(h); val cy = slot.c.y; val s2 = sqrt(0.5)
+                when (opt.kind) {
+                    Kind.ANGLED -> formulaX = (cy - 2 * R * s2 - R * sin(h) + R * cos(h) - start.y + start.x * t) / (1 + t)
+                    Kind.PARALLEL -> { val x0 = formulaX; repeat(4) { swing = acos(((cos(h) + 1 - (start.y + (formulaX - start.x) * t - cy) / R) / 2).coerceIn(0.6, 0.8)); formulaX = x0 + 2 * R * (sin(swing) - s2) - R * sin(h) } }
+                    else -> formulaX -= R * sin(h)
+                } }
             var coach = COACH.getValue(coachKey)
             val flip = opt.side == Side.L
             if (flip) {
@@ -220,7 +230,7 @@ data class Scenario(
                 walls.forEach { w -> w.box.corners().forEach { p -> wy0 = min(wy0, p.y); wy1 = maxOf(wy1, p.y) } }
                 cyb = (wy0 + wy1) / 2; by = (wy1 - wy0) / 2 + 0.2
             }
-            return Scenario(opt.title, opt.kind, T, forward, slot, obs, marks, start, coach, T.tolDeg, opt.hazards, opt.hazType, OBB(Vec(cx, cyb), 0.0, bx, by), env, seed, lane, formulaX, APPROACH, T.room)
+            return Scenario(opt.title, opt.kind, T, forward, slot, obs, marks, start, coach, T.tolDeg, opt.hazards, opt.hazType, OBB(Vec(cx, cyb), 0.0, bx, by), env, seed, lane, formulaX, swing, APPROACH, T.room)
         }
 
         fun all(spec: CarSpec) = Stages.ALL.map { build(spec, it) }

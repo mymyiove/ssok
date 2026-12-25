@@ -36,19 +36,19 @@ class StageTest {
     @Test fun matchesJsReference() {
         data class Ref(val no: Int, val sx: Double, val sy: Double, val slotCx: Double, val slotCy: Double, val slotH: Double, val slotHx: Double, val slotHy: Double, val obs: Int, val marks: Int, val bx: Double, val by: Double, val bhx: Double, val bhy: Double, val coach: Int, val fwd: Boolean)
         val av = listOf(
-            Ref(1, -2.9226, 4.7000, 0.0000, -2.7500, 1.5708, 2.750, 1.500, 2, 4, 0.146, 1.175, 8.046, 8.625, 6, false),
+            Ref(1, -3.0226, 4.7000, 0.0000, -2.7500, 1.5708, 2.750, 1.500, 2, 4, 0.146, 1.175, 8.046, 8.625, 6, false),
             Ref(3, -10.9274, 4.7000, 0.0000, -2.7500, 1.5708, 2.750, 1.500, 2, 4, -2.239, 1.175, 10.139, 8.625, 5, true),
             Ref(4, -3.1175, 1.1506, 0.0000, -1.1500, 0.0000, 3.882, 1.150, 1, 0, 1.715, -0.111, 6.283, 2.789, 7, false),
             Ref(5, -15.0820, 3.4500, 0.0000, -3.0052, -0.7854, 2.750, 1.500, 2, 4, -2.321, -0.330, 14.211, 7.630, 5, true),
             Ref(7, -8.4274, 4.6500, 0.0000, -2.6500, 1.5708, 2.650, 1.350, 4, 4, -1.364, 0.775, 8.514, 7.525, 10, true),
             Ref(9, -3.4175, 1.1506, 0.0000, -1.1500, 0.0000, 3.582, 1.150, 3, 0, 0.000, -0.111, 9.133, 2.789, 7, false),
             Ref(10, -14.4052, 2.9500, 0.0000, -2.8284, -0.7854, 2.650, 1.350, 4, 4, -2.495, -0.403, 13.360, 6.703, 5, true),
-            Ref(11, -2.9226, -3.2000, 0.0000, 2.5000, -1.5708, 2.500, 1.250, 4, 4, 0.771, -0.225, 7.421, 6.575, 6, false),
+            Ref(11, -3.0226, -3.2000, 0.0000, 2.5000, -1.5708, 2.500, 1.250, 4, 4, 0.771, -0.225, 7.421, 6.575, 6, false),
             Ref(13, -8.4274, 4.1500, 0.0000, -2.5000, 1.5708, 2.500, 1.250, 5, 4, -1.614, 0.475, 8.264, 6.825, 10, true),
-            Ref(15, -2.9226, -2.9500, 0.0000, 2.5000, -1.5708, 2.500, 1.150, 5, 4, 1.021, 0.025, 7.171, 6.325, 6, false),
+            Ref(15, -3.0226, -2.9500, 0.0000, 2.5000, -1.5708, 2.500, 1.150, 5, 4, 1.021, 0.025, 7.171, 6.325, 6, false),
         )
         val gr = listOf(
-            Ref(2, -2.7155, 4.7000, 0.0000, -2.7500, 1.5708, 2.750, 1.500, 4, 4, 0.342, 1.175, 8.242, 8.625, 6, false),
+            Ref(2, -2.8155, 4.7000, 0.0000, -2.7500, 1.5708, 2.750, 1.500, 4, 4, 0.342, 1.175, 8.242, 8.625, 6, false),
             Ref(4, -2.9750, 1.2719, 0.0000, -1.1500, 0.0000, 4.025, 1.150, 1, 0, 1.900, -0.044, 6.425, 2.856, 7, false),
             Ref(13, -8.6345, 4.1500, 0.0000, -2.5000, 1.5708, 2.500, 1.250, 5, 4, -1.767, 0.475, 8.417, 6.825, 10, true),
             Ref(14, -3.5750, 1.2719, 0.0000, -1.1500, 0.0000, 3.425, 1.150, 3, 0, 0.000, -0.044, 8.975, 2.856, 7, false),
@@ -139,11 +139,11 @@ class StageTest {
             assertEquals("$m cars", cars.size, got.size)
             cars.forEachIndexed { i, c -> assertEquals("$m car$i x", c.x, got[i].box.c.x, 1e-4); assertEquals("$m car$i y", c.y, got[i].box.c.y, 1e-4); assertEquals("$m car$i color", c.color, got[i].color); assertEquals("$m car$i model", c.model, got[i].model) }
         }
-        check(6, 12345, "underground", -2.46867, 3.99911, -0.00807, 6, listOf(Car(-2.72428, -2.62929, 0xFF4A5D4F.toInt(), "AVANTE"), Car(2.69130, -2.65197, 0xFF3D5A99.toInt(), "TUCSON"), Car(-5.48385, -2.53298, 0xFFE8E8EA.toInt(), "TUCSON"), Car(5.31729, -2.69969, 0xFF6B6F78.toInt(), "TUCSON")))
+        check(6, 12345, "underground", -2.56867, 3.99911, -0.00807, 6, listOf(Car(-2.72428, -2.62929, 0xFF4A5D4F.toInt(), "AVANTE"), Car(2.69130, -2.65197, 0xFF3D5A99.toInt(), "TUCSON"), Car(-5.48385, -2.53298, 0xFFE8E8EA.toInt(), "TUCSON"), Car(5.31729, -2.69969, 0xFF6B6F78.toInt(), "TUCSON")))
         check(10, 777, "outdoor", -14.49127, 3.05791, -0.03444, 6, listOf(Car(-3.71267, -2.95206, 0xFFC9CCD2.toInt(), "GRANDEUR"), Car(3.73559, -2.74796, 0xFFD8D2C2.toInt(), "AVANTE"), Car(-7.50532, -2.92550, 0xFF6B6F78.toInt(), "GRANDEUR"), Car(7.65947, -2.94728, 0xFF6B6F78.toInt(), "TUCSON")))
         check(14, 4242, "underground", -3.57426, 1.35624, -0.00570, 3, listOf(Car(6.05000, -1.11557, 0xFF3D5A99.toInt(), "GRANDEUR"), Car(-5.90750, -1.06704, 0xFF6B6F78.toInt(), "AVANTE")))
-        check(11, 6, "night", -2.57841, -3.36747, 0.01093, 6, listOf(Car(-2.57019, 2.29466, 0xFF6B6F78.toInt(), "AVANTE"), Car(2.56535, 2.29362, 0xFF3D5A99.toInt(), "TUCSON"), Car(-4.99550, 2.33371, 0xFF3D5A99.toInt(), "GRANDEUR"), Car(5.01748, 2.43920, 0xFFC9CCD2.toInt(), "TUCSON")))
-        check(11, 30, "rain", -2.90954, -3.17063, -0.00102, 6, listOf(Car(-2.55010, 2.56682, 0xFF6B6F78.toInt(), "AVANTE"), Car(2.56757, 2.60808, 0xFFD8D2C2.toInt(), "AVANTE"), Car(-5.07554, 2.60467, 0xFF6B6F78.toInt(), "TUCSON"), Car(4.95182, 2.59487, 0xFF2B2D33.toInt(), "AVANTE")))
+        check(11, 6, "night", -2.67841, -3.36747, 0.01093, 6, listOf(Car(-2.57019, 2.29466, 0xFF6B6F78.toInt(), "AVANTE"), Car(2.56535, 2.29362, 0xFF3D5A99.toInt(), "TUCSON"), Car(-4.99550, 2.33371, 0xFF3D5A99.toInt(), "GRANDEUR"), Car(5.01748, 2.43920, 0xFFC9CCD2.toInt(), "TUCSON")))
+        check(11, 30, "rain", -3.00954, -3.17063, -0.00102, 6, listOf(Car(-2.55010, 2.56682, 0xFF6B6F78.toInt(), "AVANTE"), Car(2.56757, 2.60808, 0xFFD8D2C2.toInt(), "AVANTE"), Car(-5.07554, 2.60467, 0xFF6B6F78.toInt(), "TUCSON"), Car(4.95182, 2.59487, 0xFF2B2D33.toInt(), "AVANTE")))
     }
 
     @Test fun randomSituationsStartValid() {
@@ -195,10 +195,18 @@ class StageTest {
         val fin = e2.tick(VehicleState(signal = Signal.OFF, brake = true, sourceName = "sim"), dt); assertEquals("브레이크 + N 이면 끝", Phase.PARKED, fin.phase)
     }
 
-    @Test fun scoreIsAboutFitNotTime() {
-        val spec = CarSpec.AVANTE; val sc = Scenario.build(spec, Stages.ALL[5]); val eng = GameEngine(spec, seed = 1L); eng.load(sc); val dt = 0.02; val demo = app.parkingcoach.game.DemoDriver(sc, Stages.ALL[5]); var n = 0
-        while (n++ < 12000) { val sn = eng.tick(demo.step(eng, dt).copy(sourceName = "demo"), dt); if (sn.phase == app.parkingcoach.game.Phase.PARKED) break }
-        val r = eng.score(); assertTrue("시연 점수 ${r.total} (${r.offCm} cm, ${r.angDeg}도)", r.total >= 90)
+    /** 시연은 모든 스테이지 · 모든 차에서 99점 이상: 칸 가운데에 나란히 넣는 모습을 보여 준다 */
+    @Test fun demoParksInTheMiddle() {
+        for (spec in CarSpec.MODELS) for (st in Stages.ALL) {
+            val o = st.copy(hazards = 0); val sc = Scenario.build(spec, o, 3L, noStartJitter = true); val eng = GameEngine(spec, seed = 3L); eng.load(sc); val demo = app.parkingcoach.game.DemoDriver(sc, o); val dt = 0.02; var n = 0
+            while (n++ < 12000) { if (eng.tick(demo.step(eng, dt), dt).phase == app.parkingcoach.game.Phase.PARKED) break; if (eng.inSlot && demo.caption.startsWith("P를") && eng.lastV == 0.0) { eng.finish(); break } }
+            val r = eng.score(); assertTrue("${spec.key} ${st.no}번 시연 ${r.total}점 (${r.offCm} cm, ${r.angDeg}도)", r.total >= 98)
+        }
+    }
+    /** 비스듬히 시작해도 멈출 자리가 따라간다 (sim.js 와 같은 값) */
+    @Test fun aimFollowsStartPose() {
+        val js = listOf(4.0103 to 0.7854, 3.9842 to 0.7854, -3.8945 to 0.7854, 3.8446 to 0.7727, -7.9779 to 0.7854, 3.9876 to 0.7854, -1.4172 to 0.7854, 3.9876 to 0.7854, 3.3299 to 0.7148, -7.3344 to 0.7854, 3.9910 to 0.7854, 3.9910 to 0.7854, -1.4138 to 0.7854, 2.9361 to 0.6907, 3.9910 to 0.7854)
+        for ((i, st) in Stages.ALL.withIndex()) { val sc = Scenario.build(CarSpec.AVANTE, st, 21L); assertEquals("${st.no}번 멈출 자리", js[i].first, sc.formulaX, 1e-3); assertEquals("${st.no}번 도는 각", js[i].second, sc.swing, 1e-3) }
     }
 
     @Test fun mirroredStageIsLeftHanded() {

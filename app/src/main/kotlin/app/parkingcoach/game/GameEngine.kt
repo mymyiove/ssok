@@ -105,7 +105,9 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
     private var rng = Lcg(seed)
     private var coachStep = 0
     private var stepAt = 0.0; private var stepTrav = 0.0
-    private class Rec(var hit: String?) { var segs: List<app.parkingcoach.sim.Planner.Seg>? = null; var at = 0.0; var early = false }
+    private class Rec(var hit: String?) { var segs: List<app.parkingcoach.sim.Planner.Seg>? = null; var at = 0.0; var early = false; var ban: String? = null; var banAt = 0.0 }
+    /** 순서대로 했는데 어긋나 길을 다시 찾는 중(단계 숫자가 안내와 맞지 않는다) */
+    val rerouting get() = rec != null
     private var rec: Rec? = null; private var hdMin = 9.0; private var replans = 0; private var over = false; private var met = false; private var told = ""
     var hint = ""
     var lastV = 0.0; private set
@@ -200,7 +202,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
             val hit = scenario.collides(body)
             if (hit != null) {
                 if (phase != Phase.HIT) hits++
-                phase = Phase.HIT; rec = Rec(hit.label); told = nextHint(vs, v, true); hint = told
+                phase = Phase.HIT; rec = Rec(hit.label).also { it.ban = gear; it.banAt = travelled }; told = nextHint(vs, v, true); hint = told
             } else {
                 pose = next; phase = Phase.DRIVING
                 elapsed += dt; travelled += abs(v) * dt
@@ -314,7 +316,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
         fun gearTxt(g: String) = "브레이크를 밟은 채 ${g}에 넣어요"
         fun goTxt(g: String) = if (g == "R") "브레이크를 떼고 천천히 후진해요" else "브레이크를 떼고 천천히 앞으로 가요"
         rec?.let { r -> r.hit?.let { h -> if (v != 0.0 && phase == Phase.HIT) return if (h == "구역 끝") "너무 멀리 왔어요. 멈춰요" else "${h}에 닿았어요. 멈춰요"; if (v == 0.0) r.hit = null } }
-        if (inSlot) { if (rec != null) rec = Rec(null); return if (v != 0.0) "다 들어왔어요. 지금 멈춰요" else "P를 눌러 주차를 끝내요" }
+        if (inSlot && !(scenario.kind == app.parkingcoach.sim.Kind.PARALLEL && rec == null && v < 0 && abs(st) > 300 && hd > Math.toRadians(3.0) && !danger(st, v))) { if (rec != null) rec = Rec(null); return if (v != 0.0) "다 들어왔어요. 지금 멈춰요" else "P를 눌러 주차를 끝내요" }
         if (rec == null && over) rec = Rec(null)
         if (rec == null) {
             var early = false   // 칸과 15° 넘게 비스듬한데 핸들을 풀었다(실수 보기와 같은 실수)
@@ -326,7 +328,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
                     '>' -> go = st > 515; '<' -> go = st < -515
                     'M' -> go = went > 0.5; 'B' -> stop = went > 1.8
                     'Z' -> { go = abs(st) < 60 && hd < Math.toRadians(15.0); early = abs(st) < 60 && !go }
-                    'T' -> stop = hd < Math.toRadians(59.0); 'D' -> stop = hd > Math.toRadians(42.5)
+                    'T' -> stop = hd < Math.toRadians(59.0); 'D' -> stop = hd > scenario.swing - Math.toRadians(2.5)
                 }
                 if (stop) met = true
                 if (met) { if (v != 0.0) return "지금 멈춰요"; go = true }
@@ -352,7 +354,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
         if (r.segs == null || travelled - r.at > 0.05) {   // 섰다: 남은 길이 아직 맞으면 이어 가고, 아니면 다시 찾는다
             val old = r.segs ?: emptyList(); val g = old.firstOrNull(); val went = travelled - r.at
             val rem = if (g != null && gear == g.gear && g.len - went > 0.3) listOf(g.copy(len = g.len - went)) + old.drop(1) else old.drop(1)
-            r.segs = if (rem.isNotEmpty() && app.parkingcoach.sim.Planner.ok(model, scenario, pose, rem)) rem else if (++replans > 12) emptyList() else app.parkingcoach.sim.Planner.plan(model, scenario, pose, gear, st) ?: emptyList(); r.at = travelled
+            r.segs = if (rem.isNotEmpty() && app.parkingcoach.sim.Planner.ok(model, scenario, pose, rem)) rem else if (++replans > 12) emptyList() else (if (r.ban != null && travelled - r.banAt < 0.3) app.parkingcoach.sim.Planner.plan(model, scenario, pose, gear, st, false, r.ban) else null) ?: app.parkingcoach.sim.Planner.plan(model, scenario, pose, gear, st) ?: emptyList(); r.at = travelled
         }
         val g = r.segs!!.firstOrNull() ?: return "P를 누르고 다시 해 보세요"
         if (gear != g.gear) return gearTxt(g.gear)

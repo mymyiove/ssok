@@ -16,27 +16,29 @@ const paintCache = new Map();
 function tex(w, h, draw, rep) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); } return t; }
 function rnd(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 
-/** 차 모델(glTF, 미터 단위 · 앞이 +X · 바닥 0): 길이 1 로 줄이고 바퀴 넷을 떼어 낸다 → 굴러간다. wx = [앞바퀴 x, 뒷바퀴 x](m) */
+/** 차 모델(glTF, 미터 단위 · 앞이 +X · 바닥 0): 길이 1 로 줄이고 바퀴 넷의 자리를 찾는다. 모델 바퀴는 차체와 한 덩어리라 떼어 돌리면 조각이 삐져나온다 → 차체는 그대로 두고 휠 면만 사진으로 떠서 원판으로 굴린다(rims). wx = [앞바퀴 x, 뒷바퀴 x](m) */
 function prep(gltf, wx, wr, drop = 0) {
   let src; gltf.scene.updateMatrixWorld(true); gltf.scene.traverse(o => { if (o.isMesh) src = o; });
   const geo = src.geometry, P = geo.attributes.position; if (drop) for (let i = 0; i < P.count; i++) P.setY(i, Math.max(0, P.getY(i) - drop));   // 사진 바닥의 그림자까지 차로 잡힌 몫을 덜어 낸다
   const idx = geo.index.array, box = new THREE.Box3().setFromBufferAttribute(P), size = box.getSize(new THREE.Vector3()), L = size.x, half = size.z / 2;
-  const body = [], wl = [[], [], [], []], z0 = half - 0.24;
-  for (let i = 0; i < idx.length; i += 3) { const x = (P.getX(idx[i]) + P.getX(idx[i + 1]) + P.getX(idx[i + 2])) / 3, y = (P.getY(idx[i]) + P.getY(idx[i + 1]) + P.getY(idx[i + 2])) / 3, z = (P.getZ(idx[i]) + P.getZ(idx[i + 1]) + P.getZ(idx[i + 2])) / 3;
-    let k = -1; if (Math.abs(z) > z0) for (let j = 0; j < 2; j++) if (Math.hypot(x - wx[j], y - wr) < wr * 1.01) k = j * 2 + (z > 0 ? 0 : 1); (k < 0 ? body : wl[k]).push(idx[i], idx[i + 1], idx[i + 2]); }
-  const sub = (list, c) => { const g = new THREE.BufferGeometry(); for (const k of ["position", "normal", "uv"]) g.setAttribute(k, geo.attributes[k]); g.setIndex(list); const h = g.toNonIndexed(); if (c) h.translate(-c.x, -c.y, -c.z); h.scale(1 / L, 1 / L, 1 / L); h.computeBoundingSphere(); h.userData.keep = true; return h; };
+  const face = [0, 0, 0, 0], rr = wr * 0.7;   // 휠 면이 나온 곳(바깥쪽 z)
+  for (let i = 0; i < P.count; i++) for (let j = 0; j < 2; j++) if (Math.hypot(P.getX(i) - wx[j], P.getY(i) - wr) < rr) { const k = j * 2 + (P.getZ(i) > 0 ? 0 : 1); face[k] = Math.max(face[k], Math.abs(P.getZ(i))); }
+  const body = new THREE.BufferGeometry(); for (const k of ["position", "normal", "uv"]) body.setAttribute(k, geo.attributes[k].clone()); body.setIndex(geo.index); body.scale(1 / L, 1 / L, 1 / L); body.computeBoundingSphere(); body.userData.keep = true;
   const map = src.material.map; map.anisotropy = 8;
-  return { map, body: sub(body), wheels: wl.map((l, k) => { const c = new THREE.Vector3(wx[k >> 1], wr, (k & 1 ? -1 : 1) * half); return { geo: sub(l, c), c: c.multiplyScalar(1 / L), r: wr / L, front: k < 2 }; }), width: size.z / L, height: size.y / L };
+  return { map, body, rims: null, wheels: face.map((z, k) => ({ c: new THREE.Vector3(wx[k >> 1] / L, wr / L, (k & 1 ? -1 : 1) * (z + 0.004) / L), r: wr / L, rr: rr / L, side: k & 1 ? -1 : 1 })), width: size.z / L, height: size.y / L };
 }
 /** 외관 사진을 입힌 재질. 흰 차 사진이라 도장 부분에만 색을 곱해 다른 색 차를 만든다(유리 · 타이어는 그대로) */
 function paint(M, hex) { const key = M.map.uuid + hex; if (!paintCache.has(key)) { const m = new THREE.MeshStandardMaterial({ map: M.map, roughness: 0.38, metalness: 0.05, envMapIntensity: 0.9 }), u = { value: new THREE.Color(hex) };
     m.onBeforeCompile = s => { s.uniforms.uPaint = u; s.fragmentShader = "uniform vec3 uPaint;\n" + s.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n{ float hi = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)), lo = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)), sat = smoothstep(0.35, 0.6, (hi - lo) / max(hi, 0.02)); vec3 dyed = max(diffuseColor.rgb * uPaint, min(diffuseColor.rgb, vec3(0.018))); diffuseColor.rgb = mix(dyed, diffuseColor.rgb, sat); }"); };
     m.customProgramCacheKey = () => "ssokpaint"; paintCache.set(key, m); } return paintCache.get(key); }
+/** 휠 면 네 장: 옆에서 똑바로 본 그림을 한 번 떠 둔다 */
+function rims(M) { if (M.rims) return M.rims; const sc = new THREE.Scene(); sc.add(new THREE.Mesh(M.body, new THREE.MeshBasicMaterial({ map: M.map, toneMapped: false }))); const old = R.getRenderTarget(), geo = new THREE.CircleGeometry(1, 40); geo.userData.keep = true;
+  M.rims = M.wheels.map(w => { const cam = new THREE.OrthographicCamera(-w.rr, w.rr, w.rr, -w.rr, 0.001, 0.3); cam.position.set(w.c.x, w.c.y, w.c.z + w.side * 0.1); cam.lookAt(w.c); const t = new THREE.WebGLRenderTarget(256, 256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 8, samples: 4 }); R.setRenderTarget(t); R.clear(); R.render(sc, cam); return { geo, map: t.texture }; }); R.setRenderTarget(old); return M.rims; }
 /** 차 한 대: OBB(b.c · b.h · b.hx · b.hy)에 길이·폭을 맞춘다 → 보이는 차와 부딪히는 상자가 같다 */
 function makeCar(kind, hex) { const M = MODELS[kind], grp = new THREE.Group(), mat = paint(M, hex);
   const add = (geo, to) => { const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; to.add(m); return m; };
   add(M.body, grp);
-  grp.userData.wheels = M.wheels.map(w => { const spin = new THREE.Group(); spin.position.copy(w.c); add(w.geo, spin); grp.add(spin); return { spin, r: w.r }; });
+  grp.userData.wheels = M.wheels.map((w, k) => { const spin = new THREE.Group(); spin.position.copy(w.c); const m = new THREE.Mesh(rims(M)[k].geo, paint(rims(M)[k], hex)); m.receiveShadow = true; m.scale.setScalar(w.rr); if (w.side < 0) m.rotation.y = Math.PI; spin.add(m); grp.add(spin); return { spin, r: w.r }; });
   grp.userData.M = M; return grp; }
 /** 멀리 서 있는 차 여러 대: 차종 · 색마다 한 번에 그린다. list = [[차종, 색, OBB]] */
 const FAR = {};
