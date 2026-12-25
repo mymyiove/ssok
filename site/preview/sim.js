@@ -106,7 +106,7 @@
   // 코칭 표(PM 2026-10-27 "글자 극단적으로 줄여": 코치 ≤ 22자 · 연습 ≤ 24자 · 완료 이름 ≤ 8자, tests/ui-copy-lint.mjs 가 막는다) = Kotlin Scenario.COACH
   // 한 동작 = 한 문장(PM 2026-12-24 문구 정리): 화면 · 음성 · 시연이 모두 이 문장을 쓴다. [문장, 조건, 완료 이름]
   const COACH = {
-    perp_rev: [["뒷바퀴가 옆 칸 끝쯤 오면 멈춰요", "X", "자리 잡기"], ["브레이크를 밟은 채 R에 넣어요", "R", "R"], ["핸들을 {R} 끝까지 돌려요", ">", "핸들 끝까지"], ["브레이크를 떼고 천천히 후진해요", "M", "후진"], ["차가 칸과 나란해지면 핸들을 풀어요", "Z", "핸들 풀기"], ["주차선 안까지 곧게 들어가요", "E", "들어가기"]],
+    perp_rev: [["앞 범퍼가 초록 선에 오면 멈춰요", "X", "자리 잡기"], ["브레이크를 밟은 채 R에 넣어요", "R", "R"], ["핸들을 {R} 끝까지 돌려요", ">", "핸들 끝까지"], ["브레이크를 떼고 천천히 후진해요", "M", "후진"], ["차가 칸과 나란해지면 핸들을 풀어요", "Z", "핸들 풀기"], ["주차선 안까지 곧게 들어가요", "E", "들어가기"]],
     perp_fwd: [["{R} 미러가 칸 입구에 오면 멈춰요", "X", "자리 잡기"], ["핸들을 {R} 끝까지 돌려요", ">", "핸들 끝까지"], ["브레이크를 떼고 천천히 들어가요", "M", "전진"], ["차가 칸과 나란해지면 핸들을 풀어요", "Z", "핸들 풀기"], ["주차선 안까지 곧게 들어가요", "E", "들어가기"]],
     perp_fwd_tight: [["운전석이 칸 가운데를 지나면 멈춰요", "X", "자리 잡기"], ["핸들을 {R} 끝까지 돌려요", ">", "핸들 끝까지"], ["차가 30도쯤 돌면 멈춰요", "T", "30도"], ["브레이크를 밟은 채 R에 넣어요", "R", "R"], ["핸들을 {L} 끝까지 돌려요", "<", "핸들 반대로"], ["2 m쯤 뒤로 빼요", "B", "한 번 빼기"], ["브레이크를 밟은 채 D에 넣어요", "F", "D"], ["핸들을 {R} 끝까지 돌려요", ">", "핸들 끝까지"], ["차가 칸과 나란해지면 핸들을 풀어요", "Z", "핸들 풀기"], ["주차선 안까지 곧게 들어가요", "E", "들어가기"]],
     parallel: [["뒷바퀴가 앞차 뒷범퍼에 오면 멈춰요", "X", "자리 잡기"], ["브레이크를 밟은 채 R에 넣어요", "R", "R"], ["핸들을 {R} 끝까지 돌려요", ">", "핸들 끝까지"], ["브레이크를 떼고 천천히 후진해요", "M", "후진"], ["차가 45도쯤 돌면 멈춰요", "D", "45도"], ["핸들을 {L} 끝까지 돌려요", "<", "핸들 반대로"], ["연석과 나란해지면 멈춰요", "E", "나란히"]],
@@ -334,7 +334,7 @@
       if (v !== 0) {
         if (S.phase === "READY") S.phase = "DRIVING";
         const nx = step(S.spec, S.pose, inp.steer, v, dt), b = body(S.spec, nx), hit = collides(S.sc, b);
-        if (hit) { if (S.phase !== "HIT") S.hits++; S.phase = "HIT"; S.rec = { hit: hit.label, segs: null, ban: S.gear, banAt: S.travelled }; S.hint = S.told = S.nextHint(inp, v, true); }
+        if (hit) { if (S.phase !== "HIT" && hit.label !== "구역 끝") S.hits++; S.phase = "HIT"; S.rec = { hit: hit.label, segs: null, ban: S.gear, banAt: S.travelled }; S.hint = S.told = S.nextHint(inp, v, true); }
         else { S.pose = nx; S.phase = "DRIVING"; S.elapsed += dt; S.travelled += Math.abs(v) * dt; S.trace.push({ t: S.elapsed, steer: inp.steer, v, pose: { x: nx.x, y: nx.y, h: nx.h } }); S.lastReverse = v < 0;
           if (!S.firstLock && Math.abs(inp.steer) > 500) S.firstLock = { ...S.pose, travelled: S.travelled };
           const dir = Math.sign(v); if (S._lastDir && dir !== S._lastDir) S.dirChanges++; S._lastDir = dir;
@@ -399,9 +399,9 @@
       if (!R.segs || S.travelled - R.at > 0.05) {   // 섰다: 남은 길이 아직 맞으면 이어 가고, 아니면 다시 찾는다(설 때마다 새로 찾으면 앞뒤로 오가기만 한다)
         const g = R.segs && R.segs[0], went = S.travelled - R.at; let rem = !g ? [] : S.gear === g.gear && g.len - went > 0.3 ? [{ ...g, len: g.len - went }, ...R.segs.slice(1)] : R.segs.slice(1);
         R.segs = rem.length && planOk(S.spec, S.sc, S.pose, rem, R.fine) ? rem : ++S.replans > 12 ? [] : (R.ban && S.travelled - R.banAt < 0.3 && plan(S.spec, S.sc, S.pose, S.gear, st, false, R.ban)) || (S.refits < 9 && plan(S.spec, S.sc, S.pose, S.gear, st, false, null, true)) || plan(S.spec, S.sc, S.pose, S.gear, st) || []; R.at = S.travelled; }
-      const g = R.segs[0]; if (!g) return "P를 누르고 다시 해 보세요";
+      const g = R.segs[0]; if (!g) return "P를 눌러 연습을 끝내요";
       if (S.gear !== g.gear) return gearTxt(g.gear);
-      if (Math.abs(st - g.steer * S.spec.maxSteer) > (g.steer ? 25 : 60)) return g.steer ? `핸들을 ${g.steer > 0 ? "오른쪽" : "왼쪽"} 끝까지 돌려요` : "핸들을 가운데로 돌려요";
+      if (Math.abs(st - g.steer * S.spec.maxSteer) > (g.steer ? 25 : 60)) return g.steer ? `핸들을 ${g.steer > 0 ? "오른쪽" : "왼쪽"} 끝까지 돌려요` : "핸들을 풀어요";
       return goTxt(g.gear);
     }
     /** 점수 100점(PM 2026-12-25 "초로 하면 안 돼, 얼마나 가운데에 잘 댔는지"): 가운데 50(5 cm 안 만점, 45 cm 에서 0) + 나란함 30(2도 안 만점, 8도에서 0) + 안전 20(충돌 −10 · 사람/카트는 충돌까지 합쳐 −20 · 비상등 안 켬 −5, 0 아래로는 안 내려간다). 시간은 점수에 넣지 않고 같은 점수의 순위만 가른다. 전후진 보정은 감점하지 않는다. Kotlin score() 와 같다 */

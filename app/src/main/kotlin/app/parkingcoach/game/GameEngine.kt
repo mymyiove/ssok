@@ -201,7 +201,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
             val body = model.body(next)
             val hit = scenario.collides(body)
             if (hit != null) {
-                if (phase != Phase.HIT) hits++
+                if (phase != Phase.HIT && hit.label != "구역 끝") hits++
                 phase = Phase.HIT; rec = Rec(hit.label).also { it.ban = gear; it.banAt = travelled }; told = nextHint(vs, v, true); hint = told
             } else {
                 pose = next; phase = Phase.DRIVING
@@ -363,9 +363,9 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
             val rem = if (g != null && gear == g.gear && g.len - went > 0.3) listOf(g.copy(len = g.len - went)) + old.drop(1) else old.drop(1)
             r.segs = if (rem.isNotEmpty() && app.parkingcoach.sim.Planner.ok(model, scenario, pose, rem, r.fine)) rem else if (++replans > 12) emptyList() else (if (r.ban != null && travelled - r.banAt < 0.3) app.parkingcoach.sim.Planner.plan(model, scenario, pose, gear, st, false, r.ban) else null) ?: (if (refits < 9) app.parkingcoach.sim.Planner.plan(model, scenario, pose, gear, st, false, null, true) else null) ?: app.parkingcoach.sim.Planner.plan(model, scenario, pose, gear, st) ?: emptyList(); r.at = travelled
         }
-        val g = r.segs!!.firstOrNull() ?: return "P를 누르고 다시 해 보세요"
+        val g = r.segs!!.firstOrNull() ?: return "P를 눌러 연습을 끝내요"
         if (gear != g.gear) return gearTxt(g.gear)
-        if (abs(st - g.steer * app.parkingcoach.sim.Planner.LOCK) > (if (g.steer != 0) 25 else 60)) return if (g.steer != 0) "핸들을 ${if (g.steer > 0) "오른쪽" else "왼쪽"} 끝까지 돌려요" else "핸들을 가운데로 돌려요"
+        if (abs(st - g.steer * app.parkingcoach.sim.Planner.LOCK) > (if (g.steer != 0) 25 else 60)) return if (g.steer != 0) "핸들을 ${if (g.steer > 0) "오른쪽" else "왼쪽"} 끝까지 돌려요" else "핸들을 풀어요"
         return goTxt(g.gear)
     }
 

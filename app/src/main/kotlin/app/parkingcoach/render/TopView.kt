@@ -143,7 +143,7 @@ object TopDraw {
                     c.drawArc(rect, Math.toDegrees(-(ang + 0.14)).toFloat(), Math.toDegrees(0.28).toFloat(), false, pStroke) } } }
         if (stopMark != null) { val x = m.X(stopMark.x); pStroke.color = Color.rgb(0, 224, 116); pStroke.strokeWidth = max(2f, 0.06f * scale); pStroke.pathEffect = android.graphics.DashPathEffect(floatArrayOf(6f, 5f), 0f)
             c.drawLine(x, m.Y(stopMark.y + 2.4), x, m.Y(stopMark.y - 2.4), pStroke); pStroke.pathEffect = null
-            pText.textSize = max(minText * 1.12f, 0.45f * scale); pText.color = Color.rgb(0, 224, 116); pText.isFakeBoldText = true; val hw = pText.measureText("여기서 멈춤") / 2 + 8; c.drawText("여기서 멈춤", x.coerceIn(hw, max(hw, W - hw)), m.Y(stopMark.y + 2.4) - 6, pText) }   // 연습 모드: 핸들을 돌릴 자리
+            pText.textSize = max(minText * 1.12f, 0.45f * scale); pText.color = Color.rgb(0, 224, 116); pText.isFakeBoldText = true; val hw = pText.measureText("여기서 멈춰요") / 2 + 8; c.drawText("여기서 멈춰요", x.coerceIn(hw, max(hw, W - hw)), m.Y(stopMark.y + 2.4) - 6, pText) }   // 연습 모드: 핸들을 돌릴 자리
         snap.hazard?.let { hz -> val x = m.X(hz.pos.x); val y = m.Y(hz.pos.y); val rr = max(8f, ((hz.type.r + 0.12) * scale).toFloat())
             pFill.color = Scene.rgba(255, 70, 70, 0.28); c.drawCircle(x, y, rr * 1.6f, pFill)                                                 // 경고 테
             pStroke.color = Color.rgb(255, 70, 70); pStroke.strokeWidth = 2f; pStroke.pathEffect = null

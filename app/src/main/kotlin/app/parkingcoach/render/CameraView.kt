@@ -51,7 +51,7 @@ class CameraView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
         if (sm != null && !rev) { val segs = cam.path(listOf(Vec(sm.x, sm.y - 2.6), Vec(sm.x, sm.y + 2.6)), 0.01); Scene.strokeSegs(c, segs, Color.rgb(0, 224, 116), W / 90)
             if (segs.isNotEmpty()) { var x0 = 1e9f; var x1 = -1e9f; var y = 0f; var n = 0; for (sg in segs) for (p in listOf(sg.first, sg.second)) { x0 = min(x0, p[0]); x1 = max(x1, p[0]); y += p[1]; n++ }
                 pText.textSize = W / 36; pOut.textSize = pText.textSize; pOut.strokeWidth = max(4f, W / 200); pText.textAlign = Paint.Align.CENTER; pOut.textAlign = Paint.Align.CENTER
-                val cx = ((x0 + x1) / 2).coerceIn(W * 0.2f, W * 0.8f); val cy = y / n - W / 60; c.drawText("여기서 멈춤", cx, cy, pOut); c.drawText("여기서 멈춤", cx, cy, pText); pText.textAlign = Paint.Align.LEFT; pOut.textAlign = Paint.Align.LEFT } }
+                val cx = ((x0 + x1) / 2).coerceIn(W * 0.2f, W * 0.8f); val cy = y / n - W / 60; c.drawText("여기서 멈춰요", cx, cy, pOut); c.drawText("여기서 멈춰요", cx, cy, pText); pText.textAlign = Paint.Align.LEFT; pOut.textAlign = Paint.Align.LEFT } }
         if (guide && rev) {   // 가이드선 · 거리 눈금은 후진(R)에서만 — 실차도 후방 카메라에만 나온다(PM 2026-12-04 "드라이브인데 왜 눈금이")
             // 가이드는 바닥 선이라 벽·차를 만나면 거기서 끊는다(낮은 연석은 가리지 않는다) — view.js drawCamera 와 같다
             // 카메라에서 바닥점까지 시선이 장애물 상자를 지나면 그 점도 가려진다(차 옆 바닥을 지나는 선이 차 몸통 위에 그려지던 것, 에뮬레이터 2026-11-03) — view.js sight 와 같다

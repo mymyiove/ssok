@@ -308,3 +308,13 @@ html.port .dv.demo .dv-tb#dvDemo{padding:0 4px}
 #tips .tip.prep{padding-left:24px}#tips .tip.prep .ok.on{order:2;margin-left:auto}#tips .tip.prep .ok.on ~ svg.chev{display:none}
 @media (min-aspect-ratio:2/1){.mirprac:not(.prep) .chk .pass,.mirprac:not(.prep) .chk .angle{align-self:flex-start}.mirprac:not(.prep) .chk .pass{order:1}.mirprac:not(.prep) .chk .angle{order:2}}
 html.lowH .done #review li:first-child::before,html.lowH .done.ok #review li:first-child::before,html.lowH .done.ok #review li.good:first-child::before{display:none!important}html.lowH .done #review{margin-top:16px}
+.dv .pedal .stop,.dv-pedal .stop{display:none!important}
+.recRow .t small{white-space:nowrap}
+/* 7차 외부 평가: 미러 버튼이 조작부 틀에 덮이지 않게 · 체크 대비 5.4:1 · 표 끝선 · 버튼 높이 100/80 */
+.dv .dv-mir{z-index:4}
+#tips .tip.prep .ok.on,.tip.prep h3 .ok.on{background:#007A3D;color:#fff}
+.lb td:first-child{padding-left:0}.lb td:last-child{padding-right:0}
+html.port .dv .dv-foot .dv-p,html.port .dv .dv-foot .dv-haz{height:80px}html.port .dv .dv-spd{bottom:212px;height:68px}
+.dv.wide .dv-gear{height:100px;bottom:352px}.dv.wide .dv-p,.dv.wide .dv-haz{width:84px;height:100px;bottom:476px}.dv.wide .dv-haz{left:96px}
+.dv.wide .dv-spd{left:192px;width:136px;height:100px;bottom:476px;gap:4px}.dv.wide .dv-spd > .tr + span{flex-direction:row;align-items:baseline;gap:4px}.dv.wide .dv-spd .tl,.dv.wide .dv-spd .tr{top:8px}
+.dv.wide .dv-mir{height:194px}

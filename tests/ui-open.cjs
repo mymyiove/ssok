@@ -15,7 +15,12 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
   at = "돌리기"; for (const [w, h] of [[840, 1184], [1000, 450], [1280, 912]]) { await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(600); const k = await p.evaluate(() => { const c = document.getElementById("setupPrev"), r = c.getBoundingClientRect(); return r.width / r.height / (c.width / c.height); }); if (Math.abs(k - 1) > 0.03) bad.push(`[돌리기] ${w}x${h} 미리보기가 ${k.toFixed(2)}배 늘어났다`); }
   await go("팁", "#dTips", "tips", "stepsCv"); await go("도움말", ".seg2 button[data-tab=help]", "help"); await go("팁으로", ".seg2 button[data-tab=tips]", "tips");
   await go("의자", "button[data-prep=seat]", "prep", "prepCanvas"); await go("룸미러", "#prepTabRoom", "prep", "prepCanvas"); await go("룸미러 섞기", "#prepShuffle", "prep", "prepCanvas"); await go("준비에서 기록", "#dLb", "recs");
-  await go("미러", "#dMir", "mirprac"); await go("미러에서 팁", "#dTips", "tips"); await go("홈", "#dHome"); await go("연습", "#startGuide"); await go("설정", "#dvMore"); await go("설정 닫기", "#dvMore"); await go("시연", "#dvDemo"); await go("시연 끝", "#demoStop");
+  await go("미러", "#dMir", "mirprac"); await go("미러에서 팁", "#dTips", "tips"); await go("홈", "#dHome"); await go("연습", "#startGuide");
+  // 운전 부품은 가운데를 눌렀을 때 자기가 눌려야 한다(7차 외부 평가: 미러 버튼이 조작부 틀에 덮였다) · 브레이크는 어디를 눌러도 밟음 · 뗌이 번갈아
+  for (const [w, h] of [[840, 1184], [1920, 720], [1280, 912]]) { await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(700);
+    for (const t of await p.evaluate(() => [".dv-mir .mirSw", "#pBtn", "#hazBtn", "#brake", ".dv-wheelWrap", "#gblock"].filter(q => { const e = document.querySelector(q), r = e.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !t || !e.contains(t); }))) bad.push(`[연습 ${w}x${h}] ${t} 이 다른 것에 덮여 안 눌린다`); }
+  { const r = await p.evaluate(() => { const r = document.getElementById("brake").getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }), v = []; for (const f of [0.1, 0.5, 0.9, 0.3]) { await p.mouse.click(r[0] + r[2] * f, r[1] + r[3] / 2); v.push(await p.evaluate(() => window.__ssok.brakeD)); } if (v.join() !== "0,1,0,1") bad.push(`[연습] 브레이크 톡: ${v}`); }
+  await go("설정", "#dvMore"); await go("설정 닫기", "#dvMore"); await go("시연", "#dvDemo"); await go("시연 끝", "#demoStop");
   at = "결과"; await p.evaluate(() => { window.__ssok.eng.phase = "ENDED"; }); await p.waitForTimeout(1500); if (!await p.evaluate(() => document.getElementById("done").classList.contains("show"))) bad.push("[결과] 결과 화면이 안 열린다"); await sizes("결과");
   await b.close(); srv.close(); if (bad.length) { console.log(bad.join("\n")); process.exit(1); } console.log("실제 화면 열기 통과");
 })();

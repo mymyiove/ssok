@@ -1,5 +1,6 @@
 package app.parkingcoach.render
 
+import kotlin.math.abs
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -20,7 +21,7 @@ class BrakeBarView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
     var interactive = true
     var onChange: ((Double) -> Unit)? = null
     var onTouchStart: (() -> Unit)? = null
-    private var hold = false
+    private var hold = false; private var downX = 0f; private var was = false; private var drag = false   // 톡 = 밟음 · 뗌이 번갈아, 끌면 그 자리가 세기(웹과 같다)
     private val pFill = Paint(Paint.ANTI_ALIAS_FLAG); private val clip = Path()
     private val pText = Paint(Paint.ANTI_ALIAS_FLAG).apply { isFakeBoldText = true }
     private val rect = RectF()
@@ -30,20 +31,19 @@ class BrakeBarView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
     override fun onTouchEvent(e: MotionEvent): Boolean {
         if (!interactive) return false
         when (e.actionMasked) {
-            MotionEvent.ACTION_DOWN -> { onTouchStart?.invoke(); hold = true; parent?.requestDisallowInterceptTouchEvent(true); set(at(e.x), false); return true }
-            MotionEvent.ACTION_MOVE -> { if (hold) set(at(e.x), false); return true }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { if (!hold) return false; hold = false; if (depth >= 0.6) set(1.0, true) else set(0.0, false); return true }
+            MotionEvent.ACTION_DOWN -> { onTouchStart?.invoke(); hold = true; parent?.requestDisallowInterceptTouchEvent(true); downX = e.x; was = depth >= 0.6; drag = false; if (!was) set(1.0, false); return true }
+            MotionEvent.ACTION_MOVE -> { if (hold) { if (abs(e.x - downX) > 16 * resources.displayMetrics.density) drag = true; if (drag) set(at(e.x), false) }; return true }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { if (!hold) return false; hold = false; if (if (drag) depth >= 0.6 else !was) set(1.0, true) else set(0.0, false); return true }
         }
         return false
     }
 
-    /** 웹 .dv-pedal 과 같다: 고무 페달 사진 위에 밟은 만큼 밝아지고, 정지선(60%)은 세로 줄. 글자 = '브레이크 100%' */
+    /** 웹 .dv-pedal 과 같다: 고무 페달 사진 위에 밟은 만큼 밝아지고, 글자 = '브레이크 100%' */
     override fun onDraw(c: Canvas) {
         val W = width.toFloat(); val H = height.toFloat(); if (W <= 0 || H <= 0) return
         val d = resources.displayMetrics.density; val on = depth >= 0.6
         Part.draw(c, "pedal", 0f, 0f, W, H, 26 * d)
         if (depth > 0) { clip.reset(); rect.set(4 * d, 4 * d, W - 4 * d, H - 4 * d); clip.addRoundRect(rect, 22 * d, 22 * d, Path.Direction.CW); c.save(); c.clipPath(clip); pFill.color = Scene.rgba(255, 255, 255, if (on) 0.16 else 0.10); c.drawRect(0f, 0f, (W * depth).toFloat(), H, pFill); c.restore() }
-        if (interactive) { pFill.color = Scene.rgba(255, 255, 255, 0.8); c.drawRect(W * 0.6f, 20 * d, W * 0.6f + 3 * d, H - 20 * d, pFill) }
         pText.color = Part.WHITE; pText.textSize = 24 * d; val y = H / 2 + pText.textSize * 0.35f
         if (interactive) { pText.textAlign = Paint.Align.LEFT; c.drawText("브레이크", 24 * d, y, pText); pText.textAlign = Paint.Align.RIGHT; c.drawText("${Math.round(depth * 100)}%", W - 20 * d, y, pText) }
         else { pText.textAlign = Paint.Align.CENTER; c.drawText(if (on) "브레이크 밟음" else "브레이크", W / 2, y, pText) }

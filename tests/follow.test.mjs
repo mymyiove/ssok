@@ -13,7 +13,7 @@ function drive(sp, sc, { react, turn = 540, loose = 3, seed = 1 }) {
     else if (/멈춰요/.test(cur) && !/오면|돌면|지나면|나란해지면/.test(cur)) brake = 1;
     else if (/R에/.test(cur)) { brake = 1; gear = "R"; } else if (/D에/.test(cur)) { brake = 1; gear = "D"; }
     else if (/끝까지 돌려요/.test(cur)) { brake = 1; const w = /오른쪽/.test(cur) ? 1 : -1; if (Math.sign(want) !== w) want = w * turn; else if (Math.abs(steer - want) < 1 && t - at > react + 1.5) want = w * 540; }
-    else if (/가운데로/.test(cur)) { brake = 1; want = 0; }
+    else if (/^핸들을 풀어요|가운데로/.test(cur)) { brake = 1; want = 0; }
     else if (/풀어요/.test(cur)) { brake = 0; if (K.headingDiff(sc, e.pose.h) < loose * Math.PI / 180) want = 0; }
     else if (/P를/.test(cur)) { brake = 1; if (e.finish() === "ok") break; }
     else brake = 0;
