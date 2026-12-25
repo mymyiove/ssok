@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 위 메뉴 줄: 바탕 + 아래 1dp 선(웹 .dock) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <item><shape android:shape="rectangle"><solid android:color="@color/line"/></shape></item>
+  <item android:bottom="1dp"><shape android:shape="rectangle"><solid android:color="@color/bg"/></shape></item>
+</layer-list>

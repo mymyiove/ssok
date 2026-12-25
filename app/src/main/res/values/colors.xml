@@ -27,4 +27,8 @@
     <color name="press">#FFE0E1E6</color>
     <color name="sel">#FFE0E1E6</color>
     <color name="haz">#FFC85F00</color>
+    <color name="pri">#FF44464E</color>
+    <color name="priFg">#FFFFFFFF</color>
+    <color name="btn5">#FFF3F3F4</color>
+    <color name="segOn">#FFFFFFFF</color>
 </resources>

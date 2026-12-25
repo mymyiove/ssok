@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 탭 묶음 바탕(웹 .tabs · .seg) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="@color/btn5"/><corners android:radius="24dp"/></shape>
