@@ -130,7 +130,7 @@ class MainActivity : AppCompatActivity() {
     private class Course(val list: List<Int>, var i: Int = 0, val s: Array<GameEngine.Score?> = arrayOfNulls(3))
     private val FREE = Stages.ALL.size; private val DAILY = FREE + 1; private val COURSE = FREE + 2; private val DAILY3 = FREE + 3
     private fun isCourse() = stageIdx == COURSE || stageIdx == DAILY3   // 3개 연속(졸업 코스 · 오늘 3개)
-    private val COACH_LABEL = mapOf("on" to "코치 켬", "off" to "코치 끔"); private val GOAL = "파란 칸에 차를 넣어요"
+    private val COACH_LABEL = mapOf("on" to "안내 켬", "off" to "안내 끔"); private val GOAL = "파란 칸에 차를 넣어요"
 
     private fun <T : View> v(id: Int): T = findViewById(id)
     private fun col(id: Int) = getColor(id)
@@ -233,8 +233,8 @@ class MainActivity : AppCompatActivity() {
         val dy = daily()
         when {
             homeTab == 0 -> { el.addView(stageBtn("오늘", KSHORT(Stages.ALL[dy.idx]), best(lbKey(DAILY)), stageIdx == DAILY, Stages.ALL[dy.idx]) { pick(DAILY) })
-                el.addView(stageBtn("오늘 3개", "난이도별로", best(lbKey(DAILY3)), stageIdx == DAILY3) { pick(DAILY3) }) }
-            homeTab == names.size - 1 -> { el.addView(stageBtn("3개 연속", "난이도별로", best(lbKey(COURSE)), stageIdx == COURSE) { pick(COURSE) })
+                el.addView(stageBtn("오늘 3개", "난이도별 1개", best(lbKey(DAILY3)), stageIdx == DAILY3) { pick(DAILY3) }) }
+            homeTab == names.size - 1 -> { el.addView(stageBtn("3개 연속", "난이도별 1개", best(lbKey(COURSE)), stageIdx == COURSE) { pick(COURSE) })
                 el.addView(stageBtn("자유", "직접 고르기", "", stageIdx == FREE) { pick(FREE) }) }
             else -> Stages.ALL.forEachIndexed { i, st -> if (st.tier.name == tierNames[homeTab - 1]) { val bst = best(lbKey(i))
                 el.addView(stageBtn("%02d".format(st.no), KSHORT(st), if (bst.isNotEmpty()) bst else if (cleared.contains(st.no.toString())) "✓" else "", stageIdx == i, st) { pick(i) }) } }
@@ -296,7 +296,7 @@ class MainActivity : AppCompatActivity() {
         bx = max(gap, min(W - bw - gap, bx))
         (bubble.layoutParams as android.widget.FrameLayout.LayoutParams).apply { leftMargin = bx.toInt(); topMargin = by.toInt() }; bubble.requestLayout() }
     private fun tourClose() { coach.stop(); tour.visibility = View.GONE; prefs.edit().putBoolean("tourSeen", true).apply() }
-    private fun goHome() { running = false; demo = null; v<View>(R.id.dock).visibility = View.VISIBLE; v<View>(R.id.lbBox).visibility = View.GONE; v<View>(R.id.preview).visibility = View.VISIBLE; v<View>(R.id.demoBar).visibility = View.GONE; done.visibility = View.GONE; tips.visibility = View.GONE; mirprac.visibility = View.GONE; prep.visibility = View.GONE; setup.visibility = View.VISIBLE; setDock(R.id.dHome); renderList(); renderSetupPane() }
+    private fun goHome() { course = null; running = false; demo = null; v<View>(R.id.dock).visibility = View.VISIBLE; v<View>(R.id.lbBox).visibility = View.GONE; v<View>(R.id.preview).visibility = View.VISIBLE; v<View>(R.id.demoBar).visibility = View.GONE; done.visibility = View.GONE; tips.visibility = View.GONE; mirprac.visibility = View.GONE; prep.visibility = View.GONE; setup.visibility = View.VISIBLE; setDock(R.id.dHome); renderList(); renderSetupPane() }
     // ---- 미러 하나(PM 2026-10-27): 탭 = 반대쪽, 각도는 쪽마다 ----
     private fun mirLabel() { setT(R.id.mirLabel, if (mir.side > 0) "오른쪽 미러" else "왼쪽 미러"); v<Button>(R.id.mirSw).contentDescription = if (mir.side > 0) "왼쪽 미러로" else "오른쪽 미러로" }
     private fun mirFlip() { mirAdj[mir.side] = mir.pitchDeg to mir.yawDeg; mir.side = -mir.side; val a = mirAdj[mir.side]; mir.pitchDeg = a?.first; mir.yawDeg = a?.second; mirLabel(); sfx.gear() }
@@ -379,7 +379,7 @@ class MainActivity : AppCompatActivity() {
         if (guide) v<View>(R.id.nameRow).visibility = View.GONE
         lastScore = sc
         val T = eng.trace; val rev = T.count { it.v < 0 }
-        v<TextView>(R.id.doneTitle).text = if (isCourse() && c != null && c.i >= 2) (if (sc.clean) (if (stageIdx == DAILY3) "오늘 3개 끝!" else "3개 성공!") else (if (stageIdx == DAILY3) "오늘 3개 끝!" else "3개 성공!")) else if (isCourse() && c != null) "${c.i + 1}/3 쏙" else if (sc.clean) "쏙!" else if (eng.hits == 0 && hz.hit == 0) "쏙!" else "쏙! 들어갔지만 부딪혔어요"
+        v<TextView>(R.id.doneTitle).text = if (isCourse() && c != null && c.i >= 2) (if (sc.clean) (if (stageIdx == DAILY3) "오늘 3개 끝!" else "3개 연속 끝!") else (if (stageIdx == DAILY3) "오늘 3개 끝!" else "3개 연속 끝!")) else if (isCourse() && c != null) "${c.i + 1}/3 쏙" else if (sc.clean) "쏙!" else if (eng.hits == 0 && hz.hit == 0) "쏙!" else "쏙! 들어갔지만 부딪혔어요"
         v<View>(R.id.statRow).visibility = if (guide) View.VISIBLE else View.GONE; setT(R.id.statTime, "${sc.offCm} cm"); setT(R.id.statHit, "${sc.angDeg}도"); setT(R.id.statHaz, "${eng.hits}회")
         v<TextView>(R.id.doneTxt).text = stripNo(eng.scenario.title) + (if (guide) "" else " · 충돌 ${eng.hits}회") + (if (hz.total > 0) " · 돌발 때 멈춤 ${hz.avoided}/${hz.total} · 사고 ${hz.hit}" else "") + (if (sc.corrections > 0) " · 고쳐 넣기 ${sc.corrections}회" else "")
         v<TextView>(R.id.recBig).text = "${sc.total}점"

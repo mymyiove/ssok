@@ -183,7 +183,7 @@ class TopView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = nul
     init { Sprites.attach(this) }
     /** 보일 범위(시안 dvTop · drawPreview): 장면마다 한 번 정하고, 차가 벗어날 때만 넓힌다 */
     private fun frame(e: GameEngine, s: GameSnapshot): DoubleArray { val sc = e.scenario; val t = sc.slot.c
-        if (preview) { val st = sc.start; return doubleArrayOf(min(t.x - 5.4, st.x - 1.9), max(t.x + 5.4, st.x + e.model.spec.length - 0.3), t.y - (if (kotlin.math.abs(cos(sc.slot.heading)) > 0.7) 1.9 else 3.3), max(st.y + 3.6, t.y + 4.4)) }
+        if (preview) { val st = sc.start; val fr = doubleArrayOf(min(t.x - 5.4, st.x - 1.9), max(t.x + 5.4, st.x + e.model.spec.length - 0.3), t.y - (if (kotlin.math.abs(cos(sc.slot.heading)) > 0.7) 1.9 else 3.3), max(st.y + 3.6, t.y + 4.4)); for (q in sc.slot.corners()) { fr[0] = min(fr[0], q.x - 0.4); fr[1] = max(fr[1], q.x + 0.4); fr[2] = min(fr[2], q.y - 0.4); fr[3] = max(fr[3], q.y + 0.4) }; return fr }   // 파란 칸은 늘 다 보인다(view.js drawPreview 와 같다)
         val c = s.body.c; var f = if (fxSc === sc) fx else null
         if (f == null) { val hd = cos(s.pose.heading); val d = if (kotlin.math.abs(hd) > 0.5) kotlin.math.sign(hd) * 6.5 else 0.0; f = doubleArrayOf(min(min(c.x, t.x), t.x + d) - 3, max(max(c.x, t.x), t.x + d) + 3, min(c.y, t.y) - 3, max(c.y, t.y) + 3); fxSc = sc; fx = f }
         val m = 2.6; f[0] = min(f[0], c.x - m); f[1] = max(f[1], c.x + m); f[2] = min(f[2], c.y - m); f[3] = max(f[3], c.y + m); return f }

@@ -36,8 +36,8 @@ class Hazard(val type: HazType, val origin: Vec, val nrm: Vec, side: Double, val
     fun stopped() { if (!wasStopped) { wasStopped = true; bowT = BOW; life += BOW } }
     fun hit(car: Pose) { hitT = 0.0; bowT = 0.0; val f = Vec(cos(car.heading), sin(car.heading)); val k = Math.signum((pos - Vec(car.x, car.y)).dot(f)).let { if (it == 0.0) 1.0 else it }; away = f * k }
     /** 부딪힌 뒤: 놀라서 물러섰다가 지나간다. 다 지나가면 true */
-    fun afterHit(dt: Double, blocked: (Vec) -> Boolean): Boolean {
-        hitT += dt
+    fun afterHit(dt: Double, braked: Boolean, blocked: (Vec) -> Boolean): Boolean {
+        hitT = if (!braked && hitT < HIT_HOLD) minOf(hitT + dt, HIT_HOLD - 0.01) else hitT + dt   // 브레이크를 밟을 때까지 기다린다
         val q = if (hitT < HIT_BACK) pos + away * dt else if (hitT < HIT_HOLD) pos else pos + vel * dt
         val wall = blocked(q); if (!wall) pos = q
         return hitT >= HIT_HOLD && (wall || hitT > HIT_HOLD + (lat + 0.6) / type.speed)
@@ -185,13 +185,14 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
         if (hz != null) {
             if (hz.hitT >= 0) {   // 놀라서 물러섰다 지나가는 동안 차는 서 있는다
                 rampV = 0.0; phase = Phase.HIT; lastV = 0.0
-                if (hz.afterHit(dt) { blocked(it, hz.type.r) }) { hazard = null; hint = "다시 천천히 가요"; stepAt = elapsed; phase = Phase.DRIVING }
+                hint = "${hz.type.emoji} " + if (braked) "${ga(hz.type.label)} 지나갈 때까지 기다려요" else "${hz.type.label}와 부딪혔어요. 멈춰요"
+                if (hz.afterHit(dt, braked) { blocked(it, hz.type.r) }) { hazard = null; hint = "다시 천천히 가요"; stepAt = elapsed; phase = Phase.DRIVING }
                 return snapshot(vs)
             }
             hz.advance(dt); if (hz.crossed && hz.pauseLeft <= 0 && blocked(hz.pos, hz.type.r)) hz.life = 0.0   // 건너간 뒤 벽·차에 닿으면 사라진다
             val d = model.body(pose).distTo(hz.pos)
             if (d <= hz.type.r + 0.1) {
-                if (v != 0.0) { hits++; hazStats.hit++; phase = Phase.HIT; hint = "${hz.type.emoji} ${hz.type.label}와 부딪혔어요"; hz.hit(pose); lastV = 0.0; rampV = 0.0; return snapshot(vs) }
+                if (v != 0.0) { hits++; hazStats.hit++; phase = Phase.HIT; hint = "${hz.type.emoji} ${hz.type.label}와 부딪혔어요. 멈춰요"; hz.hit(pose); lastV = 0.0; rampV = 0.0; return snapshot(vs) }
             } else if (v == 0.0 && d < 3.0 && !hz.wasStopped) { hz.stopped(); hint = "${hz.type.emoji} ${ga(hz.type.label)} 지나갈 때까지 기다려요" }
             if (hazard != null && hz.life <= 0) { hazard = null; hazStats.avoided++; hint = if (hz.wasStopped) "잘 멈췄어요. 이어서 가요" else "지나갔어요. 다음엔 바로 멈춰요"; stepAt = elapsed }
         } else if (v != 0.0 && hazPlan.isNotEmpty() && travelled >= hazPlan[0].first) spawnHazard(hazPlan.removeAt(0).second, v)

@@ -322,7 +322,8 @@
       if (S.hazard) {
         const hz = S.hazard;
         if (hz.hitT >= 0) {   // 부딪힌 뒤(PM 2026-12-24): 놀라서 물러섰다가(HIT_BACK) 지나간다. 그동안 차는 서 있는다
-          S.rampV = 0; hz.hitT += dt;
+          S.rampV = 0; hz.hitT = !braked && hz.hitT < HIT_HOLD ? Math.min(hz.hitT + dt, HIT_HOLD - 0.01) : hz.hitT + dt;   // 브레이크를 밟을 때까지 그 자리에서 기다린다(밟지 않았는데 차가 다시 가던 것, 외부 평가 16차)
+          S.hint = `${hz.emoji} ` + (braked ? `${ga(hz.label)} 지나갈 때까지 기다려요` : `${hz.label}와 부딪혔어요. 멈춰요`);
           const q = hz.hitT < HIT_BACK ? [hz.pos[0] + hz.away[0] * dt, hz.pos[1] + hz.away[1] * dt] : hz.hitT < HIT_HOLD ? hz.pos : [hz.pos[0] + hz.vel[0] * dt, hz.pos[1] + hz.vel[1] * dt];
           const wall = S.blocked(q, hz.r); if (!wall) hz.pos = q;
           if (hz.hitT >= HIT_HOLD && (wall || hz.hitT > HIT_HOLD + (hz.lat + 0.6) / hz.speed)) { S.hazard = null; S.hint = "다시 천천히 가요"; S.stepAt = S.elapsed; }
@@ -340,7 +341,7 @@
         else if (hz.pauseLeft > 0) hz.pauseLeft -= dt;
         else { hz.pos = [hz.pos[0] + hz.vel[0] * dt, hz.pos[1] + hz.vel[1] * dt]; if (S.blocked(hz.pos, hz.r)) hz.life = 0; }   // 건너간 뒤 벽·차에 닿으면 거기서 사라진다(벽 속으로 걸어 들어가지 않게)
         const d = distPoint(body(S.spec, S.pose), hz.pos);
-        if (d <= hz.r + 0.1) { if (v !== 0) { S.hits++; S.hazStats.hit++; S.phase = "HIT"; S.hint = `${hz.emoji} ${hz.label}와 부딪혔어요`; hz.hitT = 0; hz.bowT = 0; { const c = S.pose, dx = hz.pos[0] - c.x, dy = hz.pos[1] - c.y, k = Math.sign(dx * Math.cos(c.h) + dy * Math.sin(c.h)) || 1; hz.away = [Math.cos(c.h) * k, Math.sin(c.h) * k]; } S.lastV = 0; S.rampV = 0; return S.snap(inp); } }
+        if (d <= hz.r + 0.1) { if (v !== 0) { S.hits++; S.hazStats.hit++; S.phase = "HIT"; S.hint = `${hz.emoji} ${hz.label}와 부딪혔어요. 멈춰요`; hz.hitT = 0; hz.bowT = 0; { const c = S.pose, dx = hz.pos[0] - c.x, dy = hz.pos[1] - c.y, k = Math.sign(dx * Math.cos(c.h) + dy * Math.sin(c.h)) || 1; hz.away = [Math.cos(c.h) * k, Math.sin(c.h) * k]; } S.lastV = 0; S.rampV = 0; return S.snap(inp); } }
         else if (v === 0 && d < 3.0 && !hz.wasStopped) { hz.wasStopped = true; hz.bowT = BOW; hz.life += BOW; S.hint = `${hz.emoji} ${ga(hz.label)} 지나갈 때까지 기다려요`; }
         if (S.hazard && hz.life <= 0) { S.hazard = null; S.hazStats.avoided++; S.hint = hz.wasStopped ? "잘 멈췄어요. 이어서 가요" : "지나갔어요. 다음엔 바로 멈춰요"; S.stepAt = S.elapsed; }
       } else if (v !== 0 && S.hazPlan.length && S.travelled >= S.hazPlan[0].at) S.spawnHazard(S.hazPlan.shift(), v);
