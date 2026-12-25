@@ -212,7 +212,7 @@
     <button class="close" id="helpClose">닫기</button>
     <div class="wrap">
       <h2>초보 팁 <span class="seg2"><button data-tab="tips">주차 요령</button><button data-tab="help" class="on">화면 보는 법</button></span></h2>
-      <div class="hp"><section class="hp-cam"><h3>카메라 선</h3><canvas id="helpCam" role="img" aria-label="후방 카메라 화면 보기"></canvas><ul><li><i style="background:#FFC224"></i><b>노란 선</b> 내 차가 갈 길</li><li><i class="dash"></i><b>파란 점선</b> 핸들을 풀면 갈 길</li><li><i style="background:#FF4339"></i><b>빨간 선</b> 차 뒤 0.5 m</li><li><i style="background:#00E074"></i><b>초록 선</b> 멈출 자리</li></ul></section><section><h3>조작</h3><dl><div><dt>핸들</dt><dd>끌어서 돌려요</dd></div><div><dt>브레이크</dt><dd>밟으면 서고, 떼면 가요</dd></div><div><dt>기어</dt><dd>브레이크를 밟고 바꿔요</dd></div><div><dt>비상등</dt><dd>주차하기 전에 켜요</dd></div><div><dt>P</dt><dd>차를 멈춘 뒤 눌러요</dd></div></dl></section><section><h3>화면과 모드</h3><dl><div><dt>어라운드뷰</dt><dd>파란 칸에 차를 넣어요</dd></div><div><dt>사이드미러</dt><dd>누르면 반대쪽이 보여요</dd></div><div><dt>시연 보기</dt><dd>차가 먼저 보여 줘요</dd></div><div><dt>실수 보기</dt><dd>흔한 실수를 보여 줘요</dd></div><div><dt>점수 모드</dt><dd>시간에 벌점을 더해요</dd></div></dl></section></div>
+      <div class="hp"><section class="hp-cam"><h3>카메라 선</h3><canvas id="helpCam" role="img" aria-label="후방 카메라 화면 보기"></canvas><ul><li><i style="background:#FFC224"></i><b>노란 선</b> 내 차가 갈 길</li><li><i class="dash"></i><b>파란 점선</b> 핸들을 풀면 갈 길</li><li><i style="background:#FF4339"></i><b>빨간 선</b> 차 뒤 0.5 m</li><li><i style="background:#00E074"></i><b>초록 선</b> 멈출 자리</li></ul></section><section><h3>조작</h3><dl><div><dt>핸들</dt><dd>끌어서 돌려요</dd></div><div><dt>브레이크</dt><dd>밟으면 서고, 떼면 가요</dd></div><div><dt>기어</dt><dd>브레이크를 밟고 바꿔요</dd></div><div><dt>비상등</dt><dd>주차하기 전에 켜요</dd></div><div><dt>P</dt><dd>차를 멈춘 뒤 눌러요</dd></div></dl></section><section><h3>화면과 모드</h3><dl><div><dt>어라운드뷰</dt><dd>파란 칸에 차를 넣어요</dd></div><div><dt>사이드미러</dt><dd>누르면 반대쪽이 보여요</dd></div><div><dt>시연 보기</dt><dd>차가 먼저 보여 줘요</dd></div><div><dt>실수 보기</dt><dd>흔한 실수를 보여 줘요</dd></div><div><dt>점수 모드</dt><dd>가운데와 나란함을 봐요</dd></div></dl></section></div>
     </div>
   </div>
   <div class="overlay tips recs" id="recs"><div class="wrap"><h2>기록 <small id="recsSub"></small></h2><div class="recGrid" id="recGrid"></div></div></div>
@@ -283,8 +283,6 @@
 (() => {
 const SSOK = window.SSOK, V = window.SSOK_VIEW, $ = id => document.getElementById(id);
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
-// 기록 셈법이 "시간 ÷ 2 + 벌점"에서 "시간 + 벌점(두 배)"으로 바뀌어(2026-12-25) 예전 기록을 한 번만 두 배로 옮긴다. 순위는 그대로다
-if (store.get("ssok.lbv", 1) < 2) { try { Object.keys(localStorage).filter(k => k.startsWith("ssok.lb.")).forEach(k => { const l = store.get(k, []); if (Array.isArray(l)) store.set(k, l.map(r => ({ ...r, total: r.total * 2, pen: (r.pen || 0) * 2 }))); }); } catch (e) {} store.set("ssok.lbv", 2); }
 let cleared = store.get("ssok.cleared", {});
 
 const EMBED = (() => { try { return window.top !== window.self; } catch (e) { return true; } })();   // 소개 페이지 안에 들어간 시안은 무음으로 시작(PM 2026-10-28 "보행자 소리 깜놀"), 켜도 저장하지 않음
@@ -297,10 +295,10 @@ fill($("fKind"), SSOK.KINDS); fill($("fTier"), Object.fromEntries(Object.keys(SS
 $("fTier").value = "중급"; $("fNeigh").value = "cars";
 const FREE = "free", DAILY = "daily", COURSE = "course", DAILY3 = "daily3";
 const isCourse = () => S.stageIdx === COURSE || S.stageIdx === DAILY3;   // 3개 연속(졸업 코스 · 오늘 3개)
-// 졸업 코스(운전선생 벤치마킹 '단계 연습 → 종합'): 초급·중급·고급에서 하나씩 뽑아 연속 3개, 합계 시간이 기록
+// 졸업 코스(운전선생 벤치마킹 '단계 연습 → 종합'): 초급·중급·고급에서 하나씩 뽑아 연속 3개, 평균 점수가 기록
 // 오늘 3개(맥락 간섭, 리서치 2026-10-27: 섞어서 연습하면 유지·전이가 유리): 날짜 씨앗으로 초·중·고 하나씩 — 모두 같은 3개
 function pickDaily3() { let x = daily().seed; const rnd = () => (x = (x * 1103515245 + 12345) % 2147483648) / 2147483648; const by = t => SSOK.STAGES.map((st, i) => [st, i]).filter(([st]) => st.tier === t).map(([, i]) => i); return ["초급", "중급", "고급"].map(t => { const l = by(t); return l[Math.floor(rnd() * l.length)]; }); }
-function newCourse(kind) { return { list: kind === DAILY3 ? pickDaily3() : pickCourse(), i: 0, sum: 0, pen: 0, clean: true }; }
+function newCourse(kind) { return { list: kind === DAILY3 ? pickDaily3() : pickCourse(), i: 0, sum: 0, clean: true }; }
 function pickCourse() { const by = t => SSOK.STAGES.map((st, i) => [st, i]).filter(([st]) => st.tier === t).map(([, i]) => i); return ["초급", "중급", "고급"].map(t => { const l = by(t); return l[Math.floor(Math.random() * l.length)]; }); }
 // 오늘의 상황: 날짜가 seed — 모두가 같은 스테이지·같은 옆 차·같은 시작 자세로 기록을 겨룬다(기록은 날짜별 따로)
 function daily() { const d = new Date(), key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, n = +key.replace(/-/g, ""); return { key, seed: n, idx: n % SSOK.STAGES.length, label: `${d.getMonth() + 1}.${d.getDate()}` }; }
@@ -361,12 +359,13 @@ function engStop() { const e = ENG.nodes; if (!e) return; ENG.nodes = null; cons
 setInterval(() => { if (!S.running) engStop(); }, 400);
 
 // ---- 리더보드(이 기기) ----
-function lbKey() { return `ssok.lb.${S.stageIdx === FREE ? "free" : S.stageIdx === DAILY ? "daily." + daily().key : S.stageIdx === COURSE ? "course" : S.stageIdx === DAILY3 ? "daily3." + daily().key : SSOK.STAGES[S.stageIdx].no}.${S.spec.key}`; }
+function lbKey() { return `ssok.pt.${S.stageIdx === FREE ? "free" : S.stageIdx === DAILY ? "daily." + daily().key : S.stageIdx === COURSE ? "course" : S.stageIdx === DAILY3 ? "daily3." + daily().key : SSOK.STAGES[S.stageIdx].no}.${S.spec.key}`; }
 function lbList() { return store.get(lbKey(), []); }
-function lbRank(total) { return lbList().filter(r => r.total < total).length + 1; }
-function lbAdd(rec) { const l = lbList(); l.push(rec); l.sort((a, b) => a.total - b.total); const top = l.slice(0, 10); store.set(lbKey(), top); const i = top.indexOf(rec); return i < 0 ? 0 : i + 1; }
+const lbCmp = (a, b) => b.total - a.total || a.time - b.time;   // 점수가 높은 쪽, 같으면 빠른 쪽
+function lbRank(sc) { return lbList().filter(r => lbCmp(r, { total: sc.total, time: sc.elapsed }) < 0).length + 1; }
+function lbAdd(rec) { const l = lbList(); l.push(rec); l.sort(lbCmp); const top = l.slice(0, 10); store.set(lbKey(), top); const i = top.indexOf(rec); return i < 0 ? 0 : i + 1; }
 function renderLb() { const l = lbList(); $("lbTitle").innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5A3.5 3.5 0 0 1 16.5 11" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 14v4M8 20h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>TOP 5 · ${S.spec.name}`;   // 무슨 스테이지인지는 오른쪽 제목이 말한다(PM 2026-10-28 글자 최소화)
-  $("lbBody").innerHTML = l.length ? `<table>${l.slice(0, 5).map((r, i) => `<tr><td>${i + 1}</td><td>${r.name || "이름 없음"}</td><td class="r">${r.total.toFixed(1)}초</td><td class="r" style="color:var(--fg3)">${r.pen ? "실수 +" + r.pen.toFixed(0) + "초" : r.clean ? "실수 없음" : ""}</td><td class="r" style="color:var(--fg3)">${r.date || ""}</td></tr>`).join("")}</table>` : `<div class="empty">아직 기록이 없어요</div>`; }
+  $("lbBody").innerHTML = l.length ? `<table>${l.slice(0, 5).map((r, i) => `<tr><td>${i + 1}</td><td>${r.name || "이름 없음"}</td><td class="r">${r.total}점</td><td class="r" style="color:var(--fg3)">${r.time.toFixed(1)}초</td><td class="r" style="color:var(--fg3)">${r.date || ""}</td></tr>`).join("")}</table>` : `<div class="empty">아직 기록이 없어요</div>`; }
 
 // ---- 홈 ----
 
@@ -392,7 +391,7 @@ function stgIcon(st) {
   }
   return `<svg class="sico${st.side === "L" ? " flip" : ""}" viewBox="0 0 44 30" aria-hidden="true">${g}</svg>`;
 }
-const PERSON = `<svg class="hz" viewBox="0 0 12 18" aria-hidden="true"><circle cx="6" cy="3" r="2.4" fill="currentColor"/><path d="M6 6.5v6M6 8.5l-3.5 3M6 8.5l3.5 3M6 12.5l-3 5M6 12.5l3 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>`;
+const CHECK = `<svg class="ck" viewBox="0 0 24 24" aria-label="통과"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`, PERSON = `<svg class="hz" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5,5.5c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM9.8,8.9L7,23h2.1l1.8,-8 2.1,2v6h2v-7.5l-2.1,-2 0.6,-3C14.8,12 16.8,13 19,13v-2c-1.9,0 -3.5,-1 -4.3,-2.4l-1,-1.6c-0.4,-0.6 -1,-1 -1.7,-1 -0.3,0 -0.5,0.1 -0.8,0.1L6,8.3V13h2V9.6l1.8,-0.7"/></svg>`;   // 한 벌: 24칸 바탕 · 사람은 Material Symbols directions_walk(Apache 2.0)
 const hazIcons = st => st.hazards ? `<span class="hzs" title="돌발 ${st.hazards}회">${PERSON.repeat(st.hazards)}</span>` : "";
 const TABS = ["오늘", "초급", "중급", "고급", "코스"];
 function tabOf(idx) { return idx === DAILY || idx === DAILY3 ? "오늘" : idx === COURSE || idx === FREE ? "코스" : SSOK.STAGES[idx].tier; }
@@ -402,15 +401,15 @@ function renderList() {
   tb.querySelectorAll("button").forEach(x => x.onclick = () => { S.tab = x.dataset.t; renderList(); if (!el.querySelector(".sel")) el.querySelector(".stg").click(); });
   let html = "";
   const row = (key, sel, no, icon, name, sub, hz, best) => `<button class="stg ${sel ? "sel" : ""}${typeof key === "string" ? " solo" : ""}" data-i="${key}"><span class="no">${no}</span>${icon}<span class="t">${name}${sub ? `<small>${sub}</small>` : ""}</span>${hz}<span class="ok">${best}</span></button>`;
-  const sec = v => v ? v.total.toFixed(1) + "초" : "";
+  const sec = v => v ? v.total + "점" : "";
   if (S.tab === "오늘") { const dy = daily(), st = SSOK.STAGES[dy.idx];
-    html += row("daily", S.stageIdx === DAILY, "오늘", stgIcon(st), KSHORT[st.kind], dy.label, hazIcons(st), sec(store.get(`ssok.lb.daily.${dy.key}.${S.spec.key}`, [])[0]));
-    html += row("daily3", S.stageIdx === DAILY3, "오늘", "", "3개 연속", "초급 · 중급 · 고급", "", sec(store.get(`ssok.lb.daily3.${dy.key}.${S.spec.key}`, [])[0]));
+    html += row("daily", S.stageIdx === DAILY, "오늘", stgIcon(st), KSHORT[st.kind], dy.label, hazIcons(st), sec(store.get(`ssok.pt.daily.${dy.key}.${S.spec.key}`, [])[0]));
+    html += row("daily3", S.stageIdx === DAILY3, "오늘", "", "3개 연속", "초급 · 중급 · 고급", "", sec(store.get(`ssok.pt.daily3.${dy.key}.${S.spec.key}`, [])[0]));
   } else if (S.tab === "코스") {
-    html += row("course", S.stageIdx === COURSE, "코스", "", "3개 연속", "초급 · 중급 · 고급", "", sec(store.get(`ssok.lb.course.${S.spec.key}`, [])[0]));
+    html += row("course", S.stageIdx === COURSE, "코스", "", "3개 연속", "초급 · 중급 · 고급", "", sec(store.get(`ssok.pt.course.${S.spec.key}`, [])[0]));
     html += row("free", S.stageIdx === FREE, "자유", "", "직접 고르기", "", "", "");
-  } else SSOK.STAGES.forEach((st, i) => { if (st.tier !== S.tab) return; const best = store.get(`ssok.lb.${st.no}.${S.spec.key}`, [])[0];
-    html += row(i, S.stageIdx === i, String(st.no).padStart(2, "0"), stgIcon(st), KSHORT[st.kind], (SSOK.stageTitle(st).split(" · ")[1] || ""), hazIcons(st), best ? sec(best) : (cleared[st.no] ? "✓" : "")); });
+  } else SSOK.STAGES.forEach((st, i) => { if (st.tier !== S.tab) return; const best = store.get(`ssok.pt.${st.no}.${S.spec.key}`, [])[0];
+    html += row(i, S.stageIdx === i, String(st.no).padStart(2, "0"), stgIcon(st), KSHORT[st.kind], (SSOK.stageTitle(st).split(" · ")[1] || ""), hazIcons(st), best ? sec(best) : (cleared[st.no] ? CHECK : "")); });
   el.innerHTML = html;
   el.querySelectorAll(".stg").forEach(b => b.onclick = () => { const idx = b.dataset.i === "free" ? FREE : b.dataset.i === "daily" ? DAILY : b.dataset.i === "course" ? COURSE : b.dataset.i === "daily3" ? DAILY3 : +b.dataset.i;
     if ((idx === COURSE || idx === DAILY3) && S.stageIdx !== idx) S.course = newCourse(idx);
@@ -611,7 +610,7 @@ function nextStage() { if (isCourse()) { if (S.course.i < 2) { S.course.i++; loa
   if (S.stageIdx === DAILY) S.stageIdx = daily().idx; if (S.stageIdx !== FREE) S.stageIdx = (S.stageIdx + 1) % SSOK.STAGES.length; renderList(); load(false); }
 $("next").onclick = nextStage; $("toMenu").onclick = guard(goHome);
 // ---- 확인창(PM 2026-10-28 "하던 거 날아간다 — 위험한 곳은 팝업"): 잃을 게 있을 때만 묻는다 ----
-function chkMark(id, ok) { const i = $(id).querySelector("i"), t = ok ? "✓" : id.slice(-1); if (i.textContent !== t) i.textContent = t; }   // 통과는 색과 함께 ✓ 로도 알린다(R4)
+function chkMark(id, ok) { const i = $(id).querySelector("i"), t = ok ? "" : id.slice(-1); if (i.textContent !== t || ok && !i.firstChild) i.innerHTML = ok ? CHECK : t; }   // 통과는 색과 함께 ✓ 로도 알린다(R4)
 const lost = () => { const done = $("done").classList.contains("show");
   if (done && S.mode === "score" && S.lastScore && !S.saved && !$("saveRec").classList.contains("hidden")) return "rec";       // 저장 안 한 기록
   if (isCourse() && S.course && (done ? S.course.i < 2 : S.course.i > 0)) return "course";                                                              // 코스 중간
@@ -687,17 +686,17 @@ setTimeout(opClose, 2700);
 
 // ---- 결과 + 기록 ----
 let wasParked = false;
-const GOOD = /알맞은 자리에서|켜서 뒤차에|한 번에 들어갔|한 번만 빼고/;   // 된 것(앱 GameEngine.isGood 과 같은 규칙)
+const GOOD = /한가운데에|알맞은 자리에서|켜서 뒤차에|한 번에 들어갔|한 번만 빼고/;   // 된 것(앱 GameEngine.isGood 과 같은 규칙)
 function showDone() { const eng = S.eng, hz = eng.hazStats, sc0 = eng.score(); let sc = sc0; $("done").classList.add("show"); sayRec(eng.phase === "ENDED" ? "아직이에요. 한 번 더 해 볼까요?" : eng.hits === 0 ? "쏙! 한 번도 부딪히지 않았어요." : "들어갔지만 부딪혔어요.", true); const guide = S.mode === "guide"; $("done").classList.toggle("guide", guide); $("toScore").classList.toggle("hidden", !guide);
   const ended = eng.phase === "ENDED";   // P 를 눌렀지만 칸에 못 들어감 — 기록 없음, 왜 아닌지만
   $("nameIn").parentElement.classList.toggle("hidden", ended); $("next").classList.toggle("hidden", ended);
   RP.gaps = !ended && eng.inSlot ? eng.gaps() : null;
-  const cells = a => { $("cells").innerHTML = a.map(([k, v, bad]) => `<div${bad ? ' class="bad"' : ""}><small>${k}</small><b>${v.replace(/초$/, "<i>초</i>")}</b></div>`).join(""); };
+  const cells = a => { $("cells").innerHTML = a.map(([k, v, bad]) => `<div${bad ? ' class="bad"' : ""}><small>${k}</small><b>${v.replace(/(초|점|회|도| cm)$/, "<i>$1</i>")}</b></div>`).join(""); };
   if (ended) { $("done").classList.remove("ok"); S.lastScore = null; $("doneTitle").textContent = "아직이에요"; { const dg = /([\d.]+)° 틀어져/.exec(eng.hint), of = /옆으로 ([\d.]+) m/.exec(eng.hint), c = []; if (dg) c.push(["틀어진 각도", dg[1] + "°", true]); if (of) c.push(["옆으로 벗어남", of[1] + " m", true]); if (eng.hits) c.push(["충돌", eng.hits + "회", true]); cells(c); $("doneTxt").textContent = c.length ? "" : eng.hint.replace(/^아직이에요\. /, "").replace(/\.$/, ""); }
     $("review").innerHTML = `<li class="next">${eng.hits ? "닿기 전에 멈춰요." : eng.over ? "주차선 안에서 멈춘 뒤 P를 눌러요." : "칸에 다 들어가 나란해지면 P를 눌러요."}</li>`; RP.trace = eng.trace.slice(); RP.ghost = ghostPath(); RP.dur = RP.trace.length ? RP.trace[RP.trace.length - 1].t : 0; RP.t0 = performance.now(); return; }
   SFX.parked();
-  if (isCourse()) { const c = S.course; c.sum += sc0.total; c.time = (c.time || 0) + sc0.elapsed; c.pen += sc0.pen; c.hits = (c.hits || 0) + eng.hits; c.clean = c.clean && sc0.clean; const last = c.i >= 2;
-    sc = last ? { ...sc0, total: c.sum, pen: c.pen, elapsed: c.time, clean: c.clean, corrections: sc0.corrections } : sc0;
+  if (isCourse()) { const c = S.course; c.sum += sc0.total; c.time = (c.time || 0) + sc0.elapsed; c.hits = (c.hits || 0) + eng.hits; c.clean = c.clean && sc0.clean; const last = c.i >= 2;
+    sc = last ? { ...sc0, total: Math.round(c.sum / 3), elapsed: c.time, clean: c.clean, corrections: sc0.corrections } : sc0;
     $("next").textContent = last ? (S.stageIdx === DAILY3 ? "다시" : "새 코스") : `다음 ${c.i + 2}/3`; $("saveRec").classList.toggle("hidden", !last); $("nameIn").classList.toggle("hidden", !last); }
   else { $("next").textContent = "다음"; $("saveRec").classList.remove("hidden"); $("nameIn").classList.remove("hidden"); }
   S.lastScore = sc;
@@ -705,10 +704,10 @@ function showDone() { const eng = S.eng, hz = eng.hazStats, sc0 = eng.score(); l
   $("doneTitle").textContent = isCourse() && S.course.i >= 2 ? (sc.clean ? (S.stageIdx === DAILY3 ? "오늘 3개 끝!" : "3개 성공!") : (S.stageIdx === DAILY3 ? "오늘 3개 끝!" : "3개 성공!")) : isCourse() ? `${S.course.i + 1}/3 쏙` : sc.clean ? "쏙!" : (eng.hits === 0 && hz.hit === 0 ? "쏙!" : "쏙! 들어갔지만 부딪혔어요");
   { const dt = $("doneTitle"), full = dt.textContent, big = /^쏙!/.test(full); $("done").classList.toggle("ok", big); $("done").classList.toggle("bump", eng.hits + hz.hit > 0); if (big) dt.textContent = "쏙!";
     const head = !big ? "" : sc.clean ? "실수 없이 들어갔어요" : eng.hits === 0 && hz.hit === 0 ? "한 번도 부딪히지 않았어요" : "들어갔지만 부딪혔어요";
-    $("doneTxt").textContent = head; }
-  { const mid = isCourse() && S.course.i < 2, end = isCourse() && !mid, hits = ["충돌", `${end ? S.course.hits : eng.hits}회`, end ? S.course.hits : eng.hits];
-    cells([[guide ? "시간" : end ? "3개 합계" : "기록", `${(guide ? sc.elapsed : sc.total).toFixed(1)}초`], guide ? hits : mid ? ["누적", `${S.course.sum.toFixed(1)}초`] : ["시간", `${sc.elapsed.toFixed(1)}초`], !guide ? ["벌점", `+${(sc.total - sc.elapsed).toFixed(1)}초`, sc.pen] : hz.total ? ["돌발 때 멈춤", `${hz.avoided}/${hz.total}`, hz.hit] : ["비상등", sc.noHazLights ? "안 켬" : "켬", sc.noHazLights]]); }
-  const rank = lbRank(sc.total); $("recRank").textContent = rank === 1 ? "신기록" : `${rank}위`; $("recRank").classList.toggle("hidden", isCourse() && S.course.i < 2);
+    $("doneTxt").textContent = [head, isCourse() && S.course.i >= 2 ? "" : `${eng.elapsed.toFixed(1)}초`].filter(Boolean).join(" · "); }
+  { const end = isCourse() && S.course.i >= 2, off = ["치우침", `${sc.offCm} cm`, sc.offCm > 25], ang = ["기울기", `${sc.angDeg}도`, sc.angDeg > 5], hits = ["충돌", `${eng.hits}회`, eng.hits];
+    cells(guide ? [off, ang, hz.total ? ["돌발 때 멈춤", `${hz.avoided}/${hz.total}`, hz.hit] : hits] : end ? [["평균", `${sc.total}점`], ["충돌", `${S.course.hits}회`, S.course.hits], ["시간", `${sc.elapsed.toFixed(1)}초`]] : [["점수", `${sc.total}점`], off, ang]); }
+  const rank = lbRank(sc); $("recRank").textContent = rank === 1 ? "신기록" : `${rank}위`; $("recRank").classList.toggle("hidden", isCourse() && S.course.i < 2);
   $("nameIn").value = store.get("ssok.name", ""); $("saveMsg").textContent = ""; $("saveRec").disabled = false; ["nameIn", "saveRec"].forEach(id => $(id).classList.toggle("hidden", isCourse() && S.course.i < 2));   // 코스 중간 판은 저장하지 않는다
   { const rv = eng.review(), bad = rv.filter(t => !GOOD.test(t)), ok = rv.filter(t => GOOD.test(t)); $("review").innerHTML = [...bad.map((t, i) => `<li${i ? "" : ' class="next"'}>${t}</li>`), ...ok.map(t => `<li class="good">${t}</li>`)].join(""); }
   RP.trace = T; RP.ghost = ghostPath(); RP.t0 = performance.now(); RP.dur = T.length ? T[T.length - 1].t : 0;
@@ -729,7 +728,7 @@ $("rpPlay").onclick = () => { RP.t0 = performance.now(); };
 $("toScore").onclick = () => { S.mode = "score"; load(true); start(); };
 $("saveRec").onclick = () => { if (S.saved || !S.lastScore) return; const name = ($("nameIn").value || "이름 없음").slice(0, 8).toUpperCase(); store.set("ssok.name", name);
   const d = new Date(), date = `${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
-  const rec = { name, total: +S.lastScore.total.toFixed(2), drive: S.lastScore.drive, pen: S.lastScore.pen, clean: S.lastScore.clean, seed: S.seed, date };
+  const rec = { name, total: S.lastScore.total, time: +S.lastScore.elapsed.toFixed(1), clean: S.lastScore.clean, seed: S.seed, date };
   const rank = lbAdd(rec); S.saved = true; $("saveRec").disabled = true; $("recRank").textContent = ""; $("saveMsg").textContent = rank ? `${rank}위로 저장했어요` : "10위 안에 들면 저장돼요"; ["nameIn", "saveRec"].forEach(id => $(id).classList.add("hidden")); renderList(); renderLb(); };
 
 // ---- 루프 ----
@@ -813,10 +812,10 @@ function frame(now) { $("helpBack").classList.toggle("hidden", !S.running || $("
   setParking(S.running && snap.gear !== "N" && snap.phase !== "PARKED" && snap.phase !== "ENDED");   // 주차 중엔 음악을 줄여 둔다
   engUpdate(S.running && snap.started && snap.phase !== "PARKED" && snap.phase !== "ENDED", Math.abs(snap.v) * 3.6);
   const [pw, phh] = fit(panelC); if (pw > 0) V.drawCluster(panelC.getContext("2d"), pw, phh, { kmh: Math.abs(snap.v) * 3.6, gear: S.gear === "P" ? snap.gear === "N" && !snap.started ? "P" : snap.gear : snap.gear, realP: S.gear === "P", sigL: hazOn && blink, sigR: hazOn && blink,   /* 화살표 = 깜빡이·비상등. S.signal 은 기어 통로라 쓰지 않는다(PM 2026-11-03 기어는 화면 레버) */ brakeD: S.brakeD, latch: S.brakeLatch, steer: S.steer, elapsed: snap.elapsed, hits: snap.hits, src: "sim", msg: S.clusterMsg && now < S.clusterMsg.until ? S.clusterMsg.t : "" });
-  $("timer").textContent = snap.elapsed.toFixed(1) + "초" + (snap.hits ? ` +${snap.hits * 5}` : ""); { const e = $("dvSec"); if (e) e.textContent = snap.elapsed.toFixed(1); }
-  { const k = String(snap.phase === "HIT" ? 0 : Math.round(Math.abs(snap.v) * 3.6)), t = snap.elapsed.toFixed(1) + (snap.hits ? " +" + snap.hits * 5 : ""), d = Math.round(S.steer) + "°", m = S.clusterMsg && now < S.clusterMsg.until ? S.clusterMsg.t : "";
+  $("timer").textContent = snap.elapsed.toFixed(1) + "초"; { const e = $("dvSec"); if (e) e.textContent = snap.elapsed.toFixed(1); }
+  { const k = String(snap.phase === "HIT" ? 0 : Math.round(Math.abs(snap.v) * 3.6)), t = snap.elapsed.toFixed(1), d = Math.round(S.steer) + "°", m = S.clusterMsg && now < S.clusterMsg.until ? S.clusterMsg.t : "";
     if ($("rdKmh").textContent !== k) $("rdKmh").textContent = k; if ($("rdTime").textContent !== t) $("rdTime").textContent = t; if ($("rdSteer").textContent !== d) $("rdSteer").textContent = d;
-    const e = $("rdMsg"); if (e.textContent !== m) { e.textContent = m; e.classList.toggle("show", !!m); } $("hazBtn").classList.toggle("blink", hazOn && blink); }
+    const e = $("rdMsg"); if (e.dataset.m !== m) { e.dataset.m = m; e.textContent = m.replace("✓ ", ""); if (m.startsWith("✓ ")) e.insertAdjacentHTML("afterbegin", CHECK); e.classList.toggle("show", !!m); } $("hazBtn").classList.toggle("blink", hazOn && blink); }
   $("coach").style.opacity = showCoachNow ? "1" : "0"; $("stageName").classList.toggle("hudHide", HUD.top && (showCoachNow || !!S.demo));
   if (hzOn) { /* 돌발 경고는 빨간 판 한 곳에서만(PM 2026-12-04). 위 줄은 하던 일을 그대로 */ }
   else if (S.guideNow) { $("step").textContent = `${S.guideNow.k + 1}/${S.guideNow.n}`; $("hintTxt").textContent = arrow(S.guideNow.t); }
@@ -855,8 +854,8 @@ if (/[?&]real\b/.test(location.search)) document.documentElement.classList.add("
   /* 왼쪽 메뉴: 한 번에 한 화면만. 기록 화면은 연습마다 가장 좋은 기록 */
   { const OV = { dLb: "recs", dTips: "tips", dMir: "mirprac", dHelp: "help" };
     const recsDraw = () => { $("recsSub").textContent = S.spec.name; const tiers = [...new Set(SSOK.STAGES.map(st => st.tier))];
-      if (!SSOK.STAGES.some(st => store.get(`ssok.lb.${st.no}.${S.spec.key}`, [])[0])) { $("recGrid").classList.add("none"); $("recGrid").innerHTML = `<div class="recNone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4h12l-3 4 3 4H6"/></svg><h4>아직 기록이 없어요</h4><p>점수 모드 기록이 여기에 남아요.</p><button class="pri" id="recGo">점수 모드</button></div>`; $("recGo").onclick = () => { $("recs").classList.remove("show"); goHome(); setTimeout(sync, 0); $("startBtn").click(); }; return; } $("recGrid").classList.remove("none");
-      $("recGrid").innerHTML = tiers.map(t => `<section><h3>${t}</h3>${SSOK.STAGES.filter(st => st.tier === t).map(st => { const b = store.get(`ssok.lb.${st.no}.${S.spec.key}`, [])[0]; return `<button class="recRow" data-i="${SSOK.STAGES.indexOf(st)}"><span class="no">${String(st.no).padStart(2, "0")}</span><span class="t">${KSHORT[st.kind]}<small>${SSOK.stageTitle(st).split(" · ")[1] || ""}</small></span><b class="${b ? "" : "none"}">${b ? b.total.toFixed(1) + "초" : "아직 없음"}</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`; }).join("")}</section>`).join(""); $("recGrid").querySelectorAll(".recRow").forEach(r => r.onclick = () => { const i = +r.dataset.i; S.stageIdx = i; S.tab = SSOK.STAGES[i].tier; $("recs").classList.remove("show"); goHome(); setTimeout(sync, 0); }); };
+      if (!SSOK.STAGES.some(st => store.get(`ssok.pt.${st.no}.${S.spec.key}`, [])[0])) { $("recGrid").classList.add("none"); $("recGrid").innerHTML = `<div class="recNone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4h12l-3 4 3 4H6"/></svg><h4>아직 기록이 없어요</h4><p>점수 모드 기록이 여기에 남아요.</p><button class="pri" id="recGo">점수 모드</button></div>`; $("recGo").onclick = () => { $("recs").classList.remove("show"); goHome(); setTimeout(sync, 0); $("startBtn").click(); }; return; } $("recGrid").classList.remove("none");
+      $("recGrid").innerHTML = tiers.map(t => `<section><h3>${t}</h3>${SSOK.STAGES.filter(st => st.tier === t).map(st => { const b = store.get(`ssok.pt.${st.no}.${S.spec.key}`, [])[0]; return `<button class="recRow" data-i="${SSOK.STAGES.indexOf(st)}"><span class="no">${String(st.no).padStart(2, "0")}</span><span class="t">${KSHORT[st.kind]}<small>${SSOK.stageTitle(st).split(" · ")[1] || ""}</small></span><b class="${b ? "" : "none"}">${b ? b.total + "점" : "아직 없음"}</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`; }).join("")}</section>`).join(""); $("recGrid").querySelectorAll(".recRow").forEach(r => r.onclick = () => { const i = +r.dataset.i; S.stageIdx = i; S.tab = SSOK.STAGES[i].tier; $("recs").classList.remove("show"); goHome(); setTimeout(sync, 0); }); };
     document.querySelectorAll(".seg2 button").forEach(b => b.onclick = () => { ["tips", "help"].forEach(id => $(id).classList.toggle("show", id === b.dataset.tab)); sync(); });
     const sync = () => { const on = Object.keys(OV).find(k => $(OV[k]).classList.contains("show")); ["dLb", "dTips", "dMir", "dHelp"].forEach(k => $(k).classList.toggle("cur", k === on)); if (on) ["dHome", "dPlay"].forEach(k => $(k).classList.remove("cur")); else if (!$("dHome").classList.contains("cur") && !$("dPlay").classList.contains("cur")) $(S.running ? "dPlay" : "dHome").classList.add("cur");  if (on === "dHelp" || $("prep").classList.contains("show")) { document.querySelectorAll(".dock .cur").forEach(e => e.classList.remove("cur")); $("dTips").classList.add("cur"); } };
     document.querySelector(".dock").addEventListener("click", e => { const btn = e.target.closest("button"); if (!btn) return; if (btn.id === "dSound") return; if (btn.id === "dMir" && $("mirprac").classList.contains("show")) { e.stopPropagation(); return; } const sub = $("prep").classList.contains("show") || (btn.id !== "dMir" && $("mirprac").classList.contains("show"));

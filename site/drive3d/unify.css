@@ -361,7 +361,7 @@ html.lowH .mirprac .chk{margin-bottom:8px}
 #stepsCv{flex:1;min-height:0;width:calc(100% - 32px);margin-left:32px;border-radius:0}#tips .tp-order ol{margin-top:14px;flex:none}
 #tips .tp-order li{flex-direction:row;align-items:flex-start}#tips .tp-order li{gap:10px}#tips .tp-order li span{width:34px;height:34px;font-size:24px}#tips .tp-order li p{font-size:24px;word-break:keep-all}
 html.lowH #stepsCv{display:none}
-#review li.good{color:var(--fg2)}#review li.good::before,#review li.good::marker{content:"✓ "}
+#review li.good{color:var(--fg2)}#review li.good::marker{content:""}
 #prepHand[hidden]{display:none}
 .mirprac .chk .pass,.stg .ok{color:var(--accentT)}
 .recGrid.none{align-items:center;justify-content:center}.recNone{display:flex;flex-direction:column;align-items:center;text-align:center}.recNone h4,.recNone p{margin-left:0;margin-right:0}.recNone button{position:static;margin-top:8px}

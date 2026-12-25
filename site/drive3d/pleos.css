@@ -289,3 +289,9 @@ html.port .dv .dv-foot .dv-p,html.port .dv .dv-foot .dv-haz{height:84px}
 html.port .prep .acts > button{white-space:nowrap;flex:0 0 auto;padding:0 20px}html.port .prep .acts .prepSeg{flex:1 1 auto;min-width:0}
 .dv-ssok{top:96px}   /* 위 줄(뒤로 · 설정)은 끝 화면에서도 눌린다 */
 .dv:not(.wide) .dv-ssok{justify-content:flex-start;padding-top:56px}   /* 카메라 안에 들어가 아래 조작부를 가리지 않는다 */
+/* 체크 · 사람 그림 한 벌(PM 2026-12-25 "사람 모양이나 체크 모양이 디자인이 다르다"): 24칸 바탕 32px, 오른쪽 끝 맞춤 */
+.ck{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vertical-align:-7px;flex:none}
+.chk .it i .ck{width:24px;height:24px;stroke-width:3;vertical-align:middle}.dv-msg .ck{margin-right:8px}
+.stg .hz{width:32px;height:32px}.stg .hzs,:root[data-theme="light"] .stg .hzs{color:var(--fg2);gap:0}.stg .ok:empty{display:none}.stg .ok .ck{display:block}
+.stg:has(.hzs):has(.ok:not(:empty)) .hzs{top:calc(50% - 36px)}
+.stg .ok .ck{color:var(--accentT)}

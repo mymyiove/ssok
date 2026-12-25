@@ -55,7 +55,6 @@ class ClusterView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? =
         // 오른쪽: 시간(+실수 초)
         text("TIME", rr - ah * 1.6f, ty, H * 0.15f, DIM, Paint.Align.RIGHT)
         val ts = "%.1f초".format(d.elapsed); val tw = text(ts, rr, base, H * 0.34f, WH, Paint.Align.RIGHT)
-        if (d.hits > 0) text("+${d.hits * 5}", rr - tw - H * 0.1f, base, H * 0.15f, RED, Paint.Align.RIGHT)
         // 계기판 안내 팝업(실차 클러스터 팝업 자리): 예) 브레이크를 밟고 변속하세요
         if (d.msg.isNotEmpty()) { pText.textSize = H * 0.17f; pText.typeface = med; val tw = pText.measureText(d.msg) + H * 0.5f; val th = H * 0.36f
             rect.set(cx - tw / 2, H / 2 - th / 2, cx + tw / 2, H / 2 + th / 2); pFill.color = WH; cv.drawRoundRect(rect, th / 2, th / 2, pFill); text(d.msg, cx, H / 2 + pText.textSize * 0.35f, H * 0.17f, Color.rgb(10, 11, 13), Paint.Align.CENTER) }
@@ -71,7 +70,6 @@ class ClusterView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? =
         text(d.kmh.roundToInt().toString(), m, 75 * dp, 72 * dp, WH, Paint.Align.CENTER, bold); text("km/h", m, 98 * dp, 20 * dp, Part.DIM, Paint.Align.CENTER)
         val bw = 128 * dp; pFill.color = Scene.rgba(255, 255, 255, 0.28); cv.drawRect(m - bw / 2, 108 * dp, m + bw / 2, 111 * dp, pFill); pFill.color = Part.WHITE; cv.drawRect(m - bw / 2, 108 * dp, m - bw / 2 + bw * (d.kmh / 10).coerceIn(0.0, 1.0).toFloat(), 111 * dp, pFill)
         val t = "%.1f".format(d.elapsed); pText.typeface = bold; pText.textSize = 24 * dp; val tw = pText.measureText(t); val x0 = m - (tw + 26 * dp) / 2; text(t, x0, 139 * dp, 24 * dp, WH, Paint.Align.LEFT, bold); text("초", x0 + tw + 6 * dp, 139 * dp, 20 * dp, Part.DIM, Paint.Align.LEFT)
-        if (d.hits > 0) text("+${d.hits * 5}", x0 + tw + 34 * dp, 139 * dp, 20 * dp, RED, Paint.Align.LEFT)
         // 안내 팝업: '✓ D' 같은 확인 표시는 그리지 않는다(기어 칸에 D 가 켜지고 위 줄이 다음 단계로 넘어가는 것으로 충분, PM 2026-12-03 "왜 필요하냐"). 해야 할 일을 알리는 말(브레이크를 밟고 변속하세요 등)만 칸 가득
         pText.typeface = bold; pText.textSize = 22 * dp
         if (d.msg.isNotEmpty() && !d.msg.startsWith("✓")) { Part.draw(cv, "spd", 0f, 0f, W, H, 24 * dp); pText.typeface = bold; pText.textSize = 22 * dp

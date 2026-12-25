@@ -195,6 +195,12 @@ class StageTest {
         val fin = e2.tick(VehicleState(signal = Signal.OFF, brake = true, sourceName = "sim"), dt); assertEquals("브레이크 + N 이면 끝", Phase.PARKED, fin.phase)
     }
 
+    @Test fun scoreIsAboutFitNotTime() {
+        val spec = CarSpec.AVANTE; val sc = Scenario.build(spec, Stages.ALL[5]); val eng = GameEngine(spec, seed = 1L); eng.load(sc); val dt = 0.02; val demo = app.parkingcoach.game.DemoDriver(sc, Stages.ALL[5]); var n = 0
+        while (n++ < 12000) { val sn = eng.tick(demo.step(eng, dt).copy(sourceName = "demo"), dt); if (sn.phase == app.parkingcoach.game.Phase.PARKED) break }
+        val r = eng.score(); assertTrue("시연 점수 ${r.total} (${r.offCm} cm, ${r.angDeg}도)", r.total >= 90)
+    }
+
     @Test fun mirroredStageIsLeftHanded() {
         val r = Scenario.build(CarSpec.AVANTE, StageOpt(Kind.PERP_REV, Tier.MIDDLE, Neigh.CARS, Side.R))
         val l = Scenario.build(CarSpec.AVANTE, StageOpt(Kind.PERP_REV, Tier.MIDDLE, Neigh.CARS, Side.L))

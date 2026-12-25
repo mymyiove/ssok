@@ -78,7 +78,7 @@ class ScreenShotTest {
     /** 타기 전 준비(PM 2026-10-27): 옆에서 본 운전석 사진, 의자 끌기 */
     @Test fun prep_seat() { val root = paparazzi.inflate<View>(R.layout.activity_main); play(root, 0, 1, 0.0, true)
         root.v<View>(R.id.prep).visibility = View.VISIBLE; val pv = root.v<app.parkingcoach.render.PrepView>(R.id.prepView); pv.seat = 2.0
-        root.v<TextView>(R.id.prepAngle).text = ""; root.v<TextView>(R.id.prepPass).text = "✓ 의자를 맞췄어요"
+        root.v<TextView>(R.id.prepAngle).text = ""; root.v<TextView>(R.id.prepPass).text = "의자를 맞췄어요"
         paparazzi.snapshot(root, "prep-seat") }
     @Test fun done() { val root = paparazzi.inflate<View>(R.layout.activity_main); play(root, 1, 3, 0.0, true)
         root.v<View>(R.id.done).visibility = View.VISIBLE

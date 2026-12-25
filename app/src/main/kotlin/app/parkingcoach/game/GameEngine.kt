@@ -221,24 +221,29 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
         return snapshot(vs)
     }
 
-    /** 기록(리더보드용): 실제 시간 + 벌점 초. 충돌 10 · 사람/카트 사고 30 · 비상등 안 켬 4. 전후진 보정은 감점 없음. (sim.js score() 와 같은 규칙) */
-    data class Score(val drive: Double, val pen: Double, val total: Double, val corrections: Int, val noHazLights: Boolean, val clean: Boolean, val align: Double = 0.0, val angDeg: Int = 0, val offCm: Int = 0)
+    /** 점수 100점: 가운데 50(5 cm 안 만점, 45 cm 에서 0) + 나란함 30(2도 안 만점, 8도에서 0) + 안전 20(충돌 −10 · 사람/카트 −20 · 비상등 안 켬 −5). 시간은 같은 점수의 순위만 가른다. (sim.js score() 와 같은 규칙) */
+    data class Score(val total: Int, val elapsed: Double, val corrections: Int, val noHazLights: Boolean, val clean: Boolean, val angDeg: Int = 0, val offCm: Int = 0)
     private fun expectDirChanges() = if (scenario.kind == app.parkingcoach.sim.Kind.PERP_FWD && scenario.coach.size > 6) 2 else if (scenario.forward) 0 else 1   // 접근(D) 뒤 R 한 번은 기본
     fun score(): Score {
-        val corrections = maxOf(0, dirChanges - expectDirChanges()); val noHaz = !hazLightsBeforeLock
-        val pen = hits * 10.0 + hazStats.hit * 30.0 + (if (noHaz) 4.0 else 0.0)   // 전후진 보정은 감점 없음(시간에 이미 들어감, PM 2026-10-28)
-        // 정확도 우선(리서치 2026-10-27): 시간 + 실수 + 정렬(각 1° 0.6초 · 치우침 10 cm 0.6초), sim.js score() 와 같다
-        val sc = scenario; val ux = cos(sc.slot.heading); val uy = sin(sc.slot.heading); val across = (pose.x - sc.slot.c.x) * -uy + (pose.y - sc.slot.c.y) * ux
-        val angDeg = Math.toDegrees(sc.headingDiff(pose.heading)).roundToInt(); val offCm = (abs(across) * 100).roundToInt()
-        val align = Math.round((minOf(angDeg, 20) * 0.6 + minOf(offCm, 100) / 10.0 * 0.6) * 10) / 10.0; val drive = Math.round(elapsed * 10) / 10.0
-        return Score(drive, pen, drive + pen + align, corrections, noHaz, hits == 0 && hazStats.hit == 0 && hazStats.total == hazStats.avoided && !noHaz, align, angDeg, offCm)
+        val corrections = maxOf(0, dirChanges - expectDirChanges()); val noHaz = !hazLightsBeforeLock; val sl = scenario.slot
+        val off = abs((pose.x - sl.c.x) * -sin(sl.heading) + (pose.y - sl.c.y) * cos(sl.heading)) * 100; val ang = Math.toDegrees(scenario.headingDiff(pose.heading))
+        fun part(v: Double, free: Double, zero: Double) = ((zero - v) / (zero - free)).coerceIn(0.0, 1.0)
+        val total = maxOf(0, (50 * part(off, 5.0, 45.0) + 30 * part(ang, 2.0, 8.0) + 20 - hits * 10 - hazStats.hit * 20 - (if (noHaz) 5 else 0)).roundToInt())
+        return Score(total, elapsed, corrections, noHaz, hits == 0 && hazStats.hit == 0 && hazStats.total == hazStats.avoided && !noHaz, ang.roundToInt(), off.roundToInt())
+    }
+    /** 칸에 넣은 뒤 가장 먼저 고칠 것: 가운데 · 나란함 (sim.js fitText 와 같다) */
+    fun fitText(): String {
+        val r = score(); val sl = scenario.slot; val right = (pose.x - sl.c.x) * sin(pose.heading) - (pose.y - sl.c.y) * cos(pose.heading) > 0
+        if (r.offCm <= 5 && r.angDeg <= 2) return "칸 한가운데에 나란히 넣었어요."
+        return if (maxOf(0, r.offCm - 5) * 5 / 4.0 >= maxOf(0, r.angDeg - 2) * 5) "칸 가운데에 맞춰요. ${if (right) "오른쪽" else "왼쪽"}으로 ${r.offCm} cm 치우쳤어요." else "칸과 나란히 맞춰요. ${r.angDeg}도 비스듬해요."
     }
     /** 피드백 한 줄이 '된 것'인가(결과 화면이 고칠 것과 나눠 보인다). 웹 index.html GOOD 과 같은 규칙 */
-    fun isGood(t: String) = Regex("알맞은 자리에서|켜서 뒤차에|한 번에 들어갔|한 번만 빼고").containsMatchIn(t)
+    fun isGood(t: String) = Regex("한가운데에|알맞은 자리에서|켜서 뒤차에|한 번에 들어갔|한 번만 빼고").containsMatchIn(t)
     /** 끝난 뒤 피드백: 공식 자리와 비교, 보정 횟수, 핸들 뒤집기 (sim.js review() 와 같은 규칙) */
     fun review(): List<String> {
         val out = ArrayList<String>(); val sc = scenario; val fl = firstLock
         if (hazStats.hit > 0) out += "사람이나 카트가 보이면 바로 멈춰요." else if (hits > 0) out += "부딪히기 전에 멈춰요."
+        if (inSlot) out += fitText()
         if (fl != null) {
             val d = (fl.x - sc.formulaX)   // 자리 잡기는 어느 주차나 앞으로(+x) 간다
             out += when { abs(d) < 0.3 -> "알맞은 자리에서 핸들을 끝까지 돌렸어요."; d > 0 -> "다음에는 %.1f m 먼저 돌려요.".format(d); else -> "다음에는 %.1f m 더 가서 돌려요.".format(-d) }

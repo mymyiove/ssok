@@ -165,15 +165,22 @@ class PleosWindowTest {
         fun drag(dx: Float, dy: Float) { val x = pv.width / 2f; val y = pv.height / 2f; tap(pv, x, y, MotionEvent.ACTION_DOWN); tap(pv, x + dx, y + dy, MotionEvent.ACTION_MOVE); tap(pv, x + dx, y + dy, MotionEvent.ACTION_UP) }
         assertEquals("처음은 너무 뒤", 4, pv.seatStep); assertTrue(say.text.contains("의자를 앞으로")); drag(-pv.width.toFloat(), 0f)
         assertEquals("끝까지 당기면 핸들에 닿는 자리", 0, pv.seatStep); assertTrue(say.text.contains("의자를 뒤로")); assertEquals("", pass.text.toString()); shot(a, "pleos-4a-prep-seat0")
-        pv.seat = 2.0; pv.onChange?.invoke(); assertEquals("✓ 의자를 맞췄어요", pass.text.toString()); assertEquals("", say.text.toString()); shot(a, "pleos-4a-prep-seat")
+        pv.seat = 2.0; pv.onChange?.invoke(); assertEquals("의자를 맞췄어요", pass.text.toString()); assertEquals("", say.text.toString()); shot(a, "pleos-4a-prep-seat")
         a.findViewById<Button>(R.id.prepTabWheel).performClick(); frames(1); assertEquals("wheel", pv.tab); assertEquals(0, pv.wheelStep); assertTrue(say.text.contains("핸들을 위로")); drag(0f, -pv.height.toFloat())
         assertEquals("끝까지 올리면 계기판이 가린다", 2, pv.wheelStep); assertTrue(say.text.contains("핸들을 아래로")); shot(a, "pleos-4a-prep-wheel")
         a.findViewById<Button>(R.id.prepTabRoom).performClick(); frames(1); assertEquals("room", pv.tab)
         drag(-pv.width.toFloat(), 0f); assertEquals("왼쪽 끝", -40.0, pv.mx, 0.1); assertTrue(say.text.toString().startsWith("미러를 오른쪽으로"))
-        pv.mx = 0.0; pv.my = 0.0; pv.onChange?.invoke(); assertEquals("✓ 룸미러를 맞췄어요", pass.text.toString()); shot(a, "pleos-4b-prep-room")
+        pv.mx = 0.0; pv.my = 0.0; pv.onChange?.invoke(); assertEquals("룸미러를 맞췄어요", pass.text.toString()); shot(a, "pleos-4b-prep-room")
         a.findViewById<Button>(R.id.prepTabSide).performClick(); frames(2)
         assertEquals("사이드미러 탭 = 미러 맞추기", View.VISIBLE, a.findViewById<View>(R.id.mirprac).visibility); assertEquals(View.GONE, prep.visibility); shot(a, "pleos-4c-mirror-practice")
         a.findViewById<Button>(R.id.mpClose).performClick(); assertEquals(View.VISIBLE, a.findViewById<View>(R.id.tips).visibility)
+    }
+
+    /** 홈 중급 탭: 통과 체크 · 점수 · 돌발 사람 그림이 한 줄에 맞게 보이는가 */
+    @Test fun home_row_marks() {
+        val a = Robolectric.buildActivity(MainActivity::class.java).setup().get(); a.findViewById<View>(R.id.opening).performClick()
+        a.getSharedPreferences("ssok", 0).edit().putStringSet("cleared", setOf("6", "8")).putString("pt.7.AVANTE", "96|A|12.25|38.9|1").apply()
+        (a.findViewById<android.widget.LinearLayout>(R.id.homeTabs)).getChildAt(2).performClick(); frames(1); layout(a); shot(a, "pleos-0k-home-marks")
     }
 
     /** ⑤ 8번(중급 · 후면 · 보행자): D 로 가면 사람이 옆에서 걸어 나오고 경보 배너 · 어라운드뷰 · 카메라에 보인다. 멈추면 '멈춤'으로 센다 */

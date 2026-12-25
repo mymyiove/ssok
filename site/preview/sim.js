@@ -388,20 +388,23 @@
       if (Math.abs(st - g.steer * S.spec.maxSteer) > (g.steer ? 25 : 60)) return g.steer ? `핸들을 ${g.steer > 0 ? "오른쪽" : "왼쪽"} 끝까지 돌려요` : "핸들을 가운데로 돌려요";
       return goTxt(g.gear);
     }
-    /** 기록(리더보드용): 실제 시간 + 벌점 초. 충돌 10 · 사람/카트 사고 30 · 비상등 안 켬 4. 전후진 보정은 감점하지 않는다(시간에 이미 들어가고, 연수 때도 몇 번이든 고쳐 넣으라고 배운다 — PM 2026-10-28). 클린 = 충돌 0 · 사고 0 · 돌발 전원 멈춤 */
+    /** 점수 100점(PM 2026-12-25 "초로 하면 안 돼, 얼마나 가운데에 잘 댔는지"): 가운데 50(5 cm 안 만점, 45 cm 에서 0) + 나란함 30(2도 안 만점, 8도에서 0) + 안전 20(충돌 −10 · 사람/카트 −20 · 비상등 안 켬 −5). 시간은 점수에 넣지 않고 같은 점수의 순위만 가른다. 전후진 보정은 감점하지 않는다. Kotlin score() 와 같다 */
     score() {
       const S = this, sc = S.sc, expect = sc.kind === "perp_fwd" && sc.coach.length > 6 ? 2 : (sc.forward ? 0 : 1);
-      const corrections = Math.max(0, S.dirChanges - expect), noHazLights = !S.hazLightsBeforeLock, pen = S.hits * 10 + S.hazStats.hit * 30 + (noHazLights ? 4 : 0);
-      // 정확도 우선(리서치 2026-10-27: 시간 기록 중심이면 급하게 꺾는 습관 — 벌점을 크게, 정렬 = 각 1° 0.6초 + 치우침 10 cm 0.6초. 2026-12-25: 종전 "시간 ÷ 2 + 벌점"을 통째로 두 배 해 순위는 같고 뜻이 보이게). Kotlin score() 와 같다
-      const u = [Math.cos(sc.slot.h), Math.sin(sc.slot.h)], across = (S.pose.x - sc.slot.c[0]) * -u[1] + (S.pose.y - sc.slot.c[1]) * u[0];
-      const angDeg = Math.round(headingDiff(sc, S.pose.h) * 180 / PI), offCm = Math.round(Math.abs(across) * 100), align = Math.round((Math.min(angDeg, 20) * 0.6 + Math.min(offCm, 100) / 10 * 0.6) * 10) / 10;
-      const drive = Math.round(S.elapsed * 10) / 10;
-      return { drive, elapsed: S.elapsed, pen, align, angDeg, offCm, total: drive + pen + align, hits: S.hits, hazHit: S.hazStats.hit, corrections, noHazLights, clean: S.hits === 0 && S.hazStats.hit === 0 && S.hazStats.total === S.hazStats.avoided && !noHazLights };
+      const corrections = Math.max(0, S.dirChanges - expect), noHazLights = !S.hazLightsBeforeLock, u = [Math.cos(sc.slot.h), Math.sin(sc.slot.h)];
+      const off = Math.abs((S.pose.x - sc.slot.c[0]) * -u[1] + (S.pose.y - sc.slot.c[1]) * u[0]) * 100, ang = headingDiff(sc, S.pose.h) * 180 / PI, part = (v, free, zero) => Math.max(0, Math.min(1, (zero - v) / (zero - free)));
+      const total = Math.max(0, Math.round(50 * part(off, 5, 45) + 30 * part(ang, 2, 8) + 20 - S.hits * 10 - S.hazStats.hit * 20 - (noHazLights ? 5 : 0)));
+      return { total, elapsed: S.elapsed, angDeg: Math.round(ang), offCm: Math.round(off), hits: S.hits, hazHit: S.hazStats.hit, corrections, noHazLights, clean: S.hits === 0 && S.hazStats.hit === 0 && S.hazStats.total === S.hazStats.avoided && !noHazLights };
     }
+    /** 칸에 넣은 뒤 가장 먼저 고칠 것: 가운데 · 나란함 (점수를 많이 잃은 쪽 먼저) */
+    fitText() { const S = this, sc = S.sc, r = S.score(), right = (S.pose.x - sc.slot.c[0]) * Math.sin(S.pose.h) - (S.pose.y - sc.slot.c[1]) * Math.cos(S.pose.h) > 0, lo = Math.max(0, r.offCm - 5) * 5 / 4, la = Math.max(0, r.angDeg - 2) * 5;
+      if (r.offCm <= 5 && r.angDeg <= 2) return "칸 한가운데에 나란히 넣었어요.";
+      return lo >= la ? `칸 가운데에 맞춰요. ${right ? "오른쪽" : "왼쪽"}으로 ${r.offCm} cm 치우쳤어요.` : `칸과 나란히 맞춰요. ${r.angDeg}도 비스듬해요.`; }
     /** 끝난 뒤 피드백: 공식과 비교(핸들을 처음 끝까지 돌린 자리), 보정 횟수, 핸들 뒤집기 */
     review() {
       const S = this, out = [], sc = S.sc;
       if (S.hazStats.hit) out.push("사람이나 카트가 보이면 바로 멈춰요."); else if (S.hits) out.push("부딪히기 전에 멈춰요.");
+      if (S.inSlot) out.push(S.fitText());
       if (S.firstLock && sc.formulaX !== undefined) { const d = (S.firstLock.x - sc.formulaX);   // 자리 잡기는 어느 주차나 앞으로(+x) 간다
         // d > 0 = 공식 자리보다 더 지나쳐서(늦게) 꺾음
         out.push(Math.abs(d) < 0.3 ? "알맞은 자리에서 핸들을 끝까지 돌렸어요." : d > 0 ? `다음에는 ${d.toFixed(1)} m 먼저 돌려요.` : `다음에는 ${(-d).toFixed(1)} m 더 가서 돌려요.`); }
