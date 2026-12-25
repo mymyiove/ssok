@@ -248,7 +248,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
         if (inSlot) out += fitText()
         if (fl != null) {
             val d = (fl.x - sc.formulaX)   // 자리 잡기는 어느 주차나 앞으로(+x) 간다
-            out += when { abs(d) < 0.3 -> "알맞은 자리에서 핸들을 끝까지 돌렸어요."; d > 0 -> "다음에는 %.1f m 먼저 돌려요.".format(d); else -> "다음에는 %.1f m 더 가서 돌려요.".format(-d) }
+            out += when { abs(d) < 0.3 -> "알맞은 자리에서 핸들을 끝까지 돌렸어요."; d > 0 -> "%.1f m 먼저 핸들을 돌려요.".format(d); else -> "%.1f m 더 가서 핸들을 돌려요.".format(-d) }
         } else out += "핸들을 끝까지 돌려요. 그래야 좁은 곳도 돌아요."
         out += if (hazLightsBeforeLock) "주차 전에 비상등을 켜서 뒤차에 알렸어요." else "비상등을 먼저 켜고 시작해요. 이번에는 안 켰어요."
         val expect = expectDirChanges()
@@ -312,7 +312,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
     /** 멈출 자리 · 나란해지기 직전에는 천천히 간다: 반응이 빠르거나 늦어도 자리와 각이 크게 다르지 않다(sim.js aligning 과 같다) */
     private fun aligning(steer: Double): Boolean { val k = scenario.coach[coachStep].cond; val r = rec
         if (r != null) { val g = r.segs?.firstOrNull(); return g != null && g.len - (travelled - r.at) < 0.5 || danger(steer, if (gear == "R") -1.0 else 1.0) != null }   // 길 찾기에서는 멈출 자리 앞 · 무엇에 가까울 때
-        return scenario.kind != app.parkingcoach.sim.Kind.PARALLEL && (k == 'Z' && scenario.headingDiff(pose.heading) < Math.toRadians(18.0) || k == 'X' && scenario.formulaX - pose.x < 1.1) }
+        val hd = scenario.headingDiff(pose.heading); return k == 'Z' && hd < Math.toRadians(18.0) || k == 'X' && scenario.formulaX - pose.x < 1.1 || k == 'D' && hd > scenario.swing - Math.toRadians(12.0) }
     /** 핸들을 푼 채 곧게 가면 칸에 들어가나 */
     private fun straightIn(dir: Double, k: Double = 1.0): Boolean { var q = pose; repeat(40) { val b = model.body(q); if (scenario.parked(b, q.heading) && (refits >= 2 || app.parkingcoach.sim.Planner.fitOk(scenario, q, k))) return true; if (scenario.collides(b) != null) return false; q = model.step(q, 0.0, dir, 0.2) }; return false }
     /** 지금 할 일 한 가지(sim.js nextHint 와 같다): 닿음 → 다 들어옴 → 길 찾기(어긋났을 때) → 단계 문장. 멈출 자리에서는 설 때까지 '지금 멈춰요' */
@@ -335,7 +335,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
             while (coachStep < c.size - 1) {
                 val went = travelled - stepTrav; var go = false; var stop = false
                 when (c[coachStep].cond) {
-                    'X' -> stop = pose.x >= scenario.formulaX - (if (scenario.kind == app.parkingcoach.sim.Kind.PARALLEL) 0.35 else 0.14)
+                    'X' -> stop = pose.x >= scenario.formulaX - 0.14
                     'R' -> go = gear == "R"; 'F' -> go = gear == "D"
                     '>' -> go = st > 515; '<' -> go = st < -515
                     'M' -> go = went > 0.5; 'B' -> stop = went > 1.8

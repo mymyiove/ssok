@@ -399,7 +399,7 @@ function renderList() {
   const sec = v => v ? v.total + "점" : "";
   if (S.tab === "오늘") { const dy = daily(), st = SSOK.STAGES[dy.idx];
     html += row("daily", S.stageIdx === DAILY, "오늘", stgIcon(st), KSHORT[st.kind], dy.label, hazIcons(st), sec(store.get(`ssok.pt.daily.${dy.key}.${S.spec.key}`, [])[0]));
-    html += row("daily3", S.stageIdx === DAILY3, "오늘", "", "3개 연속", "초급 · 중급 · 고급", "", sec(store.get(`ssok.pt.daily3.${dy.key}.${S.spec.key}`, [])[0]));
+    html += row("daily3", S.stageIdx === DAILY3, "오늘", stgIcon(SSOK.STAGES[pickDaily3()[0]]), "3개 연속", "초급 · 중급 · 고급", "", sec(store.get(`ssok.pt.daily3.${dy.key}.${S.spec.key}`, [])[0]));
   } else if (S.tab === "코스") {
     html += row("course", S.stageIdx === COURSE, "코스", "", "3개 연속", "초급 · 중급 · 고급", "", sec(store.get(`ssok.pt.course.${S.spec.key}`, [])[0]));
     html += row("free", S.stageIdx === FREE, "자유", "", "직접 고르기", "", "", "");
@@ -601,7 +601,7 @@ $("next").onclick = () => (lost() === "rec" ? guard(nextStage) : nextStage)(); $
 function chkMark(id, ok) { const i = $(id).querySelector("i"), t = ok ? "" : id.slice(-1); if (i.textContent !== t || ok && !i.firstChild) i.innerHTML = ok ? CHECK : t; }   // 통과는 색과 함께 ✓ 로도 알린다(R4)
 const lost = () => { const done = $("done").classList.contains("show");
   if (done && S.mode === "score" && S.lastScore && !S.saved && !$("saveRec").classList.contains("hidden")) return "rec";       // 저장 안 한 기록
-  if (isCourse() && S.course && (done ? S.course.i < 2 && S.eng.phase !== "ENDED" : S.course.i > 0)) return "course";                                                              // 코스 중간
+  if (isCourse() && S.course && (done ? S.course.i < 2 && S.eng.phase !== "ENDED" : S.course.i > 0)) return "course";   // 코스 중간
   if (!done && S.running && !S.demo && S.eng && S.eng.elapsed > 0.3 && S.eng.phase !== "PARKED" && S.eng.phase !== "ENDED") return "run";   // 하던 연습
   return ""; };
 let askYes = null, askNo = null;
@@ -610,9 +610,10 @@ const askClose = fn => () => { $("ask").classList.remove("show"); const f = fn()
 $("askYes").onclick = askClose(() => askYes); $("askNo").onclick = askClose(() => askNo);
 $("ask").onclick = e => { if (e.target === $("ask")) askClose(() => null)(); };   // 바깥 누름 = 아무것도 안 함
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("ask").classList.contains("show")) askClose(() => null)(); });
-function guard(fn, again) { return (...a) => { const k = lost(), go = () => fn(...a); if (!k) return go();
+function guard(fn, again) { return (...a) => { let k = lost(); const go = () => fn(...a); if (k === "course" && again === true) k = !$("done").classList.contains("show") && S.running && S.eng.elapsed > 0.3 && S.eng.phase !== "PARKED" && S.eng.phase !== "ENDED" ? "run" : "";   // [다시] · [새 상황]은 이번 판만 다시 한다(끝낸 판은 그대로)
+  if (!k) return go();
   if (k === "rec") return ask("기록을 저장할까요?", "저장하지 않으면 사라져요", "저장하기", "저장 안 함", () => { $("saveRec").click(); go(); }, go);
-  if (k === "course") return ask(`${S.stageIdx === DAILY3 ? "오늘 3개를" : "코스를"} ${again ? "처음부터 할까요?" : "그만할까요?"}`, `끝낸 ${S.course.i + ($("done").classList.contains("show") && S.eng.phase !== "ENDED" ? 1 : 0)}개가 사라져요`, again ? "처음부터" : "그만하기", "계속하기", () => { if (again) { S.course = { list: S.course.list, i: 0, s: [], clean: true }; if (again === "score") S.mode = "score"; } else S.course = null; go(); });
+  if (k === "course") return ask(`${S.stageIdx === DAILY3 ? "오늘 3개를" : "코스를"} ${again ? "처음부터 할까요?" : "그만할까요?"}`, `끝낸 ${S.course.i + ($("done").classList.contains("show") && S.eng.phase !== "ENDED" ? 1 : 0)}개가 사라져요`, again ? "처음부터" : "그만하기", "계속하기", () => { if (again) { S.course = { list: S.course.list, i: 0, s: [], clean: true }; S.mode = "score"; } else S.course = null; go(); });
   ask(again ? "처음부터 다시 할까요?" : "연습을 그만할까요?", "지금 연습은 저장되지 않아요", again ? "다시 하기" : "그만하기", "계속하기", go); }; }
 window.addEventListener("beforeunload", e => { if (lost()) { e.preventDefault(); e.returnValue = ""; } });   // 새로고침·창 닫기
 
@@ -675,10 +676,10 @@ setTimeout(opClose, 2700);
 // ---- 결과 + 기록 ----
 let wasParked = false;
 const GOOD = /한가운데에|알맞은 자리에서|켜서 뒤차에|한 번에 들어갔|한 번만 빼고/;   // 된 것(앱 GameEngine.isGood 과 같은 규칙)
-function showDone() { const eng = S.eng, hz = eng.hazStats, sc0 = eng.score(); let sc = sc0; $("done").classList.add("show"); sayRec(eng.phase === "ENDED" ? "아직이에요. 한 번 더 해 볼까요?" : eng.hits === 0 ? "쏙! 한 번도 부딪히지 않았어요." : "들어갔지만 부딪혔어요.", true); const guide = S.mode === "guide"; $("done").classList.toggle("guide", guide); $("toScore").classList.toggle("hidden", !guide);
+function showDone() { const eng = S.eng, hz = eng.hazStats, sc0 = eng.score(); let sc = sc0; $("saveMsg").textContent = ""; $("done").classList.add("show"); sayRec(eng.phase === "ENDED" ? "아직이에요. 한 번 더 해 볼까요?" : eng.hits === 0 ? "쏙! 한 번도 부딪히지 않았어요." : "들어갔지만 부딪혔어요.", true); const guide = S.mode === "guide"; $("done").classList.toggle("guide", guide); $("toScore").classList.toggle("hidden", !guide);
   const ended = eng.phase === "ENDED";   // P 를 눌렀지만 칸에 못 들어감 — 기록 없음, 왜 아닌지만
   $("nameIn").parentElement.classList.toggle("hidden", ended); $("next").classList.toggle("hidden", ended);
-  { const end = !ended && isCourse() && S.course.i >= 2; $("againNew").classList.toggle("hidden", end); $("again").classList.toggle("hidden", end && S.stageIdx === DAILY3); }   // 코스 끝: 새 상황 = 새 코스, 오늘 3개는 다음 단추가 곧 다시
+  { const end = !ended && isCourse() && S.course.i >= 2; $("againNew").classList.toggle("hidden", isCourse()); $("done").classList.toggle("last3", end); $("rpPlay").textContent = end ? "3번째 판 다시 보기" : "다시 보기"; $("again").classList.toggle("hidden", end && S.stageIdx === DAILY3); }   // 코스 끝: 새 상황 = 새 코스, 오늘 3개는 다음 단추가 곧 다시
   RP.gaps = !ended && eng.inSlot ? eng.gaps() : null;
   const cells = a => { $("cells").innerHTML = a.map(([k, v, bad]) => `<div${bad ? ' class="bad"' : ""}><small>${k}</small><b>${v.replace(/(초|점|회|도| cm| m|\/\d+)$/, "<i>$1</i>")}</b></div>`).join(""); };
   if (ended) { $("done").classList.remove("ok"); S.lastScore = null; $("doneTitle").textContent = "아직이에요"; { const dg = /([\d.]+)° 틀어져/.exec(eng.hint), of = /옆으로 ([\d.]+) m/.exec(eng.hint), c = []; if (of) c.push(["가운데 차이", of[1] + " m", true]); if (dg) c.push(["나란함 차이", dg[1] + "도", true]); if (eng.hits) c.push(["충돌", eng.hits + "회", true]); cells(c); $("doneTxt").textContent = c.length && !/로 들어갔어요/.test(eng.hint) ? "" : eng.hint.replace(/^아직이에요\. /, "").replace(/\.$/, ""); }
@@ -844,8 +845,11 @@ if (/[?&]real\b/.test(location.search)) document.documentElement.classList.add("
   /* 왼쪽 메뉴: 한 번에 한 화면만. 기록 화면은 연습마다 가장 좋은 기록 */
   { const OV = { dLb: "recs", dTips: "tips", dMir: "mirprac", dHelp: "help" };
     const recsDraw = () => { $("recsSub").textContent = S.spec.name; const tiers = [...new Set(SSOK.STAGES.map(st => st.tier))];
-      if (!SSOK.STAGES.some(st => store.get(`ssok.pt.${st.no}.${S.spec.key}`, [])[0])) { $("recGrid").classList.add("none"); $("recGrid").innerHTML = `<div class="recNone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4h12l-3 4 3 4H6"/></svg><h4>아직 기록이 없어요</h4><p>1~15번 점수 모드 기록이 여기에 남아요</p><button class="pri" id="recGo">점수 모드</button></div>`; $("recGo").onclick = () => { $("recs").classList.remove("show"); goHome(); setTimeout(sync, 0); $("startBtn").click(); }; return; } $("recGrid").classList.remove("none");
-      $("recGrid").innerHTML = tiers.map(t => `<section><h3>${t}</h3>${SSOK.STAGES.filter(st => st.tier === t).map(st => { const b = store.get(`ssok.pt.${st.no}.${S.spec.key}`, [])[0]; return `<button class="recRow" data-i="${SSOK.STAGES.indexOf(st)}"><span class="no">${String(st.no).padStart(2, "0")}</span><span class="t">${KSHORT[st.kind]}<small>${subOf(st)}</small></span><b class="${b ? "" : "none"}">${b ? b.total + "점" : "없음"}</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`; }).join("")}</section>`).join(""); $("recGrid").querySelectorAll(".recRow").forEach(r => r.onclick = () => { const i = +r.dataset.i; S.stageIdx = i; S.tab = SSOK.STAGES[i].tier; $("recs").classList.remove("show"); goHome(); setTimeout(sync, 0); }); };
+      const best = k => store.get(`ssok.pt.${k}.${S.spec.key}`, [])[0], row = (i, no, t, sub, b) => `<button class="recRow" data-i="${i}"><span class="no">${no}</span><span class="t">${t}<small>${sub}</small></span><b class="${b ? "" : "none"}">${b ? b.total + "점" : "없음"}</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`;
+      const more = [[DAILY, "daily." + daily().key, "오늘의 상황", daily().label], [DAILY3, "daily3." + daily().key, "오늘 3개", daily().label], [COURSE, "course", "3개 연속", "평균 점수"], [FREE, "free", "자유 연습", "가장 높은 점수"]].map(r => [...r, best(r[1])]).filter(r => r[4]);   // 번호 없는 연습: 기록이 있는 것만
+      if (!more.length && !SSOK.STAGES.some(st => best(st.no))) { $("recGrid").classList.add("none"); $("recGrid").innerHTML = `<div class="recNone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4h12l-3 4 3 4H6"/></svg><h4>아직 기록이 없어요</h4><p>점수 모드를 마치고 저장하면 여기에 남아요</p><button class="pri" id="recGo">점수 모드</button></div>`; $("recGo").onclick = () => { $("recs").classList.remove("show"); goHome(); setTimeout(sync, 0); $("startBtn").click(); }; return; } $("recGrid").classList.remove("none");
+      $("recGrid").innerHTML = (more.length ? `<section class="ex"><h3>오늘 · 코스</h3><div>${more.map(r => row(r[0], "", r[2], r[3], r[4])).join("")}</div></section>` : "") + tiers.map(t => `<section><h3>${t}</h3>${SSOK.STAGES.filter(st => st.tier === t).map(st => row(SSOK.STAGES.indexOf(st), String(st.no).padStart(2, "0"), KSHORT[st.kind], subOf(st), best(st.no))).join("")}</section>`).join("");
+      $("recGrid").querySelectorAll(".recRow").forEach(r => r.onclick = () => { const k = r.dataset.i, i = isNaN(k) ? k : +k; if ((i === COURSE || i === DAILY3) && S.stageIdx !== i) S.course = newCourse(i); S.stageIdx = i; S.tab = tabOf(i); $("recs").classList.remove("show"); goHome(); setTimeout(sync, 0); }); };
     document.querySelectorAll(".seg2 button").forEach(b => b.onclick = () => { ["tips", "help"].forEach(id => $(id).classList.toggle("show", id === b.dataset.tab)); sync(); });
     const sync = () => { const on = Object.keys(OV).find(k => $(OV[k]).classList.contains("show")); ["dLb", "dTips", "dMir", "dHelp"].forEach(k => $(k).classList.toggle("cur", k === on)); if (on) ["dHome", "dPlay"].forEach(k => $(k).classList.remove("cur")); else if (!$("dHome").classList.contains("cur") && !$("dPlay").classList.contains("cur")) $(S.running ? "dPlay" : "dHome").classList.add("cur");  if (on === "dHelp" || $("prep").classList.contains("show")) { document.querySelectorAll(".dock .cur").forEach(e => e.classList.remove("cur")); $("dTips").classList.add("cur"); } };
     document.querySelector(".dock").addEventListener("click", e => { const btn = e.target.closest("button"); if (!btn) return; if (btn.id === "dSound") return; if (btn.id === "dMir" && $("mirprac").classList.contains("show")) { e.stopPropagation(); return; } const sub = $("prep").classList.contains("show") || (btn.id !== "dMir" && $("mirprac").classList.contains("show"));

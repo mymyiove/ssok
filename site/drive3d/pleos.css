@@ -330,3 +330,13 @@ html.lowH #freeOpts select{border-radius:16px}
 /* 거리 센서 표시: 흰 보닛 위에서도 보이게 어두운 판을 깐다(외부 평가 10차, 대비 1.2 → 4.5 이상) */
 .dv-cam .pdw{isolation:isolate}.dv-cam .pdw::before{content:"";position:absolute;inset:-4px -7px -5px;border-radius:9.4px;background:rgba(19,20,23,.92);z-index:-1}
 .dv-cam .pdw::after{background:#fff}.dv-cam .pdw i{border-color:rgba(255,255,255,.4)}.dv-cam .pdw i.on1{border-color:#ffd228}.dv-cam .pdw i.on2{border-color:#ff8c2b}.dv-cam .pdw i.on3{border-color:#ff5a5a}
+
+/* 기록: 번호 없는 연습(오늘 · 코스)은 기록이 있을 때만 맨 위 한 줄. 3개 연속의 끝: 조언과 그림이 몇 번째 판 것인지 밝힌다(외부 평가 11차) */
+.recGrid:has(.ex){grid-template-rows:auto minmax(0,1fr)}.recGrid section.ex{grid-column:1/-1;overflow:visible}.recGrid .ex > div{display:flex;gap:16px}.recGrid .ex .no{display:none}.recGrid .ex .recRow{min-width:0}
+html.port .recGrid:has(.ex){grid-template-rows:none}html.port .recGrid:not(.none) section.ex{display:flex}html.port .recGrid .ex > div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.done.last3 #review li:first-child::before,.done.ok.last3 #review li:first-child::before{content:"3번째 판: 다음엔 이렇게"}.done.last3 #review li.good:first-child::before,.done.ok.last3 #review li.good:first-child::before{content:"3번째 판: 이번에 된 것"}
+.recGrid:has(.ex){overflow:auto}html.lowH .recGrid:has(.ex){grid-template-rows:auto auto}html.lowH .recGrid:has(.ex) section{overflow:visible}html.lowH .recGrid:has(.ex) .recRow{flex:none}html.lowH .recGrid .ex .recRow{flex:1}
+html.lowH .done.last3:not(.guide):has(#saveRec:not(.hidden)) #review li:first-child::before{content:"3번째 판: "!important;display:inline!important;font-size:24px;color:var(--fg2)}
+.stg:has(.hzs):has(.ok:not(:empty)) .hzs{right:28px}html.port .stg:has(.hzs):has(.ok:not(:empty)) .hzs{right:16px}
+/* 세로 창 시연의 [직접 하기]: 윗줄이 좁아 카메라 모서리에 제 크기로(결과의 [다시 보기]와 같은 모양) */
+html.port .dv.demo .dv-tb#dvDemo{position:absolute;z-index:6;top:112px;right:24px;left:auto;font-size:30px;padding:0 22px;background:var(--bg);color:var(--fg)}

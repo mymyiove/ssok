@@ -33,7 +33,7 @@ for (const [name, o] of [["보통", { react: 0.4 }], ["핸들 450도", { react: 
 }
 // 조언의 방향: 자리를 지나쳐 돌리면 '먼저', 못 미쳐 돌리면 '더 가서'(후면에서 반대로 나오던 것)
 for (const st of K.STAGES) { const sp = K.SPECS.AVANTE, sc = K.build(sp, st, null), e = new K.Engine(sp, sc, null);
-  for (const [d, re] of [[1, /먼저 돌려요/], [-1, /더 가서 돌려요/]]) { e.firstLock = { x: sc.formulaX + d }; n++; if (!e.review().some(t => re.test(t))) { bad++; console.log(`  ✗ ${st.no}번 조언 방향: ${e.review()[0]}`); } } }
+  for (const [d, re] of [[1, /먼저 핸들을 돌려요/], [-1, /더 가서 핸들을 돌려요/]]) { e.firstLock = { x: sc.formulaX + d }; n++; if (!e.review().some(t => re.test(t))) { bad++; console.log(`  ✗ ${st.no}번 조언 방향: ${e.review()[0]}`); } } }
 // 지나침 · 부딪힘: 문장이 빠져나올 때까지 이어지는가(외부 평가 2차: 멈추라고 했다가 말이 사라졌다)
 { const say = (e, inp) => { const s = e.tick({ gearP: true, hazardLights: true, ...inp }, 0.02).hint; return s; }, chk = (name, got, want) => { n++; if (got !== want) { bad++; console.log(`  ✗ ${name}: "${got}" (바라는 문장 "${want}")`); } };
   const sp = K.SPECS.AVANTE, st = { ...K.STAGES[0], hazards: 0 }, sc = K.build(sp, st, null), e = new K.Engine(sp, sc, null); e.autoPark = false;
