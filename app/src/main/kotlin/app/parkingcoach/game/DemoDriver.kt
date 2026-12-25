@@ -64,12 +64,12 @@ class DemoDriver(private val sc: Scenario, private val opt: StageOpt, val mistak
                 steer = 0.0; return VehicleState(steeringDeg = 0f, signal = GameEngine.sigOfGear("D"), brake = false, hazardLights = true, gear = GearState.PARK, sourceName = "demo") }
             arrived = true; stopHold = 1.0; tA = trav
         }
-        if (stopHold > 0) { stopHold -= dt; caption = say(1)
-            return VehicleState(steeringDeg = steer.toFloat(), signal = if (sc.forward) GameEngine.sigOfGear("D") else GameEngine.sigOfGear("R"), brake = true, hazardLights = true, gear = GearState.PARK, sourceName = "demo") }
+        if (stopHold > 0) { stopHold -= dt; caption = "지금 멈춰요"
+            return VehicleState(steeringDeg = steer.toFloat(), signal = GameEngine.sigOfGear("D"), brake = true, hazardLights = true, gear = GearState.PARK, sourceName = "demo") }
         when (opt.kind) {
             Kind.PERP_REV -> { signal = GameEngine.sigOfGear("R")
                 if (phase == 0) phase = 1
-                if (phase == 1) { target = 540 * side; cap = say(if (!lk) 2 else if (slow || mistake == "early") 3 else 4); if (hd < Math.toRadians(if (mistake == "early") 25.0 else 0.7)) { phase = 2; if (mistake == "early") mT = trav } }
+                if (phase == 1) { target = 540 * side; cap = say(if (eng.gear != "R") 1 else if (!lk) 2 else if (slow || mistake == "early") 3 else 4); if (hd < Math.toRadians(if (mistake == "early") 25.0 else 0.7)) { phase = 2; if (mistake == "early") mT = trav } }
                 if (phase == 2) { target = 0.0; cap = if (mistake == "early") "아직 비스듬한데 풀었어요" else say(5) }
             }
             Kind.ANGLED -> { signal = GameEngine.sigOfGear("D")
@@ -90,7 +90,7 @@ class DemoDriver(private val sc: Scenario, private val opt: StageOpt, val mistak
             }
             Kind.PARALLEL -> { signal = GameEngine.sigOfGear("R")
                 if (phase == 0) phase = 1
-                if (phase == 1) { target = 540 * side; cap = say(if (!lk) 2 else if (slow) 3 else 4); if (hd > sc.swing - Math.toRadians(0.5)) phase = 2 }
+                if (phase == 1) { target = 540 * side; cap = say(if (eng.gear != "R") 1 else if (!lk) 2 else if (slow) 3 else 4); if (hd > sc.swing - Math.toRadians(0.5)) phase = 2 }
                 if (phase == 2) { target = -540 * side; cap = say(if (steer * side > -400) 5 else 6); if (hd < Math.toRadians(0.7)) phase = 3 }
                 if (phase == 3) { target = 0.0; cap = say(6) }
             }

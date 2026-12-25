@@ -363,7 +363,7 @@ class MainActivity : AppCompatActivity() {
         if (eng.inSlot) run { val g = eng.gaps(); v<TextView>(R.id.gapsTxt).text = Html.fromHtml("<small><font color='${hex(R.color.fg2)}'>내려서 보면</font></small><br><b>왼쪽 ${g.left.cm} cm</b> <font color='${hex(R.color.fg2)}'>${g.left.what}</font> · <b>오른쪽 ${g.right.cm} cm</b> <font color='${hex(R.color.fg2)}'>${g.right.what}</font> · <b>${g.endLabel} ${g.end.cm} cm</b> <font color='${hex(R.color.fg2)}'>${g.end.what}</font>", Html.FROM_HTML_MODE_LEGACY) }
         for (id in listOf(R.id.nameRow, R.id.recClean, R.id.recRank, R.id.recPen, R.id.next)) v<View>(id).visibility = if (ended) View.GONE else View.VISIBLE
         if (ended) { v<View>(R.id.statRow).visibility = View.GONE; lastScore = null; v<TextView>(R.id.doneTitle).text = "아직이에요"; v<TextView>(R.id.doneTxt).text = eng.hint.removePrefix("아직이에요. ") + " · %.1f초".format(eng.elapsed); v<TextView>(R.id.recBig).text = "%.1f초".format(eng.elapsed)
-            showReview(eng, listOf(if (eng.hits > 0) "닿기 전에 멈춰요" else "칸에 다 들어가 나란해지면 P를 눌러요") + eng.review()); v<ReplayView>(R.id.replay).set(eng.model, eng.scenario, eng.trace.toList(), ghostPath()); return }
+            showReview(eng, listOf(if (eng.hits > 0) "부딪히기 전에 멈춰요" else "파란 칸에 다 들어간 뒤 P를 눌러요") + eng.review()); v<ReplayView>(R.id.replay).set(eng.model, eng.scenario, eng.trace.toList(), ghostPath()); return }
         sfx.parked()
         val next = v<Button>(R.id.next); val c = course
         if (isCourse() && c != null) { c.sum += sc0.total; c.time += eng.elapsed; c.clean = c.clean && sc0.clean; val last = c.i >= 2
@@ -377,7 +377,7 @@ class MainActivity : AppCompatActivity() {
         v<View>(R.id.statRow).visibility = if (guide) View.VISIBLE else View.GONE; setT(R.id.statTime, "${sc.offCm} cm"); setT(R.id.statHit, "${sc.angDeg}도"); setT(R.id.statHaz, "${eng.hits}회")
         v<TextView>(R.id.doneTxt).text = stripNo(eng.scenario.title) + (if (guide) "" else " · 충돌 ${eng.hits}회") + (if (hz.total > 0) " · 돌발 때 멈춤 ${hz.avoided}/${hz.total} · 사고 ${hz.hit}" else "") + (if (sc.corrections > 0) " · 고쳐 넣기 ${sc.corrections}회" else "")
         v<TextView>(R.id.recBig).text = "${sc.total}점"
-        v<TextView>(R.id.recPen).text = if (isCourse() && c != null && c.i >= 2) "3개 평균 · %.1f초".format(sc.elapsed) else "치우침 ${sc.offCm} cm · 기울기 ${sc.angDeg}도 · %.1f초".format(sc.elapsed)
+        v<TextView>(R.id.recPen).text = if (isCourse() && c != null && c.i >= 2) "3개 평균 · %.1f초".format(sc.elapsed) else "가운데 ${sc.center}/50 · 나란함 ${sc.align}/30 · 안전 ${sc.safe}/20 · %.1f초".format(sc.elapsed)
         v<View>(R.id.recClean).visibility = if (sc.clean) View.VISIBLE else View.GONE
         val rank = lbRank(sc); v<TextView>(R.id.recRank).text = "이 기기 ${rank}위${if (rank == 1) " · 신기록" else ""}"
         v<EditText>(R.id.nameIn).setText(prefs.getString("name", "")); v<TextView>(R.id.saveMsg).text = ""; v<Button>(R.id.saveRec).isEnabled = true

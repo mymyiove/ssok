@@ -315,7 +315,7 @@
     <!-- 거울 맞추기(같은 틀) -->
     <LinearLayout android:id="@+id/mirprac" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/bg" android:layout_marginTop="96dp" android:paddingLeft="32dp" android:paddingRight="32dp" android:paddingTop="16dp" android:paddingBottom="24dp" android:visibility="gone" android:clickable="true">
         <LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="64dp">
-            <TextView android:text="미러 맞추기" android:textColor="@color/fg" android:textSize="30sp" android:textStyle="bold" android:gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="match_parent"/>
+            <TextView android:text="사이드미러" android:textColor="@color/fg" android:textSize="30sp" android:textStyle="bold" android:gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="match_parent"/>
             <TextView android:text="미러를 끌어 뒷바퀴와 주차선이 보이게" android:textColor="@color/fg2" android:textSize="24sp" android:singleLine="true" android:ellipsize="end" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginLeft="20dp"/>
         </LinearLayout>
         <app.parkingcoach.render.MirrorView android:id="@+id/mpMirror" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="16dp" android:background="@drawable/bg_dv_plate24" android:clipToOutline="true"/>

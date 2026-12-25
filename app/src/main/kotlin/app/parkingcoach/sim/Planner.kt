@@ -21,8 +21,13 @@ object Planner {
     const val LOCK = 540.0
     private const val H = PI / 36; private const val STEER = 1.2; private const val GEAR = 1.5; private const val MAX = 40000
 
+    /** 칸 가운데에서 옆으로(m) */
+    fun offSide(sc: Scenario, q: Pose) = abs((q.x - sc.slot.c.x) * -sin(sc.slot.heading) + (q.y - sc.slot.c.y) * cos(sc.slot.heading))
+    /** 20 cm · 4도(평행은 30 cm · 6도, 앞뒤 차가 있으면 칸 안) 안이면 잘 들어간 것(sim.js fitOk 와 같다) */
+    fun fitOk(sc: Scenario, q: Pose, k: Double = 1.0): Boolean { val m = if (sc.kind != Kind.PARALLEL) k else k * (if (sc.obstacles.any { it.isCar }) 9.0 else 1.5); return offSide(sc, q) <= 0.2 * m && sc.headingDiff(q.heading) <= Math.toRadians(4.0) * m }
+
     /** 길이 없으면 null. tight = 넉넉한 길이 없을 때 한 번 더 촘촘히 */
-    fun plan(model: CarModel, sc: Scenario, pose: Pose, gear: String, steer: Double, tight: Boolean = false, ban: String? = null): List<Seg>? {
+    fun plan(model: CarModel, sc: Scenario, pose: Pose, gear: String, steer: Double, tight: Boolean = false, ban: String? = null, fine: Boolean = false): List<Seg>? {
         val ds = if (tight) 0.2 else 0.3; val pad = if (tight) 0.03 else 0.1; val xy = if (tight) 0.15 else 0.25; val spec = model.spec; val c = sc.slot
         val pre = sc.obstacles.map { Box(it.box.c, cos(it.box.heading), sin(it.box.heading), it.box.hx, it.box.hy) }; val bc = sc.bounds.c; val bx = sc.bounds.hx + sc.room; val by = sc.bounds.hy + sc.room
         fun free(b: OBB, p: Double): Boolean {
@@ -34,7 +39,7 @@ object Planner {
             return true
         }
         val aim = spec.wheelbase / 2; val tol = Math.toRadians(min(3.5, sc.tolDeg * 0.6)); val goalBox = OBB(c.c, c.heading, c.hx + 0.1, max(c.hy + 0.05, spec.width / 2 + 0.2))
-        fun goal(q: Pose) = if (tight) sc.parked(model.body(q), q.heading) else sc.headingDiff(q.heading) < tol && model.body(q).inside(goalBox)
+        fun goal(q: Pose) = if (fine) sc.parked(model.body(q), q.heading) && fitOk(sc, q, 0.65) else if (tight) sc.parked(model.body(q), q.heading) else sc.headingDiff(q.heading) < tol && model.body(q).inside(goalBox)
         fun est(q: Pose) = max(0.0, hypot(q.x + aim * cos(q.heading) - c.c.x, q.y + aim * sin(q.heading) - c.c.y) - 0.6) + sc.headingDiff(q.heading) * 2.5
         fun rnd(v: Double) = floor(v + 0.5).toLong()
         fun key(n: Node) = (((rnd(n.q.x / xy) + 500) * 1000 + rnd(n.q.y / xy) + 500) * 100 + rnd(((n.q.heading % (2 * PI)) + 2 * PI) % (2 * PI) / H)) * 10 + (if (n.g > 0) 3 else 0) + n.k + 1
@@ -56,13 +61,13 @@ object Planner {
                 val cost = a.cost + ds + (if (k != a.k) STEER else 0.0) + (if (g != a.g) GEAR else 0.0); open += Node(q, g, k, a.d + ds, cost, cost + est(q), a)
             }
         }
-        return if (tight) null else plan(model, sc, pose, gear, steer, true, ban)
+        return if (tight) null else plan(model, sc, pose, gear, steer, true, ban, fine)
     }
 
     /** 이 길대로 가면 부딪히지 않고 칸에 들어가나 */
-    fun ok(model: CarModel, sc: Scenario, pose: Pose, segs: List<Seg>): Boolean {
+    fun ok(model: CarModel, sc: Scenario, pose: Pose, segs: List<Seg>, fine: Boolean = false): Boolean {
         var q = pose
-        for (g in segs) { var d = 0.0; while (d < g.len - 1e-6) { q = model.step(q, g.steer * LOCK, if (g.gear == "D") 1.0 else -1.0, min(0.15, g.len - d)); val b = model.body(q); if (sc.collides(b) != null) return false; if (sc.parked(b, q.heading)) return true; d += 0.15 } }
+        for (g in segs) { var d = 0.0; while (d < g.len - 1e-6) { q = model.step(q, g.steer * LOCK, if (g.gear == "D") 1.0 else -1.0, min(0.15, g.len - d)); val b = model.body(q); if (sc.collides(b) != null) return false; if (sc.parked(b, q.heading) && (!fine || fitOk(sc, q))) return true; d += 0.15 } }
         return false
     }
 }

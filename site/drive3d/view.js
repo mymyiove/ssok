@@ -27,8 +27,9 @@
   // 3D(preview/view3d.js): 준비되면 장면은 3D, 가이드선·글자는 같은 카메라 값(핀홀)으로 그 위에
   const G3 = () => (typeof self !== "undefined" && self.SSOK_3D && self.SSOK_3D.ready) ? self.SSOK_3D : null;
   const flat3 = (P, hfovDeg, pitchDeg) => Object.assign({}, P, { fish: 0, hfov: hfovDeg * PI / 180 }, pitchDeg ? { pitch: pitchDeg * PI / 180 } : null);
-  const DRIVER = { h: 1.36, pitch: 9 * PI / 180, hfov: 96 * PI / 180, near: 0.15, fish: 0, mirror: false, driver: true };   // 전진 = 보닛 위 눈(왼쪽 운전석 쪽): 띠 위 화면 아래에 보닛 앞머리만 조금, 가이드선 없음
-  const eye = (spec, p) => [p.x + Math.cos(p.h) * spec.wheelbase * 1.12 - Math.sin(p.h) * 0.2, p.y + Math.sin(p.h) * spec.wheelbase * 1.12 + Math.cos(p.h) * 0.2];
+  const DRIVER = { h: 1.4, pitch: 9 * PI / 180, hfov: 96 * PI / 180, near: 0.15, fish: 0, mirror: false, driver: true };   // 전진 = 보닛 위 눈(왼쪽 운전석 쪽): 화면 아래에 보닛 앞머리가 늘 보인다(PM 2026-12-03 · 12-25), 가이드선 없음
+  const front3 = (W, H, spec) => { const hv = Math.min(26 * PI / 180, Math.atan(Math.tan(48 * PI / 180) * H / W)); return Object.assign({}, DRIVER, { h: spec.key === "TUCSON" ? 1.6 : DRIVER.h, hfov: 2 * Math.atan(Math.tan(hv) * W / H), pitch: 28 * PI / 180 - 0.76 * hv }); };   // 세로로 높은 칸은 화각을 좁힌다: 보닛 안쪽과 하늘이 커지지 않게. 투싼은 보닛이 높아 눈도 높인다
+  const eye = (spec, p) => [p.x + Math.cos(p.h) * (spec.wheelbase * 0.82 + (spec.key === "TUCSON" ? 0.22 : 0)) - Math.sin(p.h) * 0.3, p.y + Math.sin(p.h) * (spec.wheelbase * 0.82 + (spec.key === "TUCSON" ? 0.22 : 0)) + Math.cos(p.h) * 0.3];
   function dash(g, W, H) { const y0 = H * 0.86, y1 = H * 0.8; g.beginPath(); g.moveTo(0, y0); g.bezierCurveTo(W * 0.2, y1, W * 0.55, y1 - H * 0.01, W, y0 - H * 0.03); g.lineTo(W, H); g.lineTo(0, H); g.closePath();
     const bg = g.createLinearGradient(0, y1, 0, H); bg.addColorStop(0, "#23262c"); bg.addColorStop(0.3, "#16181c"); bg.addColorStop(1, "#0b0c0f"); g.fillStyle = bg; g.fill(); }
   function scene3(cam, g, W, H, S, spec, snap, sc, opts) { const G = G3(); if (G && cam.P.fish === 0 && G.render(g, W, H, { pos: cam.c, yaw: cam.yaw, h: cam.P.h, pitch: cam.P.pitch, hfov: cam.P.hfov, mirror: cam.P.mirror }, S, spec, snap, sc, opts)) return; drawScene(cam, g, W, H, S, spec, snap, sc, opts); }   // R 연동 하향 미러(뒷바퀴·주차선)
@@ -329,7 +330,7 @@
   let camLift = 0;
   function drawCamera(g, W, H, S, spec, snap, sc, steer, opts) {
     camLift += ((snap.hazard ? 1 : 0) - camLift) * 0.2; if (camLift < 0.005) camLift = 0;
-    const rev = snap.reverse, pose = snap.pose, P = G3() ? (rev ? flat3(REAR, 124, Math.max(14, 62 - Math.atan(Math.tan(62 * PI / 180) * H / W) * 180 / PI) - 9 * camLift) : Object.assign({}, DRIVER, { pitch: (31 - 0.76 * Math.atan(Math.tan(48 * PI / 180) * H / W) * 180 / PI) * PI / 180 })) : rev ? REAR : FRONT;
+    const rev = snap.reverse, pose = snap.pose, P = G3() ? (rev ? flat3(REAR, 124, Math.max(14, 65 - Math.atan(Math.tan(62 * PI / 180) * H / W) * 180 / PI) - 9 * camLift) : front3(W, H, spec)) : rev ? REAR : FRONT;
     const pos = P.driver ? eye(spec, pose) : S.bumper(spec, pose, rev), cam = new Camera(S, pos, rev ? pose.h + PI : pose.h, P, W, H);
     scene3(cam, g, W, H, S, spec, snap, sc, { ownBody: !!P.driver, driver: !!P.driver });
     // 가이드는 바닥에 그린 선이라 벽·차를 만나면 거기서 끊는다(벽에 칠한 것처럼 보이던 것, 2026-10-28)
@@ -343,7 +344,9 @@
     const hitOn = (p, q) => { const n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 0.05)); for (let i = 1; i <= n; i++) { const t = i / n, r = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; if (blocked(r)) return r; } return null; };
     const cut = pts => { for (let k = 1; k < pts.length; k++) { const h = hitOn(pts[k - 1], pts[k]); if (h) return [...pts.slice(0, k), h]; } return pts; };
     const pr = (st, range, n, col, lw, dash) => { const [L, R] = S.path(spec, pose, st, rev, range, n); strokeSegs(g, cam.path(cut(L), 0.01), col, lw, dash); strokeSegs(g, cam.path(cut(R), 0.01), col, lw, dash); };
-    if (opts.stopMark) { const m = opts.stopMark, segs = cam.path([[m.x, m.y - 2.6], [m.x, m.y + 2.6]], 0.01); strokeSegs(g, segs, "#00E074", W / 70);
+    if (opts.stopMark) { const m = opts.stopMark, segs = cam.path([[m.x, m.y - 2.6], [m.x, m.y + 2.6]], 0.01);
+      // 멈출 자리가 보닛에 가려지는 거리(범퍼 앞 1.6 m 안)부터는 비쳐 보이게 옅게 그린다
+      const ahead = P.driver ? (m.x - S.bumper(spec, pose, false)[0]) * Math.cos(pose.h) : 9; g.globalAlpha = Math.max(0.5, Math.min(1, 0.5 + (ahead - 1.2) / 1.2)); strokeSegs(g, segs, "#00E074", W / 70); g.globalAlpha = 1;
       if (segs.length) { let x0 = 1e9, x1 = -1e9, y = 0, n = 0; for (const sg of segs) for (const p of sg) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y += p[1]; n++; } const cx = Math.max(W * 0.2, Math.min(W * 0.6, (x0 + x1) / 2)), cy = y / n - W / 60; g.font = `700 ${Math.round(W / 30)}px 'Asta Sans', system-ui, sans-serif`; g.textAlign = "center"; g.lineJoin = "round"; g.lineWidth = Math.max(4, W / 200); g.strokeStyle = "rgba(10,12,16,.8)"; g.strokeText("여기서 멈춤", cx, cy); g.fillStyle = "#00E074"; g.fillText("여기서 멈춤", cx, cy); g.textAlign = "left"; } }
     if (opts.guide !== false && rev) {
       pr(0, 3.0, 2, "rgba(80,170,255,.95)", W / 320, [W / 90, W / 140]); pr(steer, 2.5, 30, "#ffd228", W / 120); pr(steer, 0.5, 6, "#ff4d4d", W / 120);

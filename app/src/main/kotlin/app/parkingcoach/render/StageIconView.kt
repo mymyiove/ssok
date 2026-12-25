@@ -45,15 +45,15 @@ class StageIconView(ctx: Context, private val st: StageOpt, private val ink: Int
                 car(c, 15.5f, 14f, 13f, 11f, accent, 255, 'r', 0f)
             }
             Kind.ANGLED -> {
-                line(c, "M 1 27 L 11 3 M 12 27 L 22 3 M 23 27 L 33 3 M 34 27 L 44 3", 1.4f, .7f)
-                if (cars) { car(c, 3.5f, 7f, 6f, 15f, ink, gA, ' ', 22.6f); car(c, 25.5f, 7f, 6f, 15f, ink, gA, ' ', 22.6f) }
-                car(c, 14.5f, 7f, 6f, 15f, accent, 255, 't', 22.6f)
+                line(c, "M 1 3 L 11 27 M 12 3 L 22 27 M 23 3 L 33 27 M 34 3 L 44 27", 1.4f, .7f)
+                if (cars) { car(c, 3.5f, 7f, 6f, 15f, ink, gA, ' ', -22.6f); car(c, 25.5f, 7f, 6f, 15f, ink, gA, ' ', -22.6f) }
+                car(c, 14.5f, 7f, 6f, 15f, accent, 255, 'b', -22.6f)
             }
             else -> {
-                line(c, "M 4 27 L 4 3 L 40 3 L 40 27 M 16 3 L 16 27 M 28 3 L 28 27", 1.4f, .7f)
-                if (cars) { car(c, 6f, 7f, 8f, 15f, ink, gA, ' ', 0f); car(c, 30f, 7f, 8f, 15f, ink, gA, ' ', 0f) }
-                if (pil) { pFill.color = ink; pFill.alpha = 255; r.set(13.5f, 1f, 18.5f, 6f); c.drawRoundRect(r, 1f, 1f, pFill); r.set(25.5f, 1f, 30.5f, 6f); c.drawRoundRect(r, 1f, 1f, pFill) }
-                car(c, 18f, 7f, 8f, 15f, accent, 255, if (st.kind == Kind.PERP_REV) 'b' else 't', 0f)
+                line(c, "M 4 3 L 4 27 L 40 27 L 40 3 M 16 3 L 16 27 M 28 3 L 28 27", 1.4f, .7f)
+                if (cars) { car(c, 6f, 8f, 8f, 15f, ink, gA, ' ', 0f); car(c, 30f, 8f, 8f, 15f, ink, gA, ' ', 0f) }
+                if (pil) { pFill.color = ink; pFill.alpha = 255; r.set(13.5f, 24f, 18.5f, 29f); c.drawRoundRect(r, 1f, 1f, pFill); r.set(25.5f, 24f, 30.5f, 29f); c.drawRoundRect(r, 1f, 1f, pFill) }
+                car(c, 18f, 8f, 8f, 15f, accent, 255, if (st.kind == Kind.PERP_REV) 't' else 'b', 0f)   // 어라운드뷰와 같은 방향: 칸 입구가 위
             }
         }
         c.restore()
