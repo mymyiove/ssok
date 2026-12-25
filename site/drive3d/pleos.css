@@ -205,8 +205,9 @@ html.lowH .help{overflow-y:auto}html.lowH .help .wrap{height:auto;min-height:100
 .prep .chk{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}.prep .chk .it{min-height:40px;font-size:30px}.prep #prepAngle,.prep #prepPass{grid-column:1/-1;font-size:30px;line-height:40px;font-weight:700;min-height:0}.prep #prepPass:empty,.prep #prepAngle:empty{display:none}
 .prep #prepClose{display:none}.prep .acts .prepSeg{flex:4;height:100px;border-radius:32px;padding:8px}.prep .acts .prepSeg button{flex:1;height:84px;min-height:84px;border-radius:24px;background:none;color:var(--fg2);font-size:30px}.prep .acts .prepSeg button.on,:root[data-theme="light"] .prep .acts .prepSeg button.on{background:#FFF;color:#131417}:root[data-theme="dark"] .prep .acts .prepSeg button.on{background:#44464E;color:#FFF}
 .mirprac:not(.prep) .chk .it{font-size:30px;min-height:40px}.mirprac:not(.prep) .chk .pass{grid-column:1/3;grid-row:2;font-weight:700}.mirprac:not(.prep) .chk .angle{grid-column:3;grid-row:2;color:var(--fg3)}
-/* 돌발 경고: 할 일 줄 바로 아래를 꽉 채운 빨간 띠(사람 · 차를 가리지 않는다) */
-.dv .hazBanner,.dv.wide .hazBanner{left:0;right:0;top:var(--nav);height:72px;box-sizing:border-box;border-radius:0;justify-content:center;font-size:40px;line-height:72px;padding:0}.dv.wide .hazBanner{left:376px;right:288px}
+/* 돌발 경고 = 할 일 줄 자리 하나(다른 지시와 겹치지 않고, 카메라 속 사람을 가리지 않는다) */
+.dv .hazBanner,.dv.wide .hazBanner,html.port .dv .hazBanner{left:0;right:0;top:0;height:var(--nav);box-sizing:border-box;border-radius:0;justify-content:center;font-size:40px;line-height:52px;padding:0;transform:none;z-index:9}.dv.hazOn .dv-top{visibility:hidden}
+.dv .dv-pedal.want{box-shadow:0 0 0 4px #4D8BFF}
 /* 브레이크 글자가 세게 밟는 선에 닿지 않게 */
 .dv:not(.wide) .dv-pedal .cap{font-size:24px}html.port .dv .dv-pedal .cap{font-size:30px}.dv.wide .dv-pedal .cap{font-size:24px}
 /* 설정: 다른 화면으로 가는 줄은 › */
@@ -229,3 +230,24 @@ html.port .done .acts{gap:12px}html.port .done .acts button{padding:0 8px;flex:1
 :root[data-theme="light"] .done .cells .bad b{color:#D92D20}
 /* 세로: 점검은 한 줄에 하나 */
 html.port .mirprac .chk{grid-template-columns:minmax(0,1fr);row-gap:8px}html.port .mirprac:not(.prep) .chk .pass,html.port .mirprac:not(.prep) .chk .angle{grid-column:1;grid-row:auto}
+
+/* 외부 평가 반영(2026-12-25) */
+:root[data-theme="dark"] :is(.tabs,.seg,.seg2) button.on{background:#44464E;color:#FFF}   /* 흰 바탕에 흰 글자가 되던 것 */
+:root[data-theme="light"] .stg .hzs{color:#A84300}
+:is(.prep,.mirprac) .chk .angle,:is(.prep,.mirprac) .chk .pass{justify-self:start;text-align:left}
+.prep .chk{align-items:start}@media (min-aspect-ratio:2/1){.prep .chk > *{align-self:stretch!important;justify-self:stretch;text-align:left}}
+.prep .acts .prepSeg button{padding:0}html.port .prep .acts .prepSeg{flex:5.4}html.port .prep .acts .prepSeg button{flex:1 1 auto}html.port .prep .acts > button{flex:1;padding:0}
+html.port .done #doneTitle,html.port .done.ok #doneTitle,html.port .done #doneTxt{margin-left:0}html.port .done #review{margin-left:0}html.port .done .name{margin-left:0;margin-right:0}html.port .done .acts .pri,html.port .done .card:has(#next.hidden) #again{margin-right:0}
+.dv-turn,.dv.wide .dv-turn{top:auto;bottom:4px}
+html.port #freeOpts select{font-size:30px;padding-left:20px}
+/* 세로 창에서도 시연을 끝내고 직접 할 수 있게 */
+html.port .dv.demo .dv-tb#dvDemo{display:flex}html.port .dv.demo .dv-tb#dvReset{display:none}
+/* 낮은 화면(휴대폰 가로 · 넓은 가로): 팁과 화면 보는 법이 한 화면에 */
+html.lowH #tips .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:48px;height:100%;box-sizing:border-box}html.lowH #tips .wrap > h2,html.lowH #tips .tp-ssok{grid-column:1/-1}
+html.lowH #tips .tp-prep,html.lowH #tips .tp-order{margin-top:8px;padding-top:16px;min-height:0}html.lowH #tips .tp-prep .row{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+html.lowH #stepsCv{display:block}
+html.lowH .hp dl > div{min-height:76px}html.lowH .hp dt{line-height:32px}html.lowH .hp dd{margin:0;line-height:34px}html.lowH .hp-cam li{min-height:52px;line-height:36px}html.lowH .hp h3{margin-bottom:8px}html.lowH #helpCam{aspect-ratio:3.1}html.lowH .help .wrap{height:100%;padding-bottom:16px;gap:8px}
+.done.ok.bump #doneTitle{color:var(--fg)}
+/* 두 단의 윗선 맞추기(외부 평가 D7 · D8): 홈 제목 줄 = 탭 높이 80, 넓은 화면 미러 윗선 = P 윗선 */
+.setup .pane h3,html.port .setup .pane h3{height:80px;line-height:80px}.setup .pane .carRow{height:80px;align-items:center}
+.dv.wide .dv-mir{height:208px}

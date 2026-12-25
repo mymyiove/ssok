@@ -97,7 +97,7 @@ class RunThroughTest {
         assertEquals(0.0, brake.depth, 0.01); frames(1)
         a.findViewById<app.parkingcoach.render.StalkView>(R.id.stalk).select("D"); frames(2)   // 브레이크 없이 D → 거부, 클러스터 팝업
         assertEquals(Signal.OFF, field(a, "simSignal").get(a) as Signal)
-        assertEquals("브레이크를 밟고 변속하세요", a.findViewById<app.parkingcoach.render.ClusterView>(R.id.panel).data.msg)
+        assertEquals("브레이크를 밟은 채 기어를 바꿔요", a.findViewById<app.parkingcoach.render.ClusterView>(R.id.panel).data.msg)
         tap(brake, 210f, 30f, MotionEvent.ACTION_DOWN); tap(brake, 210f, 30f, MotionEvent.ACTION_UP)   // 오른쪽 끝 → 정지 고정
         assertEquals(1.0, brake.depth, 0.01); assertTrue(brake.latch)
         a.findViewById<app.parkingcoach.render.StalkView>(R.id.stalk).select("D"); frames(2)

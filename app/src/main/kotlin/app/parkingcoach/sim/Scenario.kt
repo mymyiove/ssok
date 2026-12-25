@@ -105,7 +105,7 @@ data class Scenario(
     val room: Double = 1.5,           // 연습 구역 여유(화면 범위 밖으로 이만큼, 초급 3 m)
 ) {
     fun collides(body: OBB): Obstacle? = obstacles.firstOrNull { it.box.intersects(body) }
-        ?: if (!body.inside(OBB(bounds.c, 0.0, bounds.hx + room, bounds.hy + room))) Obstacle(bounds, "연습 구역 끝", isCar = false) else null   // 끝없이 후진해 사라지지 않게
+        ?: if (!body.inside(OBB(bounds.c, 0.0, bounds.hx + room, bounds.hy + room))) Obstacle(bounds, "구역 끝", isCar = false) else null   // 끝없이 후진해 사라지지 않게
     /** 칸 축과 차 heading 의 차(0~90°) */
     fun headingDiff(heading: Double): Double { val dh = ((heading - slot.heading) % PI + PI) % PI; return min(dh, PI - dh) }
     fun parked(body: OBB, heading: Double): Boolean =
@@ -114,12 +114,12 @@ data class Scenario(
     companion object {
         // 코칭 표(PM 2026-10-27 "글자 극단적으로 줄여": 코치 ≤ 22자 · 연습 ≤ 24자 · 완료 이름 ≤ 8자) = sim.js COACH
         private val COACH: Map<String, List<CoachStep>> = mapOf(
-            "perp_rev" to listOf(CoachStep("뒷바퀴가 옆 칸을 지날 때까지 가요", 'X', "자리 잡기"), CoachStep("R에 넣고 핸들을 {R} 끝까지 돌려요", '>', "핸들 끝까지"), CoachStep("노란 선이 칸 안에 오면 핸들을 풀어요", '0', "핸들 풀기"), CoachStep("곧게 후진해 뒤 벽 앞에서 멈춰요", 'A', "나란히")),
-            "perp_fwd" to listOf(CoachStep("{R} 미러가 칸 입구에 올 때까지 가요", 'X', "자리 잡기"), CoachStep("핸들을 {R} 끝까지 돌려요", '>', "핸들 끝까지"), CoachStep("노란 선이 칸과 나란하면 핸들을 풀어요", '0', "핸들 풀기"), CoachStep("빨간 선이 앞 벽에 닿기 전에 멈춰요", 'A', "멈추기")),
-            "perp_fwd_tight" to listOf(CoachStep("운전석이 칸 가운데를 지날 때까지 가요", 'X', "자리 잡기"), CoachStep("핸들을 {R} 끝까지 돌려요", '>', "핸들 끝까지"), CoachStep("차가 35° 돌면 멈춰 R에 넣어요", 'R', "35°"), CoachStep("핸들을 {L} 끝까지 돌려 2 m 빼요", 'F', "한 번 빼기"), CoachStep("D에 넣고 핸들을 {R} 끝까지 돌려요", 'A', "다시 들어가기"), CoachStep("빨간 선이 앞 벽에 닿기 전에 멈춰요", 'A', "멈추기")),
-            "parallel" to listOf(CoachStep("뒷바퀴가 앞차 끝과 나란할 때까지 가요", 'X', "자리 잡기"), CoachStep("R에 넣고 핸들을 {R} 끝까지 돌려요", '>', "핸들 끝까지"), CoachStep("차가 45° 돌면 멈춰요", 'D', "45°"), CoachStep("핸들을 {L} 끝까지 돌려 들어가요", '<', "핸들 반대로"), CoachStep("연석과 나란하면 핸들을 풀고 멈춰요", 'A', "나란히")),
-            "parallel_none" to listOf(CoachStep("뒷바퀴가 주차선 앞 끝에 올 때까지 가요", 'X', "자리 잡기"), CoachStep("R에 넣고 핸들을 {R} 끝까지 돌려요", '>', "핸들 끝까지"), CoachStep("차가 45° 돌면 멈춰요", 'D', "45°"), CoachStep("핸들을 {L} 끝까지 돌려 들어가요", '<', "핸들 반대로"), CoachStep("연석과 나란하면 핸들을 풀고 멈춰요", 'A', "나란히")),
-            "angled" to listOf(CoachStep("{R} 미러가 칸 입구에 올 때까지 가요", 'X', "자리 잡기"), CoachStep("핸들을 {R} 끝까지 돌려요", '>', "핸들 끝까지"), CoachStep("칸과 나란하면 핸들을 풀고 들어가요", 'A', "나란히"), CoachStep("빨간 선이 앞 벽에 닿기 전에 멈춰요", 'A', "멈추기")),
+            "perp_rev" to listOf(CoachStep("뒷바퀴가 옆 칸 끝쯤 오면 멈춰요", 'X', "자리 잡기"), CoachStep("브레이크를 밟은 채 R에 넣어요", 'R', "R"), CoachStep("핸들을 {R} 끝까지 돌려요", '>', "핸들 끝까지"), CoachStep("브레이크를 떼고 천천히 후진해요", 'M', "후진"), CoachStep("차가 칸과 나란해지면 핸들을 풀어요", 'Z', "핸들 풀기"), CoachStep("곧게 들어가 벽 앞에서 멈춰요", 'E', "멈추기")),
+            "perp_fwd" to listOf(CoachStep("{R} 미러가 칸 입구에 오면 멈춰요", 'X', "자리 잡기"), CoachStep("핸들을 {R} 끝까지 돌려요", '>', "핸들 끝까지"), CoachStep("브레이크를 떼고 천천히 들어가요", 'M', "전진"), CoachStep("차가 칸과 나란해지면 핸들을 풀어요", 'Z', "핸들 풀기"), CoachStep("칸 끝까지 곧게 들어가 멈춰요", 'E', "멈추기")),
+            "perp_fwd_tight" to listOf(CoachStep("운전석이 칸 가운데를 지나면 멈춰요", 'X', "자리 잡기"), CoachStep("핸들을 {R} 끝까지 돌려요", '>', "핸들 끝까지"), CoachStep("차가 3분의 1쯤 돌면 멈춰요", 'T', "3분의 1"), CoachStep("브레이크를 밟은 채 R에 넣어요", 'R', "R"), CoachStep("핸들을 {L} 끝까지 돌려요", '<', "핸들 반대로"), CoachStep("2 m쯤 뒤로 빼요", 'B', "한 번 빼기"), CoachStep("브레이크를 밟은 채 D에 넣어요", 'F', "D"), CoachStep("핸들을 {R} 끝까지 돌려요", '>', "핸들 끝까지"), CoachStep("차가 칸과 나란해지면 핸들을 풀어요", 'Z', "핸들 풀기"), CoachStep("칸 끝까지 곧게 들어가 멈춰요", 'E', "멈추기")),
+            "parallel" to listOf(CoachStep("뒷바퀴가 앞차 뒷범퍼에 오면 멈춰요", 'X', "자리 잡기"), CoachStep("브레이크를 밟은 채 R에 넣어요", 'R', "R"), CoachStep("핸들을 {R} 끝까지 돌려요", '>', "핸들 끝까지"), CoachStep("브레이크를 떼고 천천히 후진해요", 'M', "후진"), CoachStep("차가 반쯤 돌면 멈춰요", 'D', "반쯤"), CoachStep("핸들을 {L} 끝까지 돌려요", '<', "핸들 반대로"), CoachStep("연석과 나란해지면 핸들을 풀어요", 'E', "나란히")),
+            "parallel_none" to listOf(CoachStep("뒷바퀴가 주차선 앞 끝에 오면 멈춰요", 'X', "자리 잡기"), CoachStep("브레이크를 밟은 채 R에 넣어요", 'R', "R"), CoachStep("핸들을 {R} 끝까지 돌려요", '>', "핸들 끝까지"), CoachStep("브레이크를 떼고 천천히 후진해요", 'M', "후진"), CoachStep("차가 반쯤 돌면 멈춰요", 'D', "반쯤"), CoachStep("핸들을 {L} 끝까지 돌려요", '<', "핸들 반대로"), CoachStep("연석과 나란해지면 핸들을 풀어요", 'E', "나란히")),
+            "angled" to listOf(CoachStep("{R} 미러가 칸 입구에 오면 멈춰요", 'X', "자리 잡기"), CoachStep("핸들을 {R} 끝까지 돌려요", '>', "핸들 끝까지"), CoachStep("브레이크를 떼고 천천히 들어가요", 'M', "전진"), CoachStep("차가 칸과 나란해지면 핸들을 풀어요", 'Z', "핸들 풀기"), CoachStep("칸 끝까지 곧게 들어가 멈춰요", 'E', "멈추기")),
         )
 
         val CAR_COLORS = intArrayOf(0xFFE8E8EA.toInt(), 0xFFC9CCD2.toInt(), 0xFF2B2D33.toInt(), 0xFF6B6F78.toInt(), 0xFF3D5A99.toInt(), 0xFF8A2B2B.toInt(), 0xFFD8D2C2.toInt(), 0xFF4A5D4F.toInt())
@@ -154,7 +154,7 @@ data class Scenario(
                     if (forward && opt.neighbors != Neigh.NONE) coachKey = "perp_fwd_tight"
                     slot = OBB(Vec(0.0, -SL / 2), PI / 2, SL / 2, SW / 2)
                     for (k in listOf(-2, -1, 1, 2)) marks += OBB(Vec(k * SW, -SL / 2), PI / 2, SL / 2, SW / 2)
-                    obs += Obstacle(OBB(Vec(0.0, -SL - T.backGap), 0.0, 9.0, 0.25), "뒤 벽", isCar = false)   // 뒤 벽 거리는 난이도별(sim.js backGap)
+                    obs += Obstacle(OBB(Vec(0.0, -SL - T.backGap), 0.0, 9.0, 0.25), "벽", isCar = false)   // 뒤 벽 거리는 난이도별(sim.js backGap)
                     obs += Obstacle(OBB(Vec(0.0, lane + 0.3), 0.0, 12.0, 0.3), "벽", isCar = false)
                     // 기둥은 입구 모서리. 후면은 회전 안쪽(오른쪽), 전면은 접근 쪽(왼쪽) — 전면에서 바깥쪽 기둥은 한 번에 들어갈 수 없는 기하.
                     val pillarSide = if (forward) -1.0 else 1.0; val hasPillar = opt.neighbors == Neigh.PILLAR
@@ -162,7 +162,7 @@ data class Scenario(
                     if (opt.neighbors != Neigh.NONE) {
                         obs += car(Vec(-SW - (if (hasPillar && pillarSide < 0) 1.0 else 0.0), -SL / 2), PI / 2, "옆 차")
                         obs += car(Vec(SW + (if (hasPillar && pillarSide > 0) 1.0 else 0.0), -SL / 2), PI / 2, "옆 차")
-                        if (lcg != null) for (k in listOf(-2, 2)) if (rng() < 0.7) obs += car(Vec(k * SW + (if (hasPillar && Math.signum(k.toDouble()) == pillarSide) Math.signum(k.toDouble()) * 1.0 else 0.0), -SL / 2), PI / 2, "주차 차량")
+                        if (lcg != null) for (k in listOf(-2, 2)) if (rng() < 0.7) obs += car(Vec(k * SW + (if (hasPillar && Math.signum(k.toDouble()) == pillarSide) Math.signum(k.toDouble()) * 1.0 else 0.0), -SL / 2), PI / 2, "옆 차")
                     }
                     // 전면에 옆 차가 있으면 반대쪽(먼 벽 쪽)으로 붙여서 시작 — 연수 공식 '전면주차는 바깥쪽으로 최대한 붙여서'
                     val y0 = lane / 2 + 0.2 + (if (forward && opt.neighbors != Neigh.NONE) 0.7 else 0.0)
@@ -187,8 +187,8 @@ data class Scenario(
                     slot = OBB(Vec(0.0, cy), h, SL / 2, SW / 2)
                     val pitch = SW * sqrt(2.0)
                     for (k in listOf(-2, -1, 1, 2)) marks += OBB(Vec(k * pitch, cy), h, SL / 2, SW / 2)
-                    if (opt.neighbors != Neigh.NONE) { obs += car(Vec(-pitch, cy), h, "옆 차"); obs += car(Vec(pitch, cy), h, "옆 차"); if (lcg != null) for (k in listOf(-2, 2)) if (rng() < 0.7) obs += car(Vec(k * pitch, cy), h, "주차 차량") }
-                    obs += Obstacle(OBB(Vec(0.0, cy - (SL / 2) * s2 - SW / 2 * s2 - T.backGap), 0.0, 14.0, 0.25), "뒤 벽", isCar = false)
+                    if (opt.neighbors != Neigh.NONE) { obs += car(Vec(-pitch, cy), h, "옆 차"); obs += car(Vec(pitch, cy), h, "옆 차"); if (lcg != null) for (k in listOf(-2, 2)) if (rng() < 0.7) obs += car(Vec(k * pitch, cy), h, "옆 차") }
+                    obs += Obstacle(OBB(Vec(0.0, cy - (SL / 2) * s2 - SW / 2 * s2 - T.backGap), 0.0, 14.0, 0.25), "벽", isCar = false)
                     obs += Obstacle(OBB(Vec(0.0, lane + 0.3), 0.0, 14.0, 0.3), "벽", isCar = false)
                     // 45° 가득 꺾으면 y 가 R(1−cos45°) 내려가고 x 가 R·sin45° 나아간다. 그 끝이 칸 축 위에 오도록 꺾는 점을 잡고 1 m 전에서 시작.
                     val y0 = lane / 2 + 0.2; val yEnd = y0 - R * (1 - s2)
