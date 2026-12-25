@@ -465,6 +465,9 @@
     /** 칸에 못 들어간 채 P: 무엇이 모자랐나 — 각(틀어짐) · 칸 밖(앞뒤·옆) */
     failText() { const S = this, sc = S.sc, b = body(S.spec, S.pose), hdDeg = headingDiff(sc, S.pose.h) * 180 / PI, out = [];
       if (hdDeg > 90 && inside(b, obb(sc.slot.c, sc.slot.h, sc.slot.hx + 0.3, sc.slot.hy + 0.15))) return sc.forward ? "아직이에요. 뒤로 들어갔어요. 앞으로 넣어 보세요." : "아직이에요. 앞으로 들어갔어요. 뒤로 넣어 보세요.";
+      // 차 가운데가 아직 칸 밖이면 옆 거리 · 각은 뜻이 없다(통로에 서 있는데 "0.8 m 차이"로 읽혔다, 외부 평가 22차)
+      const cx = b.c[0] - sc.slot.c[0], cy = b.c[1] - sc.slot.c[1], ch = Math.cos(sc.slot.h), sh = Math.sin(sc.slot.h);
+      if (Math.abs(cx * ch + cy * sh) > sc.slot.hx || Math.abs(cy * ch - cx * sh) > sc.slot.hy * 2) return S.over ? "아직이에요. 칸을 지나쳐서 멈췄어요." : "아직이에요. 칸에 다 들어가기 전에 P를 눌렀어요.";
       if (hdDeg >= sc.tol) out.push(`차가 칸과 ${hdDeg.toFixed(0)}° 틀어져 있어요(기준 ${sc.tol}°)`);
       const u = [Math.cos(sc.slot.h), Math.sin(sc.slot.h)], v = [-u[1], u[0]], dx = S.pose.x - sc.slot.c[0], dy = S.pose.y - sc.slot.c[1];
       const along = dx * u[0] + dy * u[1], across = dx * v[0] + dy * v[1];   // 뒷차축 기준 칸 가운데에서 앞뒤·옆으로 얼마나

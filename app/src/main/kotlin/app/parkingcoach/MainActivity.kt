@@ -86,7 +86,7 @@ class MainActivity : AppCompatActivity() {
     private class Keep(val engine: GameEngine, val seed: Long, val mode: String, val stage: Int, val course: Course?, val steer: Double, val brake: Double, val latch: Boolean, val haz: Boolean, val signal: Signal, val more: Boolean, val music: Boolean)
     @Deprecated("Deprecated in Java") override fun onRetainCustomNonConfigurationInstance(): Any? = if (!running) null else Keep(engine, seed, mode, stageIdx, course, simSteer, simBrakeD, brake.latch, simHaz, simSignal, more, music.playing)
     @Suppress("DEPRECATION") private fun restoreKeep() { val k = lastCustomNonConfigurationInstance as? Keep ?: return; v<View>(R.id.opening).visibility = View.GONE
-        spec = k.engine.model.spec; stageIdx = k.stage; course = k.course; seed = k.seed; mode = k.mode; load(true); start()
+        spec = k.engine.model.spec; stageIdx = k.stage; homeTab = tabOf(stageIdx); course = k.course; seed = k.seed; mode = k.mode; load(true); start()
         engine = k.engine; cam.engine = engine; top.engine = engine; mir.engine = engine; engine.autoPark = false
         simSteer = k.steer; wheel.steer = k.steer; brake.set(k.brake, k.latch); simBrakeD = k.brake; simHaz = k.haz; simSignal = k.signal; syncHaz(); if (k.more && !more) v<Button>(R.id.moreBtn).performClick(); if (k.music) music.toggle() }
     private val prefs by lazy { getSharedPreferences("ssok", MODE_PRIVATE) }
@@ -218,6 +218,7 @@ class MainActivity : AppCompatActivity() {
     private fun tierHead(t: String): View { val tv = TextView(this); tv.text = t; tv.setTextColor(col(R.color.fg2)); tv.textSize = 24f; val d = resources.displayMetrics.density; tv.setPadding(0, (10 * d).toInt(), 0, (6 * d).toInt()); return tv }
     private fun best(key: String) = lbList(key).firstOrNull()?.let { "${it.total}점" } ?: ""
     private var homeTab = 1   // 홈 탭: 0 오늘 · 1~3 초급·중급·고급 · 4 코스
+    private fun tabOf(i: Int) = when (i) { DAILY, DAILY3 -> 0; COURSE, FREE -> 4; else -> 1 + Stages.ALL.map { it.tier }.distinct().indexOf(Stages.ALL[i].tier) }   // 난이도 끝을 넘으면 홈 탭도 같이 넘어간다(외부 평가 22차)
     private fun renderList() {
         val el = v<LinearLayout>(R.id.stageList); el.removeAllViews(); val cleared = prefs.getStringSet("cleared", emptySet()) ?: emptySet()
         fun pick(idx: Int) { if ((idx == COURSE || idx == DAILY3) && stageIdx != idx) course = newCourse(idx)
@@ -229,13 +230,13 @@ class MainActivity : AppCompatActivity() {
         val names = listOf("오늘") + tierNames + listOf("코스")
         names.forEachIndexed { i, n -> val tb = Button(this); tb.text = n; tb.textSize = 24f; tb.typeface = android.graphics.Typeface.DEFAULT_BOLD; tb.minWidth = 0; tb.minimumWidth = 0; tb.setPadding(0, 0, 0, 0)
             tb.setBackgroundResource(if (i == homeTab) R.drawable.bg_seg_on else android.R.color.transparent); tb.setTextColor(col(if (i == homeTab) R.color.fg else R.color.fg2))
-            tb.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f); tb.setOnClickListener { homeTab = i; renderList() }; tabs.addView(tb) }
+            tb.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f); tb.setOnClickListener { homeTab = i; if (tabOf(stageIdx) != i) pick(if (i == 0) DAILY else if (i == names.size - 1) COURSE else Stages.ALL.indices.first { tabOf(it) == i }) else renderList() }; tabs.addView(tb) }
         val dy = daily()
         when {
             homeTab == 0 -> { el.addView(stageBtn("오늘", KSHORT(Stages.ALL[dy.idx]), best(lbKey(DAILY)), stageIdx == DAILY, Stages.ALL[dy.idx]) { pick(DAILY) })
                 el.addView(stageBtn("오늘 3개", "난이도별 1개", best(lbKey(DAILY3)), stageIdx == DAILY3) { pick(DAILY3) }) }
             homeTab == names.size - 1 -> { el.addView(stageBtn("3개 연속", "난이도별 1개", best(lbKey(COURSE)), stageIdx == COURSE) { pick(COURSE) })
-                el.addView(stageBtn("자유", "직접 고르기", "", stageIdx == FREE) { pick(FREE) }) }
+                el.addView(stageBtn("자유", "자유 연습", "", stageIdx == FREE) { pick(FREE) }) }
             else -> Stages.ALL.forEachIndexed { i, st -> if (st.tier.name == tierNames[homeTab - 1]) { val bst = best(lbKey(i))
                 el.addView(stageBtn("%02d".format(st.no), KSHORT(st), if (bst.isNotEmpty()) bst else if (cleared.contains(st.no.toString())) "✓" else "", stageIdx == i, st) { pick(i) }) } }
         }
@@ -347,7 +348,7 @@ class MainActivity : AppCompatActivity() {
         if (isCourse() && c != null) { if (c.i < 2) { c.i++; load(false); return }; course = newCourse(stageIdx); load(false); return }
         if (stageIdx == DAILY) stageIdx = daily().idx
         if (stageIdx != FREE) stageIdx = (stageIdx + 1) % Stages.ALL.size
-        renderList(); load(false)
+        homeTab = tabOf(stageIdx); renderList(); load(false)
     }
 
     // ---- 결과 ----
@@ -376,7 +377,7 @@ class MainActivity : AppCompatActivity() {
         val next = v<Button>(R.id.next); val c = course
         if (isCourse() && c != null) { c.s[c.i] = sc0; val last = c.i >= 2   // 같은 판을 다시 하면 그 판 점수만 바뀐다
             if (last) { val all = c.s.filterNotNull(); sc = GameEngine.Score((all.sumOf { it.total } / 3.0).roundToInt(), all.sumOf { it.elapsed }, sc0.corrections, sc0.noHazLights, all.all { it.clean }) }
-            next.text = if (last) (if (stageIdx == DAILY3) "다시" else "새 코스") else "다음 ${c.i + 2}/3"; v<View>(R.id.nameRow).visibility = if (last) View.VISIBLE else View.GONE }
+            next.text = if (last) (if (stageIdx == DAILY3) "처음부터" else "새 코스") else "다음 ${c.i + 2}/3"; v<View>(R.id.nameRow).visibility = if (last) View.VISIBLE else View.GONE }
         else { next.text = if (stageIdx == FREE) "새 상황" else "다음"; v<View>(R.id.nameRow).visibility = View.VISIBLE }
         if (guide) v<View>(R.id.nameRow).visibility = View.GONE
         lastScore = sc
@@ -550,7 +551,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
         coach = Coach(this); sfx = Sfx(this)
         sound = prefs.getBoolean("sound", true); sfx.enabled = sound; v<View>(R.id.dSound).alpha = if (sound) 1f else 0.45f
-        spec = CarSpec.byKey(prefs.getString("car", "AVANTE")); stageIdx = prefs.getInt("stage", 0).coerceIn(0, Stages.ALL.size)
+        spec = CarSpec.byKey(prefs.getString("car", "AVANTE")); stageIdx = prefs.getInt("stage", 0).coerceIn(0, Stages.ALL.size); homeTab = tabOf(stageIdx)
         v<TextView>(R.id.gate).text = GATE_P
         fun <T> spin(sp: Spinner, items: List<T>, label: (T) -> String) { sp.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, items.map(label)); sp.onItemSelectedListener = object : AdapterView.OnItemSelectedListener { override fun onItemSelected(p: AdapterView<*>?, vv: View?, pos: Int, id: Long) { if (setup.visibility == View.VISIBLE) renderSetupPane() }; override fun onNothingSelected(p: AdapterView<*>?) {} } }
         spin(v(R.id.fKind), Kind.values().toList()) { it.label }; spin(v(R.id.fTier), Tier.ALL) { it.name }; spin(v(R.id.fNeigh), Neigh.values().toList()) { it.label }

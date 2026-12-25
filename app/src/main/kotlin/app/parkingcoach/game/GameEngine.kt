@@ -272,6 +272,9 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
     /** 칸에 못 들어간 채 P: 무엇이 모자랐나 — 각(틀어짐) · 옆 치우침 · 칸 밖 (sim.js failText 와 같은 규칙) */
     fun failText(): String {
         val sc = scenario; val b = model.body(pose); val hdDeg = Math.toDegrees(sc.headingDiff(pose.heading)); val out = ArrayList<String>()
+        // 차 가운데가 아직 칸 밖이면 옆 거리 · 각은 뜻이 없다(외부 평가 22차)
+        val cx = b.c.x - sc.slot.c.x; val cy = b.c.y - sc.slot.c.y; val ch = cos(sc.slot.heading); val sh = sin(sc.slot.heading)
+        if (abs(cx * ch + cy * sh) > sc.slot.hx || abs(cy * ch - cx * sh) > sc.slot.hy * 2) return if (over) "아직이에요. 칸을 지나쳐서 멈췄어요." else "아직이에요. 칸에 다 들어가기 전에 P를 눌렀어요."
         if (hdDeg >= sc.tolDeg) out += "차가 칸과 ${hdDeg.toInt()}° 틀어져 있어요(기준 ${sc.tolDeg.toInt()}°)"
         if (hdDeg > 90 && b.inside(OBB(sc.slot.c, sc.slot.heading, sc.slot.hx + 0.3, sc.slot.hy + 0.15))) return if (sc.forward) "아직이에요. 뒤로 들어갔어요. 앞으로 넣어 보세요." else "아직이에요. 앞으로 들어갔어요. 뒤로 넣어 보세요."
         val ux = cos(sc.slot.heading); val uy = sin(sc.slot.heading); val dx = pose.x - sc.slot.c.x; val dy = pose.y - sc.slot.c.y

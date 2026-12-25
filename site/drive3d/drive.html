@@ -404,7 +404,7 @@ function renderList() {
     html += row("daily3", S.stageIdx === DAILY3, "연속", stgIcon(SSOK.STAGES[pickDaily3()[0]]), "오늘 3개", "난이도별 1개", "", sec(store.get(`ssok.pt.daily3.${dy.key}.${S.spec.key}`, [])[0]));
   } else if (S.tab === "코스") {
     html += row("course", S.stageIdx === COURSE, "코스", "", "3개 연속", "난이도별 1개", "", sec(store.get(`ssok.pt.course.${S.spec.key}`, [])[0]));
-    html += row("free", S.stageIdx === FREE, "자유", "", "직접 고르기", "", "", "");
+    html += row("free", S.stageIdx === FREE, "자유", "", "자유 연습", "직접 고르기", "", "");
   } else SSOK.STAGES.forEach((st, i) => { if (st.tier !== S.tab) return; const best = store.get(`ssok.pt.${st.no}.${S.spec.key}`, [])[0];
     html += row(i, S.stageIdx === i, String(st.no).padStart(2, "0"), stgIcon(st), KSHORT[st.kind], subOf(st), hazIcons(st), best ? sec(best) : (cleared[st.no] ? CHECK : "")); });
   el.innerHTML = html;
@@ -597,7 +597,7 @@ $("reset").onclick = () => guard(() => load(true), true)(); $("again").onclick =
 const courseAgain = () => { S.course = { list: S.course.list, i: 0, s: [], clean: true }; load(false); };
 function redo(same) { if (isCourse() && S.course && S.course.i >= 2 && S.eng.phase !== "ENDED") return lost() === "rec" ? guard(courseAgain)() : courseAgain(); guard(() => load(same), true)(); }
 function nextStage() { if (isCourse()) { if (S.course.i < 2) { S.course.i++; load(false); return; } S.course = newCourse(S.stageIdx); load(false); return; }
-  if (S.stageIdx === DAILY) S.stageIdx = daily().idx; if (S.stageIdx !== FREE) S.stageIdx = (S.stageIdx + 1) % SSOK.STAGES.length; renderList(); load(false); }
+  if (S.stageIdx === DAILY) S.stageIdx = daily().idx; if (S.stageIdx !== FREE) S.stageIdx = (S.stageIdx + 1) % SSOK.STAGES.length; S.tab = tabOf(S.stageIdx);   /* 난이도 끝을 넘으면 홈 탭도 같이 넘어간다(외부 평가 22차) */ renderList(); load(false); }
 $("next").onclick = () => (lost() === "rec" ? guard(nextStage) : nextStage)(); $("toMenu").onclick = guard(goHome);
 // ---- 확인창(PM 2026-10-28 "하던 거 날아간다 — 위험한 곳은 팝업"): 잃을 게 있을 때만 묻는다 ----
 function chkMark(id, ok) { const i = $(id).querySelector("i"), t = ok ? "" : id.slice(-1); if (i.textContent !== t || ok && !i.firstChild) i.innerHTML = ok ? CHECK : t; }   // 통과는 색과 함께 ✓ 로도 알린다(R4)
@@ -692,7 +692,7 @@ function showDone() { const eng = S.eng, hz = eng.hazStats, sc0 = eng.score(); l
   SFX.parked();
   if (isCourse()) { const c = S.course; c.s[c.i] = { t: sc0.total, off: sc0.offCm, sec: sc0.elapsed, hits: eng.hits, clean: sc0.clean }; const sum = k => c.s.reduce((a, x) => a + x[k], 0), last = c.i >= 2; c.offs = c.s.map(x => x.off); c.time = sum("sec"); c.hits = sum("hits"); c.clean = c.s.every(x => x.clean);   // 같은 판을 다시 하면 그 판 점수만 바뀐다
     sc = last ? { ...sc0, total: Math.round(sum("t") / 3), elapsed: c.time, clean: c.clean, corrections: sc0.corrections } : sc0;
-    $("next").textContent = last ? (S.stageIdx === DAILY3 ? "다시" : "새 코스") : `다음 ${c.i + 2}/3`; $("saveRec").classList.toggle("hidden", !last); $("nameIn").classList.toggle("hidden", !last); }
+    $("next").textContent = last ? (S.stageIdx === DAILY3 ? "처음부터" : "새 코스") : `다음 ${c.i + 2}/3`; $("saveRec").classList.toggle("hidden", !last); $("nameIn").classList.toggle("hidden", !last); }
   else { $("next").textContent = S.stageIdx === FREE ? "새 상황" : "다음"; $("saveRec").classList.remove("hidden"); $("nameIn").classList.remove("hidden"); }
   S.lastScore = sc;
   const T = eng.trace, rev = T.filter(p => p.v < 0).length;
