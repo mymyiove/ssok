@@ -181,7 +181,7 @@ html.port .dv .dv-foot .dv-p,html.port .dv .dv-foot .dv-haz{height:92px}
 .dv .dv-menuIn > button:has(small) small{display:block;font-size:30px;line-height:38px;font-weight:500;color:var(--fg3)}
 .dv .dv-menuIn > button#mHelp,:root[data-theme="light"] .dv .dv-menuIn > button#mHelp{padding:0 24px;text-align:left;justify-content:flex-start;font-weight:700;background:var(--s1)}
 /* 운전 화면의 할 일: 가로 40, 긴 말과 세로 창은 30. 한 줄 */
-.dv-bar .dv-say p{white-space:nowrap}html.port .dv-bar .dv-say p,html.port .dv-bar .dv-say p.long{font-size:30px;line-height:64px}html.port .dv-count{padding:0 4px;font-size:24px}html.port .dv-top{padding:16px}html.port .dv-bar .dv-say{gap:8px;padding:0}
+.dv-bar .dv-say p{white-space:nowrap}html.port .dv-bar .dv-say p{font-size:30px;line-height:64px}html.port .dv-bar .dv-say p.long{font-size:24px;line-height:64px}html.port .dv-count{padding:0 4px;font-size:24px}html.port .dv-top{padding:16px}html.port .dv-bar .dv-say{gap:8px;padding:0}
 .setup .pane h3{padding-right:344px;overflow:hidden;white-space:nowrap}.setup #setupTitle{overflow:hidden;text-overflow:ellipsis}
 /* 설정 = 목록(두 줄씩), 면 하나 */
 .dv-menuIn{width:760px;padding:32px;border-radius:48px;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}

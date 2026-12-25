@@ -416,7 +416,7 @@ function renderList() {
 function renderSetupPane() {
   const opt = currentOpt(), T = SSOK.TIERS[opt.tier];
   $("freeOpts").style.display = S.stageIdx === FREE ? "grid" : "none";
-  const nm = SSOK.stageTitle(opt).replace(/^\d+\. /, "").split(" · ").slice(0, 2).join(" · ");   // 목록의 이름과 같게 두 마디만
+  const nm = SSOK.stageTitle(opt).replace(/^\d+\. /, "").split(" · ").slice(0, 1).concat(subOf(opt) || []).join(" · ");   // 목록의 이름과 같게
   $("setupTitle").textContent = S.stageIdx === FREE ? "자유 연습" : S.stageIdx === COURSE ? "3개 연속" : S.stageIdx === DAILY3 ? "오늘 3개" : nm;
   const what = { perp_rev: "R로 넣어요", perp_fwd: opt.neighbors === "none" ? "D로 넣어요" : "한 번 빼서 맞춰요", parallel: "앞차 옆에서 R로 넣어요", angled: "D로 비스듬히 넣어요" }[opt.kind];   // ≤ 34자
   $("startMistake").classList.toggle("hidden", opt.kind !== "perp_rev");
@@ -619,7 +619,7 @@ function guard(fn, again) { return (...a) => { let k = lost(); const go = () => 
   if (k === "run" && again === "demo") return ask("시연을 볼까요?", "지금 연습은 처음부터 다시 해요", "시연 보기", "계속하기", go);
   if (k === "rec") return ask("기록을 저장할까요?", "저장하지 않으면 사라져요", "저장하기", "저장 안 함", () => { $("saveRec").click(); go(); }, go);
   if (k === "course") return ask(`${S.stageIdx === DAILY3 ? "오늘 3개를" : "3개 연속을"} ${again ? "처음부터 할까요?" : "그만할까요?"}`, `끝낸 ${S.course.i + ($("done").classList.contains("show") && S.eng.phase !== "ENDED" ? 1 : 0)}개가 사라져요`, again ? "처음부터" : "그만하기", "계속하기", () => { if (again) { S.course = { list: S.course.list, i: 0, s: [], clean: true }; S.mode = "score"; } else S.course = null; go(); });
-  ask(again ? "처음부터 다시 할까요?" : "연습을 그만할까요?", "지금 연습은 저장되지 않아요", again ? "다시 하기" : "그만하기", "계속하기", go); }; }
+  ask(again ? isCourse() && S.course ? "이번 판만 다시 할까요?" : "처음부터 다시 할까요?" : "연습을 그만할까요?", "지금 연습은 저장되지 않아요", again ? "다시 하기" : "그만하기", "계속하기", go); }; }
 window.addEventListener("beforeunload", e => { if (lost()) { e.preventDefault(); e.returnValue = ""; } });   // 새로고침·창 닫기
 
 $("startBtn").onclick = () => { S.mode = "score"; load(false); start(); };
@@ -907,7 +907,8 @@ function firstHint(sn, haz) { return sn.hint !== S.sc.coach[0][0] && sn.hint !==
 const capPic = t => /파란 칸|맞춰요/.test(t) ? pic("para") : /^쏙/.test(t) ? pic("park") : /부딪|닿았/.test(t) ? pic("brake") : /비상등/.test(t) ? pic("haz") : /[!]|멈춰요|기다려요/.test(t) && !/핸들|후진해/.test(t) ? pic("brake") : /핸들.*왼쪽/.test(t) ? pic("turn", true) : /핸들.*오른쪽/.test(t) ? pic("turn") : /핸들.*(가운데|풀)/.test(t) ? pic("wheel") : /들어왔|^P를/.test(t) ? pic("park") : /나란/.test(t) ? pic("para") : /핸들/.test(t) ? pic("wheel") : /기어를|에 넣/.test(t) ? pic("gear") : /빼요|후진해/.test(t) ? pic("back") : /비스듬|비뚤/.test(t) ? pic("wheel") : pic(S.eng && S.eng.gear === "R" ? "back" : "fwd");
 const pic = (k, flip) => `<svg viewBox="0 0 24 24"${flip ? ' style="transform:scaleX(-1)"' : ""}>${PIC[k]}</svg>`;
 let dvTarget = null, dvKey = ""; let dvX = false, dvXk = -1, dvXt = "", dvWant = "";
-function dvSteps(gs, k) { const re = !!(gs && S.eng && S.eng.rec && !/^P를/.test(gs[k].t)), key = gs ? k + "/" + gs.length + gs[k].t + re : ""; if (key === dvKey) return; dvKey = key; const P = $("dvProg");
+function dvSteps(gs, k) { if (gs && /^P를 눌러 주차/.test(gs[k].t)) k = gs.length - 1;   /* 길을 다시 찾아 들어왔어도 P 는 마지막 단계다(9 / 14 로 남았다, 외부 평가 25차) */
+  const re = !!(gs && S.eng && S.eng.rec && k < gs.length - 1), key = gs ? k + "/" + gs.length + gs[k].t + re : ""; if (key === dvKey) return; dvKey = key; const P = $("dvProg");
   if (!gs) { P.innerHTML = ""; $("dvCount").textContent = ""; dvTarget = null; dvWant = ""; return; }
   P.innerHTML = gs.map((x, i) => `<span class="${i < k ? "done" : i === k ? "now" : ""}"></span>`).join(""); $("dvCount").textContent = re ? "" : (k + 1) + " / " + gs.length;   // 길을 다시 찾는 동안에는 단계 숫자가 안내와 어긋나므로 숨긴다
   const st = gs[k], c = st.cond, last = k === gs.length - 1; dvX = c === "X" && k === 3; dvXk = k; dvXt = st.t; dvWant = k === 0 ? "H" : /^P를/.test(st.t) ? "P" : /D에/.test(st.t) ? "D" : /R에/.test(st.t) ? "R" : ""; dvTarget = c === ">" ? 1 : c === "<" ? -1 : c === "Z" || /가운데로|핸들을 풀어요/.test(st.t) ? 0 : !c && /오른쪽 끝까지/.test(st.t) ? 1 : !c && /왼쪽 끝까지/.test(st.t) ? -1 : null; }
@@ -923,7 +924,7 @@ function dvTop(_g, _w, _h, K, spec, snap, sc, steer, opts) { const cv = $("tv"),
   g.imageSmoothingQuality = "high"; g.save(); g.translate(w / 2, h / 2); g.scale(z, z); g.translate(-r.X((f[0] + f[1]) / 2), -r.Y((f[2] + f[3]) / 2)); g.drawImage(dvOff, 0, 0); g.restore(); }
 { let lt = "", ls = null; const tick = () => {
     if (S.demo) { const m = S.demo.opt.mistake ? "실수" : "시연"; if ($("dvCount").textContent !== m) $("dvCount").textContent = m; } else if (S.wasDemo) { dvKey = "-"; $("dvCount").textContent = "";   /* 시연 표시를 지운다: 점수 모드에는 단계 숫자가 없어 "시연"이 남았다(외부 평가 19차) */ if (S.running) S.clusterMsg = { t: "이제 직접 해 보세요", until: performance.now() + 2000 }; } S.wasDemo = !!S.demo;
-    const t = (S.demo ? $("demoCap").textContent : S.coach === "off" && S.running && S.eng.phase === "DRIVING" && !/부딪|닿았|멀리|기다려|지나갔|잘 멈췄|천천히 가요|5분|^P를 눌러/.test($("hintTxt").textContent) ? S.eng.inSlot && S.eng.lastV === 0 ? "P를 눌러 주차를 끝내요" : GOAL : $("hintTxt").textContent).replace(/^[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}\s]+/u, "");   /* 앞에 그림이 이미 있어 이모지는 뺀다 */ if (t !== lt) { lt = t; const el = $("dvTxt"); el.textContent = t; el.classList.remove("long"); el.classList.toggle("long", el.scrollWidth > el.clientWidth + 1); $("dvPic").innerHTML = capPic(t); }
+    const t = (S.demo ? $("demoCap").textContent : S.coach === "off" && S.running && S.eng.phase === "DRIVING" && !/부딪|닿았|멀리|기다려|지나갔|잘 멈췄|천천히 가요|5분|^P를 눌러/.test($("hintTxt").textContent) ? S.eng.inSlot && S.eng.lastV === 0 ? "P를 눌러 주차를 끝내요" : GOAL : $("hintTxt").textContent).replace(/^[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}\s]+/u, "");   /* 앞에 그림이 이미 있어 이모지는 뺀다 */ const lk = t + "|" + $("dvCount").textContent;   /* 숫자가 생기면 자리가 줄어든다 */ if (lk !== lt) { lt = lk; const el = $("dvTxt"); if (el.textContent !== t) el.textContent = t; el.classList.remove("long"); el.classList.toggle("long", el.scrollWidth > el.clientWidth + 1); $("dvPic").innerHTML = capPic(t); }
     $("dvDemo").textContent = S.demo ? "직접 하기" : "시연 보기"; $("dvStage").textContent = $("stageName").textContent.replace(/^\d+\.\s*/, ""); $("dvCamTag").textContent = $("camLabel").textContent; { const dv = $("dv"); dv.classList.toggle("rev", /후방/.test($("camLabel").textContent)); dv.classList.toggle("demo", !!S.demo); dv.classList.toggle("wide", innerWidth / innerHeight >= 2); }   /* 앞 · 뒤 화면은 늘 가로를 다 쓴다(기울기는 화면 비율에 맞춰 계산된다) */
     const d = Math.round(S.steer); if (d !== ls) { ls = d; $("dvDot").style.left = (50 + Math.max(-540, Math.min(540, d)) / 540 * 50) + "%"; } { const g = snap0(); $("gblock").querySelectorAll("span").forEach(el => el.classList.toggle("want", dvWant === el.dataset.g && !/멈춰요/.test($("dvTxt").textContent) && !el.classList.contains("on"))); $("pBtn").classList.toggle("want", dvWant === "P"); $("hazBtn").classList.toggle("want", dvWant === "H" && !$("hazBtn").classList.contains("on")); }
     const dvTg = dvTarget === 0 && !/^(지금 )?핸들을 풀어요/.test($("dvTxt").textContent) || dvTarget && !/핸들/.test($("dvTxt").textContent) ? null : dvTarget;   /* 핸들 표시는 핸들 문장과 함께만(닿았을 때 "더"라고 하지 않는다) */ const z = $("dvZone"); z.className = "zone" + (dvTg === null ? "" : dvTg > 0 ? " r" : dvTg < 0 ? " l" : " c");
