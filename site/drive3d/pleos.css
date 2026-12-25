@@ -362,3 +362,5 @@ html.lowH .setup .lb td{padding:4px}html.lowH .setup .lb td:first-child{padding-
 .done .name #nameIn{padding-left:12px;padding-right:12px}
 /* 외부 평가 20차: 계기판 왼쪽 깜빡이가 유리 반사(밝은 회색) 위에 놓여 2.95:1 이었다. 속도 단위 줄 양옆, 어두운 바탕으로 내린다 */
 html:not(.port) .dv:not(.wide) .dv-spd .tl,html:not(.port) .dv:not(.wide) .dv-spd .tr{top:80px}
+/* 도움말 카메라 선 견본: 노랑 · 파랑은 흰 바탕에서 흐리다(1.6 · 2.5:1). 카메라처럼 어두운 판 위에 둔다(외부 평가 21차) */
+.hp-cam li i{width:28px;margin:0 8px;box-shadow:0 0 0 8px #1E2024;border-radius:2px}.hp-cam li i.dash{background:repeating-linear-gradient(90deg,#50AAFF 0 11px,#1E2024 11px 17px)}

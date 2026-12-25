@@ -432,10 +432,11 @@ class MainActivity : AppCompatActivity() {
     }
     private fun drawMp() {
         val m = v<MirrorView>(R.id.mpMirror); m.pitchDeg = mpPitch; m.yawDeg = mpYaw; m.invalidate()
-        val body = mpYaw in 12.0..26.0; val wheelOk = mpPitch in 8.0..24.0; val line = mpPitch <= 24; prepMark("side", body && wheelOk && line)
+        val body = mpYaw in 12.0..26.0; val e = mpEngine; val mw = if (m.width > 0) m.width.toFloat() else 1216f; val mh = if (m.height > 0) m.height.toFloat() else 445f
+        val (wheelOk, line) = if (e == null) false to false else app.parkingcoach.render.Scene.mirrorSees(mw, mh, e.model.spec, mpSnap!!.pose, e.scenario, 1, mpPitch, mpYaw); prepMark("side", body && wheelOk && line)
         for ((id, ok) in listOf(R.id.mp1 to body, R.id.mp2 to wheelOk, R.id.mp3 to line)) v<TextView>(id).setTextColor(col(if (ok) R.color.green else R.color.fg2))
         v<TextView>(R.id.mpAngle).text = "%s %.0f° · 바깥으로 %.0f°".format(if (mpPitch <= -0.5) "위로" else "아래로", kotlin.math.abs(mpPitch), mpYaw)
-        v<TextView>(R.id.mpPass).text = if (body && wheelOk && line) "주차 각도 완성. 뒷바퀴와 주차선이 같이 보여요" else if (mpPitch < 8) "미러를 더 아래로 끌어요" else if (mpYaw > 26) "미러를 안쪽으로 끌어요. 차체가 보여야 거리감이 생겨요" else if (mpYaw < 12) "미러를 바깥으로 끌어요. 차체가 너무 많이 보여요" else ""
+        v<TextView>(R.id.mpPass).text = if (body && wheelOk && line) "주차 각도 완성. 뒷바퀴와 주차선이 같이 보여요" else if (mpYaw > 26) "미러를 안쪽으로 끌어요. 차체가 보여야 거리감이 생겨요" else if (mpYaw < 12) "미러를 바깥으로 끌어요. 차체가 너무 많이 보여요" else if (!wheelOk) "미러를 더 아래로 끌어요" else "미러를 위로 끌어요"
     }
 
     // ---- 3D 장면(카메라 · 미러) ----
@@ -497,7 +498,7 @@ class MainActivity : AppCompatActivity() {
             if (snap.phase == Phase.HIT && lastPhase != Phase.HIT) { sfx.hit(); sfx.vibrate(longArrayOf(80, 40, 80)) }; lastPhase = snap.phase
             val showCoach = demo == null
             // 연습하기 모드: 한 단계씩, 한 것을 확인하면 ✓ 팝업 + 다음. 공식 자리 단계(k = 2)엔 어라운드뷰에 '여기서 멈춤' 점선
-            if (mode == "guide" && coachMode == "on" && demo == null && running) { if (hazOn) gd.haz = true; if (snap.gear == "D") gd.d = true
+            if (mode == "guide" && coachMode == "on" && demo == null && running) { if (hazOn) gd.haz = true; gd.d = snap.gear == "D" || gd.d && snap.elapsed > 0.4
                 val gs = guideSteps(snap); var k = gs.indexOfFirst { !it.done }; if (k < 0) k = gs.size - 1
                 if (gd.lastStep >= 0 && k > gd.lastStep && (gd.lastStep > 0 || gd.haz)) { clusterSay("✓ " + gs[gd.lastStep].ok, 1400); sfx.gear() }
                 if (k != gd.lastStep && coachMode == "hint") hintUntil = maxOf(hintUntil, now + 2500)   // 새 단계는 2.5초 보여 주고 사라진다

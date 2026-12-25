@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 카메라 선 색 견본: 밝은 화면에서도 보이게 어두운 판 위에(웹 .hp-cam li i 와 같다) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <item><shape android:shape="rectangle"><solid android:color="#FF1E2024"/><corners android:radius="8dp"/></shape></item>
+  <item android:left="8dp" android:right="8dp" android:top="8dp" android:bottom="8dp"><shape android:shape="rectangle"><solid android:color="#FF50AAFF"/><corners android:radius="4dp"/></shape></item>
+</layer-list>

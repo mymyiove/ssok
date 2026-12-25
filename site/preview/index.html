@@ -497,9 +497,9 @@ function mirPracOpen() { if (!MP.sc) { const opt = SSOK.STAGES[5]; MP.sc = SSOK.
 /** 창 비율이 달라도 같은 각도에서 같은 것이 보이게: 그림 아래 끝을 맞춘다 */
 const mpVh = (W, H) => Math.atan(Math.tan(35 * Math.PI / 180) * H / W) * 180 / Math.PI, mpBase = (W, H) => 14 - mpVh(W, H);
 function drawMirPrac() { const cv = $("mpCanvas"), [W, H] = fit(cv); if (W <= 0) return; const hi = Math.max(20, 2 * mpVh(W, H) - 4); MP.pitch = Math.min(MP.pitch, hi);   /* 바퀴와 선이 다 보이는 데까지만 내려간다(더 내리면 체크와 그림이 달랐다, 외부 평가 19차) */ V.drawMirror(cv.getContext("2d"), W, H, SSOK, S.spec, MP.snap, MP.sc, 1, { pitchDeg: mpBase(W, H) + MP.pitch, yawDeg: MP.yaw, noBcw: true });
-  const body = MP.yaw >= 12 && MP.yaw <= 26, wheel = MP.pitch >= 8, line = true; prepMark("side", body && wheel && line);
+  const body = MP.yaw >= 12 && MP.yaw <= 26, { wheel, line } = V.mirrorSees(W, H, SSOK, S.spec, MP.snap.pose, MP.sc, 1, mpBase(W, H) + MP.pitch, MP.yaw); prepMark("side", body && wheel && line);
   chkMark("mp1", body); chkMark("mp2", wheel); chkMark("mp3", line); $("mp1").classList.toggle("ok", body); $("mp2").classList.toggle("ok", wheel); $("mp3").classList.toggle("ok", line);
-  $("mpAngle").textContent = `${MP.pitch <= -0.5 ? "위로" : "아래로"} ${Math.abs(MP.pitch).toFixed(0)}° · 바깥으로 ${MP.yaw.toFixed(0)}°`; $("mpPass").classList.toggle("ok", !!(body && wheel && line)); $("mpPass").textContent = body && wheel && line ? "주차 각도 완성. 뒷바퀴와 주차선이 같이 보여요" : MP.pitch === 0 && MP.yaw === 18 ? "평소 각도예요. 주차할 때는 아래로 내려요" : MP.pitch < 8 ? "미러를 더 아래로 끌어요" : MP.yaw > 26 ? "미러를 안쪽으로 끌어요. 차체가 보여야 거리감이 생겨요" : MP.yaw < 12 ? "미러를 바깥으로 끌어요. 차체가 너무 많이 보여요" : ""; }
+  $("mpAngle").textContent = `${MP.pitch <= -0.5 ? "위로" : "아래로"} ${Math.abs(MP.pitch).toFixed(0)}° · 바깥으로 ${MP.yaw.toFixed(0)}°`; $("mpPass").classList.toggle("ok", !!(body && wheel && line)); $("mpPass").textContent = body && wheel && line ? "주차 각도 완성. 뒷바퀴와 주차선이 같이 보여요" : MP.pitch === 0 && MP.yaw === 18 ? "평소 각도예요. 주차할 때는 아래로 내려요" : MP.yaw > 26 ? "미러를 안쪽으로 끌어요. 차체가 보여야 거리감이 생겨요" : MP.yaw < 12 ? "미러를 바깥으로 끌어요. 차체가 너무 많이 보여요" : !wheel ? "미러를 더 아래로 끌어요" : "미러를 위로 끌어요"; }
 { const gl = $("mpGlass"); gl.addEventListener("pointerdown", e => { MP.drag = { x: e.clientX, y: e.clientY, p: MP.pitch, w: MP.yaw }; gl.setPointerCapture(e.pointerId); });
   gl.addEventListener("pointermove", e => { if (!MP.drag) return; MP.yaw = Math.max(0, Math.min(45, MP.drag.w + (e.clientX - MP.drag.x) * 0.12)); MP.pitch = Math.max(-5, Math.min(30, MP.drag.p + (e.clientY - MP.drag.y) * 0.12)); });
   gl.addEventListener("pointerup", () => MP.drag = null); gl.addEventListener("pointercancel", () => MP.drag = null); }
@@ -628,7 +628,7 @@ $("startMistake").onclick = () => { S.mode = "demo"; load(false, { mistake: "ear
 function modeChip() { const c = $("modeChip"); if (!c) return; c.textContent = S.demo ? "시연" : S.mode === "guide" ? "연습" : "점수"; c.className = "modeChip " + (S.demo ? "demo" : S.mode); }
 /** 연습하기 모드(PM 2026-10-27): 한 단계씩 시키고 한 것을 확인하면 다음. 앞 2단계(비상등 · D) + 공식 단계(엔진 coach) + 마지막(멈추고 P) */
 function guideSteps(snap) { const c = S.sc.coach, n = c.length, out = [];
-  if (S.hazL) S.gd.haz = true; if (snap.gear === "D") S.gd.d = true;
+  if (S.hazL) S.gd.haz = true; S.gd.d = snap.gear === "D" || S.gd.d && snap.elapsed > 0.4;   /* 출발 전에 N 으로 돌아가면 D 안내로 되돌린다(외부 평가 21차) */
   const add = (t, ok, done, cond) => out.push({ t, say: t, ok, done, cond });   // 화면 글 = 음성(한 동작 = 한 문장)
   add("비상등을 켜 보세요", "비상등", S.gd.haz || snap.elapsed > 0.4); add("브레이크를 밟은 채 D에 넣어요", "D", S.gd.d); add("브레이크를 떼면 천천히 움직여요", "출발", S.gd.d && snap.elapsed > 0.4);
   for (let i = 0; i < n; i++) add(c[i][0], c[i][3] || c[i][2], S.gd.d && (snap.coach > i || (i === n - 1 && snap.inSlot)), c[i][1]);

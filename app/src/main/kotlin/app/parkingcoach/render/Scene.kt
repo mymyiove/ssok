@@ -107,6 +107,16 @@ object Scene {
     }
     fun noiseOver(c: Canvas, w: Float, h: Float, alpha: Double) { pNoise.shader = noise(); pNoise.alpha = (alpha * 255).toInt(); c.drawRect(0f, 0f, w, h, pNoise) }
 
+    /** 거울 맞추기의 체크: 뒷바퀴 가운데와 통로 쪽 주차선이 정말 거울 안에 그려지는지 같은 카메라로 옮겨 본다(view.js mirrorSees 와 같다). 돌려주는 값 = 바퀴 · 선 */
+    fun mirrorSees(W: Float, H: Float, spec: CarSpec, pose: Pose, sc: Scenario, side: Int, pitchDeg: Double, yawDeg: Double): Pair<Boolean, Boolean> {
+        val h = pose.heading; val rx = kotlin.math.sin(h); val ry = -kotlin.math.cos(h); val ahead = spec.wheelbase * 0.62; val lat = (spec.width / 2 + 0.52) * side
+        val cam = Cam(Vec(pose.x + kotlin.math.cos(h) * ahead + rx * lat, pose.y + kotlin.math.sin(h) * ahead + ry * lat), h + Math.PI + side * Math.toRadians(yawDeg - 12), SIDE.copy(pitch = Math.toRadians(pitchDeg), hfov = Math.toRadians(70.0), fish = 0.0), W, H)
+        fun at(x: Double, y: Double, z: Double): FloatArray? { val c = cam.toCam(x, y, z); if (c[2] <= SIDE.near) return null; val q = cam.toScreen(c); return if (q[0] in 0f..W && q[1] in 0f..H) q else null }
+        val w2 = spec.width / 2 * side; val wheel = at(pose.x + rx * w2, pose.y + ry * w2, 0.33)?.let { it[0] > W * 0.02f && it[0] < W * 0.98f } ?: false; var len = 0.0
+        for (m in listOf(sc.slot) + sc.marks) { val e = m.corners().sortedBy { kotlin.math.abs((it.x - pose.x) * rx + (it.y - pose.y) * ry) }.take(2); var last: FloatArray? = null
+            for (k in 0..20) { val q = at(e[0].x + (e[1].x - e[0].x) * k / 20, e[0].y + (e[1].y - e[0].y) * k / 20, 0.0); val l = last; if (q != null && l != null) len += kotlin.math.hypot((q[0] - l[0]).toDouble(), (q[1] - l[1]).toDouble()); last = q } }
+        return wheel to (len > W * 0.1) }
+
     /** 카메라: pos 월드, yaw 보는 방향. toCam → [right, up, depth], toScreen 은 핀홀 + 어안. */
     // 카메라 좌표 3칸 배열 재사용: 한 Cam(= 한 화면 한 프레임) 안에서만 쓰는 임시값이라 새 Cam 이 만들어질 때 처음부터 다시 쓴다(UI 스레드 하나)
     private val POOL = ArrayList<DoubleArray>(); private var poolI = 0

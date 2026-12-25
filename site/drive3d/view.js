@@ -367,6 +367,15 @@
   }
 
   /** 사이드미러(side: -1 왼쪽, +1 오른쪽): A필러 옆에서 뒤를 본다. 내 차 옆구리가 안쪽에 보이고, 거울상. */
+  /** 거울 맞추기의 체크: 뒷바퀴 가운데와 통로 쪽 주차선이 정말 거울 안에 그려지는지 같은 카메라로 옮겨 본다(각도 어림은 그림과 달랐다, 외부 평가 21차) */
+  function mirrorSees(W, H, S, spec, pose, sc, side, pitchDeg, yawDeg) {
+    const h = pose.h, rx = Math.sin(h), ry = -Math.cos(h), ahead = spec.wheelbase * 0.62, lat = (spec.width / 2 + 0.52) * side;
+    const cam = new Camera(S, [pose.x + Math.cos(h) * ahead + rx * lat, pose.y + Math.sin(h) * ahead + ry * lat], h + PI + side * rad(yawDeg - 12), flat3(Object.assign({}, SIDE, { pitch: rad(pitchDeg) }), 70), W, H);
+    const at = (p, z) => { const c = cam.toCam(p, z); if (c[2] <= cam.P.near) return null; const q = cam.toScreen(c); return q[0] >= 0 && q[0] <= W && q[1] >= 0 && q[1] <= H ? q : null; };
+    const w2 = spec.width / 2 * side, wq = at([pose.x + rx * w2, pose.y + ry * w2], 0.33), wheel = !!wq && wq[0] > W * 0.02 && wq[0] < W * 0.98; let len = 0;   /* 가장자리에 조각만 남으면 보인다고 하지 않는다 */
+    for (const m of [sc.slot, ...sc.marks]) { const e = S.corners(m).map(p => [p, Math.abs((p[0] - pose.x) * rx + (p[1] - pose.y) * ry)]).sort((a, b) => a[1] - b[1]).slice(0, 2).map(x => x[0]); let last = null;
+      for (let k = 0; k <= 20; k++) { const q = at([e[0][0] + (e[1][0] - e[0][0]) * k / 20, e[0][1] + (e[1][1] - e[0][1]) * k / 20], 0); if (q && last) len += Math.hypot(q[0] - last[0], q[1] - last[1]); last = q; } }
+    return { wheel, line: len > W * 0.1 }; }
   function drawMirror(g, W, H, S, spec, snap, sc, side, opts) {
     const pose = snap.pose, h = pose.h;
     const ahead = spec.wheelbase * 0.62, lat = (spec.width / 2 + 0.52) * side;   // 거울에 비친 운전자 눈은 거울보다 바깥에 있다. 그래서 뒷바퀴 옆면까지 보인다
@@ -642,5 +651,5 @@
 
   function drawPreview(g, W, H, S, spec, sc, light) { const snap = { pose: sc.start, body: S.body(spec, sc.start), reverse: !sc.forward, phase: "READY", hazard: null }; const y1 = Math.max(sc.start.y + 3.6, sc.slot.c[1] + 4.4), x = sc.slot.c[0], sx = sc.start.x, fr = [Math.min(x - 5.4, sx - 1.9), Math.max(x + 5.4, sx + spec.length - 0.3), Math.min(sc.start.y - 2.2, sc.slot.c[1] - (Math.abs(Math.cos(sc.slot.h)) > 0.7 ? 1.9 : 3.3)), y1]; for (const q of S.corners(sc.slot)) { fr[0] = Math.min(fr[0], q[0] - 0.4); fr[1] = Math.max(fr[1], q[0] + 0.4); fr[2] = Math.min(fr[2], q[1] - 0.4); fr[3] = Math.max(fr[3], q[1] + 0.4); }   /* 파란 칸은 늘 다 보인다(사선 칸 아래 모서리가 잘리던 것, 외부 평가 16차) */ drawTopView(g, W, H, S, spec, snap, sc, 0, { guide: false, light, hi: true, frame: fr }); }   // 홈 미리보기에도 목표 자리 점선(고르기 전에 전진·후진이 보이게)
 
-  return { STATS, drawCamera, drawMirror, drawTopView, pvReady, drawPreview, drawWheel, drawCluster, drawReplay, drawReplayTop, sensors, pdwLevel, REAR, FRONT, SIDE };
+  return { STATS, drawCamera, drawMirror, mirrorSees, drawTopView, pvReady, drawPreview, drawWheel, drawCluster, drawReplay, drawReplayTop, sensors, pdwLevel, REAR, FRONT, SIDE };
 });

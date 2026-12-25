@@ -142,7 +142,7 @@ button.on{background:var(--ink);color:var(--ink-fg)}
 #stageList{display:flex;flex-direction:column;gap:8px}
 .stg{display:flex;align-items:center;gap:14px;width:100%;min-height:100px;padding:0 20px;text-align:left;background:var(--s1);border-radius:var(--r-ctl)}
 .stg .no{flex:none;min-width:44px;font-size:30px;font-weight:700;color:var(--fg3);font-variant-numeric:tabular-nums;white-space:nowrap}
-.stg .sico{flex:none;width:64px;height:44px;color:var(--fg2)}.stg .sico.flip{transform:scaleX(-1)}
+.stg .sico{flex:none;width:64px;height:44px;color:var(--fg2)}.stg .sico.flip{transform:scaleY(-1)}
 .stg .t{flex:1;min-width:0;font-size:30px;font-weight:700;line-height:1.2}
 .stg .t small{display:block;font-size:24px;font-weight:500;color:var(--fg2)}
 .stg .hzs{flex:none;display:inline-flex;gap:2px;color:var(--warn)}.stg .hz{width:18px;height:28px}

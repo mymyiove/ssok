@@ -36,7 +36,7 @@ class StageIconView(ctx: Context, private val st: StageOpt, private val ink: Int
 
     override fun onDraw(c: Canvas) {
         val s = width / 44f; c.save(); c.scale(s, height / 30f)
-        if (st.side == Side.L) { c.scale(-1f, 1f, 22f, 15f) }
+        if (st.side == Side.L) { c.scale(1f, -1f, 22f, 15f) }
         val cars = st.neighbors != Neigh.NONE; val pil = st.neighbors == Neigh.PILLAR; val gA = (0.35f * 255).toInt()
         when (st.kind) {
             Kind.PARALLEL -> { c.translate(0f, -5f)   // 다른 아이콘과 가운데를 맞춘다
