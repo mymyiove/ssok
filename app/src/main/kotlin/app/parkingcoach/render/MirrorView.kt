@@ -91,7 +91,7 @@ class MirrorView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
         if (!noBcw) { val fw = doubleArrayOf(cos(h), sin(h)); val rt = doubleArrayOf(sin(h), -cos(h))
             fun inZone(q: Vec): Boolean { val dx = q.x - pose.x; val dy = q.y - pose.y; val lon = dx * fw[0] + dy * fw[1]; val la = (dx * rt[0] + dy * rt[1]) * side; return lon > -6 && lon < 1 && la > 0.5 && la < 3.5 }
             val warn = sc.obstacles.any { it.isCar && inZone(it.box.c) } || (s.hazard?.let { inZone(it.pos) } ?: false)
-            if (warn && (System.currentTimeMillis() / 350) % 2 == 0L) { val r = min(W, H) * 0.09f; val cx = if (side > 0) W * 0.14f else W * 0.86f; val cy = H * 0.22f
+            if (warn && (System.currentTimeMillis() / 350) % 2 == 0L) { val r = min(W, H) * 0.09f; val cx = if (side > 0) W * 0.14f else W * 0.86f; val cy = H * 0.8f
                 pIcon.color = Color.rgb(255, 154, 31); c.drawCircle(cx, cy, r, pIcon)
                 pIcon.color = Color.rgb(26, 18, 0); clip.reset(); clip.moveTo(cx, cy - r * 0.55f); clip.lineTo(cx + r * 0.5f, cy + r * 0.4f); clip.lineTo(cx - r * 0.5f, cy + r * 0.4f); clip.close(); c.drawPath(clip, pIcon)
                 pIcon.color = Color.rgb(255, 154, 31); c.drawRect(cx - r * 0.07f, cy - r * 0.2f, cx + r * 0.07f, cy + r * 0.18f, pIcon); c.drawRect(cx - r * 0.07f, cy + r * 0.24f, cx + r * 0.07f, cy + r * 0.34f, pIcon) } }

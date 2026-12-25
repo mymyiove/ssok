@@ -273,3 +273,19 @@ html.port .recGrid:not(.none){grid-template-columns:minmax(0,1fr);gap:16px}html.
 .dock button#helpBack{white-space:nowrap}html.port .dock button#helpBack{padding:0 14px;margin-right:0;min-width:0}html.port .dock:has(#helpBack:not(.hidden)) button:not(#helpBack){padding:0 14px}html.port .dock:has(#helpBack:not(.hidden)) .logo::after{display:none}
 .done .cells b{white-space:nowrap}.done .cells b i{font-style:normal;font-size:24px;margin-left:2px}   /* 단위는 한 단계 작게: 벌점 +114.0초도 칸 안에 */
 .done .cells{display:flex}.done .cells div{flex:1 1 auto;padding-left:16px;padding-right:12px}
+/* 외부 채점 4차(2026-12-25) */
+.done .name #nameIn{flex:1 1 250px;min-width:250px;max-width:320px}.done .name{flex-wrap:nowrap}.done .name button{flex:none}
+html.lowH .done:has(#saveMsg:not(:empty)) #review{display:none}
+.dv:not(.wide) .dv-cam .pdw{right:calc(50% - 140px)}html.port .dv:not(.wide) .dv-cam .pdw{right:calc(50% - 140px)}.dv.wide .dv-cam .pdw{right:calc(288px + (100% - 664px) / 2 - 140px)}
+@media (min-aspect-ratio:2/1){.prep h3{height:auto!important;overflow:visible!important;line-height:48px!important}.prep h3 small{margin-left:0!important;line-height:40px;white-space:normal}}
+.stg .t{white-space:nowrap}.stg{position:relative}html.port .stg{padding:0 16px;gap:12px}.stg:has(.hzs):has(.ok:not(:empty)) .hzs{position:absolute;right:20px;top:calc(50% - 32px)}.stg:has(.hzs):has(.ok:not(:empty)) .ok{position:relative;top:16px}
+html.port .dv .dv-foot .dv-p,html.port .dv .dv-foot .dv-haz{height:84px}
+.recGrid h3{padding-left:0}
+/* 시연 끝: 비치는 글자와 겹치지 않게 공식 팝업 모양(r48)으로 */
+.dv-ssok{background:rgba(0,0,0,.6)}.dv-ssok .in{display:flex;flex-direction:column;align-items:center;gap:8px;padding:48px 64px;border-radius:48px;background:var(--bg)}
+:root .dv .dv-ssok .in b,:root .dv .dv-ssok .in p{color:var(--fg)}:root .dv .dv-ssok .in b::before,:root .dv .dv-ssok .in b::after{background:var(--fg)}
+.dv-ssok.mis .in b{font-size:40px;line-height:48px;padding:0}.dv-ssok.mis .in b::before,.dv-ssok.mis .in b::after{display:none}.dv-ssok.mis .in p{font-size:30px;font-weight:500}
+:root[data-theme] .dv .dv-ssok button{background:var(--accent);color:var(--onAccent)}
+html.port .prep .acts > button{white-space:nowrap;flex:0 0 auto;padding:0 20px}html.port .prep .acts .prepSeg{flex:1 1 auto;min-width:0}
+.dv-ssok{top:96px}   /* 위 줄(뒤로 · 설정)은 끝 화면에서도 눌린다 */
+.dv:not(.wide) .dv-ssok{justify-content:flex-start;padding-top:56px}   /* 카메라 안에 들어가 아래 조작부를 가리지 않는다 */
