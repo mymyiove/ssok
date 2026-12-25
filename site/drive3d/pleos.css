@@ -326,3 +326,7 @@ html.port .dv .dv-foot .dv-p,html.port .dv .dv-foot .dv-haz{height:80px}html.por
 .tp-ssok li{align-items:flex-start}.tp-ssok li > b{width:56px}
 html.lowH #freeOpts select{border-radius:16px}
 @media (min-aspect-ratio:2/1){#mirprac h3 small{font-size:30px;line-height:40px}}
+
+/* 거리 센서 표시: 흰 보닛 위에서도 보이게 어두운 판을 깐다(외부 평가 10차, 대비 1.2 → 4.5 이상) */
+.dv-cam .pdw{isolation:isolate}.dv-cam .pdw::before{content:"";position:absolute;inset:-4px -7px -5px;border-radius:9.4px;background:rgba(19,20,23,.92);z-index:-1}
+.dv-cam .pdw::after{background:#fff}.dv-cam .pdw i{border-color:rgba(255,255,255,.4)}.dv-cam .pdw i.on1{border-color:#ffd228}.dv-cam .pdw i.on2{border-color:#ff8c2b}.dv-cam .pdw i.on3{border-color:#ff5a5a}

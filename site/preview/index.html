@@ -368,17 +368,17 @@ const KSHORT = { perp_rev: "후면 주차", perp_fwd: "전면 주차", parallel:
 function stgIcon(st) {
   const A = "var(--accentT)", G = "currentColor", cars = st.neighbors !== "none", pil = st.neighbors === "pillar"; let g = "";
   const car = (x, y, w, h, c, front, rot) => { const mx = x + w / 2, my = y + h / 2, fr = front === "t" ? "M-2.4 1.4 0-1.2 2.4 1.4" : front === "b" ? "M-2.4-1.4 0 1.2 2.4-1.4" : front === "r" ? "M-1.4-2.4 1.2 0-1.4 2.4" : ""; const nose = fr ? `<path d="${fr}" transform="translate(${mx} ${my})" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>` : "";   // 화살 = 앞코 방향(후면 · 전면이 한눈에 갈리게)
-    return `<g${rot ? ` transform="rotate(${rot} ${x + w / 2} ${y + h / 2})"` : ""}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${c}"${c === G ? ' opacity=".35"' : ""}/>${nose}</g>`; };
+    return `<g${rot ? ` transform="rotate(${rot} ${x + w / 2} ${y + h / 2})"` : ""}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${c}"${c === G ? ' opacity=".8"' : ""}/>${nose}</g>`; };
   if (st.kind === "parallel") {
-    g += `<path d="M1 27H43" stroke="${G}" stroke-width="1.8" fill="none" opacity=".7"/><path d="M15 12v15M29 12v15" stroke="${G}" stroke-width="1.4" opacity=".6"/>`;
+    g += `<path d="M1 27H43" stroke="${G}" stroke-width="1.8" fill="none"/><path d="M15 12v15M29 12v15" stroke="${G}" stroke-width="1.4"/>`;
     if (cars) g += car(1, 14, 13, 11, G) + car(30, 14, 13, 11, G);
     g += car(15.5, 14, 13, 11, A, "r");
   } else if (st.kind === "angled") {
-    g += `<path d="M1 3 11 27M12 3 22 27M23 3 33 27M34 3 44 27" stroke="${G}" stroke-width="1.4" fill="none" opacity=".7"/>`;
+    g += `<path d="M1 3 11 27M12 3 22 27M23 3 33 27M34 3 44 27" stroke="${G}" stroke-width="1.4" fill="none"/>`;
     if (cars) g += car(3.5, 7, 6, 15, G, "", -22.6) + car(25.5, 7, 6, 15, G, "", -22.6);
     g += car(14.5, 7, 6, 15, A, "b", -22.6);
   } else {
-    g += `<path d="M4 3V27H40V3M16 3V27M28 3V27" stroke="${G}" stroke-width="1.4" fill="none" opacity=".7"/>`;
+    g += `<path d="M4 3V27H40V3M16 3V27M28 3V27" stroke="${G}" stroke-width="1.4" fill="none"/>`;
     if (cars) g += car(6, 8, 8, 15, G) + car(30, 8, 8, 15, G);
     if (pil) g += `<rect x="13.5" y="24" width="5" height="5" rx="1" fill="${G}"/><rect x="25.5" y="24" width="5" height="5" rx="1" fill="${G}"/>`;
     g += car(18, 8, 8, 15, A, st.kind === "perp_rev" ? "t" : "b");   // 어라운드뷰와 같은 방향: 칸 입구가 위, 화살은 차 앞쪽
@@ -746,7 +746,7 @@ hudPlace(); HUD.q.addEventListener("change", hudPlace);
 const COVER = ["setup", "help", "recs", "tips", "prep", "mirprac", "done"], SSOK_READY = () => !self.SSOK_3D || SSOK_3D.ready || SSOK_3D.failed;
 $("helpBack").onclick = e => { e.stopPropagation(); ["help", "tips", "recs", "mirprac", "prep"].forEach(k => $(k).classList.remove("show")); $("dvMenu").classList.remove("open"); setDock("dPlay"); };
 const paused = () => $("ask").classList.contains("show") || S.running && !$("done").classList.contains("show") && ($("dvMenu").classList.contains("open") || ["help", "tips", "recs", "mirprac", "prep"].some(k => $(k).classList.contains("show")));
-function frame(now) { $("helpBack").classList.toggle("hidden", !S.running || !!S.eng && /PARKED|ENDED/.test(S.eng.phase) || $("done").classList.contains("show")); if (paused()) { last = now; requestAnimationFrame(frame); return; }   // 확인창이 떠 있으면 멈춤(고민하는 동안 차가 굴러가지 않게)
+function frame(now) { $("helpBack").classList.toggle("hidden", !S.running || !!S.eng && /PARKED|ENDED/.test(S.eng.phase) || $("done").classList.contains("show")); if (paused()) { if ($("mirprac").classList.contains("show")) drawMirPrac(); last = now; requestAnimationFrame(frame); return; }   // 확인창이 떠 있으면 멈춤(고민하는 동안 차가 굴러가지 않게)
   const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
   if (keys.ArrowLeft) S.steer = Math.max(-540, S.steer - 540 * dt * 1.2); if (keys.ArrowRight) S.steer = Math.min(540, S.steer + 540 * dt * 1.2);
   if (keys.ArrowLeft || keys.ArrowRight) steerEl.value = Math.round(S.steer);

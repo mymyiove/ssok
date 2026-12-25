@@ -75,11 +75,21 @@ class CameraView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
             pr(0.0, 3.0, 2, Scene.rgba(80, 170, 255, 0.95), W / 320, floatArrayOf(W / 90, W / 140)); pr(steer, 2.5, 30, Color.rgb(255, 210, 40), W / 190); pr(steer, 0.5, 6, Color.rgb(255, 77, 77), W / 190)
             val (a, b) = if (rev) e.model.rearCorners(pose) else e.model.frontCorners(pose); val dir = if (rev) -1.0 else 1.0
             pText.textSize = W / 46
+            // 거리 글자는 가로선 바깥 끝에: 휘는 노란 선과 겹치지 않는 쪽(view.js 와 같다)
+            val px = pText.textSize; val yel = ArrayList<FloatArray>(); run { val (l, r) = e.model.predictedPath(pose, steer, rev, 2.5, 60); for (q in listOf(l, r)) for (sg in cam.path(cut(q), 0.01)) { yel += floatArrayOf(sg.first[0].toFloat(), sg.first[1].toFloat()); yel += floatArrayOf(sg.second[0].toFloat(), sg.second[1].toFloat()) } }
+            class Row(val t: String, val w: Float, val at: List<FloatArray>); val rows = ArrayList<Row>()
             for (d in doubleArrayOf(0.5, 1.0, 2.3)) { val bk = Vec(cos(pose.heading) * d * dir, sin(pose.heading) * d * dir)
                 val m = Vec((a.x + b.x) / 2, (a.y + b.y) / 2); if (hitOn(m, m + bk) != null) continue
                 val segs = cam.path(listOf(a + bk, b + bk), 0.01); Scene.strokeSegs(c, segs, Scene.rgba(255, 255, 255, 0.9), W / 480)
-                if (segs.isNotEmpty()) { val s0 = segs[0].first; val s1 = segs[0].second; val tx = (s0[0] + s1[0]) / 2; val ty = (s0[1] + s1[1]) / 2 - W / 80
-                    pOut.textSize = pText.textSize; pOut.strokeWidth = max(3f, W / 260); val lab = (if (d % 1.0 == 0.0) d.toInt().toString() else d.toString()) + " m"; if (ty > H - 4) continue; val al = pText.textAlign; pOut.textAlign = Paint.Align.CENTER; pText.textAlign = Paint.Align.CENTER; c.drawText(lab, tx, ty, pOut); c.drawText(lab, tx, ty, pText); pOut.textAlign = al; pText.textAlign = al } }   // 글자 테두리: 흰 주차선 위에서도 읽히게
+                if (segs.isEmpty()) continue
+                val p0 = segs[0].first; val p1 = segs[0].second; val l = if (p0[0] < p1[0]) p0 else p1; val r = if (p0[0] < p1[0]) p1 else p0
+                val t = (if (d % 1.0 == 0.0) d.toInt().toString() else d.toString()) + " m"; val w = pText.measureText(t)
+                rows += Row(t, w, listOf(floatArrayOf((l[0] - px * 0.9 - w).toFloat(), l[1].toFloat()), floatArrayOf((r[0] + px * 0.9).toFloat(), r[1].toFloat()))) }
+            fun clear(q: FloatArray, w: Float) = q[0] >= 8 && q[0] + w <= W - 8 && q[1] <= H - 6 && yel.none { it[0] > q[0] - W / 90 && it[0] < q[0] + w + W / 90 && it[1] > q[1] - px * 0.85 - W / 90 && it[1] < q[1] + W / 90 }
+            val sd = if (rows.count { clear(it.at[0], it.w) } >= rows.count { clear(it.at[1], it.w) }) 0 else 1
+            pOut.textSize = px; pOut.strokeWidth = max(3f, W / 260); val al = pText.textAlign; val ol = pOut.textAlign; pText.textAlign = Paint.Align.LEFT; pOut.textAlign = Paint.Align.LEFT
+            for (o in rows) { val q = listOf(o.at[sd], o.at[1 - sd]).firstOrNull { clear(it, o.w) } ?: continue; c.drawText(o.t, q[0], q[1], pOut); c.drawText(o.t, q[0], q[1], pText) }   // 글자 테두리: 흰 주차선 위에서도 읽히게
+            pText.textAlign = al; pOut.textAlign = ol
         }
         if (sc.env == "rain") Scene.drawRain(c, W, H); if (sc.env == "night") Scene.drawNight(c, W, H)
         // 화면 아래 파란 범퍼 띠는 뺐다(PM 2026-12-03, 웹 시안과 같다): 빨간 0.5 m 구간이 내 차 끝을 알려 준다

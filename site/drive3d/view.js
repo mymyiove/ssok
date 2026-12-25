@@ -353,8 +353,13 @@
       pr(0, 3.0, 2, "rgba(80,170,255,.95)", W / 320, [W / 90, W / 140]); pr(steer, 2.5, 30, "#ffd228", W / 120); pr(steer, 0.5, 6, "#ff4d4d", W / 120);
       const [a, b] = rev ? S.rearCorners(spec, pose) : S.frontCorners(spec, pose), dir = rev ? -1 : 1;
       g.font = `700 ${camPx(24)}px 'Asta Sans', system-ui, sans-serif`; g.fillStyle = "rgba(255,255,255,.92)";
+      // 거리 글자는 가로선 바깥 끝에 둔다: 가운데에 두면 휘는 노란 선과 겹친다(외부 평가 10차). 세 글자는 같은 쪽, 노란 선이 지나는 쪽은 피한다
+      const px = camPx(24), yel = []; for (const s of S.path(spec, pose, steer, rev, 2.5, 60)) for (const sg of cam.path(cut(s), 0.01)) for (const p of sg) yel.push(p); const rows = [];
       for (const d of [0.5, 1.0, 2.3]) { const bk = [Math.cos(pose.h) * d * dir, Math.sin(pose.h) * d * dir]; { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (hitOn(m, [m[0] + bk[0], m[1] + bk[1]])) continue; } const segs = cam.path([[a[0] + bk[0], a[1] + bk[1]], [b[0] + bk[0], b[1] + bk[1]]], 0.01);
-        strokeSegs(g, segs, "rgba(255,255,255,.9)", W / 480); if (segs.length) { if (opts.noDist) continue; const e = segs[0][1], tx = (segs[0][0][0] + e[0]) / 2, ty = (segs[0][0][1] + e[1]) / 2 - 12; if (ty > H - 4) continue; g.textAlign = "center"; g.lineJoin = "round"; g.lineWidth = Math.max(3, W / 260); g.strokeStyle = "rgba(10,12,16,.75)"; g.strokeText(d + " m", tx, ty); g.fillText(d + " m", tx, ty); g.textAlign = "left"; } }   // 글자 테두리: 흰 주차선 위에서도 읽히게
+        strokeSegs(g, segs, "rgba(255,255,255,.9)", W / 480); if (!segs.length || opts.noDist) continue; const p = segs[0][0], e = segs[0][segs[0].length - 1], [l, r] = p[0] < e[0] ? [p, e] : [e, p], w = g.measureText(d + " m").width; rows.push({ t: d + " m", w, at: [[l[0] - px * 0.9 - w, l[1]], [r[0] + px * 0.9, r[1]]] }); }
+      const clear = (q, w) => q[0] >= 8 && q[0] + w <= W - 8 && q[1] <= H - 6 && !yel.some(p => p[0] > q[0] - W / 90 && p[0] < q[0] + w + W / 90 && p[1] > q[1] - px * 0.85 - W / 90 && p[1] < q[1] + W / 90);
+      const sd = rows.filter(o => clear(o.at[0], o.w)).length >= rows.filter(o => clear(o.at[1], o.w)).length ? 0 : 1; g.lineJoin = "round"; g.lineWidth = Math.max(3, W / 260); g.strokeStyle = "rgba(10,12,16,.75)";
+      for (const o of rows) { const q = [o.at[sd], o.at[1 - sd]].find(x => clear(x, o.w)); if (q) { g.strokeText(o.t, q[0], q[1]); g.fillText(o.t, q[0], q[1]); } }   // 글자 테두리: 흰 주차선 위에서도 읽히게
     }
     if (sc.env === "rain") drawRain(g, W, H); if (sc.env === "night") drawNight(g, W, H);
     const vg = g.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, H * 0.95); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.20)"); g.fillStyle = vg; g.fillRect(0, 0, W, H);
