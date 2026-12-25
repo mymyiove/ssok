@@ -15,6 +15,7 @@
     <color name="muted2">#FFEDEEF2</color>
     <color name="accent">#FF1A66F0</color>
     <color name="accentT">#FF1557D6</color>
+    <color name="accentSel">#FF0056DE</color>
     <color name="green">#FF0B7A43</color>
     <color name="red">#FFD92D20</color>
     <color name="amber">#FF9A5B00</color>

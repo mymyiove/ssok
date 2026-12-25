@@ -12,11 +12,11 @@ import app.parkingcoach.sim.Side
 import app.parkingcoach.sim.StageOpt
 
 /** 스테이지 아이콘(PM 2026-10-28 "글뿐이라 싫다 — 아이콘으로"): 위에서 본 작은 그림 = 방식 + 옆 차 + 기둥. 시안 index.html stgIcon 과 같은 좌표(44×30). */
-class StageIconView(ctx: Context, private val st: StageOpt, private val ink: Int) : View(ctx) {
+class StageIconView(ctx: Context, private val st: StageOpt, private val ink: Int, sel: Boolean = false) : View(ctx) {
     private val pLine = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.BUTT }
     private val pFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val r = RectF()
-    private val accent = ctx.getColor(app.parkingcoach.R.color.accentT); private val bg = ctx.getColor(app.parkingcoach.R.color.bg)
+    private val accent = ctx.getColor(if (sel) app.parkingcoach.R.color.accentSel else app.parkingcoach.R.color.accentT); private val bg = ctx.getColor(app.parkingcoach.R.color.bg)
 
     override fun onMeasure(w: Int, h: Int) { val d = resources.displayMetrics.density; setMeasuredDimension((40 * d).toInt(), (28 * d).toInt()) }
 

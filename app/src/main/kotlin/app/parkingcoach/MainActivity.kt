@@ -198,7 +198,7 @@ class MainActivity : AppCompatActivity() {
         val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT); lp.bottomMargin = (12 * d).toInt(); b.layoutParams = lp
         val no = TextView(this); no.text = title; no.setTextColor(col(if (sel) R.color.fg else R.color.fg3)); no.textSize = 24f; no.typeface = android.graphics.Typeface.DEFAULT_BOLD; no.minWidth = (64 * d).toInt()
         b.addView(no)
-        if (st != null) { val ic = StageIconView(this, st, col(if (sel) R.color.fg else R.color.fg2)); val ilp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT); ilp.leftMargin = (22 * d).toInt(); ilp.rightMargin = (40 * d).toInt(); ic.layoutParams = ilp; ic.scaleX = 2.3f; ic.scaleY = 2.3f; b.addView(ic) }
+        if (st != null) { val ic = StageIconView(this, st, col(if (sel) R.color.fg else R.color.fg2), sel); val ilp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT); ilp.leftMargin = (22 * d).toInt(); ilp.rightMargin = (40 * d).toInt(); ic.layoutParams = ilp; ic.scaleX = 2.3f; ic.scaleY = 2.3f; b.addView(ic) }
         val tc = LinearLayout(this); tc.orientation = LinearLayout.VERTICAL; tc.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         val t = TextView(this); t.text = sub; t.textSize = 30f; t.typeface = android.graphics.Typeface.DEFAULT_BOLD; t.setTextColor(col(R.color.fg)); tc.addView(t)
         val sub2 = st?.title?.substringAfter("·", "")?.substringBefore(" · 돌발")?.trim().orEmpty()   // 아래 작은 글: 옆 차 없음 · 양옆 차 …
@@ -207,8 +207,8 @@ class MainActivity : AppCompatActivity() {
         // 오른쪽: 돌발 사람 그림 위 · 기록이나 체크 아래(웹 .stg .hzs 와 같다. 나란히 두면 이름이 두 줄로 깨진다)
         val rc = LinearLayout(this); rc.orientation = LinearLayout.VERTICAL; rc.gravity = android.view.Gravity.END; b.addView(rc)
         if (st != null && st.hazards > 0) { val hr = LinearLayout(this); rc.addView(hr); repeat(st.hazards) { val p = android.widget.ImageView(this); p.setImageResource(R.drawable.ic_person); p.contentDescription = "돌발"; p.layoutParams = LinearLayout.LayoutParams((32 * d).toInt(), (32 * d).toInt()); hr.addView(p) } }
-        if (right == "✓") { val ck = android.widget.ImageView(this); ck.setImageResource(R.drawable.ic_check); ck.contentDescription = "통과"; ck.layoutParams = LinearLayout.LayoutParams((32 * d).toInt(), (32 * d).toInt()); rc.addView(ck) }
-        else if (right.isNotEmpty()) { val r = TextView(this); r.text = right; r.setTextColor(col(R.color.accentT)); r.textSize = 24f; r.typeface = android.graphics.Typeface.DEFAULT_BOLD; rc.addView(r) }
+        if (right == "✓") { val ck = android.widget.ImageView(this); ck.setImageResource(R.drawable.ic_check); if (sel) ck.setColorFilter(col(R.color.accentSel)); ck.contentDescription = "통과"; ck.layoutParams = LinearLayout.LayoutParams((32 * d).toInt(), (32 * d).toInt()); rc.addView(ck) }
+        else if (right.isNotEmpty()) { val r = TextView(this); r.text = right; r.setTextColor(col(if (sel) R.color.accentSel else R.color.accentT)); r.textSize = 24f; r.typeface = android.graphics.Typeface.DEFAULT_BOLD; rc.addView(r) }
         b.setOnClickListener { onClick() }; return b
     }
     // 로고 · 쏙 SSOK · 오른쪽 제목이 한 줄(로고 가운데)에 오게: 독 paddingTop 12 + 로고 30 = 리스트 paddingTop 12 + 머리 30
