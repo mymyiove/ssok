@@ -340,3 +340,4 @@ html.lowH .done.last3:not(.guide):has(#saveRec:not(.hidden)) #review li:first-ch
 .stg:has(.hzs):has(.ok:not(:empty)) .hzs{right:28px}html.port .stg:has(.hzs):has(.ok:not(:empty)) .hzs{right:16px}
 /* 세로 창 시연의 [직접 하기]: 윗줄이 좁아 카메라 모서리에 제 크기로(결과의 [다시 보기]와 같은 모양) */
 html.port .dv.demo .dv-tb#dvDemo{position:absolute;z-index:6;top:112px;right:24px;left:auto;font-size:30px;padding:0 22px;background:var(--bg);color:var(--fg)}
+.overlay.tips,.overlay.help,.overlay.mirprac{z-index:6}

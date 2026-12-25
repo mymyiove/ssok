@@ -231,8 +231,8 @@ class MainActivity : AppCompatActivity() {
         val dy = daily()
         when {
             homeTab == 0 -> { el.addView(stageBtn("오늘", KSHORT(Stages.ALL[dy.idx]), best(lbKey(DAILY)), stageIdx == DAILY, Stages.ALL[dy.idx]) { pick(DAILY) })
-                el.addView(stageBtn("오늘 3개", "초급 · 중급 · 고급", best(lbKey(DAILY3)), stageIdx == DAILY3) { pick(DAILY3) }) }
-            homeTab == names.size - 1 -> { el.addView(stageBtn("3개 연속", "초급 · 중급 · 고급", best(lbKey(COURSE)), stageIdx == COURSE) { pick(COURSE) })
+                el.addView(stageBtn("오늘 3개", "난이도별로", best(lbKey(DAILY3)), stageIdx == DAILY3) { pick(DAILY3) }) }
+            homeTab == names.size - 1 -> { el.addView(stageBtn("3개 연속", "난이도별로", best(lbKey(COURSE)), stageIdx == COURSE) { pick(COURSE) })
                 el.addView(stageBtn("자유", "직접 고르기", "", stageIdx == FREE) { pick(FREE) }) }
             else -> Stages.ALL.forEachIndexed { i, st -> if (st.tier.name == tierNames[homeTab - 1]) { val bst = best(lbKey(i))
                 el.addView(stageBtn("%02d".format(st.no), KSHORT(st), if (bst.isNotEmpty()) bst else if (cleared.contains(st.no.toString())) "✓" else "", stageIdx == i, st) { pick(i) }) } }
