@@ -16,14 +16,14 @@ class StageIconView(ctx: Context, private val st: StageOpt, private val ink: Int
     private val pLine = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.BUTT }
     private val pFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val r = RectF()
-    private val accent = ctx.getColor(app.parkingcoach.R.color.accent)
+    private val accent = ctx.getColor(app.parkingcoach.R.color.accentT); private val bg = ctx.getColor(app.parkingcoach.R.color.bg)
 
     override fun onMeasure(w: Int, h: Int) { val d = resources.displayMetrics.density; setMeasuredDimension((40 * d).toInt(), (28 * d).toInt()) }
 
     private fun car(c: Canvas, x: Float, y: Float, w: Float, h: Float, color: Int, alpha: Int, front: Char, rot: Float) {
         c.save(); if (rot != 0f) c.rotate(rot, x + w / 2, y + h / 2)
         pFill.color = color; pFill.alpha = alpha; r.set(x, y, x + w, y + h); c.drawRoundRect(r, 2f, 2f, pFill)
-        pFill.color = 0xFFFFFFFF.toInt(); pFill.alpha = 255
+        pFill.color = bg; pFill.alpha = 255   // 어두운 화면의 밝은 파랑 위 흰색은 2.5:1
         when (front) { 't' -> r.set(x + 1.5f, y + 1.5f, x + w - 1.5f, y + 3.7f); 'b' -> r.set(x + 1.5f, y + h - 3.7f, x + w - 1.5f, y + h - 1.5f); 'r' -> r.set(x + w - 3.7f, y + 1.5f, x + w - 1.5f, y + h - 1.5f); else -> r.setEmpty() }
         if (!r.isEmpty) c.drawRoundRect(r, 1f, 1f, pFill)
         c.restore()
@@ -39,7 +39,7 @@ class StageIconView(ctx: Context, private val st: StageOpt, private val ink: Int
         if (st.side == Side.L) { c.scale(-1f, 1f, 22f, 15f) }
         val cars = st.neighbors != Neigh.NONE; val pil = st.neighbors == Neigh.PILLAR; val gA = (0.35f * 255).toInt()
         when (st.kind) {
-            Kind.PARALLEL -> {
+            Kind.PARALLEL -> { c.translate(0f, -5f)   // 다른 아이콘과 가운데를 맞춘다
                 line(c, "M 1 27 L 43 27", 1.8f, .7f); line(c, "M 15 12 L 15 27 M 29 12 L 29 27", 1.4f, .6f)
                 if (cars) { car(c, 1f, 14f, 13f, 11f, ink, gA, ' ', 0f); car(c, 30f, 14f, 13f, 11f, ink, gA, ' ', 0f) }
                 car(c, 15.5f, 14f, 13f, 11f, accent, 255, 'r', 0f)

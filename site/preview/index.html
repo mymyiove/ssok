@@ -369,12 +369,12 @@ function renderLb() { const l = lbList(); $("lbTitle").innerHTML = `<svg viewBox
 const KSHORT = { perp_rev: "후면 주차", perp_fwd: "전면 주차", parallel: "평행 주차", angled: "사선 주차" };
 function stgIcon(st) {
   const A = "var(--accentT)", G = "currentColor", cars = st.neighbors !== "none", pil = st.neighbors === "pillar"; let g = "";
-  const car = (x, y, w, h, c, front, rot) => { const mx = x + w / 2, my = y + h / 2, fr = front === "t" ? "M-2.4 1.4 0-1.2 2.4 1.4" : front === "b" ? "M-2.4-1.4 0 1.2 2.4-1.4" : front === "r" ? "M-1.4-2.4 1.2 0-1.4 2.4" : ""; const nose = fr ? `<path d="${fr}" transform="translate(${mx} ${my})" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>` : "";   // 화살 = 앞코 방향(후면 · 전면이 한눈에 갈리게)
+  const car = (x, y, w, h, c, front, rot) => { const mx = x + w / 2, my = y + h / 2, fr = front === "t" ? "M-2.4 1.4 0-1.2 2.4 1.4" : front === "b" ? "M-2.4-1.4 0 1.2 2.4-1.4" : front === "r" ? "M-1.4-2.4 1.2 0-1.4 2.4" : ""; const nose = fr ? `<path d="${fr}" transform="translate(${mx} ${my})${w < 7 ? " scale(.62)" : ""}" fill="none" stroke="var(--bg)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>` : "";   // 화살 = 앞코 방향(후면 · 전면이 한눈에 갈리게)
     return `<g${rot ? ` transform="rotate(${rot} ${x + w / 2} ${y + h / 2})"` : ""}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${c}"${c === G ? ' opacity=".8"' : ""}/>${nose}</g>`; };
   if (st.kind === "parallel") {
     g += `<path d="M1 27H43" stroke="${G}" stroke-width="1.8" fill="none"/><path d="M15 12v15M29 12v15" stroke="${G}" stroke-width="1.4"/>`;
     if (cars) g += car(1, 14, 13, 11, G) + car(30, 14, 13, 11, G);
-    g += car(15.5, 14, 13, 11, A, "r");
+    g += car(15.5, 14, 13, 11, A, "r"); g = `<g transform="translate(0 -5)">${g}</g>`;   // 다른 아이콘과 가운데를 맞춘다
   } else if (st.kind === "angled") {
     g += `<path d="M1 3 11 27M12 3 22 27M23 3 33 27M34 3 44 27" stroke="${G}" stroke-width="1.4" fill="none"/>`;
     if (cars) g += car(3.5, 7, 6, 15, G, "", -22.6) + car(25.5, 7, 6, 15, G, "", -22.6);

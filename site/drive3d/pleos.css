@@ -347,4 +347,4 @@ html.port .dv.demo .dv-tb#dvDemo{position:absolute;z-index:6;top:112px;right:24p
 /* 기록이 화면보다 길면 아래 끝을 흐리게(더 내릴 수 있다는 표시, 외부 평가 14차) */
 .recGrid.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 72px),transparent);mask-image:linear-gradient(#000 calc(100% - 72px),transparent)}
 /* 조작 부품 사진의 투명한 모서리로 바탕색이 비치지 않게(검은 초승달) */
-.dv .dv-gear,.dv .dv-haz,.dv .dv-haz.on,.dv .dv-p,.dv .dv-p.on,.dv .dv-pedal,.dv .dv-spd,html.port .dv .dv-spd{background-color:transparent}
+.dv .dv-gear,.dv .dv-haz,.dv .dv-haz.on,.dv .dv-p,.dv .dv-pedal,.dv .dv-spd,html.port .dv .dv-spd{background-color:transparent}
