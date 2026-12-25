@@ -124,6 +124,9 @@ ok(dbad === 0, `시연 실패 ${dbad}/${dn}`); console.log(`시연 ${dn}회 확�
   while (!eng.inSlot && n++ < 3000) { const hd = S.headingDiff(sc, eng.pose.h); if (ph === 1 && hd < rad(0.7)) ph = 2; eng.tick({ steer: ph === 1 ? 540 : 0, signal: "LEFT", brake: false, gearP: true, hazardLights: true }, dt); }
   ok(eng.inSlot && eng.phase !== "PARKED", "칸에 들어왔는데 N 없이 끝남"); eng.tick({ steer: 0, signal: "LEFT", brake: true, gearP: true }, dt); ok(eng.phase !== "PARKED", "R 인 채 밟기만 했는데 끝남");
   const fin = eng.tick({ steer: 0, signal: "OFF", brake: true, gearP: true }, dt); ok(fin.phase === "PARKED", "브레이크 + N 인데 안 끝남"); console.log("브레이크 + N 마무리 확인"); }
+// 고급 전면(13): 긴 차 시연이 옆 차에 부딪히고 멈추던 장면들
+for (const seed of [259, 296, 1702, 1739]) { const spec = S.SPECS.GRANDEUR, st = S.STAGES[12], sc = S.build(spec, st, seed, { noStartJitter: true }), d = new S.Demo(S, spec, sc, st), eng = new S.Engine(spec, sc, seed); eng.autoPark = true; let t = 0, sn = eng.tick({ steer: 0, signal: "OFF", brake: 1, gearP: true }, 0.02);
+  while (t < 150 && sn.phase !== "PARKED" && !eng.hits) { const i = d.step(eng, 0.02); sn = eng.tick({ steer: i.steer, signal: i.signal, brake: i.brake, gearP: true, hazardLights: i.hazardLights }, 0.02); t += 0.02; } ok(sn.phase === "PARKED" && !eng.hits, `13단계 그랜저 시연(${seed})이 부딪히거나 안 끝남`); }
 // 내려서 본 간격: 전면이든 후면이든 치우친 쪽이 좁고, 양쪽을 더하면 칸 폭 - 차 폭(옆 차가 없을 때). 문장의 쪽과도 맞아야 한다
 for (const st of S.STAGES) for (const off of [-0.15, 0.15]) { const spec = S.SPECS.AVANTE, sc = S.build(spec, st), eng = new S.Engine(spec, sc, 1), h = sc.slot.h + (sc.kind === "perp_fwd" ? Math.PI : 0); sc.obs = [];
   const bc = S.body(spec, { x: 0, y: 0, h }).c, u = [Math.cos(h), Math.sin(h)], v = [-u[1], u[0]]; eng.pose = { x: sc.slot.c[0] - bc[0] + v[0] * off, y: sc.slot.c[1] - bc[1] + v[1] * off, h };

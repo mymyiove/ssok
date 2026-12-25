@@ -547,8 +547,8 @@
             if (this.phase === 2) { target = 0; cap = say(4); }
           } else { signal = sigOfGear("D"); const h = -eng.pose.h * side;
             if (this.phase === 0) this.phase = 1;
-            if (this.phase === 1) { target = 540 * side; cap = say(lk ? 2 : 1); if (h >= rad(35)) { this.phase = 2; this.t0 = trav; } }
-            if (this.phase === 2) { target = -540 * side; signal = sigOfGear("R"); cap = say(eng.gear !== "R" ? 3 : this.steer * side > -400 ? 4 : 5); if (trav - this.t0 >= 2.0) this.phase = 3; }
+            if (this.phase === 1) { target = 540 * side; cap = say(lk ? 2 : 1); if (h >= rad(this.spec.length > 4.9 ? 36 : 35)) { this.phase = 2; this.t0 = trav; } }
+            if (this.phase === 2) { target = -540 * side; signal = sigOfGear("R"); cap = say(eng.gear !== "R" ? 3 : this.steer * side > -400 ? 4 : 5); if (trav - this.t0 >= (this.spec.length > 4.9 ? 2.06 : 2)   /* 긴 차는 1도 더 꺾고 조금 더 물러나야 옆 차에 안 닿고 가운데에 선다 */) this.phase = 3; }
             if (this.phase === 3) { target = 540 * side; cap = say(eng.gear !== "D" ? 6 : this.steer * side < 400 ? 7 : 8); if (hd < rad(0.7)) this.phase = 4; }
             if (this.phase === 4) { target = 0; cap = say(9); }
           }

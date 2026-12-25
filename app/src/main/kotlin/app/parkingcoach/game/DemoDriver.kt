@@ -87,8 +87,8 @@ class DemoDriver(private val sc: Scenario, private val opt: StageOpt, val mistak
                 if (phase == 2) { target = 0.0; cap = say(4) }
             } else { signal = GameEngine.sigOfGear("D"); val h = -eng.pose.heading * side
                 if (phase == 0) phase = 1
-                if (phase == 1) { target = 540 * side; cap = say(if (lk) 2 else 1); if (h >= Math.toRadians(35.0)) { phase = 2; t0 = trav } }
-                if (phase == 2) { target = -540 * side; signal = GameEngine.sigOfGear("R"); cap = say(if (eng.gear != "R") 3 else if (steer * side > -400) 4 else 5); if (trav - t0 >= 2.0) phase = 3 }
+                if (phase == 1) { target = 540 * side; cap = say(if (lk) 2 else 1); if (h >= Math.toRadians((if (eng.model.spec.length > 4.9) 36.0 else 35.0))) { phase = 2; t0 = trav } }
+                if (phase == 2) { target = -540 * side; signal = GameEngine.sigOfGear("R"); cap = say(if (eng.gear != "R") 3 else if (steer * side > -400) 4 else 5); if (trav - t0 >= (if (eng.model.spec.length > 4.9) 2.06 else 2.0)) phase = 3 }
                 if (phase == 3) { target = 540 * side; cap = say(if (eng.gear != "D") 6 else if (steer * side < 400) 7 else 8); if (hd < Math.toRadians(0.7)) phase = 4 }
                 if (phase == 4) { target = 0.0; cap = say(9) }
             }
