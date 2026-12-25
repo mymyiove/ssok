@@ -253,7 +253,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
         out += if (hazLightsBeforeLock) "주차 전에 비상등을 켜서 뒤차에 알렸어요." else "비상등을 먼저 켜고 시작해요. 이번에는 안 켰어요."
         val expect = expectDirChanges()
         if (dirChanges <= expect && phase != Phase.ENDED) out += if (expect == 2) "한 번만 빼고 들어갔어요." else "자리 잡고 한 번에 들어갔어요."   // 더 오간 것은 안내가 시킨 것일 수 있어 탓하지 않는다
-        if (steerFlips > (if (sc.kind == app.parkingcoach.sim.Kind.PARALLEL) 1 else if (expect > 0) 2 else 0) + 1) out += "한 번 정한 방향으로 핸들을 끝까지 돌려요. 이번에는 ${steerFlips}번 뒤집었어요."
+        if (replans == 0 && steerFlips > (if (sc.kind == app.parkingcoach.sim.Kind.PARALLEL) 1 else if (expect > 0) 2 else 0) + 1) out += "한 번 정한 방향으로 핸들을 끝까지 돌려요. 이번에는 ${steerFlips}번 뒤집었어요."
         return out
     }
 

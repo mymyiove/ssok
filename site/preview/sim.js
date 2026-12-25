@@ -453,7 +453,7 @@
       out.push(S.hazLightsBeforeLock ? "주차 전에 비상등을 켜서 뒤차에 알렸어요." : "비상등을 먼저 켜고 시작해요. 이번에는 안 켰어요.");
       const expect = sc.kind === "perp_fwd" && sc.coach.length > 6 ? 2 : (sc.forward ? 0 : 1);   // 접근(D) 뒤 R 로 바꾸는 한 번은 기본
       if (S.dirChanges <= expect && S.phase !== "ENDED") out.push(expect === 2 ? "한 번만 빼고 들어갔어요." : "자리 잡고 한 번에 들어갔어요.");   // 더 오간 것은 안내가 시킨 것일 수 있어 탓하지 않는다
-      if (S.steerFlips > (sc.kind === "parallel" ? 1 : expect ? 2 : 0) + 1) out.push(`한 번 정한 방향으로 핸들을 끝까지 돌려요. 이번에는 ${S.steerFlips}번 뒤집었어요.`);
+      if (!S.replans && S.steerFlips > (sc.kind === "parallel" ? 1 : expect ? 2 : 0) + 1) out.push(`한 번 정한 방향으로 핸들을 끝까지 돌려요. 이번에는 ${S.steerFlips}번 뒤집었어요.`);
       return out;
     }
     /** P 버튼(PM 2026-10-27 "유저가 다 됐다고 P 누르면 그때 종료"): 멈춘 상태에서만. 칸 안이면 PARKED(쏙), 아니면 ENDED(아직) — 왜 아닌지는 failText(). 돌려주는 값 = "ok" | "moving" | "idle" */
@@ -513,6 +513,9 @@
         const gf = gapOf([cs[0], cs[1]]), gr = gapOf([cs[2], cs[3]]);
         if (gr < 0.45 && gf - gr > 0.06) { this.centering = true; const sg = sigOfGear("D"); this.caption = sigOfGear(eng.gear) !== sg ? "브레이크를 밟은 채 D에 넣어요" : "브레이크를 떼고 천천히 앞으로 가요"; return { steer: this.steer = 0, signal: sg, brake: sigOfGear(eng.gear) !== sg, hazardLights: true, caption: this.caption, done: false }; }
         this.centered = true; }
+      // 굴러 들어온 채로 끝내지 않는다: 먼저 세우고, 선 뒤에 P 자막(외부 평가 14차: P 자막이 한 프레임만 보였다)
+      if (eng.lastV !== 0 && !eng.hazard && (this.stopping || eng.inSlot && !(opt.kind === "parallel" && this.phase < 3))) { this.stopping = true; this.caption = "지금 멈춰요"; return { steer: this.steer, signal: sigOfGear(eng.gear), brake: true, hazardLights: true, caption: this.caption, done: false }; }
+      this.stopping = false;
       if (eng.inSlot && !(opt.kind === "parallel" && this.phase < 3)) { this.caption = "P를 눌러 주차를 끝내요"; return { steer: this.steer, signal: "OFF", brake: true, hazardLights: true, caption: this.caption, done: false }; }
       if (this.hold > 0) { this.hold -= dt; const lamp = this.hold > 1.0; this.caption = lamp ? "비상등을 켜 보세요" : "브레이크를 밟은 채 D에 넣어요"; return { steer: 0, signal: lamp ? "OFF" : sigOfGear("D"), brake: true, hazardLights: true, caption: this.caption, done: false }; }
       if (eng.hazard) { this.caption = `${eng.hazard.emoji} ${ga(eng.hazard.label)} 지나갈 때까지 기다려요`; return { steer: this.steer, signal: this.arrived ? (sc.forward ? sigOfGear("D") : sigOfGear("R")) : sigOfGear("D"), brake: true, hazardLights: true, caption: this.caption, done: false }; }

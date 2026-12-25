@@ -18,7 +18,7 @@ class DemoDriver(private val sc: Scenario, private val opt: StageOpt, val mistak
     /** 조사 이/가: 받침 있으면 이, 없으면 가 (sim.js ga 와 같다) */
     private fun ga(w: String) = w + if ((w.last().code - 0xAC00) % 28 != 0) "이" else "가"
     private val T = opt.tier; private val side = if (opt.side == Side.L) -1.0 else 1.0
-    private var phase = 0; private var t0 = 0.0; private var hold = 2.0; private var tA = 0.0; private var arrived = false; private var stopHold = 0.0; private var mT: Double? = null; private var centered = false; private var centering = false
+    private var phase = 0; private var t0 = 0.0; private var hold = 2.0; private var tA = 0.0; private var arrived = false; private var stopHold = 0.0; private var mT: Double? = null; private var centered = false; private var centering = false; private var stopping = false
     var steer = 0.0; private set
     var caption = ""; private set
     var done = false; private set
@@ -54,6 +54,10 @@ class DemoDriver(private val sc: Scenario, private val opt: StageOpt, val mistak
             if (gr < 0.45 && gf - gr > 0.06) { centering = true; val sg = GameEngine.sigOfGear("D"); caption = if (GameEngine.sigOfGear(eng.gear) != sg) "브레이크를 밟은 채 D에 넣어요" else "브레이크를 떼고 천천히 앞으로 가요"; steer = 0.0
                 return VehicleState(steeringDeg = 0f, signal = sg, brake = GameEngine.sigOfGear(eng.gear) != sg, hazardLights = true, gear = GearState.PARK, sourceName = "demo") }
             centered = true }
+        // 굴러 들어온 채로 끝내지 않는다: 먼저 세우고, 선 뒤에 P 자막(sim.js 와 같다)
+        if (eng.lastV != 0.0 && eng.hazard == null && (stopping || eng.inSlot && !(opt.kind == Kind.PARALLEL && phase < 3))) { stopping = true; caption = "지금 멈춰요"
+            return VehicleState(steeringDeg = steer.toFloat(), signal = GameEngine.sigOfGear(eng.gear), brake = true, hazardLights = true, gear = GearState.PARK, sourceName = "demo") }
+        stopping = false
         if (eng.inSlot && !(opt.kind == Kind.PARALLEL && phase < 3)) { caption = "P를 눌러 주차를 끝내요"; return VehicleState(steeringDeg = steer.toFloat(), signal = Signal.OFF, brake = true, hazardLights = true, gear = GearState.PARK, sourceName = "demo") }
         if (hold > 0) { hold -= dt; val lamp = hold > 1.0; caption = if (lamp) "비상등을 켜 보세요" else "브레이크를 밟은 채 D에 넣어요"
             return VehicleState(steeringDeg = 0f, signal = if (lamp) Signal.OFF else GameEngine.sigOfGear("D"), brake = true, hazardLights = true, gear = GearState.PARK, sourceName = "demo") }
