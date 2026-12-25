@@ -85,7 +85,7 @@ object TopDraw {
             for (q in model.body(sc.start).corners()) { x0 = min(x0, q.x - 1.2); x1 = max(x1, q.x + 1.2); y0 = min(y0, q.y - 0.8); y1 = max(y1, q.y + 0.8) }
             OBB(Vec((x0 + x1) / 2, (y0 + y1) / 2), 0.0, (x1 - x0) / 2, (y1 - y0) / 2).also { vbSc = sc; vbBox = it } }
     /** 그림 없이 자리 계산만(3D 그림 위에 길을 얹을 때) */
-    fun mapOf(W: Float, H: Float, model: CarModel, sc: Scenario): Map { val VB = range(model, sc); val pj = ParkDraw.Proj(W, H, doubleArrayOf(VB.c.x - VB.hx, VB.c.x + VB.hx, VB.c.y - VB.hy, VB.c.y + VB.hy)); return Map(0f, 0f, pj.scale.toFloat(), pj) }
+    fun mapOf(W: Float, H: Float, model: CarModel, sc: Scenario, frame: DoubleArray? = null): Map { val VB = range(model, sc); val pj = ParkDraw.Proj(W, H, frame ?: doubleArrayOf(VB.c.x - VB.hx, VB.c.x + VB.hx, VB.c.y - VB.hy, VB.c.y + VB.hy)); return Map(0f, 0f, pj.scale.toFloat(), pj) }
 
     fun drawTopView(c: Canvas, W: Float, H: Float, model: CarModel, snap: GameSnapshot, sc: Scenario, steer: Double, guide: Boolean, blink: Boolean, pdw: Boolean, light: Boolean = false, stopMark: Vec? = null, ghost: Boolean = true, ghostCar: Pose? = null, minText: Float = 11f, frame: DoubleArray? = null, hi: Boolean = false): Map {
         val spec = model.spec

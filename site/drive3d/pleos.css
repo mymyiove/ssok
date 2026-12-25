@@ -348,3 +348,5 @@ html.port .dv.demo .dv-tb#dvDemo{position:absolute;z-index:6;top:112px;right:24p
 .recGrid.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 72px),transparent);mask-image:linear-gradient(#000 calc(100% - 72px),transparent)}
 /* 조작 부품 사진의 투명한 모서리로 바탕색이 비치지 않게(검은 초승달) */
 .dv .dv-gear,.dv .dv-haz,.dv .dv-haz.on,.dv .dv-p,.dv .dv-pedal,.dv .dv-spd,html.port .dv .dv-spd{background-color:transparent}
+/* 결과의 버튼이 하나뿐이면 전체 폭(외부 평가 17·18차: 오른쪽이 비어 보임) */
+.done .card:has(#againNew.hidden):has(#toScore.hidden):has(#next.hidden) #again,.done .card:has(#again.hidden):has(#toScore.hidden):has(#next.hidden) #againNew,.done .card:has(#again.hidden):has(#againNew.hidden):has(#next.hidden) #toScore,.done .card:has(#again.hidden):has(#againNew.hidden):has(#toScore.hidden) #next{flex:1 1 100%;margin-right:0}

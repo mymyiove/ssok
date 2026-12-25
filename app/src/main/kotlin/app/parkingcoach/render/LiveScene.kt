@@ -67,8 +67,8 @@ class LiveScene(private val act: Activity, private val root: ViewGroup, private 
     /** still = 멈춘 그림(미러 맞추기): 바뀔 때만 보낸다. 운전 중에는 깜빡이 · 비 때문에 늘 보낸다 */
     fun frame(f: String, still: Boolean = false) { if (still && f == lastFrame) return; lastFrame = f; js("frame($f)") }
     /** 멈춘 그림 한 장. scene = 새 장면(홈 미리보기) 또는 null(지금 장면). 3D 가 없으면 null 을 돌려준다 */
-    fun still(scene: String?, pose: Pose?, steer: Double, w: Int, h: Int, light: Boolean, done: (Bitmap?) -> Unit) { val v = web; if (v == null || !ready || w <= 0 || h <= 0) { done(null); return }
-        val k = minOf(1.0, 1280.0 / w); val o = JSONObject().put("w", (w * k).toInt()).put("h", (h * k).toInt()).put("light", light).put("st", steer); scene?.let { o.put("scene", JSONObject(it)) }; pose?.let { o.put("p", JSONArray(listOf(it.x, it.y, it.heading))) }
+    fun still(scene: String?, pose: Pose?, steer: Double, w: Int, h: Int, light: Boolean, frame: DoubleArray?, done: (Bitmap?) -> Unit) { val v = web; if (v == null || !ready || w <= 0 || h <= 0) { done(null); return }
+        val k = minOf(1.0, 1280.0 / w); val o = JSONObject().put("w", (w * k).toInt()).put("h", (h * k).toInt()).put("light", light).put("st", steer); scene?.let { o.put("scene", JSONObject(it)) }; frame?.let { o.put("fr", JSONArray(it.toList())) }; pose?.let { o.put("p", JSONArray(listOf(it.x, it.y, it.heading))) }
         v.evaluateJavascript("window.SSOKLive?SSOKLive.still($o):''") { s -> done(decode(s)) } }
     private fun js(call: String) { web?.evaluateJavascript("window.SSOKLive&&SSOKLive.$call", null) }
     /** 페이지가 뜨기 전에 보낸 값은 사라지므로 ready 전에는 같은 값도 다시 보낸다 */

@@ -35,7 +35,13 @@ class ReplayView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
     private val pLine = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
     private val path = Path()
     fun play() { t0 = System.currentTimeMillis(); invalidate() }
-    fun set(model: CarModel, sc: Scenario, trace: List<TracePoint>, ghost: List<Vec>) { this.model = model; this.scenario = sc; this.trace = trace; this.ghost = ghost; still = null; stillI = -1; asked = false; turn++; play() }
+    fun set(model: CarModel, sc: Scenario, trace: List<TracePoint>, ghost: List<Vec>) { this.model = model; this.scenario = sc; this.trace = trace; this.ghost = ghost; frame = range(model, sc, trace, ghost); still = null; stillI = -1; asked = false; turn++; play() }
+
+    /** 그림의 범위 = 지나간 길 + 모범 길 + 파란 칸 + 여유(view.js replayFrame 과 같은 식) */
+    var frame: DoubleArray? = null; private set
+    private fun range(m: CarModel, sc: Scenario, trace: List<TracePoint>, ghost: List<Vec>): DoubleArray { val f = doubleArrayOf(1e9, -1e9, 1e9, -1e9)
+        fun add(p: Vec, k: Double) { f[0] = min(f[0], p.x - k); f[1] = max(f[1], p.x + k); f[2] = min(f[2], p.y - k); f[3] = max(f[3], p.y + k) }
+        for (q in sc.slot.corners()) add(q, 1.6); for (p in listOf(sc.start) + trace.map { it.pose }) for (q in m.body(p).corners()) add(q, 1.2); for (p in ghost) add(p, 1.2); return f }
 
     override fun onDraw(c: Canvas) {
         val m = model ?: return; val sc = scenario ?: return; val T = trace
@@ -49,7 +55,7 @@ class ReplayView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
         val tp = T.getOrNull(i); val pose = tp?.pose ?: sc.start
         val snap = GameSnapshot(Phase.DRIVING, pose, m.body(pose), tp?.steeringDeg ?: 0.0, tp?.v ?: 0.0, "", 0, tp?.t ?: 0.0, 0, 1, (tp?.v ?: 0.0) < 0, null, HazStats(), null)
         val light = !Scene.night(context)
-        val map = if (pic != null) { rs.set(0f, 0f, W, H); c.drawBitmap(pic, null, rs, ps); TopDraw.mapOf(W, H, m, sc) } else TopDraw.drawTopView(c, W, H, m, snap, sc, tp?.steeringDeg ?: 0.0, guide = false, blink = false, pdw = false, light = light, ghost = false)
+        val map = if (pic != null) { rs.set(0f, 0f, W, H); c.drawBitmap(pic, null, rs, ps); TopDraw.mapOf(W, H, m, sc, frame) } else TopDraw.drawTopView(c, W, H, m, snap, sc, tp?.steeringDeg ?: 0.0, guide = false, blink = false, pdw = false, light = light, ghost = false, frame = frame)
         fun line(pts: List<Vec>, col: Int, lw: Float, dash: FloatArray?) { if (pts.size < 2) return
             path.reset(); pts.forEachIndexed { k, p -> if (k == 0) path.moveTo(map.px(p), map.py(p)) else path.lineTo(map.px(p), map.py(p)) }
             pLine.color = col; pLine.strokeWidth = lw; pLine.pathEffect = dash?.let { android.graphics.DashPathEffect(it, 0f) }; c.drawPath(path, pLine); pLine.pathEffect = null }

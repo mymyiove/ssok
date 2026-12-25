@@ -20,7 +20,7 @@ window.SSOKLive = (() => {
   API.scene = o => { spec = S.SPECS[o.car]; sc = mk(o); go(); };
   /** 멈춘 그림 한 장(홈 미리보기 · 결과 다시 보기)을 JPEG 로 돌려준다. o = { scene: 새 장면 | 없으면 지금 장면, w, h, light, p: 자세 | 없으면 홈 미리보기, st } */
   let sCv = null; API.still = o => { const G = self.SSOK_3D; if (!G || !G.ready) return ""; const k = o.scene ? mk(o.scene) : sc, sp = o.scene ? S.SPECS[o.scene.car] : spec; if (!k) return ""; const c = sCv = sCv || document.createElement("canvas"); if (c.width !== o.w) c.width = o.w; if (c.height !== o.h) c.height = o.h; const g = c.getContext("2d");
-    if (!o.p) V.drawPreview(g, o.w, o.h, S, sp, k, !!o.light); else { const pose = { x: o.p[0], y: o.p[1], h: o.p[2] }; V.drawTopView(g, o.w, o.h, S, sp, { pose, body: S.body(sp, pose), reverse: false, phase: "DRIVING", hazard: null }, k, o.st || 0, { guide: false, pdw: false, ghost: false, light: !!o.light }); }
+    if (!o.p) V.drawPreview(g, o.w, o.h, S, sp, k, !!o.light); else { const pose = { x: o.p[0], y: o.p[1], h: o.p[2] }; V.drawTopView(g, o.w, o.h, S, sp, { pose, body: S.body(sp, pose), reverse: false, phase: "DRIVING", hazard: null }, k, o.st || 0, { guide: false, pdw: false, ghost: false, light: !!o.light, frame: o.fr }); }
     return G.ready ? c.toDataURL("image/jpeg", 0.88) : ""; };
   API.frame = f => { fr = f; go(); };
   function size(c) { const d = (self.devicePixelRatio || 1) * API.scale, k = Math.min(1, 1600 / (c._r[2] * d)), w = Math.max(2, Math.round(c._r[2] * d * k)), h = Math.max(2, Math.round(c._r[3] * d * k)); if (c.width !== w) c.width = w; if (c.height !== h) c.height = h; return c.getContext("2d"); }

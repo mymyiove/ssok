@@ -681,7 +681,7 @@ const GOOD = /한가운데에|알맞은 자리에서|켜서 뒤차에|한 번에
 function showDone() { const eng = S.eng, hz = eng.hazStats, sc0 = eng.score(); let sc = sc0; $("saveMsg").textContent = ""; $("done").classList.add("show"); sayRec(eng.phase === "ENDED" ? "아직이에요. 한 번 더 해 볼까요?" : eng.hits === 0 ? "쏙! 한 번도 부딪히지 않았어요." : "들어갔지만 부딪혔어요.", true); const guide = S.mode === "guide"; $("done").classList.toggle("guide", guide); $("toScore").classList.toggle("hidden", !guide);
   const ended = eng.phase === "ENDED";   // P 를 눌렀지만 칸에 못 들어감 — 기록 없음, 왜 아닌지만
   $("nameIn").parentElement.classList.toggle("hidden", ended); $("next").classList.toggle("hidden", ended);
-  { const end = !ended && isCourse() && S.course.i >= 2; $("againNew").classList.toggle("hidden", isCourse()); $("done").classList.toggle("last3", end); $("rpPlay").textContent = end ? "3번째 판 다시 보기" : "다시 보기"; $("again").classList.toggle("hidden", end && S.stageIdx === DAILY3); }   // 코스 끝: 새 상황 = 새 코스, 오늘 3개는 다음 단추가 곧 다시
+  { const end = !ended && isCourse() && S.course.i >= 2; $("againNew").classList.toggle("hidden", isCourse() || S.stageIdx === DAILY || S.stageIdx === FREE && !ended);   /* 오늘은 하루에 한 장면이라 새 상황이 없고, 자유 연습은 큰 버튼이 곧 새 상황(외부 평가 18차) */  $("done").classList.toggle("last3", end); $("rpPlay").textContent = end ? "3번째 판 다시 보기" : "다시 보기"; $("again").classList.toggle("hidden", end && S.stageIdx === DAILY3); }   // 코스 끝: 새 상황 = 새 코스, 오늘 3개는 다음 단추가 곧 다시
   RP.gaps = !ended && eng.inSlot ? eng.gaps() : null;
   const cells = a => { $("cells").innerHTML = a.map(([k, v, bad]) => `<div${bad ? ' class="bad"' : ""}><small>${k}</small><b>${v.replace(/(초|점|회|도| cm| m|\/\d+)$/, "<i>$1</i>")}</b></div>`).join(""); };
   if (ended) { $("done").classList.remove("ok"); S.lastScore = null; $("doneTitle").textContent = "아직이에요"; { const dg = /([\d.]+)° 틀어져/.exec(eng.hint), of = /옆으로 ([\d.]+) m/.exec(eng.hint), c = []; if (of) c.push(["가운데 차이", of[1] + " m", true]); if (dg) c.push(["나란함 차이", dg[1] + "도", true]); if (eng.hits) c.push(["충돌", eng.hits + "회", true]); cells(c); $("doneTxt").textContent = c.length && !/로 들어갔어요/.test(eng.hint) ? "" : eng.hint.replace(/^아직이에요\. /, "").replace(/\.$/, ""); }
@@ -690,12 +690,12 @@ function showDone() { const eng = S.eng, hz = eng.hazStats, sc0 = eng.score(); l
   if (isCourse()) { const c = S.course; c.s[c.i] = { t: sc0.total, off: sc0.offCm, sec: sc0.elapsed, hits: eng.hits, clean: sc0.clean }; const sum = k => c.s.reduce((a, x) => a + x[k], 0), last = c.i >= 2; c.offs = c.s.map(x => x.off); c.time = sum("sec"); c.hits = sum("hits"); c.clean = c.s.every(x => x.clean);   // 같은 판을 다시 하면 그 판 점수만 바뀐다
     sc = last ? { ...sc0, total: Math.round(sum("t") / 3), elapsed: c.time, clean: c.clean, corrections: sc0.corrections } : sc0;
     $("next").textContent = last ? (S.stageIdx === DAILY3 ? "다시" : "새 코스") : `다음 ${c.i + 2}/3`; $("saveRec").classList.toggle("hidden", !last); $("nameIn").classList.toggle("hidden", !last); }
-  else { $("next").textContent = "다음"; $("saveRec").classList.remove("hidden"); $("nameIn").classList.remove("hidden"); }
+  else { $("next").textContent = S.stageIdx === FREE ? "새 상황" : "다음"; $("saveRec").classList.remove("hidden"); $("nameIn").classList.remove("hidden"); }
   S.lastScore = sc;
   const T = eng.trace, rev = T.filter(p => p.v < 0).length;
   $("doneTitle").textContent = isCourse() && S.course.i >= 2 ? (sc.clean ? (S.stageIdx === DAILY3 ? "오늘 3개 끝!" : "3개 연속 끝!") : (S.stageIdx === DAILY3 ? "오늘 3개 끝!" : "3개 연속 끝!")) : isCourse() ? `${S.course.i + 1}/3 쏙` : sc.clean ? "쏙!" : (eng.hits === 0 && hz.hit === 0 ? "쏙!" : "쏙! 들어갔지만 부딪혔어요");
   { const dt = $("doneTitle"), full = dt.textContent, big = /^쏙!/.test(full); $("done").classList.toggle("ok", big); $("done").classList.toggle("bump", eng.hits + hz.hit > 0); if (big) dt.textContent = guide ? "쏙!" : `쏙! ${sc.total}점`;
-    const head = !big ? "" : sc.clean && !eng.rec && sc.offCm <= 10 && sc.angDeg <= 3 ? "실수 없이 들어갔어요" : eng.hits === 0 && hz.hit === 0 ? "한 번도 부딪히지 않았어요" : "들어갔지만 부딪혔어요";
+    const head = !big ? "" : sc.clean && !eng.rec && sc.offCm <= 5 && sc.angDeg <= 2 ? "실수 없이 들어갔어요" : eng.hits === 0 && hz.hit === 0 ? "한 번도 부딪히지 않았어요" : "들어갔지만 부딪혔어요";
     $("doneTxt").textContent = [head, isCourse() && S.course.i >= 2 ? (guide ? "가운데 차이" : "") : `${eng.elapsed.toFixed(1)}초`].filter(Boolean).join(" · "); }
   { const end = isCourse() && S.course.i >= 2, off = ["가운데 차이", `${sc.offCm} cm`, sc.offCm > 25], ang = ["나란함 차이", `${sc.angDeg}도`, sc.angDeg > 5], hits = ["충돌", `${eng.hits}회`, eng.hits];
     cells(guide && end ? S.course.offs.map((v, i) => [`${i + 1}번째`, `${v} cm`, v > 25]) : guide ? [off, ang, hz.total ? ["돌발 때 멈춤", `${hz.avoided}/${hz.total}`, hz.hit] : hits] : end ? [["평균", `${sc.total}점`], ["충돌", `${S.course.hits}회`, S.course.hits], ["시간", `${sc.elapsed.toFixed(1)}초`]] : [["가운데", `${sc.center}/50`, sc.center < 25], ["나란함", `${sc.align}/30`, sc.align < 15], ["안전", `${sc.safe}/20`, sc.safe < 15]]); }
@@ -708,14 +708,13 @@ function showDone() { const eng = S.eng, hz = eng.hazStats, sc0 = eng.score(); l
 // 공식 궤적: 같은 상황(같은 시작 자세)을 시연 운전자가 가게 해서 뒷차축 자취를 얻는다
 const RP = { trace: [], ghost: [], t0: 0, dur: 0 };
 // 실시간 고스트 차(리서치 2026-10-27, 레이싱 게임 고스트 관습): 연습 모드에서 공식 경로의 자세(뒷차축 x·y·h)를 미리 구해 두고, 내 차에 가장 가까운 점에서 1.5 m 앞을 반투명 차로 보인다
-function ghostPoses() { try { const eng = new SSOK.Engine(S.spec, S.sc, S.seed), d = new SSOK.Demo(SSOK, S.spec, S.sc, currentOpt()), out = []; let t = 0, k = 0;
-  while (t < 240) { t += 0.02; const inp = d.step(eng, 0.02); const sn = eng.tick({ steer: inp.steer, signal: inp.signal, brake: inp.brake, gearP: true, hazardLights: inp.hazardLights }, 0.02); if (sn.v !== 0 && (k++ % 4 === 0)) out.push({ x: eng.pose.x, y: eng.pose.y, h: eng.pose.h }); if (sn.phase === "PARKED" || sn.phase === "HIT") break; }
-  return out; } catch (e) { return []; } }
+/* 모범 길: 이 장면을 시연 운전자가 간 길. 비스듬히 출발해 부딪히는 드문 장면은 곧게 출발한 길로 대신한다(모범이 부딪히면 안 된다) */
+function modelRun() { for (const sc of [S.sc, null]) try { const s = sc || SSOK.build(S.spec, currentOpt(), S.seed, { noStartJitter: true }), eng = new SSOK.Engine(S.spec, s, S.seed), d = new SSOK.Demo(SSOK, S.spec, s, currentOpt()), out = []; eng.hazPlan = []; let t = 0;
+  while (t < 240) { t += 0.02; const inp = d.step(eng, 0.02); const sn = eng.tick({ steer: inp.steer, signal: inp.signal, brake: inp.brake, gearP: true, hazardLights: inp.hazardLights }, 0.02); if (sn.v !== 0) out.push({ x: eng.pose.x, y: eng.pose.y, h: eng.pose.h }); if (sn.phase === "PARKED") return out; if (sn.phase === "HIT") break; } } catch (e) {} return []; }
+function ghostPoses() { return modelRun().filter((_, k) => k % 4 === 0); }
 function ghostCarNow(pose) { const P = S.ghostPoses; if (!P || !P.length) return null; let bi = 0, bd = 1e9; for (let i = 0; i < P.length; i++) { const d = (P[i].x - pose.x) ** 2 + (P[i].y - pose.y) ** 2; if (d < bd) { bd = d; bi = i; } }
   const gi = Math.min(P.length - 1, bi + 31); if (gi <= bi || bd > 9) return null; return P[gi]; }   // 4틱마다 한 점 ≈ 4.8 cm → 31점 ≈ 1.5 m 앞. 경로에서 3 m 넘게 벗어나면 안 보인다
-function ghostPath() { try { const eng = new SSOK.Engine(S.spec, S.sc, S.seed), d = new SSOK.Demo(SSOK, S.spec, S.sc, currentOpt()), pts = []; let t = 0;
-  while (t < 240) { t += 0.02; const inp = d.step(eng, 0.02); const sn = eng.tick({ steer: inp.steer, signal: inp.signal, brake: inp.brake, gearP: true, hazardLights: inp.hazardLights }, 0.02); if (sn.v !== 0) pts.push({ x: eng.pose.x, y: eng.pose.y }); if (sn.phase === "PARKED" || sn.phase === "HIT") break; }
-  return pts; } catch (e) { return []; } }
+function ghostPath() { return modelRun().map(p => ({ x: p.x, y: p.y })); }
 $("rpPlay").onclick = () => { RP.t0 = performance.now(); };
 $("toScore").onclick = () => guard(() => { S.mode = "score"; if (isCourse() && S.course) courseAgain(); else load(true); start(); }, "score")();
 $("saveRec").onclick = () => { if (S.saved || !S.lastScore) return; const name = ($("nameIn").value || "이름 없음").slice(0, 8).toUpperCase(); store.set("ssok.name", name);

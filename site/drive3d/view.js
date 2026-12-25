@@ -565,10 +565,13 @@
   }
 
   /** 결과 리플레이(탑뷰 애니메이션): i 번째 궤적 자세로 장면을 그리고, 공식 궤적(흰 점선)과 내 궤적(파란 실선, 뒷차축)을 겹친다 */
+  /** 결과 그림의 범위 = 지나간 길 + 모범 길 + 파란 칸 + 여유(장면 전체를 담으면 사선에서 차가 작고 주차장 바깥이 보였다). ReplayView.kt 와 같은 식 */
+  function replayFrame(S, spec, sc, trace, ghost) { const f = [1e9, -1e9, 1e9, -1e9], add = (x, y, m) => { f[0] = Math.min(f[0], x - m); f[1] = Math.max(f[1], x + m); f[2] = Math.min(f[2], y - m); f[3] = Math.max(f[3], y + m); };
+    for (const q of S.corners(sc.slot)) add(q[0], q[1], 1.6); for (const p of [sc.start, ...trace.map(t => t.pose).filter(Boolean)]) for (const q of S.corners(S.body(spec, p))) add(q[0], q[1], 1.2); for (const p of ghost || []) add(p.x, p.y, 1.2); return f; }
   function drawReplayTop(g, W, H, S, spec, sc, trace, i, ghost, light, gaps) {
     const tp = trace[Math.max(0, Math.min(i, trace.length - 1))], pose = tp.pose || sc.start;
     const snap = { pose, body: S.body(spec, pose), reverse: tp.v < 0, phase: "DRIVING", hazard: null };
-    const tv = drawTopView(g, W, H, S, spec, snap, sc, tp.steer, { guide: false, pdw: false, light, ghost: false }), scale = tv.scale, PP = tv.P || ((x, y) => [tv.X(x), tv.Y(y)]);
+    const tv = drawTopView(g, W, H, S, spec, snap, sc, tp.steer, { guide: false, pdw: false, light, ghost: false, frame: (trace._fr = trace._fr || replayFrame(S, spec, sc, trace, ghost)) }), scale = tv.scale, PP = tv.P || ((x, y) => [tv.X(x), tv.Y(y)]);
     const line = (pts, col, lw, dash) => { if (pts.length < 2) return; g.beginPath(); pts.forEach((p, k) => { const q = PP(p.x, p.y); k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.setLineDash(dash || []); g.strokeStyle = col; g.lineWidth = lw; g.lineCap = "round"; g.lineJoin = "round"; g.stroke(); g.setLineDash([]); };
     const dk = light && !(G3() && G3().overview);   // 3D 바닥 위에서는 늘 흰 선
     if (ghost && ghost.length) line(ghost, dk ? "rgba(30,34,40,.7)" : "rgba(255,255,255,.9)", Math.max(2, 0.08 * scale), [8, 7]);

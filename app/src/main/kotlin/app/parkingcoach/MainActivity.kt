@@ -351,18 +351,19 @@ class MainActivity : AppCompatActivity() {
 
     // ---- 결과 ----
     /** 공식 경로의 자세(4틱마다 ≈ 4.8 cm) — 실시간 고스트 차용(sim.js ghostPoses 와 같다) */
-    private fun ghostPoses(): List<Pose> = try {
-        val sc = engine.scenario; val e = GameEngine(spec, seed = seed); e.load(sc); val d = DemoDriver(sc, currentOpt()); val out = ArrayList<Pose>(); var t = 0.0; var k = 0
-        while (t < 240) { t += 0.02; val inp = d.step(e, 0.02); val sn = e.tick(inp.copy(gear = GearState.PARK, sourceName = "demo"), 0.02); if (sn.v != 0.0 && k++ % 4 == 0) out += e.pose; if (sn.phase == Phase.PARKED || sn.phase == Phase.HIT) break }
-        out } catch (e: Exception) { emptyList() }
-    private fun ghostPath(): List<Vec> = try {
-        val sc = engine.scenario; val e = GameEngine(spec, seed = seed); e.load(sc); val d = DemoDriver(sc, currentOpt()); val pts = ArrayList<Vec>(); var t = 0.0
-        while (t < 240) { t += 0.02; val inp = d.step(e, 0.02); val sn = e.tick(inp.copy(gear = GearState.PARK, sourceName = "demo"), 0.02); if (sn.v != 0.0) pts += Vec(e.pose.x, e.pose.y); if (sn.phase == Phase.PARKED || sn.phase == Phase.HIT) break }
-        pts } catch (e: Exception) { emptyList() }
+    private fun ghostPoses(): List<Pose> = modelRun().filterIndexed { k, _ -> k % 4 == 0 }
+    private fun ghostPath(): List<Vec> = modelRun().map { Vec(it.x, it.y) }
+    /** 모범 길: 이 장면을 시연 운전자가 간 길. 비스듬히 출발해 부딪히는 드문 장면은 곧게 출발한 길로 대신한다(sim 웹 modelRun 과 같다) */
+    private fun modelRun(): List<Pose> {
+        for (straight in listOf(false, true)) try {
+            val sc = if (straight) Scenario.build(spec, currentOpt(), seed, noStartJitter = true) else engine.scenario; val e = GameEngine(spec, seed = seed); e.load(sc.copy(hazards = 0)); val d = DemoDriver(sc, currentOpt()); val out = ArrayList<Pose>(); var t = 0.0
+            while (t < 240) { t += 0.02; val inp = d.step(e, 0.02); val sn = e.tick(inp.copy(gear = GearState.PARK, sourceName = "demo"), 0.02); if (sn.v != 0.0) out += e.pose; if (sn.phase == Phase.PARKED) return out; if (sn.phase == Phase.HIT) break }
+        } catch (_: Exception) { }
+        return emptyList() }
     private fun showDone() {
         val eng = engine; val hz = eng.hazStats; val sc0 = eng.score(); var sc = sc0; done.visibility = View.VISIBLE; v<View>(R.id.dock).visibility = View.VISIBLE   // 결과 화면은 독 옆에 뜬다
         val guide = mode == "guide"; v<View>(R.id.toScore).visibility = if (guide) View.VISIBLE else View.GONE; v<View>(R.id.recRow).visibility = if (guide) View.GONE else View.VISIBLE   // 연습 모드는 기록 없음(PM 2026-10-27)
-        v<View>(R.id.againNew).visibility = if (isCourse()) View.GONE else View.VISIBLE; v<View>(R.id.again).visibility = if (courseEnd() && stageIdx == DAILY3) View.GONE else View.VISIBLE
+        v<View>(R.id.againNew).visibility = if (isCourse() || stageIdx == DAILY || stageIdx == FREE && eng.phase != Phase.ENDED) View.GONE else View.VISIBLE; v<View>(R.id.again).visibility = if (courseEnd() && stageIdx == DAILY3) View.GONE else View.VISIBLE
         val ended = eng.phase == Phase.ENDED   // P 를 눌렀지만 칸에 못 들어감 — 기록 없음, 왜 아닌지만
         if (sound) coach.sayRecorded(if (ended) "아직이에요. 한 번 더 해 볼까요?" else if (eng.hits == 0) "쏙! 한 번도 부딪히지 않았어요." else "들어갔지만 부딪혔어요.", urgent = true)
         v<TextView>(R.id.gapsTxt).visibility = if (eng.inSlot) View.VISIBLE else View.GONE   // 칸 밖이면 간격이 뜻이 없다(검수 2026-10-27)
@@ -375,7 +376,7 @@ class MainActivity : AppCompatActivity() {
         if (isCourse() && c != null) { c.s[c.i] = sc0; val last = c.i >= 2   // 같은 판을 다시 하면 그 판 점수만 바뀐다
             if (last) { val all = c.s.filterNotNull(); sc = GameEngine.Score((all.sumOf { it.total } / 3.0).roundToInt(), all.sumOf { it.elapsed }, sc0.corrections, sc0.noHazLights, all.all { it.clean }) }
             next.text = if (last) (if (stageIdx == DAILY3) "다시" else "새 코스") else "다음 ${c.i + 2}/3"; v<View>(R.id.nameRow).visibility = if (last) View.VISIBLE else View.GONE }
-        else { next.text = "다음"; v<View>(R.id.nameRow).visibility = View.VISIBLE }
+        else { next.text = if (stageIdx == FREE) "새 상황" else "다음"; v<View>(R.id.nameRow).visibility = View.VISIBLE }
         if (guide) v<View>(R.id.nameRow).visibility = View.GONE
         lastScore = sc
         val T = eng.trace; val rev = T.count { it.v < 0 }
@@ -449,7 +450,7 @@ class MainActivity : AppCompatActivity() {
     /** 홈 미리보기도 3D 로(PM 2026-12-24): 그림 한 장을 받아 얹는다. 3D 가 없으면 종전 그림 */
     private var pvTurn = 0
     private fun livePreview() { val pv = v<TopView>(R.id.preview); val n = ++pvTurn; pv.post { val L = live; val e = pv.engine; if (n != pvTurn) return@post; if (L == null || !L.ready || e == null) { pv.still = null; pv.invalidate(); return@post }
-        L.still(LiveScene.sceneJson(e.scenario, e.model.spec.key), null, 0.0, pv.width, pv.height, pv.light()) { b -> if (n == pvTurn) { pv.still = b; pv.invalidate() } } } }
+        L.still(LiveScene.sceneJson(e.scenario, e.model.spec.key), null, 0.0, pv.width, pv.height, pv.light(), null) { b -> if (n == pvTurn) { pv.still = b; pv.invalidate() } } } }
     private fun liveFrame(snap: GameSnapshot, steer: Double, over: Boolean) { val L = live ?: return
         if (!L.ready) liveMode(0); if (!L.alive) return; if (!L.ready) L.forget()
         val e = mpEngine; val s = mpSnap
@@ -615,7 +616,7 @@ class MainActivity : AppCompatActivity() {
         // 결과
         v<Button>(R.id.again).setOnClickListener { if (courseEnd()) courseAgain() else load(true) }; v<Button>(R.id.againNew).setOnClickListener { load(false) }
         v<Button>(R.id.next).setOnClickListener { nextStage() }; v<Button>(R.id.toMenu).setOnClickListener { goHome() }
-        v<ReplayView>(R.id.replay).let { r -> r.ask = { p, st, cb -> val L = live; if (L == null) cb(null) else L.still(null, p, st, r.width, r.height, !Scene.night(this), cb) } }
+        v<ReplayView>(R.id.replay).let { r -> r.ask = { p, st, cb -> val L = live; if (L == null) cb(null) else L.still(null, p, st, r.width, r.height, !Scene.night(this), r.frame, cb) } }
         v<Button>(R.id.rpPlay).setOnClickListener { v<ReplayView>(R.id.replay).play() }
         v<Button>(R.id.saveRec).setOnClickListener { val ls = lastScore ?: return@setOnClickListener; if (saved) return@setOnClickListener
             val name = v<EditText>(R.id.nameIn).text.toString().ifBlank { "이름 없음" }.take(8).uppercase(); prefs.edit().putString("name", name).apply()
