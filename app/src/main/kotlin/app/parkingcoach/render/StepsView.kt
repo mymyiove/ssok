@@ -42,7 +42,8 @@ class StepsView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = n
             val iR = all.indexOfFirst { it.gear == "R" }.let { if (it < 0) all.size / 2 else it }
             val h0 = all[iR].pose.heading
             val iTurn = (iR until all.size).firstOrNull { abs(all[it].pose.heading - h0) > 0.7 } ?: ((iR + all.size) / 2)
-            shots = listOf(all[0], all[(iD + iR) / 2], all[iR], all[iTurn], all.last()); val sl = sc.slot.c; fr = doubleArrayOf(sl.x - 4.6, sl.x + 6.2, sl.y - 2.9, shots.maxOf { it.pose.y } + 3.4); eng = e
+            val hE = all.last().pose.heading; val iPar = (iTurn until all.size).firstOrNull { abs(all[it].pose.heading - hE) < 0.06 } ?: iTurn   // 4번 그림 = 칸과 나란해진 순간(웹 drawSteps 와 같다)
+            shots = listOf(all[0], all[(iD + iR) / 2], all[iR], all[iPar], all.last()); val sl = sc.slot.c; fr = doubleArrayOf(sl.x - 4.6, sl.x + 6.2, sl.y - 2.9, shots.maxOf { it.pose.y } + 3.4); eng = e
         } catch (_: Exception) { shots = emptyList() }
     }
 

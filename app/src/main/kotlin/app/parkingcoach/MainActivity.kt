@@ -335,7 +335,8 @@ class MainActivity : AppCompatActivity() {
     private fun syncHaz() { val on = if (hazOnScreen) simHaz else vs.hazardLights; val b = v<Button>(R.id.hazBtn); b.foregroundTintList = android.content.res.ColorStateList.valueOf(if (on) Color.rgb(255, 138, 0) else Part.DIM); }   // 켜면 그림만 주황(웹과 같다)
     /** 알림 통로(PM 2026-10-27): 달리는 중엔 계기판 팝업 한 곳, 그 밖엔 카메라 가운데 토스트 */
     private fun toast(msg: String) { if (running) { clusterSay(msg, 1600); return }; val t = v<TextView>(R.id.toast); t.text = msg; t.visibility = View.VISIBLE; toastUntil = System.currentTimeMillis() + 1400 }
-    private fun userInput() { if (demo != null) { mode = "guide"; load(true) } }   // 핸들·레버를 건드리면 시연이 끝나고 같은 상황을 직접
+    private fun takeOver() { if (!(isCourse() && course != null && mode == "score")) mode = "guide"; load(true) }   // 3개 연속을 점수로 하다가 시연을 봤으면 점수로 돌아간다(웹과 같다)
+    private fun userInput() { if (demo != null) takeOver() }   // 핸들·레버를 건드리면 시연이 끝나고 같은 상황을 직접
     private fun setSignal(s: Signal) { if (simSignal != s) sfx.gear(); simSignal = s }
 
     /** 코스를 다 끝냈나. 그 뒤 '다시' 는 같은 3개를 1/3 부터(웹과 같다) */
@@ -434,7 +435,7 @@ class MainActivity : AppCompatActivity() {
         val body = mpYaw in 12.0..26.0; val wheelOk = mpPitch in 11.0..24.0; val line = mpPitch <= 24; prepMark("side", body && wheelOk && line)
         for ((id, ok) in listOf(R.id.mp1 to body, R.id.mp2 to wheelOk, R.id.mp3 to line)) v<TextView>(id).setTextColor(col(if (ok) R.color.green else R.color.fg2))
         v<TextView>(R.id.mpAngle).text = "아래로 %.0f° · 바깥으로 %.0f°".format(mpPitch, mpYaw)
-        v<TextView>(R.id.mpPass).text = if (body && wheelOk && line) "주차 각도 완성. 뒷바퀴와 주차선이 같이 보여요" else if (mpPitch < 11) "미러를 더 아래로 끌어요" else if (mpYaw > 26) "미러를 안쪽으로 끌어요. 차체가 보여야 거리감이 생겨요" else if (mpYaw < 12) "미러를 바깥으로 끌어요. 차체가 너무 많이 보여요" else if (mpPitch > 24) "미러를 위로 끌어요. 주차선이 보여야 해요" else ""
+        v<TextView>(R.id.mpPass).text = if (body && wheelOk && line) "주차 각도 완성. 뒷바퀴와 주차선이 같이 보여요" else if (mpPitch < 11) "미러를 더 아래로 끌어요" else if (mpYaw > 26) "미러를 안쪽으로 끌어요. 차체가 보여야 거리감이 생겨요" else if (mpYaw < 12) "미러를 바깥으로 끌어요. 차체가 너무 많이 보여요" else ""
     }
 
     // ---- 3D 장면(카메라 · 미러) ----
@@ -588,7 +589,7 @@ class MainActivity : AppCompatActivity() {
         mir.adjustable = true; mir.onReset = { mirReset() }; mir.onTap = { mirFlip() }; v<Button>(R.id.mirSw).setOnClickListener { mirFlip() }
         v<Button>(R.id.hazBtn).setOnClickListener { if (!hazOnScreen) { toast("차의 비상등 버튼을 눌러 주세요"); return@setOnClickListener }; userInput(); simHaz = !simHaz; syncHaz() }
         v<Button>(R.id.demoBtn).setOnClickListener { load(true, true); start() }
-        v<Button>(R.id.demoStop).setOnClickListener { mode = "guide"; load(true) }; v<Button>(R.id.ssokGo).setOnClickListener { v<Button>(R.id.demoStop).performClick() }
+        v<Button>(R.id.demoStop).setOnClickListener { takeOver() }; v<Button>(R.id.ssokGo).setOnClickListener { v<Button>(R.id.demoStop).performClick() }
         v<Button>(R.id.tabToHelp).setOnClickListener { v<Button>(R.id.dHelp).performClick() }; v<Button>(R.id.tabToTips).setOnClickListener { help.visibility = View.GONE; tips.visibility = View.VISIBLE }   // 초보 팁 안의 탭: 주차 요령 | 화면 보는 법   // 시연 → 직접 하기 = 연습하기(검수 2026-10-27)
         v<Button>(R.id.hintBtn).setOnClickListener { hintUntil = System.currentTimeMillis() + 3000 }
         v<Button>(R.id.coachBtn).setOnClickListener { coachMode = if (coachMode == "on") "off" else "on"; if (mode != "score") prefs.edit().putString("coach", coachMode).apply(); syncCoachUi() }
@@ -652,7 +653,7 @@ class MainActivity : AppCompatActivity() {
         v<Button>(R.id.mpReset).setOnClickListener { mpPitch = Math.random() * 3; mpYaw = 30 + Math.random() * 10 }
         v<MirrorView>(R.id.mpMirror).setOnTouchListener { vw, e -> when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> { mpDrag = floatArrayOf(e.x, e.y, mpPitch.toFloat(), mpYaw.toFloat()); vw.parent.requestDisallowInterceptTouchEvent(true) }
-            MotionEvent.ACTION_MOVE -> mpDrag?.let { mpYaw = (it[3] + (e.x - it[0]) * 0.12).toDouble().coerceIn(0.0, 45.0); mpPitch = (it[2] + (e.y - it[1]) * 0.12).toDouble().coerceIn(-5.0, 30.0) }
+            MotionEvent.ACTION_MOVE -> mpDrag?.let { mpYaw = (it[3] + (e.x - it[0]) * 0.12).toDouble().coerceIn(0.0, 45.0); mpPitch = (it[2] + (e.y - it[1]) * 0.12).toDouble().coerceIn(-5.0, 24.0) }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { mpDrag = null; vw.performClick() } }; true }
         // 오프닝
         val opening = v<View>(R.id.opening)

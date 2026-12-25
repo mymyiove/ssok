@@ -357,3 +357,6 @@ html.lowH .setup .pane:not(:has(.lb .empty)){display:grid;grid-template-columns:
 html.lowH .setup .pane:not(:has(.lb .empty)) > h3{grid-area:1/1/2/3}html.lowH .setup .pane:not(:has(.lb .empty)) > #freeOpts{grid-area:2/1/3/3}
 html.lowH .setup .pane:not(:has(.lb .empty)) > #setupPrev{grid-area:3/1;height:auto;align-self:stretch}html.lowH .setup .pane:not(:has(.lb .empty)) > .lb{grid-area:3/2;margin-top:16px;min-width:0}
 html.lowH .setup .lb td{padding:4px}html.lowH .setup .lb td:first-child{padding-left:0}html.lowH .setup .lb td:last-child{padding-right:0}
+/* 외부 평가 19차: 비상등은 깜빡임의 어두운 순간에도 4.5:1, 이름 칸은 가장 넓은 여덟 글자(W 8개)까지 보이게 */
+.dv .dv-haz.on.blink,:root[data-theme="light"] .dv .dv-haz.on.blink{color:rgba(255,138,0,.78)}
+.done .name #nameIn{padding-left:12px;padding-right:12px}
