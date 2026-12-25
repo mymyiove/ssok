@@ -664,7 +664,7 @@ window.addEventListener("keydown", e => { if (e.target.tagName === "SELECT") ret
   if (e.key === " ") { setBrakeD(1); e.preventDefault(); } if (e.key === "v" || e.key === "V") setBrakeD(0.3); if (e.key === "0") { S.steer = 0; steerEl.value = 0; }
   if (e.key === "b" || e.key === "B") setBrakeD(S.brakeLatch ? 0 : 1, !S.brakeLatch); if (e.key === "e" || e.key === "E") setHaz(!S.hazL);
   if (e.key === "m" || e.key === "M") mirFlip(); if (e.key === "n" || e.key === "N") nextStage(); if (e.key === "r" || e.key === "R") load(true); if (e.key === "h" || e.key === "H") hintKey = true;
-  if (e.key === "Escape") { if ($("dvMenu").classList.contains("open")) $("dvMenu").classList.remove("open"); else goHome(); }
+  if (e.key === "Escape") { if ($("dvMenu").classList.contains("open")) $("dvMenu").classList.remove("open"); else guard(goHome)(); }   // 뒤로 버튼처럼 잃을 것이 있으면 묻는다
   if (e.key === "ArrowLeft" || e.key === "ArrowRight") e.preventDefault(); });
 window.addEventListener("keyup", e => { keys[e.key] = false; if ((e.key === " " || e.key === "v" || e.key === "V") && !S.brakeLatch) setBrakeD(0); });
 document.addEventListener("click", e => { if (e.target.closest("button") && document.activeElement && document.activeElement.tagName === "BUTTON") document.activeElement.blur(); });
