@@ -377,7 +377,7 @@
       if (v === 0 && !S.rec) S.halt = "";
       if (S.inSlot && !(S.sc.kind === "parallel" && !S.rec && v < 0 && Math.abs(st) > 300 && hd > rad(3) && !S.danger(st, v))) {
         const ok = fitOk(S.sc, S.pose, 1.1) || S.refits >= 2 && !(S.rec && S.rec.fine);
-        if (ok) { S.rec = S.rec && { hit: null, segs: null }; if (v === 0) { S.halt = S.haltBy = ""; return "P를 눌러 주차를 끝내요"; } if (!S.halt) { S.halt = "다 들어왔어요. 지금 멈춰요"; S.haltTill = S.rec ? Infinity : S.clock + 1.3; } return S.halt; }   // 서는 동안 멈춤 문장은 하나만
+        if (ok) { S.rec = S.rec && { hit: null, segs: null }; if (v === 0) { S.halt = S.haltBy = ""; return "P를 눌러 주차를 끝내요"; } if (!S.halt) { S.halt = Math.abs(st) < 60 ? "다 들어왔어요. 지금 멈춰요" : "지금 멈춰요";   /* 핸들이 꺾인 채면 서는 동안 더 돈다: 단정하지 않는다 */ S.haltTill = S.rec ? Infinity : S.clock + 1.3; } return S.halt; }   // 서는 동안 멈춤 문장은 하나만
         // 들어왔지만 치우쳤거나 비스듬하다: 곧게 가면 맞는 중이 아니면 세우고, 왜인지 2초 알린 뒤 한 번 더 맞추는 길을 알려 준다
         if (!S.rec && !(v !== 0 && Math.abs(st) < 60 && S.straightIn(Math.sign(v)))) S.rec = { hit: null, segs: null, inn: true };   // 들어온 것은 맞으니 "어긋났어요"라고 하지 않는다
         if (S.rec && !S.rec.fine && v === 0) { S.refits++; const segs = plan(S.spec, S.sc, S.pose, S.gear, st, false, null, true); if (!segs) { S.refits = 9; return "P를 눌러 주차를 끝내요"; } S.rec = { hit: null, segs, at: S.travelled, fine: true, why: S.clock + 2 }; } }

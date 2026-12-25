@@ -341,3 +341,6 @@ html.lowH .done.last3:not(.guide):has(#saveRec:not(.hidden)) #review li:first-ch
 /* 세로 창 시연의 [직접 하기]: 윗줄이 좁아 카메라 모서리에 제 크기로(결과의 [다시 보기]와 같은 모양) */
 html.port .dv.demo .dv-tb#dvDemo{position:absolute;z-index:6;top:112px;right:24px;left:auto;font-size:30px;padding:0 22px;background:var(--bg);color:var(--fg)}
 .overlay.tips,.overlay.help,.overlay.mirprac{z-index:6}
+/* 외부 평가 13차: 기록이 넷이면 두 줄로(한 줄이면 이름이 꺾이고 점수와 붙는다), 준비 고르기 안쪽 칸은 공식 80/24 */
+.recGrid .ex .t{white-space:nowrap}.recGrid .ex.n4 > div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.mirprac .acts .prepSeg{padding:10px}.mirprac .acts .prepSeg button,.mirprac .acts .prepSeg button.on{height:80px;min-height:80px;border-radius:24px}
