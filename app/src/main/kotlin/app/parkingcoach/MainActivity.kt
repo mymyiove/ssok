@@ -88,7 +88,8 @@ class MainActivity : AppCompatActivity() {
         spec = k.engine.model.spec; stageIdx = k.stage; course = k.course; seed = k.seed; mode = k.mode; load(true); start()
         engine = k.engine; cam.engine = engine; top.engine = engine; mir.engine = engine; engine.autoPark = false
         simSteer = k.steer; wheel.steer = k.steer; brake.set(k.brake, k.latch); simBrakeD = k.brake; simHaz = k.haz; simSignal = k.signal; syncHaz(); if (k.more && !more) v<Button>(R.id.moreBtn).performClick(); if (k.music) music.toggle() }
-    private val prefs by lazy { getSharedPreferences("ssok", MODE_PRIVATE) }
+    private val prefs by lazy { getSharedPreferences("ssok", MODE_PRIVATE).also { p ->   // 기록 셈법이 바뀌어(2026-12-25, 시간 + 두 배 벌점) 예전 기록을 한 번만 두 배로 옮긴다
+        if (p.getInt("lbv", 1) < 2) { val e = p.edit(); p.all.forEach { (k, s) -> if (k.startsWith("lb.") && s is String) e.putString(k, s.split(";").filter { it.isNotBlank() }.joinToString(";") { r -> val f = r.split("|"); if (f.size < 5) r else "%.2f|%s|%s|%.0f|%s".format(f[0].toDouble() * 2, f[1], f[2], f[3].toDouble() * 2, f[4]) }) }; e.putInt("lbv", 2).apply() } } }
     private lateinit var engine: GameEngine
     private lateinit var source: VehicleInputSource
     private lateinit var coach: Coach
@@ -126,7 +127,7 @@ class MainActivity : AppCompatActivity() {
     // 거울 맞추기
     private var mpPitch = 2.0; private var mpYaw = 32.0; private var mpEngine: GameEngine? = null; private var mpSnap: GameSnapshot? = null; private var mpDrag: FloatArray? = null
 
-    private class Course(val list: List<Int>, var i: Int = 0, var sum: Double = 0.0, var pen: Double = 0.0, var clean: Boolean = true)
+    private class Course(val list: List<Int>, var i: Int = 0, var sum: Double = 0.0, var pen: Double = 0.0, var time: Double = 0.0, var clean: Boolean = true)
     private val FREE = Stages.ALL.size; private val DAILY = FREE + 1; private val COURSE = FREE + 2; private val DAILY3 = FREE + 3
     private fun isCourse() = stageIdx == COURSE || stageIdx == DAILY3   // 3개 연속(졸업 코스 · 오늘 3개)
     private val COACH_LABEL = mapOf("on" to "코치 켬", "off" to "코치 끔"); private val GOAL = "칸에 넣고 P를 눌러요"
@@ -358,11 +359,11 @@ class MainActivity : AppCompatActivity() {
         if (eng.inSlot) run { val g = eng.gaps(); v<TextView>(R.id.gapsTxt).text = Html.fromHtml("<small><font color='${hex(R.color.fg2)}'>내려서 보면</font></small><br><b>왼쪽 ${g.left.cm} cm</b> <font color='${hex(R.color.fg2)}'>${g.left.what}</font> · <b>오른쪽 ${g.right.cm} cm</b> <font color='${hex(R.color.fg2)}'>${g.right.what}</font> · <b>${g.endLabel} ${g.end.cm} cm</b> <font color='${hex(R.color.fg2)}'>${g.end.what}</font>", Html.FROM_HTML_MODE_LEGACY) }
         for (id in listOf(R.id.nameRow, R.id.recClean, R.id.recRank, R.id.recPen, R.id.next)) v<View>(id).visibility = if (ended) View.GONE else View.VISIBLE
         if (ended) { v<View>(R.id.statRow).visibility = View.GONE; lastScore = null; v<TextView>(R.id.doneTitle).text = "아직이에요"; v<TextView>(R.id.doneTxt).text = eng.hint.removePrefix("아직이에요. ") + " · %.1f초".format(eng.elapsed); v<TextView>(R.id.recBig).text = "%.1f초".format(eng.elapsed)
-            showReview(eng, listOf(if (eng.hits > 0) "닿기 전에 멈추고, 처음부터 다시 해요" else "칸에 다 들어가 나란해지면 P를 눌러요") + eng.review()); v<ReplayView>(R.id.replay).set(eng.model, eng.scenario, eng.trace.toList(), ghostPath()); return }
+            showReview(eng, listOf(if (eng.hits > 0) "닿기 전에 멈춰요" else "칸에 다 들어가 나란해지면 P를 눌러요") + eng.review()); v<ReplayView>(R.id.replay).set(eng.model, eng.scenario, eng.trace.toList(), ghostPath()); return }
         sfx.parked()
         val next = v<Button>(R.id.next); val c = course
-        if (isCourse() && c != null) { c.sum += sc0.total; c.pen += sc0.pen; c.clean = c.clean && sc0.clean; val last = c.i >= 2
-            if (last) sc = GameEngine.Score(c.sum - c.pen, c.pen, c.sum, sc0.corrections, sc0.noHazLights, c.clean)
+        if (isCourse() && c != null) { c.sum += sc0.total; c.time += eng.elapsed; c.pen += sc0.pen; c.clean = c.clean && sc0.clean; val last = c.i >= 2
+            if (last) sc = GameEngine.Score(c.time, c.pen, c.sum, sc0.corrections, sc0.noHazLights, c.clean)
             next.text = if (last) (if (stageIdx == DAILY3) "다시" else "새 코스") else "다음 ${c.i + 2}/3"; v<View>(R.id.nameRow).visibility = if (last) View.VISIBLE else View.GONE }
         else { next.text = "다음"; v<View>(R.id.nameRow).visibility = View.VISIBLE }
         if (guide) v<View>(R.id.nameRow).visibility = View.GONE
@@ -372,8 +373,7 @@ class MainActivity : AppCompatActivity() {
         v<View>(R.id.statRow).visibility = if (guide) View.VISIBLE else View.GONE; setT(R.id.statTime, "%.1f초".format(eng.elapsed)); setT(R.id.statHit, "${eng.hits}회"); setT(R.id.statHaz, if (sc.noHazLights) "안 켬" else "켬")
         v<TextView>(R.id.doneTxt).text = stripNo(eng.scenario.title) + (if (guide) "" else " · 충돌 ${eng.hits}회") + (if (hz.total > 0) " · 돌발 때 멈춤 ${hz.avoided}/${hz.total} · 사고 ${hz.hit}" else "") + (if (sc.corrections > 0) " · 고쳐 넣기 ${sc.corrections}회" else "")
         v<TextView>(R.id.recBig).text = "%.1f초".format(sc.total) + (if (isCourse() && c != null) (if (c.i >= 2) "  (3개 합계)" else "  (누적 %.1f초)".format(c.sum)) else "")
-        val parts = ArrayList<String>(); parts += "충돌 ${eng.hits}×5"; if (hz.hit > 0) parts += "사고 ${hz.hit}×15"; if (sc.noHazLights) parts += "비상등 안 켬 +2"
-        v<TextView>(R.id.recPen).text = if (isCourse() && c != null && c.i >= 2) "3개를 더한 기록" + (if (sc.pen > 0) " · 실수 +%.0f초".format(sc.pen) else "") else "시간 %.1f ÷ 2".format(eng.elapsed) + (if (sc.pen > 0) " + 실수 %.0f".format(sc.pen) else "") + " + 정렬 %.1f".format(sc.align) + (if (sc.pen > 0) "\n" + parts.joinToString(" · ") else "")
+        v<TextView>(R.id.recPen).text = "시간 %.1f초 + 벌점 %.1f초".format(sc.drive, maxOf(0.0, sc.total - sc.drive))
         v<View>(R.id.recClean).visibility = if (sc.clean) View.VISIBLE else View.GONE
         val rank = lbRank(sc.total); v<TextView>(R.id.recRank).text = "이 기기 ${rank}위${if (rank == 1) " · 신기록" else ""}"
         v<EditText>(R.id.nameIn).setText(prefs.getString("name", "")); v<TextView>(R.id.saveMsg).text = ""; v<Button>(R.id.saveRec).isEnabled = true
@@ -610,7 +610,7 @@ class MainActivity : AppCompatActivity() {
             val name = v<EditText>(R.id.nameIn).text.toString().ifBlank { "이름 없음" }.take(8).uppercase(); prefs.edit().putString("name", name).apply()
             val cal = Calendar.getInstance(); val date = "%02d.%02d".format(cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH))
             val rank = lbAdd(Rec(Math.round(ls.total * 100) / 100.0, name, date, ls.pen, ls.clean)); saved = true; v<Button>(R.id.saveRec).isEnabled = false
-            v<TextView>(R.id.saveMsg).text = if (rank > 0) "${rank}위로 저장됐어요" else "10위 밖이라 저장되지 않았어요"; renderList(); renderLb() }
+            v<TextView>(R.id.saveMsg).text = if (rank > 0) "${rank}위로 저장했어요" else "10위 안에 들면 저장돼요"; renderList(); renderLb() }
         // 독
         v<Button>(R.id.dHome).setOnClickListener { goHome() }; v<Button>(R.id.backBtn).setOnClickListener { goHome() }   // 운전 화면에는 독이 없다: ‹ 로 나간다
         v<Button>(R.id.dLb).setOnClickListener { goHome(); setDock(R.id.dLb); v<View>(R.id.lbBox).visibility = View.VISIBLE; v<View>(R.id.preview).visibility = View.GONE }   // 기록: 상황 그림 자리에 TOP 5

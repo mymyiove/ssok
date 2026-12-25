@@ -271,3 +271,5 @@ html.port .recGrid:not(.none){grid-template-columns:minmax(0,1fr);gap:16px}html.
 .done .name #saveMsg{font-size:30px!important;line-height:64px;font-weight:700;color:var(--fg)!important}
 .done .name .hidden{display:none}
 .dock button#helpBack{white-space:nowrap}html.port .dock button#helpBack{padding:0 14px;margin-right:0;min-width:0}html.port .dock:has(#helpBack:not(.hidden)) button:not(#helpBack){padding:0 14px}html.port .dock:has(#helpBack:not(.hidden)) .logo::after{display:none}
+.done .cells b{white-space:nowrap}.done .cells b i{font-style:normal;font-size:24px;margin-left:2px}   /* 단위는 한 단계 작게: 벌점 +114.0초도 칸 안에 */
+.done .cells{display:flex}.done .cells div{flex:1 1 auto;padding-left:16px;padding-right:12px}

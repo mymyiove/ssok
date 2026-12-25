@@ -23,7 +23,19 @@ class DemoDriver(private val sc: Scenario, private val opt: StageOpt, val mistak
     var caption = ""; private set
     var done = false; private set
 
+    private var capT = 0.0; private var wait = 0.0; private var last: VehicleState? = null; private var capP = ""
+    /** 자막을 읽을 시간(검수 2026-12-25). 서 있을 때 다음 동작은 앞 자막을 1.5초 보인 뒤, 기어·P 는 자막을 먼저 1.5초 보인 뒤 바꾼다 (sim.js Demo.step 과 같다) */
     fun step(eng: GameEngine, dt: Double): VehicleState {
+        capT += dt; val l = last
+        if (wait > 0 && l != null && eng.hazard == null) { wait -= dt; caption = capP; return l.copy(brake = true) }
+        val was = steer; val r = act(eng, dt); val still = eng.lastV == 0.0 && eng.hazard == null && !done; val g = GameEngine.sigOfGear(eng.gear)
+        if (still && l != null && caption != capP && capT < 1.5) { wait = 1.5 - capT; steer = was; caption = capP; return l.copy(steeringDeg = was.toFloat(), signal = g, brake = true).also { last = it } }
+        if (caption != capP) { capP = caption; capT = 0.0 }
+        if (still && eng.gear != "N" && r.signal != g && capT < 1.5) { steer = was; wait = 1.5 - capT; return r.copy(steeringDeg = was.toFloat(), signal = g, brake = true).also { last = it } }
+        last = r; return r
+    }
+
+    private fun act(eng: GameEngine, dt: Double): VehicleState {
         val hd = sc.headingDiff(eng.pose.heading); val trav = eng.travelled
         fun say(i: Int) = sc.coach[i].text   // 시연 자막 = 코치 문장(한 동작 = 한 문장)
         val lk = abs(steer) > 400; val slow = trav - tA < 0.8
