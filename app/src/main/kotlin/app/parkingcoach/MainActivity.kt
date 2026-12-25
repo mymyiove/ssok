@@ -247,7 +247,7 @@ class MainActivity : AppCompatActivity() {
         val opt = currentOpt(); val T = opt.tier
         v<View>(R.id.freeOpts).visibility = if (stageIdx == FREE) View.VISIBLE else View.GONE
         v<View>(R.id.startMistake).visibility = if (opt.kind == Kind.PERP_REV) View.VISIBLE else View.GONE
-        v<TextView>(R.id.setupTitle).text = when (stageIdx) { FREE -> "자유 연습"; COURSE -> "3개 연속 · " + course!!.list.joinToString(" → ") { Stages.ALL[it].no.toString() } + "번"; DAILY3 -> "오늘 3개 ${daily().label} · " + course!!.list.joinToString(" → ") { Stages.ALL[it].no.toString() } + "번"; DAILY -> "오늘의 상황 ${daily().label} · " + stripNo(opt.title); else -> stripNo(opt.title) }
+        v<TextView>(R.id.setupTitle).text = when (stageIdx) { FREE -> "자유 연습"; COURSE -> "3개 연속"; DAILY3 -> "오늘 3개"; DAILY -> "오늘의 상황 ${daily().label} · " + stripNo(opt.title); else -> stripNo(opt.title) }
         val what = when (opt.kind) { Kind.PERP_REV -> "R로 넣어요"; Kind.PERP_FWD -> if (opt.neighbors == Neigh.NONE) "D로 넣어요" else "한 번 빼서 맞춰요"; Kind.PARALLEL -> "앞차 옆에서 R로 넣어요"; Kind.ANGLED -> "D로 비스듬히 넣어요" }   // ≤ 34자
         v<TextView>(R.id.setupNote).text = what   // 한 줄만(PM 2026-10-28 글자 최소화)
         // 상황 번호는 화면 어디에도 안 보인다(PM 2026-10-27) — seed 는 같은 상황 다시·기록에만
@@ -369,7 +369,7 @@ class MainActivity : AppCompatActivity() {
         if (eng.inSlot) run { val g = eng.gaps(); v<TextView>(R.id.gapsTxt).text = Html.fromHtml("<small><font color='${hex(R.color.fg2)}'>내려서 보면</font></small><br><b>왼쪽 ${g.left.cm} cm</b> <font color='${hex(R.color.fg2)}'>${g.left.what}</font> · <b>오른쪽 ${g.right.cm} cm</b> <font color='${hex(R.color.fg2)}'>${g.right.what}</font> · <b>${g.endLabel} ${g.end.cm} cm</b> <font color='${hex(R.color.fg2)}'>${g.end.what}</font>", Html.FROM_HTML_MODE_LEGACY) }
         for (id in listOf(R.id.nameRow, R.id.recClean, R.id.recRank, R.id.recPen, R.id.next)) v<View>(id).visibility = if (ended) View.GONE else View.VISIBLE
         if (ended) { v<View>(R.id.statRow).visibility = View.GONE; lastScore = null; v<TextView>(R.id.doneTitle).text = "아직이에요"; v<TextView>(R.id.doneTxt).text = eng.hint.removePrefix("아직이에요. ") + " · %.1f초".format(eng.elapsed); v<TextView>(R.id.recBig).text = "%.1f초".format(eng.elapsed)
-            showReview(eng, listOf(if (" 뒤로 넣어" in eng.hint) "차 뒤쪽부터 파란 칸에 넣어요" else if (" 앞으로 넣어" in eng.hint) "차 앞쪽부터 파란 칸에 넣어요" else if (eng.hits > 0) "부딪히기 전에 멈춰요" else "파란 칸에 다 들어간 뒤 P를 눌러요") + eng.review()); v<ReplayView>(R.id.replay).set(eng.model, eng.scenario, eng.trace.toList(), ghostPath()); return }
+            showReview(eng, listOf(if (" 뒤로 넣어" in eng.hint) "차 뒤쪽부터 파란 칸에 넣어요" else if (" 앞으로 넣어" in eng.hint) "차 앞쪽부터 파란 칸에 넣어요" else if (eng.lost) "다시를 눌러 처음부터 해요" else if (eng.hits > 0) "부딪히기 전에 멈춰요" else "파란 칸에 다 들어간 뒤 P를 눌러요") + eng.review()); v<ReplayView>(R.id.replay).set(eng.model, eng.scenario, eng.trace.toList(), ghostPath()); return }
         sfx.parked()
         val next = v<Button>(R.id.next); val c = course
         if (isCourse() && c != null) { c.s[c.i] = sc0; val last = c.i >= 2   // 같은 판을 다시 하면 그 판 점수만 바뀐다

@@ -186,7 +186,9 @@
       if (opt.kind === "angled") formulaX = (cy - 2 * R * Math.SQRT1_2 - R * Math.sin(h) + R * Math.cos(h) - start.y + start.x * t) / (1 + t);
       else if (opt.kind === "parallel") { const x0 = formulaX; for (let i = 0; i < 4; i++) { swing = Math.acos(Math.max(0.6, Math.min(0.8, (Math.cos(h) + 1 - (yAt(formulaX) - cy) / R) / 2))); formulaX = x0 + 2 * R * (Math.sin(swing) - Math.SQRT1_2) - R * Math.sin(h); } }
       else formulaX -= R * Math.sin(h); }
-    let coach = COACH[coachKey].map(([t, c, o]) => [t, c, t, o]);   // [문장, 조건, 음성(같은 문장), 완료 이름] — Kotlin CoachStep 과 같다
+    // 고급은 자리가 좁아 2 m 를 못 물러나고 나란해지기 전에 뒤차에 닿는다: 지킬 수 있는 문장으로(외부 평가 15차)
+    const HARD = opt.tier !== "고급" ? {} : coachKey === "perp_fwd_tight" ? { B: "브레이크를 떼고 천천히 후진해요" } : coachKey === "parallel" ? { E: "뒤차에 가까워지면 멈춰요" } : {};
+    let coach = COACH[coachKey].map(([t, c, o]) => [HARD[c] || t, c, HARD[c] || t, o]);   // [문장, 조건, 음성(같은 문장), 완료 이름] — Kotlin CoachStep 과 같다
     const flipSide = opt.side === "L";
     if (flipSide) { slot = mirrorObb(slot); obs.forEach(o => o.b = mirrorObb(o.b)); for (let i = 0; i < marks.length; i++) marks[i] = mirrorObb(marks[i]);
       start = { x: start.x, y: -start.y, h: -start.h }; coach = coach.map(([t, c, g, o]) => [t, FLIP[c] || c, g, o]); }
@@ -270,7 +272,7 @@
     constructor(spec, sc, seed) { this.spec = spec; this.speed = 0.45; this.limit = 300; this.seed = seed || 7; this.load(sc); }
     load(sc) { this.sc = sc; this.reset(); }
     reset() {
-      const S = this; S.pose = { ...S.sc.start }; S.phase = "READY"; S.hits = 0; S.elapsed = 0; S.trace = []; S.coach = 0; S.stepAt = 0; S.stepTrav = 0; S.over = false; S.met = false; S.told = ""; S.rec = null; S.replans = 0; S.tried = []; S.refits = 0; S.clock = 0; S.cue = -1; S.halt = S.haltBy = ""; S.haltTill = Infinity; S.hdMin = 9;
+      const S = this; S.pose = { ...S.sc.start }; S.phase = "READY"; S.hits = 0; S.elapsed = 0; S.trace = []; S.coach = 0; S.stepAt = 0; S.stepTrav = 0; S.over = false; S.met = false; S.told = ""; S.rec = null; S.lost = false; S.replans = 0; S.tried = []; S.refits = 0; S.clock = 0; S.cue = -1; S.halt = S.haltBy = ""; S.haltTill = Infinity; S.hdMin = 9;
       S.hint = S.sc.coach[0][0]; S.lastV = 0; S.rampV = 0; S.lastReverse = false; S.travelled = 0;
       S.hazard = null; S.hazStats = { total: 0, hit: 0, avoided: 0 }; S.rng = lcg(S.seed);
       S.firstLock = null; S.dirChanges = 0; S.steerFlips = 0; S._lastDir = 0; S._lastSteerSign = 0;
@@ -422,7 +424,7 @@
       if (!R.segs || S.travelled - R.at > 0.05) {   // 섰다: 남은 길이 아직 맞으면 이어 가고, 아니면 다시 찾는다(설 때마다 새로 찾으면 앞뒤로 오가기만 한다)
         const g = R.segs && R.segs[0], went = S.travelled - R.at; let rem = !g ? [] : S.gear === g.gear && g.len - went > 0.3 ? [{ ...g, len: g.len - went }, ...R.segs.slice(1)] : R.segs.slice(1);
         R.segs = rem.length && planOk(S.spec, S.sc, S.pose, rem, R.fine) ? rem : ++S.replans > 16 ? [] : (S.again(R), R.ban && S.travelled - R.banAt < 0.3 && plan(S.spec, S.sc, S.pose, S.gear, st, false, R.ban)) || (S.refits < 9 && plan(S.spec, S.sc, S.pose, S.gear, st, false, null, true)) || plan(S.spec, S.sc, S.pose, S.gear, st) || []; if (R.segs !== rem && R.segs[0]) S.tried.push({ ...S.pose, g: R.segs[0].gear }); R.at = S.travelled; }
-      const g = R.segs[0]; if (!g) return "P를 눌러 연습을 끝내요";
+      const g = R.segs[0]; S.lost = !g; if (!g) return "P를 눌러 연습을 끝내요";
       if (S.gear !== g.gear) return gearTxt(g.gear);
       if (Math.abs(st - g.steer * S.spec.maxSteer) > (g.steer ? 25 : 60)) return g.steer ? `핸들을 ${g.steer > 0 ? "오른쪽" : "왼쪽"} 끝까지 돌려요` : "핸들을 풀어요";
       return goTxt(g.gear);

@@ -208,7 +208,9 @@ data class Scenario(
                     Kind.PARALLEL -> { val x0 = formulaX; repeat(4) { swing = acos(((cos(h) + 1 - (start.y + (formulaX - start.x) * t - cy) / R) / 2).coerceIn(0.6, 0.8)); formulaX = x0 + 2 * R * (sin(swing) - s2) - R * sin(h) } }
                     else -> formulaX -= R * sin(h)
                 } }
-            var coach = COACH.getValue(coachKey)
+            // 고급은 자리가 좁다: 지킬 수 있는 문장으로(sim.js HARD 와 같다)
+            val hard = if (opt.tier.name != "고급") emptyMap() else when (coachKey) { "perp_fwd_tight" -> mapOf('B' to "브레이크를 떼고 천천히 후진해요"); "parallel" -> mapOf('E' to "뒤차에 가까워지면 멈춰요"); else -> emptyMap() }
+            var coach = COACH.getValue(coachKey).map { s -> hard[s.cond]?.let { s.copy(text = it) } ?: s }
             val flip = opt.side == Side.L
             if (flip) {
                 slot = mirror(slot)

@@ -401,7 +401,7 @@ function renderList() {
   const sec = v => v ? v.total + "점" : "";
   if (S.tab === "오늘") { const dy = daily(), st = SSOK.STAGES[dy.idx];
     html += row("daily", S.stageIdx === DAILY, "오늘", stgIcon(st), KSHORT[st.kind], dy.label, hazIcons(st), sec(store.get(`ssok.pt.daily.${dy.key}.${S.spec.key}`, [])[0]));
-    html += row("daily3", S.stageIdx === DAILY3, "오늘", stgIcon(SSOK.STAGES[pickDaily3()[0]]), "3개 연속", "난이도별로", "", sec(store.get(`ssok.pt.daily3.${dy.key}.${S.spec.key}`, [])[0]));
+    html += row("daily3", S.stageIdx === DAILY3, "연속", stgIcon(SSOK.STAGES[pickDaily3()[0]]), "오늘 3개", "난이도별로", "", sec(store.get(`ssok.pt.daily3.${dy.key}.${S.spec.key}`, [])[0]));
   } else if (S.tab === "코스") {
     html += row("course", S.stageIdx === COURSE, "코스", "", "3개 연속", "난이도별로", "", sec(store.get(`ssok.pt.course.${S.spec.key}`, [])[0]));
     html += row("free", S.stageIdx === FREE, "자유", "", "직접 고르기", "", "", "");
@@ -416,8 +416,8 @@ function renderList() {
 function renderSetupPane() {
   const opt = currentOpt(), T = SSOK.TIERS[opt.tier];
   $("freeOpts").style.display = S.stageIdx === FREE ? "grid" : "none";
-  const no = i => SSOK.STAGES[i].no, nm = SSOK.stageTitle(opt).replace(/^\d+\. /, "").split(" · ").slice(0, 2).join(" · ");   // 목록의 이름과 같게 두 마디만
-  $("setupTitle").textContent = S.stageIdx === FREE ? "자유 연습" : S.stageIdx === COURSE ? `3개 연속 ${S.course.list.map(no).join(" → ")}` : S.stageIdx === DAILY3 ? `오늘 3개 ${S.course.list.map(no).join(" → ")}` : nm;
+  const nm = SSOK.stageTitle(opt).replace(/^\d+\. /, "").split(" · ").slice(0, 2).join(" · ");   // 목록의 이름과 같게 두 마디만
+  $("setupTitle").textContent = S.stageIdx === FREE ? "자유 연습" : S.stageIdx === COURSE ? "3개 연속" : S.stageIdx === DAILY3 ? "오늘 3개" : nm;
   const what = { perp_rev: "R로 넣어요", perp_fwd: opt.neighbors === "none" ? "D로 넣어요" : "한 번 빼서 맞춰요", parallel: "앞차 옆에서 R로 넣어요", angled: "D로 비스듬히 넣어요" }[opt.kind];   // ≤ 34자
   $("startMistake").classList.toggle("hidden", opt.kind !== "perp_rev");
   $("setupNote").textContent = what;   // 한 줄만(PM 2026-10-28 글자 최소화 — 칸 치수·돌발 안내는 도움말·팁에)
@@ -611,7 +611,7 @@ function ask(t, d, yes, no, onYes, onNo) { $("askT").textContent = t; $("askD").
 const askClose = fn => () => { $("ask").classList.remove("show"); const f = fn(); askYes = askNo = null; if (f) f(); };
 $("askYes").onclick = askClose(() => askYes); $("askNo").onclick = askClose(() => askNo);
 $("ask").onclick = e => { if (e.target === $("ask")) askClose(() => null)(); };   // 바깥 누름 = 아무것도 안 함
-document.addEventListener("keydown", e => { if (e.key === "Escape" && $("ask").classList.contains("show")) askClose(() => null)(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("ask").classList.contains("show")) { e.stopImmediatePropagation(); askClose(() => null)(); } });   /* 창만 닫는다(홈으로 나가지 않게) */
 function guard(fn, again) { return (...a) => { let k = lost(); const go = () => fn(...a); if (k === "course" && again === true) k = !$("done").classList.contains("show") && S.running && S.eng.elapsed > 0.3 && S.eng.phase !== "PARKED" && S.eng.phase !== "ENDED" ? "run" : "";   // [다시] · [새 상황]은 이번 판만 다시 한다(끝낸 판은 그대로)
   if (!k) return go();
   if (k === "rec") return ask("기록을 저장할까요?", "저장하지 않으면 사라져요", "저장하기", "저장 안 함", () => { $("saveRec").click(); go(); }, go);
@@ -685,7 +685,7 @@ function showDone() { const eng = S.eng, hz = eng.hazStats, sc0 = eng.score(); l
   RP.gaps = !ended && eng.inSlot ? eng.gaps() : null;
   const cells = a => { $("cells").innerHTML = a.map(([k, v, bad]) => `<div${bad ? ' class="bad"' : ""}><small>${k}</small><b>${v.replace(/(초|점|회|도| cm| m|\/\d+)$/, "<i>$1</i>")}</b></div>`).join(""); };
   if (ended) { $("done").classList.remove("ok"); S.lastScore = null; $("doneTitle").textContent = "아직이에요"; { const dg = /([\d.]+)° 틀어져/.exec(eng.hint), of = /옆으로 ([\d.]+) m/.exec(eng.hint), c = []; if (of) c.push(["가운데 차이", of[1] + " m", true]); if (dg) c.push(["나란함 차이", dg[1] + "도", true]); if (eng.hits) c.push(["충돌", eng.hits + "회", true]); cells(c); $("doneTxt").textContent = c.length && !/로 들어갔어요/.test(eng.hint) ? "" : eng.hint.replace(/^아직이에요\. /, "").replace(/\.$/, ""); }
-    $("review").innerHTML = `<li class="next">${/ 뒤로 넣어/.test(eng.hint) ? "차 뒤쪽부터 파란 칸에 넣어요." : / 앞으로 넣어/.test(eng.hint) ? "차 앞쪽부터 파란 칸에 넣어요." : eng.hits ? "부딪히기 전에 멈춰요." : eng.over ? "주차선 안에서 멈춘 뒤 P를 눌러요." : "파란 칸에 다 들어간 뒤 P를 눌러요."}</li>`; RP.trace = eng.trace.slice(); RP.ghost = ghostPath(); RP.dur = RP.trace.length ? RP.trace[RP.trace.length - 1].t : 0; RP.t0 = performance.now(); return; }
+    $("review").innerHTML = `<li class="next">${/ 뒤로 넣어/.test(eng.hint) ? "차 뒤쪽부터 파란 칸에 넣어요." : / 앞으로 넣어/.test(eng.hint) ? "차 앞쪽부터 파란 칸에 넣어요." : eng.lost ? "다시를 눌러 처음부터 해요." : eng.hits ? "부딪히기 전에 멈춰요." : eng.over ? "주차선 안에서 멈춘 뒤 P를 눌러요." : "파란 칸에 다 들어간 뒤 P를 눌러요."}</li>`; RP.trace = eng.trace.slice(); RP.ghost = ghostPath(); RP.dur = RP.trace.length ? RP.trace[RP.trace.length - 1].t : 0; RP.t0 = performance.now(); return; }
   SFX.parked();
   if (isCourse()) { const c = S.course; c.s[c.i] = { t: sc0.total, off: sc0.offCm, sec: sc0.elapsed, hits: eng.hits, clean: sc0.clean }; const sum = k => c.s.reduce((a, x) => a + x[k], 0), last = c.i >= 2; c.offs = c.s.map(x => x.off); c.time = sum("sec"); c.hits = sum("hits"); c.clean = c.s.every(x => x.clean);   // 같은 판을 다시 하면 그 판 점수만 바뀐다
     sc = last ? { ...sc0, total: Math.round(sum("t") / 3), elapsed: c.time, clean: c.clean, corrections: sc0.corrections } : sc0;

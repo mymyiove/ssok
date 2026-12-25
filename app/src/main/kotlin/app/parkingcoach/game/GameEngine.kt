@@ -108,6 +108,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
     private class Rec(var hit: String?) { var segs: List<app.parkingcoach.sim.Planner.Seg>? = null; var at = 0.0; var early = false; var off = false; var inn = false; var ban: String? = null; var banAt = 0.0; var fine = false; var why = 0.0 }
     /** 순서대로 했는데 어긋나 길을 다시 찾는 중(단계 숫자가 안내와 맞지 않는다) */
     val rerouting get() = rec != null
+    var lost = false; private set   // 길을 못 찾아 끝내라고 했다
     private var rec: Rec? = null; private var hdMin = 9.0; private var replans = 0; private val tried = ArrayList<Pair<Pose, String>>(); private var refits = 0; private var clock = 0.0; private var cue = -1; private var halt: String? = null; private var haltBy: String? = null; private var haltTill = Double.MAX_VALUE; private var over = false; private var met = false; private var told = ""
     var hint = ""
     var lastV = 0.0; private set
@@ -140,7 +141,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
     fun load(s: Scenario) { scenario = s; reset() }
     fun reset() {
         pose = scenario.start; phase = Phase.READY; hits = 0; elapsed = 0.0; travelled = 0.0; trace.clear()
-        coachStep = 0; stepAt = 0.0; stepTrav = 0.0; rec = null; replans = 0; tried.clear(); refits = 0; clock = 0.0; cue = -1; halt = null; haltBy = null; haltTill = Double.MAX_VALUE; hdMin = 9.0; over = false; met = false; told = ""; hint = startHint; started = false; hazLightsBeforeLock = false; lastV = 0.0; rampV = 0.0; lastReverse = false   // 어느 주차나 앞으로 가며 시작한다
+        coachStep = 0; stepAt = 0.0; stepTrav = 0.0; rec = null; lost = false; replans = 0; tried.clear(); refits = 0; clock = 0.0; cue = -1; halt = null; haltBy = null; haltTill = Double.MAX_VALUE; hdMin = 9.0; over = false; met = false; told = ""; hint = startHint; started = false; hazLightsBeforeLock = false; lastV = 0.0; rampV = 0.0; lastReverse = false   // 어느 주차나 앞으로 가며 시작한다
         gear = "N"; inSlot = false; gearRefused = false; brakeD = 1.0
         hazard = null; hazStats.total = 0; hazStats.hit = 0; hazStats.avoided = 0; rng = Lcg(seed); hazPlan.clear()
         firstLock = null; dirChanges = 0; steerFlips = 0; lastDir = 0; lastSteerSign = 0
@@ -378,7 +379,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
             val keep = rem.isNotEmpty() && app.parkingcoach.sim.Planner.ok(model, scenario, pose, rem, r.fine); if (!keep) again(r)
             r.segs = if (keep) rem else if (++replans > 16) emptyList() else (if (r.ban != null && travelled - r.banAt < 0.3) app.parkingcoach.sim.Planner.plan(model, scenario, pose, gear, st, 0, r.ban) else null) ?: (if (refits < 9) app.parkingcoach.sim.Planner.plan(model, scenario, pose, gear, st, 0, null, true) else null) ?: app.parkingcoach.sim.Planner.plan(model, scenario, pose, gear, st) ?: emptyList(); if (!keep) r.segs!!.firstOrNull()?.let { tried += pose to it.gear }; r.at = travelled
         }
-        val g = r.segs!!.firstOrNull() ?: return "P를 눌러 연습을 끝내요"
+        val g = r.segs!!.firstOrNull(); lost = g == null; if (g == null) return "P를 눌러 연습을 끝내요"
         if (gear != g.gear) return gearTxt(g.gear)
         if (abs(st - g.steer * app.parkingcoach.sim.Planner.LOCK) > (if (g.steer != 0) 25 else 60)) return if (g.steer != 0) "핸들을 ${if (g.steer > 0) "오른쪽" else "왼쪽"} 끝까지 돌려요" else "핸들을 풀어요"
         return goTxt(g.gear)
