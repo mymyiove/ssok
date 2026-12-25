@@ -127,7 +127,7 @@ class MainActivity : AppCompatActivity() {
     // 거울 맞추기
     private var mpPitch = 2.0; private var mpYaw = 32.0; private var mpEngine: GameEngine? = null; private var mpSnap: GameSnapshot? = null; private var mpDrag: FloatArray? = null
 
-    private class Course(val list: List<Int>, var i: Int = 0, var sum: Double = 0.0, var time: Double = 0.0, var clean: Boolean = true)
+    private class Course(val list: List<Int>, var i: Int = 0, val s: Array<GameEngine.Score?> = arrayOfNulls(3))
     private val FREE = Stages.ALL.size; private val DAILY = FREE + 1; private val COURSE = FREE + 2; private val DAILY3 = FREE + 3
     private fun isCourse() = stageIdx == COURSE || stageIdx == DAILY3   // 3개 연속(졸업 코스 · 오늘 3개)
     private val COACH_LABEL = mapOf("on" to "코치 켬", "off" to "코치 끔"); private val GOAL = "파란 칸에 차를 넣어요"
@@ -336,6 +336,9 @@ class MainActivity : AppCompatActivity() {
     private fun userInput() { if (demo != null) { mode = "guide"; load(true) } }   // 핸들·레버를 건드리면 시연이 끝나고 같은 상황을 직접
     private fun setSignal(s: Signal) { if (simSignal != s) sfx.gear(); simSignal = s }
 
+    /** 코스를 다 끝냈나. 그 뒤 '다시' 는 같은 3개를 1/3 부터(웹과 같다) */
+    private fun courseEnd() = isCourse() && (course?.i ?: 0) >= 2 && engine.phase != Phase.ENDED
+    private fun courseAgain() { course = Course(course!!.list); load(false) }
     private fun nextStage() {
         val c = course
         if (isCourse() && c != null) { if (c.i < 2) { c.i++; load(false); return }; course = newCourse(stageIdx); load(false); return }
@@ -357,6 +360,7 @@ class MainActivity : AppCompatActivity() {
     private fun showDone() {
         val eng = engine; val hz = eng.hazStats; val sc0 = eng.score(); var sc = sc0; done.visibility = View.VISIBLE; v<View>(R.id.dock).visibility = View.VISIBLE   // 결과 화면은 독 옆에 뜬다
         val guide = mode == "guide"; v<View>(R.id.toScore).visibility = if (guide) View.VISIBLE else View.GONE; v<View>(R.id.recRow).visibility = if (guide) View.GONE else View.VISIBLE   // 연습 모드는 기록 없음(PM 2026-10-27)
+        v<View>(R.id.againNew).visibility = if (courseEnd()) View.GONE else View.VISIBLE; v<View>(R.id.again).visibility = if (courseEnd() && stageIdx == DAILY3) View.GONE else View.VISIBLE
         val ended = eng.phase == Phase.ENDED   // P 를 눌렀지만 칸에 못 들어감 — 기록 없음, 왜 아닌지만
         if (sound) coach.sayRecorded(if (ended) "아직이에요. 한 번 더 해 볼까요?" else if (eng.hits == 0) "쏙! 한 번도 부딪히지 않았어요." else "들어갔지만 부딪혔어요.", urgent = true)
         v<TextView>(R.id.gapsTxt).visibility = if (eng.inSlot) View.VISIBLE else View.GONE   // 칸 밖이면 간격이 뜻이 없다(검수 2026-10-27)
@@ -366,8 +370,8 @@ class MainActivity : AppCompatActivity() {
             showReview(eng, listOf(if (" 뒤로 넣어" in eng.hint) "차 뒤쪽부터 파란 칸에 넣어요" else if (" 앞으로 넣어" in eng.hint) "차 앞쪽부터 파란 칸에 넣어요" else if (eng.hits > 0) "부딪히기 전에 멈춰요" else "파란 칸에 다 들어간 뒤 P를 눌러요") + eng.review()); v<ReplayView>(R.id.replay).set(eng.model, eng.scenario, eng.trace.toList(), ghostPath()); return }
         sfx.parked()
         val next = v<Button>(R.id.next); val c = course
-        if (isCourse() && c != null) { c.sum += sc0.total; c.time += eng.elapsed; c.clean = c.clean && sc0.clean; val last = c.i >= 2
-            if (last) sc = GameEngine.Score((c.sum / 3).roundToInt(), c.time, sc0.corrections, sc0.noHazLights, c.clean)
+        if (isCourse() && c != null) { c.s[c.i] = sc0; val last = c.i >= 2   // 같은 판을 다시 하면 그 판 점수만 바뀐다
+            if (last) { val all = c.s.filterNotNull(); sc = GameEngine.Score((all.sumOf { it.total } / 3.0).roundToInt(), all.sumOf { it.elapsed }, sc0.corrections, sc0.noHazLights, all.all { it.clean }) }
             next.text = if (last) (if (stageIdx == DAILY3) "다시" else "새 코스") else "다음 ${c.i + 2}/3"; v<View>(R.id.nameRow).visibility = if (last) View.VISIBLE else View.GONE }
         else { next.text = "다음"; v<View>(R.id.nameRow).visibility = View.VISIBLE }
         if (guide) v<View>(R.id.nameRow).visibility = View.GONE
@@ -604,9 +608,9 @@ class MainActivity : AppCompatActivity() {
         v<Button>(R.id.startGuide).setOnClickListener { prefs.edit().putInt("stage", min(stageIdx, Stages.ALL.size)).apply(); mode = "guide"; load(false); start() }
         v<Button>(R.id.startDemo).setOnClickListener { mode = "demo"; load(false, true); start() }
         v<Button>(R.id.startMistake).setOnClickListener { mode = "demo"; load(false, true, "early"); start() }   // 실수 보기(오류 훈련)
-        v<Button>(R.id.toScore).setOnClickListener { mode = "score"; load(true); start() }
+        v<Button>(R.id.toScore).setOnClickListener { mode = "score"; if (isCourse() && course != null) courseAgain() else load(true); start() }
         // 결과
-        v<Button>(R.id.again).setOnClickListener { load(true) }; v<Button>(R.id.againNew).setOnClickListener { load(false) }
+        v<Button>(R.id.again).setOnClickListener { if (courseEnd()) courseAgain() else load(true) }; v<Button>(R.id.againNew).setOnClickListener { load(false) }
         v<Button>(R.id.next).setOnClickListener { nextStage() }; v<Button>(R.id.toMenu).setOnClickListener { goHome() }
         v<ReplayView>(R.id.replay).let { r -> r.ask = { p, st, cb -> val L = live; if (L == null) cb(null) else L.still(null, p, st, r.width, r.height, !Scene.night(this), cb) } }
         v<Button>(R.id.rpPlay).setOnClickListener { v<ReplayView>(R.id.replay).play() }

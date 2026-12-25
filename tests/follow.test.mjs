@@ -22,7 +22,7 @@ function drive(sp, sc, { react, turn = 540, loose = 3, seed = 1 }) {
   }
   return { e, hint: s.hint };
 }
-for (const react of [0.25, 0.4, 0.6, 0.8]) for (const car of Object.keys(K.SPECS)) for (const st0 of K.STAGES) for (const side of ["R", "L"]) {
+for (const react of [0.25, 0.4, 0.6, 0.8, 1, 1.2]) for (const car of Object.keys(K.SPECS)) for (const st0 of K.STAGES) for (const side of ["R", "L"]) {
   const st = { ...st0, side, hazards: 0 }, sp = K.SPECS[car], sc = K.build(sp, st, null), { e, hint } = drive(sp, sc, { react });
   n++; if (e.phase !== "PARKED" || e.hits || react <= 0.6 && !e.review().some(t => /알맞은 자리/.test(t))) { bad++; console.log(`  ✗ 반응 ${react} ${car} ${st.no}번 ${side}: ${e.phase} 충돌 ${e.hits} · ${hint} · ${e.review()[0]}`); }
 }

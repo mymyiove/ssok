@@ -322,3 +322,7 @@ html.port .dv .dv-foot .dv-p,html.port .dv .dv-foot .dv-haz{height:80px}html.por
 @media (min-aspect-ratio:2/1){#mirprac h3{height:auto;overflow:visible;line-height:52px;gap:0}#mirprac h3 small{display:block;margin-left:0;font-size:24px;line-height:32px;white-space:normal}}
 .dv.wide .dv-spd{background-image:url(../preview/ctl/spd_s.webp)}.dv.wide .dv-spd > span:last-child{gap:2px}
 .dv.wide .dv-spd .tl,.dv.wide .dv-spd .tr{top:65px;width:12px;height:12px}.dv.wide .dv-spd .tl{left:10px}.dv.wide .dv-spd .tr{right:10px}
+/* 9차 외부 평가: 쏙 공식 줄 맞춤 · 낮은 칸 모서리 · 미러 안내 글자 */
+.tp-ssok li{align-items:flex-start}.tp-ssok li > b{width:56px}
+html.lowH #freeOpts select{border-radius:16px}
+@media (min-aspect-ratio:2/1){#mirprac h3 small{font-size:30px;line-height:40px}}
