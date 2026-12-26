@@ -35,7 +35,7 @@ node tests/sim.test.mjs         # 15 스테이지 × 3 차종 시연 완주
 ```
 
 ## APK
-`apk/정호준_쏙_release.apk` (release 빌드 · 정식 키 서명, versionName 1.6.0 · 2026-12-26, 패키지 `app.parkingcoach`). 공모전 접수본은 1.0.0(2026-11-03, git 기록). 그 뒤 바뀐 것: 실차 브레이크를 떼면 서서히 출발(1.1.0) · 경고음을 크게, 주차 중 음악 줄임(1.2) · 효과음·엔진음을 실제 녹음으로(1.3) · 코치 음성을 녹음 목소리로(1.4.0). 1.6.0: 3D 주차장 · 새 화면 · 플레오스 글꼴 · 카메라 화면을 끌어 옆 보기. 1.5.0 이하가 깔린 기기는 서명이 달라 지우고 설치한다(앱 기록도 지워진다).
+`apk/정호준_쏙_release.apk` (release 빌드 · 정식 키 서명, versionName 1.6.1 · 2026-12-26, 패키지 `app.parkingcoach`). 공모전 접수본은 1.0.0(2026-11-03, git 기록). 그 뒤 바뀐 것: 실차 브레이크를 떼면 서서히 출발(1.1.0) · 경고음을 크게, 주차 중 음악 줄임(1.2) · 효과음·엔진음을 실제 녹음으로(1.3) · 코치 음성을 녹음 목소리로(1.4.0). 1.6.0: 3D 주차장 · 새 화면 · 플레오스 글꼴 · 카메라 화면을 끌어 옆 보기. 1.5.0 이하가 깔린 기기는 서명이 달라 지우고 설치한다(앱 기록도 지워진다).
 
 ## 구조
 ```
@@ -56,7 +56,7 @@ docs/     기획서 원본·제출물, 개발 노트(docs/dev-notes.md)
 | 연주곡 3곡(`app/src/main/assets/music`) | 앱 음악 | 팀이 직접 만든 곡 |
 | 코치 음성 108문장(`app/src/main/assets/voice` · `site/preview/voice`) | 앱·웹 시안 안내 음성 | 팀이 ElevenLabs 로 만든 음성(유료 요금제) |
 
-| 3D 장면(`site/preview/view3d.js` · `vendor/` · `3d/`) | 웹 시안 카메라·미러의 주차장·차 | three.js r170 (MIT) · 차 모델 CC BY 4.0: "2015 Hyundai Tucson" razor24 · "Kia Sportage (SL 2011-2014)" farhad.Guli (Sketchfab, 재질별로 합치고 색을 바꿔 씀) · 조명 환경 Poly Haven parking_garage (CC0) |
+| 3D 장면(`site/preview/view3d.js` · `vendor/` · `3d/`) | 웹 시안 카메라·미러의 주차장·차 | three.js r170 (MIT) · 차 모델 CC BY 4.0: "2015 Hyundai Tucson" razor24 · "Kia Sportage (SL 2011-2014)" farhad.Guli (Sketchfab, 재질별로 합치고 색을 바꿔 씀) · 조명 환경 · 벽 · 천장 재질 Poly Haven (CC0) |
 | 의자 · 핸들 · 룸미러 사진(`site/preview/prep`), 위에서 본 차(`site/drive3d/cars`) | 웹 시안 준비 화면 · 주차 화면 | 자동차 외관 사진을 바탕으로 만든 3D 그림과 AI 생성 이미지. 출처는 `site/drive3d/cars/CREDITS.txt` |
 | 효과음 9개(`app/src/main/assets/sfx` · `site/preview/sfx`) | 앱·웹 시안 경고음·조작음·엔진음 | Creative Commons 0 (freesound.org 녹음을 잘라 크기를 맞춤 — 아래) |
 

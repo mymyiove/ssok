@@ -268,11 +268,11 @@
   </div>
 </div>
 
-<script src="sim.js?v=53"></script>
+<script src="sim.js?v=54"></script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-<script type="module" src="view3d.js?v=53"></script>
+<script type="module" src="view3d.js?v=54"></script>
 <script src="prep.js"></script>
-<script src="../drive3d/view.js?v=53"></script>
+<script src="../drive3d/view.js?v=54"></script>
 <script>
 (() => {
 const SSOK = window.SSOK, V = window.SSOK_VIEW, $ = id => document.getElementById(id);
@@ -545,6 +545,8 @@ camC.style.touchAction = "none"; camC.style.cursor = "grab";
 camC.addEventListener("pointerdown", e => { e.preventDefault(); lookD = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: S.look.yaw, pitch: S.look.pitch }; camC.setPointerCapture(e.pointerId); camC.style.cursor = "grabbing"; });
 camC.addEventListener("pointermove", e => { if (!lookD || e.pointerId !== lookD.id) return; const k = 100 / camC.getBoundingClientRect().width, m = S.look.rev ? 60 : 80; S.look.yaw = Math.max(-m, Math.min(m, lookD.yaw + (e.clientX - lookD.x) * k * (S.look.rev ? -1 : 1))); S.look.pitch = Math.max(-12, Math.min(18, lookD.pitch - (e.clientY - lookD.y) * k)); });   // 후방 카메라는 좌우가 뒤집힌 그림
 for (const t of ["pointerup", "pointercancel"]) camC.addEventListener(t, () => { lookD = null; S.look.until = performance.now() + 2000; camC.style.cursor = "grab"; });
+/** 느린 기기: 화면 간격 90번의 가운데 값이 42 ms 를 넘으면 바닥 비침을 끈다(앱 live.html 과 같은 기준) */
+const GAP = { t: [], last: 0 }; function slow3d() { const G = window.SSOK_3D, n = performance.now(); if (!G || !G.ready || G.noShine) return; if (n - GAP.last < 400) GAP.t.push(n - GAP.last); GAP.last = n; if (GAP.t.length >= 90) { if (GAP.t.sort((a, b) => a - b)[45] > 42) G.noShine = true; GAP.t = []; } }
 function lookStep(rev, haz) { const L = S.look; if (rev !== L.rev || haz && !L.haz) lookZero(); L.rev = rev; L.haz = haz; if (!lookD && performance.now() > L.until) { L.yaw *= 0.82; L.pitch *= 0.82; if (Math.abs(L.yaw) + Math.abs(L.pitch) < 0.3) L.yaw = L.pitch = 0; } return L; }
 function fit(cv) { const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1); const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } return [w, h]; }
 
@@ -782,7 +784,7 @@ function frame(now) { { const end = $("done").classList.contains("show"), t = en
   if (nb && hazOn && S.running && snap.phase !== "PARKED" && snap.phase !== "ENDED") (blink ? SFX.tick : SFX.tock)();
   const hid = COVER.some(k => $(k).classList.contains("show")) && S.warm === S.sc && SSOK_READY(); S.warm = S.sc;   // 홈 · 팁처럼 화면을 다 덮는 창이 떠 있으면 뒤의 3D 는 그리지 않는다(발열 · 배터리)
   const snapC = snap.gear !== "R" && S.guideNow && S.guideNow.k <= 3 && snap.reverse ? { ...snap, reverse: false } : snap; const [cw, ch] = fit(camC); if (S.demo) { if (snap.elapsed < 0.1 && snap.pose.x < S.sc.formulaX - 0.5) S.demoArr = false; if (snap.pose.x >= S.sc.formulaX - 0.1 || snap.gear === "R") S.demoArr = true; }
-  const dvStop = !snap.hazard && snap.phase !== "HIT" && !S.eng.rec && ((S.guideNow && (S.guideNow.k === 2 || S.guideNow.k === 3)) || (S.demo && !S.demoArr && snap.gear === "D")) && S.sc.formulaX !== undefined ? (() => { const bp = SSOK.bumper(S.spec, snap.pose, false); return { x: S.sc.formulaX - 0.15 + Math.hypot(bp[0] - snap.pose.x, bp[1] - snap.pose.y), y: S.sc.start.y }; })() : null; if (!hid) V.drawCamera(camC.getContext("2d"), cw, ch, SSOK, S.spec, snapC, S.sc, S.steer, { guide: S.guide, stopMark: dvStop, look: lookStep(snapC.reverse, !!snap.hazard) });
+  const dvStop = !snap.hazard && snap.phase !== "HIT" && !S.eng.rec && ((S.guideNow && (S.guideNow.k === 2 || S.guideNow.k === 3)) || (S.demo && !S.demoArr && snap.gear === "D")) && S.sc.formulaX !== undefined ? (() => { const bp = SSOK.bumper(S.spec, snap.pose, false); return { x: S.sc.formulaX - 0.15 + Math.hypot(bp[0] - snap.pose.x, bp[1] - snap.pose.y), y: S.sc.start.y }; })() : null; if (!hid && S.running) slow3d(); if (!hid) V.drawCamera(camC.getContext("2d"), cw, ch, SSOK, S.spec, snapC, S.sc, S.steer, { guide: S.guide, stopMark: dvStop, look: lookStep(snapC.reverse, !!snap.hazard) });
   const [tw, th] = fit(topC); if (!hid) dvTop(topC.getContext("2d"), tw, th, SSOK, S.spec, snapC, S.sc, S.steer, { guide: S.guide, blink: hazOn && blink, light: false, stopMark: dvStop, ghostCar: S.coach !== "off" && !S.demo && snap.started && !snap.inSlot && snap.phase !== "PARKED" ? ghostCarNow(snap.pose) : null });
   const [mw, mh] = fit(mirC); if (mw > 0 && !hid) V.drawMirror(mirC.getContext("2d"), mw, mh, SSOK, S.spec, snap, S.sc, S.mirSide, mirOpts(S.mirSide, hazOn && blink));
   { const wbx = $("wheelBox"), hh = Math.min(wbx.parentElement.clientHeight, wbx.parentElement.clientWidth); if (hh > 40 && wbx.clientHeight !== hh) { wbx.style.height = wbx.style.width = hh + "px"; } }
