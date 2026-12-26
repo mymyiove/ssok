@@ -129,6 +129,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
     val speed = 0.45  // m/s ≈ 1.6 km/h. 문장을 읽고 0.8초 뒤에 밟아도 늦지 않는 속도(평행은 2/3)
     companion object { /** 조사 이/가 (sim.js ga 와 같다) */ fun ga(w: String) = w + if ((w.last().code - 0xAC00) % 28 != 0) "이" else "가"
         const val BRAKE_STOP = 0.6; const val CREEP_TAU = 1.0; /** 깜빡이 레버 = 가상 기어(PM 2026-10-27, 컬럼 레버와 같은 방향): 레버 위(오른쪽) = D · 아래(왼쪽) = R. 종전 왼쪽 = D 는 뒤집었다 */ fun sigOfGear(g: String) = when (g) { "D" -> Signal.RIGHT; "R" -> Signal.LEFT; else -> Signal.OFF } }
+    private var restAt = -1.0
     val sessionLimitSec = 300.0  // EPS 과부하·드라이 스티어링 고려: 5분
 
     /** 밟음/뗌 브레이크(실차 신호)의 속도: 밟으면 바로 정지(돌발 대응, PM 2026-12-01), 떼면 크리핑까지 서서히 — 처음에 붙고 갈수록 완만하게(시정수 CREEP_TAU 1초: 0.3초 0.56 · 1초 1.4 · 2초 1.9 · 3초 2.1 km/h) */
@@ -142,7 +143,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
     fun load(s: Scenario) { scenario = s; reset() }
     fun reset() {
         pose = scenario.start; phase = Phase.READY; hits = 0; elapsed = 0.0; travelled = 0.0; trace.clear()
-        coachStep = 0; stepAt = 0.0; stepTrav = 0.0; rec = null; lost = false; replans = 0; tried.clear(); refits = 0; clock = 0.0; cue = -1; halt = null; haltBy = null; haltTill = Double.MAX_VALUE; hdMin = 9.0; over = false; met = false; told = ""; hint = startHint; started = false; hazLightsBeforeLock = false; lastV = 0.0; rampV = 0.0; lastReverse = false   // 어느 주차나 앞으로 가며 시작한다
+        restAt = -1.0; coachStep = 0; stepAt = 0.0; stepTrav = 0.0; rec = null; lost = false; replans = 0; tried.clear(); refits = 0; clock = 0.0; cue = -1; halt = null; haltBy = null; haltTill = Double.MAX_VALUE; hdMin = 9.0; over = false; met = false; told = ""; hint = startHint; started = false; hazLightsBeforeLock = false; lastV = 0.0; rampV = 0.0; lastReverse = false   // 어느 주차나 앞으로 가며 시작한다
         gear = "N"; inSlot = false; gearRefused = false; brakeD = 1.0
         hazard = null; hazStats.total = 0; hazStats.hit = 0; hazStats.avoided = 0; hazStats.missed = 0; touch = null; rng = Lcg(seed); hazPlan.clear()
         firstLock = null; dirChanges = 0; steerFlips = 0; lastDir = 0; lastSteerSign = 0
@@ -223,7 +224,9 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
         }
         if (v == 0.0 && hazard == null) { val h = nextHint(vs, 0.0, braked); if (h != told) { told = h; hint = h } }   // 서서 하는 일(기어 · 핸들)도 하는 즉시 다음 문장으로
         lastV = v
-        if (elapsed > sessionLimitSec && elapsed < sessionLimitSec + 6 && !inSlot) hint = "5분이 지났어요. 멈춰서 쉬어요"
+        // 6초만 보이고 하던 안내로 돌아간다. elapsed 는 서 있으면 멈춰서, 시킨 대로 서면 문장이 안 바뀌었다(외부 평가 27차)
+        val rest = "5분이 지났어요. 멈춰서 쉬어요"; if (restAt < 0 && elapsed > sessionLimitSec) restAt = clock
+        if (restAt >= 0 && clock < restAt + 6) { if (!inSlot && hazard == null && phase != Phase.HIT) hint = rest } else if (hint == rest) hint = told
         return snapshot(vs)
     }
 

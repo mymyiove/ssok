@@ -268,11 +268,12 @@
   const sigOfGear = g => g === "D" ? "RIGHT" : g === "R" ? "LEFT" : "OFF";
   // LCG(Kotlin Lcg 와 같은 상수). 첫 값은 작은 seed 에서 늘 0.24~0.3 이라(지하만 나옴) 한 번 버리고 시작한다(워밍업, Kotlin 도 같다)
   function lcg(seed) { let s = (seed >>> 0) || 1; s = (s * 1664525 + 1013904223) >>> 0; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+  const REST = "5분이 지났어요. 멈춰서 쉬어요";
   class Engine {
     constructor(spec, sc, seed) { this.spec = spec; this.speed = 0.45; this.limit = 300; this.seed = seed || 7; this.load(sc); }
     load(sc) { this.sc = sc; this.reset(); }
     reset() {
-      const S = this; S.pose = { ...S.sc.start }; S.phase = "READY"; S.hits = 0; S.elapsed = 0; S.trace = []; S.coach = 0; S.stepAt = 0; S.stepTrav = 0; S.over = false; S.met = false; S.told = ""; S.rec = null; S.lost = false; S.replans = 0; S.tried = []; S.refits = 0; S.clock = 0; S.cue = -1; S.halt = S.haltBy = ""; S.haltTill = Infinity; S.hdMin = 9;
+      const S = this; S.pose = { ...S.sc.start }; S.phase = "READY"; S.hits = 0; S.elapsed = 0; S.rest = -1; S.trace = []; S.coach = 0; S.stepAt = 0; S.stepTrav = 0; S.over = false; S.met = false; S.told = ""; S.rec = null; S.lost = false; S.replans = 0; S.tried = []; S.refits = 0; S.clock = 0; S.cue = -1; S.halt = S.haltBy = ""; S.haltTill = Infinity; S.hdMin = 9;
       S.hint = S.sc.coach[0][0]; S.lastV = 0; S.rampV = 0; S.lastReverse = false; S.travelled = 0;
       S.hazard = null; S.hazStats = { total: 0, hit: 0, avoided: 0, missed: 0 }; S.touch = null; S.rng = lcg(S.seed);
       S.firstLock = null; S.dirChanges = 0; S.steerFlips = 0; S._lastDir = 0; S._lastSteerSign = 0;
@@ -359,7 +360,9 @@
       } else if (S.phase === "HIT") S.phase = "DRIVING";
       if (v === 0 && !S.hazard) { const h = S.nextHint(inp, 0, braked); if (h !== S.told) S.hint = S.told = h; }   // 서서 하는 일(기어 · 핸들)도 하는 즉시 다음 문장으로
       S.lastV = v;
-      if (S.elapsed > S.limit && S.elapsed < S.limit + 6 && !S.inSlot) S.hint = "5분이 지났어요. 멈춰서 쉬어요";
+      // 6초만 보이고 하던 안내로 돌아간다. elapsed 는 서 있으면 멈춰서, 시킨 대로 서면 문장이 안 바뀌었다(외부 평가 27차)
+      if (S.rest < 0 && S.elapsed > S.limit) S.rest = S.clock;
+      if (S.rest >= 0 && S.clock < S.rest + 6) { if (!S.inSlot && !S.hazard && S.phase !== "HIT") S.hint = REST; } else if (S.hint === REST) S.hint = S.told;
       return S.snap(inp);
     }
     /** 칸 끝을 지나쳤나(직각 · 사선): 들어간 쪽 범퍼가 칸 끝 + 0.3 m 밖 */
