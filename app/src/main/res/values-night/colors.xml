@@ -32,4 +32,7 @@
     <color name="priFg">#FF131417</color>
     <color name="btn5">#FF2B2C2F</color>
     <color name="segOn">#FF44464E</color>
+    <color name="banner">#FFC62A20</color>
+    <color name="swOn">#FF00E074</color>
+    <color name="okFill">#FF007A3D</color>
 </resources>

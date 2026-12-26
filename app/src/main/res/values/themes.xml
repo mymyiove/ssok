@@ -66,4 +66,105 @@
         <item name="android:paddingLeft">0dp</item>
         <item name="android:paddingRight">0dp</item>
     </style>
+    <!-- 글자 네 가지(R15): 24 · 30 · 40 · 72 -->
+    <style name="T24">
+        <item name="android:textColor">@color/fg</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="T24B" parent="T24">
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="T30">
+        <item name="android:textColor">@color/fg</item>
+        <item name="android:textSize">30sp</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="T30B" parent="T30">
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="T40">
+        <item name="android:textColor">@color/fg</item>
+        <item name="android:textSize">40sp</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="T40B" parent="T40">
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="T72">
+        <item name="android:textColor">@color/fg</item>
+        <item name="android:textSize">72sp</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="T72B" parent="T72">
+        <item name="android:textStyle">bold</item>
+    </style>
+    <!-- 버튼: Act = 아래 줄 100(r32) · Bar = 64(r16) · Ic = 그림만 64 · Seg = 탭 안 칸 · Set = 설정 창 칸 · Bare = 바탕 없음 -->
+    <style name="Bare" parent="Btn">
+        <item name="android:background">@null</item>
+        <item name="android:gravity">center</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:paddingLeft">0dp</item>
+        <item name="android:paddingRight">0dp</item>
+    </style>
+    <style name="Act" parent="Bare">
+        <item name="android:background">@drawable/bg_act</item>
+        <item name="android:textSize">30sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:maxLines">1</item>
+    </style>
+    <style name="Act.Pri">
+        <item name="android:background">@drawable/bg_dv_pri</item>
+        <item name="android:textColor">@color/priFg</item>
+    </style>
+    <style name="Bar" parent="Bare">
+        <item name="android:background">@drawable/bg_bar16</item>
+        <item name="android:textSize">30sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingLeft">20dp</item>
+        <item name="android:paddingRight">20dp</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">64dp</item>
+    </style>
+    <style name="Seg24" parent="Bare">
+        <item name="android:background">@android:color/transparent</item>
+        <item name="android:textColor">@color/fg2</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:maxLines">1</item>
+    </style>
+    <style name="Seg30" parent="Seg24">
+        <item name="android:textSize">30sp</item>
+    </style>
+    <style name="Set" parent="Bare">
+        <item name="android:background">@drawable/bg_set</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:textSize">30sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingLeft">24dp</item>
+        <item name="android:paddingRight">24dp</item>
+    </style>
+    <style name="Set.Sw">
+        <item name="android:drawableRight">@drawable/ic_sw</item>
+    </style>
+    <style name="Ic">
+        <item name="android:background">@drawable/bg_ic</item>
+        <item name="android:scaleType">center</item>
+        <item name="android:tint">@color/fg</item>
+        <item name="android:padding">0dp</item>
+    </style>
+    <style name="Tag" parent="T24B">
+        <item name="android:background">@drawable/bg_dv_plate</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingLeft">14dp</item>
+        <item name="android:paddingRight">14dp</item>
+    </style>
+    <style name="Num" parent="T24">
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/fg2</item>
+    </style>
 </resources>

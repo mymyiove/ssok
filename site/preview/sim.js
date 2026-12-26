@@ -453,8 +453,8 @@
       if (S.hazStats.hit || S.hazStats.missed) out.push("사람이나 카트가 보이면 바로 멈춰요."); else if (S.hits) out.push("부딪히기 전에 멈춰요.");
       if (S.inSlot) out.push(S.fitText());
       if (S.firstLock && sc.formulaX !== undefined) { const d = (S.firstLock.x - sc.formulaX);   // 자리 잡기는 어느 주차나 앞으로(+x) 간다
-        // d > 0 = 공식 자리보다 더 지나쳐서(늦게) 꺾음
-        out.push(Math.abs(d) < 0.3 ? "알맞은 자리에서 핸들을 끝까지 돌렸어요." : d > 0 ? `${d.toFixed(1)} m 먼저 핸들을 돌려요.` : `${(-d).toFixed(1)} m 더 가서 핸들을 돌려요.`); }
+        // d > 0 = 공식 자리보다 더 지나쳐서(늦게) 꺾음. 안내가 먼저 세웠거나 길을 다시 찾은 판에서는 말하지 않는다(더 가면 벽에 닿는 판이 있다, 외부 평가 28차)
+        if (Math.abs(d) < 0.3 || !S.rec && !S.replans && !S.refits) out.push(Math.abs(d) < 0.3 ? "알맞은 자리에서 핸들을 끝까지 돌렸어요." : d > 0 ? `${d.toFixed(1)} m 먼저 핸들을 돌려요.` : `${(-d).toFixed(1)} m 더 가서 핸들을 돌려요.`); }
       else if (!S.firstLock) out.push("핸들을 끝까지 돌려요. 그래야 좁은 곳도 돌아요.");
       out.push(S.hazLightsBeforeLock ? "주차 전에 비상등을 켜서 뒤차에 알렸어요." : "비상등을 먼저 켜고 시작해요. 이번에는 안 켰어요.");
       const expect = sc.kind === "perp_fwd" && sc.coach.length > 6 ? 2 : (sc.forward ? 0 : 1);   // 접근(D) 뒤 R 로 바꾸는 한 번은 기본

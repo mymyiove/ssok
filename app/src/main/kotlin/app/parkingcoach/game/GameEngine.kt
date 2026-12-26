@@ -109,6 +109,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
     private class Rec(var hit: String?) { var segs: List<app.parkingcoach.sim.Planner.Seg>? = null; var at = 0.0; var early = false; var off = false; var inn = false; var ban: String? = null; var banAt = 0.0; var fine = false; var why = 0.0 }
     /** 순서대로 했는데 어긋나 길을 다시 찾는 중(단계 숫자가 안내와 맞지 않는다) */
     val rerouting get() = rec != null
+    /** 벽 · 차에 닿아 있는 중(구역 끝 제외) */ val touching get() = rec?.hit.let { it != null && it != "구역 끝" }
     var lost = false; private set   // 길을 못 찾아 끝내라고 했다
     private var rec: Rec? = null; val recovering get() = rec != null; private var hdMin = 9.0; private var replans = 0; private val tried = ArrayList<Pair<Pose, String>>(); private var refits = 0; private var clock = 0.0; private var cue = -1; private var halt: String? = null; private var haltBy: String? = null; private var haltTill = Double.MAX_VALUE; var over = false; private set; private var met = false; private var told = ""
     var hint = ""
@@ -255,7 +256,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
         if (inSlot) out += fitText()
         if (fl != null) {
             val d = (fl.x - sc.formulaX)   // 자리 잡기는 어느 주차나 앞으로(+x) 간다
-            out += when { abs(d) < 0.3 -> "알맞은 자리에서 핸들을 끝까지 돌렸어요."; d > 0 -> "%.1f m 먼저 핸들을 돌려요.".format(d); else -> "%.1f m 더 가서 핸들을 돌려요.".format(-d) }
+            if (abs(d) < 0.3 || rec == null && replans == 0 && refits == 0) out += when { abs(d) < 0.3 -> "알맞은 자리에서 핸들을 끝까지 돌렸어요."; d > 0 -> "%.1f m 먼저 핸들을 돌려요.".format(d); else -> "%.1f m 더 가서 핸들을 돌려요.".format(-d) }
         } else out += "핸들을 끝까지 돌려요. 그래야 좁은 곳도 돌아요."
         out += if (hazLightsBeforeLock) "주차 전에 비상등을 켜서 뒤차에 알렸어요." else "비상등을 먼저 켜고 시작해요. 이번에는 안 켰어요."
         val expect = expectDirChanges()

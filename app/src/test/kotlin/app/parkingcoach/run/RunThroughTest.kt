@@ -59,7 +59,7 @@ class RunThroughTest {
         frames(3); shot(a, "01-opening")
         a.findViewById<View>(R.id.opening).performClick(); frames(3); shot(a, "02-home")
         assertEquals(View.VISIBLE, a.findViewById<View>(R.id.setup).visibility)
-        a.findViewById<Button>(R.id.startBtn).performClick(); frames(5)
+        a.findViewById<View>(R.id.startBtn).performClick(); frames(5)
         assertEquals(View.GONE, a.findViewById<View>(R.id.setup).visibility)
         val eng = field(a, "engine").get(a) as GameEngine; val opt = Stage1
         val demo = DemoDriver(eng.scenario, opt)
@@ -69,25 +69,26 @@ class RunThroughTest {
             val d = demo.step(eng, 0.04)
             fSteer.set(a, d.steeringDeg.toDouble()); fSig.set(a, d.signal); fBrake.set(a, if (d.brake) 1.0 else 0.0); fHaz.set(a, d.hazardLights)
             frames(1); i++
-            if (eng.inSlot) a.findViewById<Button>(R.id.pBtn).performClick()   // 사람은 P 로 끝(PM 2026-10-27)
+            if (eng.inSlot) a.findViewById<View>(R.id.pBtn).performClick()   // 사람은 P 로 끝(PM 2026-10-27)
             if (i % 300 == 0) { shots++; shot(a, "03-play-%02d".format(shots)) }
         }
         assertEquals("결과 카드가 떠야 한다(프레임 $i)", View.VISIBLE, a.findViewById<View>(R.id.done).visibility)
         shot(a, "04-done")
         val title = a.findViewById<TextView>(R.id.doneTitle).text.toString(); assertTrue(title, title.startsWith("쏙"))
-        a.findViewById<EditText>(R.id.nameIn).setText("HJ"); a.findViewById<Button>(R.id.saveRec).performClick(); frames(1)
+        a.findViewById<EditText>(R.id.nameIn).setText("HJ"); a.findViewById<View>(R.id.saveRec).performClick(); frames(1)
         assertTrue(a.findViewById<TextView>(R.id.saveMsg).text.toString().contains("저장"))
-        a.findViewById<Button>(R.id.next).performClick(); frames(3)
+        a.findViewById<View>(R.id.next).performClick(); frames(3)
         assertEquals(View.GONE, a.findViewById<View>(R.id.done).visibility)
         assertTrue(a.findViewById<TextView>(R.id.stageName).text.toString().startsWith("2."))
         shot(a, "05-next-stage")
-        a.findViewById<Button>(R.id.dHome).performClick(); frames(2)
-        assertTrue(a.findViewById<TextView>(R.id.lbBody).text.toString().contains("HJ") || a.findViewById<TextView>(R.id.lbBody).text.toString().contains("아직"))
+        a.findViewById<View>(R.id.dHome).performClick(); frames(2)
+        a.findViewById<View>(R.id.dLb).performClick(); frames(1); val all = ArrayList<View>(); a.findViewById<View>(R.id.recGrid).findViewsWithText(all, "점", View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION)
+        assertTrue("기록 화면에 저장한 점수가 보인다", all.any { "01" in it.contentDescription && "기록 없음" !in it.contentDescription })
     }
 
     @Test fun touches_wheel_brake_gear() {
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
-        a.findViewById<View>(R.id.opening).performClick(); a.findViewById<Button>(R.id.startBtn).performClick(); frames(3)
+        a.findViewById<View>(R.id.opening).performClick(); a.findViewById<View>(R.id.startBtn).performClick(); frames(3)
         val wheel = a.findViewById<WheelView>(R.id.wheel); wheel.measure(View.MeasureSpec.makeMeasureSpec(200, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(200, View.MeasureSpec.EXACTLY)); wheel.layout(0, 0, 200, 200)
         tap(wheel, 180f, 100f, MotionEvent.ACTION_DOWN); tap(wheel, 100f, 180f, MotionEvent.ACTION_MOVE); tap(wheel, 100f, 180f, MotionEvent.ACTION_UP)
         assertEquals("오른쪽 3시에서 6시로 끌면 +90°", 90.0, wheel.steer, 1.0)
@@ -102,19 +103,19 @@ class RunThroughTest {
         assertEquals(1.0, brake.depth, 0.01); assertTrue(brake.latch)
         a.findViewById<app.parkingcoach.render.StalkView>(R.id.stalk).select("D"); frames(2)
         assertEquals(Signal.RIGHT, field(a, "simSignal").get(a) as Signal)
-        a.findViewById<Button>(R.id.hazBtn).performClick(); assertTrue(field(a, "simHaz").get(a) as Boolean)
-        a.findViewById<Button>(R.id.dTips).performClick(); assertEquals(View.VISIBLE, a.findViewById<View>(R.id.tips).visibility); a.findViewById<Button>(R.id.tipsClose).performClick()
+        a.findViewById<View>(R.id.hazBtn).performClick(); assertTrue(field(a, "simHaz").get(a) as Boolean)
+        a.findViewById<View>(R.id.dTips).performClick(); assertEquals(View.VISIBLE, a.findViewById<View>(R.id.tips).visibility); a.findViewById<View>(R.id.dPlay).performClick()
         // 타기 전 준비(팁 안): 의자·핸들 → 끌어 보기 → 사이드미러(거울 맞추기)
-        a.findViewById<Button>(R.id.dTips).performClick(); a.findViewById<Button>(R.id.prepSeatBtn).performClick(); frames(2); assertEquals(View.VISIBLE, a.findViewById<View>(R.id.prep).visibility); shot(a, "06-prep-seat")
+        a.findViewById<View>(R.id.dTips).performClick(); a.findViewById<View>(R.id.prepSeatBtn).performClick(); frames(2); assertEquals(View.VISIBLE, a.findViewById<View>(R.id.prep).visibility); shot(a, "06-prep-seat")
         val pv = a.findViewById<app.parkingcoach.render.PrepView>(R.id.prepView); pv.measure(View.MeasureSpec.makeMeasureSpec(640, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(360, View.MeasureSpec.EXACTLY)); pv.layout(0, 0, 640, 360)
         tap(pv, 400f, 250f, MotionEvent.ACTION_DOWN); tap(pv, 100f, 250f, MotionEvent.ACTION_MOVE); tap(pv, 100f, 250f, MotionEvent.ACTION_UP)
         assertEquals("의자를 끝까지 앞으로", 0, pv.seatStep)
-        a.findViewById<Button>(R.id.prepTabSide).performClick(); frames(2); assertEquals(View.VISIBLE, a.findViewById<View>(R.id.mirprac).visibility); shot(a, "06-mirror-practice"); a.findViewById<Button>(R.id.mpClose).performClick(); a.findViewById<Button>(R.id.tipsClose).performClick()
+        a.findViewById<View>(R.id.dMir).performClick(); frames(2); assertEquals(View.VISIBLE, a.findViewById<View>(R.id.mirprac).visibility); shot(a, "06-mirror-practice"); a.findViewById<View>(R.id.dPlay).performClick()
         // 미러 하나: 탭 = 반대쪽
-        val mir = a.findViewById<app.parkingcoach.render.MirrorView>(R.id.mir); val side0 = mir.side; a.findViewById<Button>(R.id.mirSw).performClick(); assertEquals(-side0, mir.side); a.findViewById<Button>(R.id.mirSw).performClick(); assertEquals(side0, mir.side)
-        a.findViewById<Button>(R.id.demoBtn).performClick(); frames(60); assertEquals(View.VISIBLE, a.findViewById<View>(R.id.demoBar).visibility)
-        assertTrue(a.findViewById<TextView>(R.id.demoCap).text.isNotEmpty()); shot(a, "07-demo")
-        a.findViewById<Button>(R.id.demoStop).performClick(); frames(2); assertEquals(View.GONE, a.findViewById<View>(R.id.demoBar).visibility)
+        val mir = a.findViewById<app.parkingcoach.render.MirrorView>(R.id.mir); val side0 = mir.side; a.findViewById<View>(R.id.mirSw).performClick(); assertEquals(-side0, mir.side); a.findViewById<View>(R.id.mirSw).performClick(); assertEquals(side0, mir.side)
+        a.findViewById<View>(R.id.demoBtn).performClick(); if (a.findViewById<View>(R.id.ask).visibility == View.VISIBLE) a.findViewById<View>(R.id.askYes).performClick(); frames(60); assertEquals("시연", a.findViewById<TextView>(R.id.step).text.toString())
+        assertTrue(a.findViewById<TextView>(R.id.hintTxt).text.isNotEmpty()); shot(a, "07-demo")
+        a.findViewById<View>(R.id.demoBtn).performClick(); frames(2); assertEquals("시연 보기", a.findViewById<TextView>(R.id.demoBtn).text.toString())
     }
 
     companion object { val Stage1: StageOpt = app.parkingcoach.sim.Stages.ALL[0] }

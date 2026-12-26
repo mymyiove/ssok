@@ -29,7 +29,8 @@ class ReplayView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
     /** 3D 그림을 청하는 곳(자세, 핸들, 받는 곳). 없으면 종전 그림 */
     var ask: ((app.parkingcoach.sim.Pose, Double, (android.graphics.Bitmap?) -> Unit) -> Unit)? = null
     private var still: android.graphics.Bitmap? = null; private var stillI = -1; private var asked = false; private var turn = 0; private val rs = android.graphics.RectF(); private val ps = Paint(Paint.FILTER_BITMAP_FLAG)
-    private var t0 = 0L
+    /** 내려서 보면: 차 옆 간격(cm). 칸에 들어갔을 때만 */ var gaps: app.parkingcoach.game.GameEngine.Gaps? = null
+    private var t0 = 0L; private val pFill = Paint(Paint.ANTI_ALIAS_FLAG)
     init { Sprites.attach(this) }
     private val pText = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = android.graphics.Typeface.DEFAULT_BOLD }
     private val pLine = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
@@ -59,13 +60,13 @@ class ReplayView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
         fun line(pts: List<Vec>, col: Int, lw: Float, dash: FloatArray?) { if (pts.size < 2) return
             path.reset(); pts.forEachIndexed { k, p -> if (k == 0) path.moveTo(map.px(p), map.py(p)) else path.lineTo(map.px(p), map.py(p)) }
             pLine.color = col; pLine.strokeWidth = lw; pLine.pathEffect = dash?.let { android.graphics.DashPathEffect(it, 0f) }; c.drawPath(path, pLine); pLine.pathEffect = null }
-        if (ghost.isNotEmpty()) line(ghost, if (light && pic == null) Scene.rgba(30, 34, 40, 0.7) else Scene.rgba(255, 255, 255, 0.75), max(2f, 0.08f * map.scale), floatArrayOf(8f, 7f))
-        run { val go = T.take(i + 1).map { Vec(it.pose.x, it.pose.y) }; val w = max(3f, 0.11f * map.scale); line(go, if (light && pic == null) Color.rgb(20, 22, 27) else Color.WHITE, w * 1.9f, null); line(go, Scene.rgba(80, 170, 255, 1.0), w, null) }   // 흰 테두리: 파란 차 위에서도 보이게
-        val d = resources.displayMetrics.density; pText.textSize = 20 * d; pText.color = if (light) Scene.rgba(20, 22, 27, 0.9) else Scene.rgba(255, 255, 255, 0.92); pText.textAlign = Paint.Align.LEFT
-        // 아래 줄: 왼쪽 = 시각 · 핸들, 오른쪽 = 선 견본 + 이름(그림의 선과 같은 색·모양)
-        val st = tp?.steeringDeg ?: 0.0; val by = H - 20 * d
-        c.drawText("%.1f초 · 핸들 %s%d°".format(tp?.t ?: 0.0, if (st >= 0) "+" else "", Math.round(st)), 20 * d, by, pText)
-        var x = W - 20 * d; fun key(name: String, col: Int, dash: FloatArray?) { x -= pText.measureText(name); c.drawText(name, x, by, pText); x -= 40 * d; path.reset(); path.moveTo(x, by - 7 * d); path.lineTo(x + 32 * d, by - 7 * d); pLine.color = col; pLine.strokeWidth = 4 * d; pLine.pathEffect = dash?.let { android.graphics.DashPathEffect(it, 0f) }; c.drawPath(path, pLine); pLine.pathEffect = null; x -= 24 * d }
-        if (ghost.isNotEmpty()) key("모범 길", if (light) Scene.rgba(30, 34, 40, 0.7) else Scene.rgba(255, 255, 255, 0.85), floatArrayOf(8 * d, 8 * d)); key("내가 간 길", Scene.rgba(80, 170, 255, 1.0), null)
+        if (ghost.isNotEmpty()) line(ghost, if (light && pic == null) Scene.rgba(30, 34, 40, 0.7) else Scene.rgba(255, 255, 255, 0.9), max(2f, 0.08f * map.scale), floatArrayOf(8f, 7f))
+        run { val go = T.take(i + 1).map { Vec(it.pose.x, it.pose.y) }; val w = max(3f, 0.11f * map.scale); line(go, if (light && pic == null) Color.rgb(20, 22, 27) else Color.WHITE, w * 1.9f, null); line(go, Color.rgb(77, 139, 255), w, null) }   // 흰 테두리: 파란 차 위에서도 보이게
+        // 글은 알약 바탕 위에(벽 띠와 겹쳐도 읽힌다). 간격(cm)은 다 들어간 마지막 장면에서만
+        val fs = 24 * resources.displayMetrics.density; pText.textSize = fs; pText.typeface = android.graphics.Typeface.DEFAULT_BOLD; val base = fs * 0.35f
+        val g = gaps; if (g != null && i >= T.size - 1) { val b = m.body(pose); val u = Vec(kotlin.math.cos(pose.heading), kotlin.math.sin(pose.heading)); val sg = if (sc.forward) 1 else -1; val off = fs * 2.1 / map.scale; pText.textAlign = Paint.Align.CENTER
+            fun tag(du: Double, dv: Double, cm: Int) { val p = Vec(b.c.x + u.x * du - u.y * dv, b.c.y + u.y * du + u.x * dv); val x = map.px(p); val y = map.py(p); val t = "$cm cm"; val w = pText.measureText(t) + fs * 0.8f; val h = fs * 1.5f; rs.set(x - w / 2, y - h / 2, x + w / 2, y + h / 2); pFill.color = Color.rgb(0, 100, 255); c.drawRoundRect(rs, h / 2, h / 2, pFill); pText.color = Color.WHITE; c.drawText(t, x, y + base, pText) }
+            tag(0.0, b.hy + off, g.left.cm); tag(0.0, -b.hy - off, g.right.cm); tag(sg * (b.hx + fs * 1.1 / map.scale), 0.0, g.end.cm) }
+        run { val t = "파란 선 내가 간 길 · 점선 모범 길"; pText.textAlign = Paint.Align.LEFT; val w = pText.measureText(t) + fs * 1.1f; val h = fs * 1.8f; val q = fs / 3; rs.set(W - q - w, H - q - h, W - q, H - q); pFill.color = if (light) Scene.rgba(255, 255, 255, 0.88) else Scene.rgba(16, 18, 22, 0.82); c.drawRoundRect(rs, h / 2, h / 2, pFill); pText.color = if (light) Color.rgb(58, 63, 72) else Color.rgb(201, 206, 216); c.drawText(t, rs.left + fs * 0.55f, rs.centerY() + base, pText) }
     }
 }

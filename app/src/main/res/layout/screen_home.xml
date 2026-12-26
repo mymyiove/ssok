@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 홈(웹 #setup): 왼쪽 = 난이도 탭 · 다섯 줄, 오른쪽 = 제목 · 차종 · 상황 그림 · TOP 5(기록이 있을 때) · 시작 버튼 줄 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:orientation="horizontal" android:baselineAligned="false" android:id="@+id/setup" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg" android:layout_marginTop="96dp" android:paddingLeft="32dp" android:paddingRight="32dp" android:paddingTop="24dp" android:paddingBottom="32dp" android:clickable="true">
+    <LinearLayout android:orientation="vertical" android:layout_width="413dp" android:layout_height="match_parent">
+        <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:id="@+id/homeTabs" android:background="@drawable/bg_seg" android:padding="8dp" android:layout_width="match_parent" android:layout_height="80dp"/>
+        <ScrollView android:scrollbars="none" android:fillViewport="true" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="16dp">
+            <LinearLayout android:orientation="vertical" android:id="@+id/stageList" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+        </ScrollView>
+    </LinearLayout>
+    <LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginLeft="24dp">
+        <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:layout_width="match_parent" android:layout_height="80dp" android:gravity="center_vertical">
+            <TextView android:id="@+id/setupTitle" style="@style/T40B" android:maxLines="1" android:ellipsize="end" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="30sp" android:autoSizeMaxTextSize="40sp" android:gravity="center_vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/>
+            <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:id="@+id/carSeg" android:background="@drawable/bg_seg" android:padding="8dp" android:contentDescription="내 차" android:layout_width="wrap_content" android:layout_height="80dp" android:layout_marginLeft="16dp">
+                <Button android:text="아반떼" style="@style/Seg24" android:id="@+id/carAvante" android:layout_width="112dp" android:layout_height="match_parent"/>
+                <Button android:text="그랜저" style="@style/Seg24" android:id="@+id/carGrandeur" android:layout_width="112dp" android:layout_height="match_parent"/>
+                <Button android:text="투싼" style="@style/Seg24" android:id="@+id/carTucson" android:layout_width="112dp" android:layout_height="match_parent"/>
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:id="@+id/freeOpts" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:visibility="gone">
+            <LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content">
+                <TextView android:text="유형" style="@style/T24" android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/l1" android:textColor="@color/fg3"/>
+                <Spinner android:id="@+id/fKind" android:layout_width="match_parent" android:layout_height="80dp" android:layout_marginTop="8dp" android:background="@drawable/bg_spin" android:popupBackground="@drawable/bg_pop" android:dropDownVerticalOffset="88dp"/>
+            </LinearLayout>
+            <LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginLeft="12dp">
+                <TextView android:text="난이도" style="@style/T24" android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/l2" android:textColor="@color/fg3"/>
+                <Spinner android:id="@+id/fTier" android:layout_width="match_parent" android:layout_height="80dp" android:layout_marginTop="8dp" android:background="@drawable/bg_spin" android:popupBackground="@drawable/bg_pop" android:dropDownVerticalOffset="88dp"/>
+            </LinearLayout>
+            <LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginLeft="12dp">
+                <TextView android:text="옆 차" style="@style/T24" android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/fNeighT" android:textColor="@color/fg3"/>
+                <Spinner android:id="@+id/fNeigh" android:layout_width="match_parent" android:layout_height="80dp" android:layout_marginTop="8dp" android:background="@drawable/bg_spin" android:popupBackground="@drawable/bg_pop" android:dropDownVerticalOffset="88dp"/>
+            </LinearLayout>
+            <LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginLeft="12dp">
+                <TextView android:text="칸" style="@style/T24" android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/l4" android:textColor="@color/fg3"/>
+                <Spinner android:id="@+id/fSide" android:layout_width="match_parent" android:layout_height="80dp" android:layout_marginTop="8dp" android:background="@drawable/bg_spin" android:popupBackground="@drawable/bg_pop" android:dropDownVerticalOffset="88dp"/>
+            </LinearLayout>
+            <LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginLeft="12dp">
+                <TextView android:text="돌발" style="@style/T24" android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/l5" android:textColor="@color/fg3"/>
+                <Spinner android:id="@+id/fHaz" android:layout_width="match_parent" android:layout_height="80dp" android:layout_marginTop="8dp" android:background="@drawable/bg_spin" android:popupBackground="@drawable/bg_pop" android:dropDownVerticalOffset="88dp"/>
+            </LinearLayout>
+        </LinearLayout>
+        <app.parkingcoach.render.TopView android:id="@+id/preview" android:contentDescription="고른 주차 상황 미리 보기" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="16dp" android:background="@drawable/bg_view32" android:clipToOutline="true"/>
+        <LinearLayout android:orientation="vertical" android:id="@+id/lbBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:visibility="gone">
+            <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+                <ImageView android:src="@drawable/ic_trophy24" android:layout_width="24dp" android:layout_height="24dp" android:importantForAccessibility="no"/>
+                <TextView android:text="TOP 5" style="@style/T24B" android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/lbTitle" android:textColor="@color/fg2" android:layout_marginLeft="8dp"/>
+            </LinearLayout>
+            <LinearLayout android:orientation="vertical" android:id="@+id/lbBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp"/>
+        </LinearLayout>
+        <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:layout_width="match_parent" android:layout_height="100dp" android:layout_marginTop="20dp">
+            <Button android:text="연습하기" style="@style/Act.Pri" android:id="@+id/startGuide" android:drawableLeft="@drawable/ic_wheel36" android:drawableTint="@color/priFg" android:drawablePadding="4dp" android:paddingLeft="46dp" android:paddingRight="26dp" android:layout_width="0dp" android:layout_weight="1.45" android:layout_height="match_parent"/>
+            <Button android:text="시연 보기" style="@style/Act" android:id="@+id/startDemo" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginLeft="12dp"/>
+            <Button android:text="실수 보기" style="@style/Act" android:id="@+id/startMistake" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginLeft="12dp"/>
+            <Button android:text="점수 모드" style="@style/Act" android:id="@+id/startBtn" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginLeft="12dp"/>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

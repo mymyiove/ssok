@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 확인창(웹 #ask): 잃을 것이 있을 때만 묻는다. 창 밖을 누르면 아무 일도 하지 않고 닫힌다 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/ask" android:background="#99000000" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" android:clickable="true">
+    <LinearLayout android:orientation="vertical" android:background="@drawable/bg_menu48" android:padding="48dp" android:elevation="12dp" android:clickable="true" android:layout_width="808dp" android:layout_height="wrap_content" android:layout_gravity="center">
+        <TextView android:text="" style="@style/T40B" android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/askT" android:gravity="center"/>
+        <TextView android:text="" style="@style/T30" android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/askD" android:textColor="@color/fg2" android:gravity="center" android:layout_marginTop="16dp"/>
+        <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="40dp">
+            <Button android:text="" style="@style/Act" android:id="@+id/askYes" android:layout_width="0dp" android:layout_weight="1" android:layout_height="100dp"/>
+            <Button android:text="계속하기" style="@style/Act.Pri" android:id="@+id/askNo" android:layout_width="0dp" android:layout_weight="1" android:layout_height="100dp" android:layout_marginLeft="24dp"/>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

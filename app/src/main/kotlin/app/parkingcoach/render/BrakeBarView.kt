@@ -45,7 +45,7 @@ class BrakeBarView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
         Part.draw(c, "pedal", 0f, 0f, W, H, 26 * d)
         if (depth > 0) { clip.reset(); rect.set(4 * d, 4 * d, W - 4 * d, H - 4 * d); clip.addRoundRect(rect, 22 * d, 22 * d, Path.Direction.CW); c.save(); c.clipPath(clip); pFill.color = Scene.rgba(255, 255, 255, if (on) 0.16 else 0.10); c.drawRect(0f, 0f, (W * depth).toFloat(), H, pFill); c.restore() }
         pText.color = Part.WHITE; pText.textSize = 24 * d; val y = H / 2 + pText.textSize * 0.35f
-        if (interactive) { pText.textAlign = Paint.Align.LEFT; c.drawText("브레이크", 24 * d, y, pText); pText.textAlign = Paint.Align.RIGHT; c.drawText("${Math.round(depth * 100)}%", W - 20 * d, y, pText) }
+        if (interactive) { pText.textAlign = Paint.Align.LEFT; c.drawText("브레이크 ${Math.round(depth * 100)}%", 24 * d, y, pText) }
         else { pText.textAlign = Paint.Align.CENTER; c.drawText(if (on) "브레이크 밟음" else "브레이크", W / 2, y, pText) }
     }
     init { Sprites.attach(this) }

@@ -1,7 +1,7 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>쏙 카메라 장면</title>
 <!-- 앱(Kotlin) 운전 화면 맨 뒤에 까는 그림 한 장: 카메라 · 미러 · 어라운드뷰 자리에만 3D 장면을 그린다. 계산 · 조작 · 글자는 앱이 하고, 여기는 받은 값을 그리기만 한다(LiveScene.kt) -->
-<style>html,body{margin:0;height:100%;overflow:hidden;background:#0D0E11}canvas{position:absolute;display:none;border-radius:24px}</style></head><body>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#0D0E11}canvas{position:absolute;display:none;border-radius:32px}#cam{border-radius:0}</style></head><body>
 <canvas id="cam"></canvas><canvas id="mir"></canvas><canvas id="top"></canvas>
 <script src="../preview/sim.js"></script>
 <script type="importmap">{"imports":{"three":"../preview/vendor/three.module.min.js"}}</script>

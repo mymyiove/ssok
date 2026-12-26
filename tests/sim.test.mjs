@@ -155,6 +155,8 @@ console.log("돌발 사람 동작 확인");
 // 점수: 가운데·나란함·안전만 본다. 시간이 달라도 점수는 같고, 치우치거나 비뚤면 내려간다
 { const spec = S.SPECS.AVANTE, sc = S.build(spec, S.STAGES[5]), at = (cm, deg, o = {}) => { const e = new S.Engine(spec, sc, 1), h = sc.slot.h; e.pose = { x: sc.slot.c[0] - Math.sin(h) * cm / 100, y: sc.slot.c[1] + Math.cos(h) * cm / 100, h: h + rad(deg) }; e.hazLightsBeforeLock = true; Object.assign(e, o); return e.score().total; };
   ok(at(0, 0) === 100, "한가운데가 100점이 아님"); ok(at(0, 0, { elapsed: 10 }) === at(0, 0, { elapsed: 200 }), "시간이 점수를 바꿈"); ok(at(25, 0) === 75 && at(-25, 0) === 75, "25 cm 치우침이 75점이 아님"); ok(at(0, 5) === 85, "5도가 85점이 아님"); ok(at(0, 0, { hits: 1 }) === 90, "충돌 감점"); ok(at(50, 10, { hits: 5 }) === 0, "0점 아래"); console.log("점수 규칙 확인"); }
+// 조언: 길을 다시 찾은 판에는 '더 가서 돌려요' 를 말하지 않는다(더 가면 벽인 판이 있다, 외부 평가 28차)
+{ const spec = S.SPECS.AVANTE, sc = S.build(spec, S.STAGES[0], 1), e = new S.Engine(spec, sc, 1), has = () => e.review().some(t => /m (더 가서|먼저) 핸들을/.test(t)); e.firstLock = { x: sc.formulaX - 1.1 }; ok(has(), "늦고 이른 조언이 안 나옴"); e.replans = 1; ok(!has(), "길을 다시 찾았는데 더 가라고 함"); }
 // 시연은 모든 스테이지 · 모든 차에서 칸 가운데에 나란히(98점 이상)
 for (const k of Object.keys(S.SPECS)) for (const st0 of S.STAGES) for (const side of ["L", "R"]) { const st = { ...st0, side, hazards: 0 }, sp = S.SPECS[k], sc = S.build(sp, st, 3, { noStartJitter: true }), e = new S.Engine(sp, sc, 3), d = new S.Demo(S, sp, sc, st);
   for (let t = 0; t < 240; t += 0.02) if (e.tick({ ...d.step(e, 0.02), gearP: true }, 0.02).phase === "PARKED") break; ok(e.phase === "PARKED" && e.score().total >= 98, `${k} ${st.no}번 시연 ${e.score().total}점`); } console.log("시연 가운데 확인");

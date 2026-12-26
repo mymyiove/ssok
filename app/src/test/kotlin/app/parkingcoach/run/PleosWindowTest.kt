@@ -70,8 +70,7 @@ class PleosWindowTest {
     private fun rectOf(root: View, v: View): Rect { val r = Rect(0, 0, v.width, v.height); (root as android.view.ViewGroup).offsetDescendantRectToMyCoords(v, r); return r }
     private fun open(mode: Int = R.id.startGuide): Pair<ActivityController<MainActivity>, MainActivity> {
         val c = Robolectric.buildActivity(MainActivity::class.java).setup(); val a = c.get()
-        a.findViewById<View>(R.id.opening).performClick(); a.findViewById<Button>(mode).performClick(); frames(12)
-        if (a.findViewById<View>(R.id.tour).visibility == View.VISIBLE) a.findViewById<Button>(R.id.tourX).performClick()   // 첫 진입 화면 안내는 건너뛴다(그림을 가린다)
+        a.findViewById<View>(R.id.opening).performClick(); a.findViewById<View>(mode).performClick(); frames(12)
         frames(2); return c to a }
     private fun engine(a: MainActivity) = field(a, "engine").get(a) as GameEngine
     private fun brakeFull(a: MainActivity) { val b = a.findViewById<BrakeBarView>(R.id.brake); tap(b, b.width - 8f, b.height / 2f, MotionEvent.ACTION_DOWN); tap(b, b.width - 8f, b.height / 2f, MotionEvent.ACTION_UP); assertTrue(b.latch) }
@@ -82,14 +81,37 @@ class PleosWindowTest {
         val c = Robolectric.buildActivity(MainActivity::class.java).setup(); val a = c.get()
         frames(2); shot(a, "pleos-00-opening")
         a.findViewById<View>(R.id.opening).performClick(); frames(4); shot(a, "pleos-0a-home")
-        a.findViewById<Button>(R.id.dTips).performClick(); frames(2); shot(a, "pleos-0b-tips")
-        a.findViewById<Button>(R.id.prepSeatBtn).performClick(); frames(2); shot(a, "pleos-0d-prep"); a.findViewById<Button>(R.id.prepTabSide).performClick(); frames(2); shot(a, "pleos-0e-mirprac"); a.findViewById<Button>(R.id.mpClose).performClick()
-        a.findViewById<Button>(R.id.dHelp).performClick(); frames(2); shot(a, "pleos-0f-help"); a.findViewById<Button>(R.id.helpClose).performClick(); a.findViewById<Button>(R.id.dLb).performClick(); frames(2); shot(a, "pleos-0g-records"); a.findViewById<Button>(R.id.dHome).performClick()
-        a.findViewById<Button>(R.id.dTips).performClick(); a.findViewById<Button>(R.id.startGuide).performClick(); frames(6)
-        if (a.findViewById<View>(R.id.tour).visibility == View.VISIBLE) a.findViewById<Button>(R.id.tourX).performClick()
+        a.findViewById<View>(R.id.dTips).performClick(); frames(2); shot(a, "pleos-0b-tips")
+        a.findViewById<View>(R.id.prepSeatBtn).performClick(); frames(2); shot(a, "pleos-0d-prep"); a.findViewById<View>(R.id.dMir).performClick(); frames(2); shot(a, "pleos-0e-mirprac")
+        a.findViewById<View>(R.id.dTips).performClick(); a.findViewById<View>(R.id.tabToHelp).performClick(); frames(2); shot(a, "pleos-0f-help"); a.findViewById<View>(R.id.dLb).performClick(); frames(2); shot(a, "pleos-0g-records"); a.findViewById<View>(R.id.dHome).performClick()
+        a.findViewById<View>(R.id.startGuide).performClick(); frames(6)
         a.javaClass.getDeclaredMethod("showDone").apply { isAccessible = true }.invoke(a); frames(2); shot(a, "pleos-0c-done")
-        a.findViewById<Button>(R.id.again).performClick(); frames(2); a.findViewById<View>(R.id.ssokBox).visibility = View.VISIBLE; a.findViewById<View>(R.id.ssokDim).visibility = View.VISIBLE; frames(2); shot(a, "pleos-0h-ssok")
-        a.findViewById<View>(R.id.ssokBox).visibility = View.GONE; a.findViewById<View>(R.id.ssokDim).visibility = View.GONE; a.findViewById<Button>(R.id.moreBtn).performClick(); frames(2); shot(a, "pleos-0i-more"); a.findViewById<Button>(R.id.tourBtn).performClick(); frames(3); shot(a, "pleos-0j-tour")   // 쏙 순간 판 모양만(시연 끝까지 돌리지 않고 켜서 본다)
+        a.findViewById<View>(R.id.again).performClick(); frames(2); a.findViewById<View>(R.id.ssokBox).visibility = View.VISIBLE; a.findViewById<View>(R.id.ssokDim).visibility = View.VISIBLE; frames(2); shot(a, "pleos-0h-ssok")
+        a.findViewById<View>(R.id.ssokBox).visibility = View.GONE; a.findViewById<View>(R.id.ssokDim).visibility = View.GONE; a.findViewById<View>(R.id.moreBtn).performClick(); frames(2); shot(a, "pleos-0i-more")   // 쏙 순간 판 모양만(시연 끝까지 돌리지 않고 켜서 본다)
+    }
+
+    @org.junit.After fun lookReset() { androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO) }   // 밝기는 프로세스 전체에 남는다
+    /** 어두운 화면: 설정의 '화면 밝기'로 바꿔도 글과 바탕이 같이 바뀐다 */
+    @Test @Config(qualifiers = "w1280dp-h912dp-land-night-mdpi") fun dark_screens() {
+        org.robolectric.RuntimeEnvironment.getApplication().getSharedPreferences("ssok", 0).edit().putString("look", "auto").commit()
+        val c = Robolectric.buildActivity(MainActivity::class.java).setup(); val a = c.get(); a.findViewById<View>(R.id.opening).performClick(); frames(3); shot(a, "pleos-7a-dark-home")
+        for ((id, n) in listOf(R.id.dTips to "tips", R.id.dMir to "mirror", R.id.dLb to "records", R.id.dSet to "settings")) { a.findViewById<View>(id).performClick(); frames(2); shot(a, "pleos-7b-dark-$n") }
+        a.findViewById<View>(R.id.moreClose).performClick(); a.findViewById<View>(R.id.startGuide).performClick(); frames(3); shot(a, "pleos-7c-dark-play")
+    }
+
+    /** 확인창 · 점수 결과 · 못 들어간 결과 · 기록 · 자유 연습: 잃을 것이 있을 때만 묻고, 덮은 화면을 봐도 하던 것이 남는다 */
+    @Test fun ask_records_result() {
+        val (_, a) = open(R.id.startBtn); layout(a); val ask = a.findViewById<View>(R.id.ask); fun tapId(id: Int) { a.findViewById<View>(id).performClick(); frames(2) }; fun vis(id: Int) = a.findViewById<View>(id).visibility == View.VISIBLE
+        tapId(R.id.resetBtn); assertEquals("출발 전에는 묻지 않는다", View.GONE, ask.visibility)
+        val e = engine(a); field(e, "elapsed").set(e, 9.0); tapId(R.id.resetBtn); assertEquals("하던 연습이 있으면 묻는다", View.VISIBLE, ask.visibility); shot(a, "pleos-6a-ask")
+        ask.performClick(); assertEquals("창 밖 = 닫기만", View.GONE, ask.visibility); assertTrue("연습은 그대로", engine(a) === e)
+        tapId(R.id.moreBtn); tapId(R.id.helpBtn); assertTrue(vis(R.id.help)); val t0 = e.elapsed; frames(20); assertEquals("덮은 동안 멈춘다", t0, e.elapsed, 1e-9); assertTrue(vis(R.id.dPlay)); tapId(R.id.dPlay); assertTrue("이어 하기 = 같은 판", engine(a) === e && !vis(R.id.help) && !vis(R.id.dock))
+        val sl = e.scenario.slot; val b = e.model.body(app.parkingcoach.sim.Pose(0.0, 0.0, sl.heading)).c; fun park(dx: Double, ph: String) { val g = engine(a); field(g, "elapsed").set(g, 52.0); field(g, "pose").set(g, app.parkingcoach.sim.Pose(sl.c.x - b.x + dx, sl.c.y - b.y, sl.heading)); field(g, "inSlot").set(g, ph == "PARKED"); field(g, "phase").set(g, app.parkingcoach.game.Phase.valueOf(ph)); a.javaClass.getDeclaredMethod("showDone").apply { isAccessible = true }.invoke(a) }
+        park(0.04, "PARKED"); frames(1); a.findViewById<app.parkingcoach.render.ReplayView>(R.id.replay); shot(a, "pleos-6b-score"); assertTrue(a.findViewById<TextView>(R.id.doneTitle).text.startsWith("쏙! "))
+        tapId(R.id.next); assertTrue("저장 안 한 기록", vis(R.id.ask)); tapId(R.id.askYes); assertTrue("저장하고 다음으로", !vis(R.id.done) && a.getSharedPreferences("ssok", 0).getString("pt.1.AVANTE", "")!!.isNotEmpty())
+        tapId(R.id.backBtn); assertTrue(vis(R.id.setup)); (a.findViewById<android.widget.LinearLayout>(R.id.stageList)).getChildAt(0).performClick(); frames(1); shot(a, "pleos-6c-home-top5"); tapId(R.id.dLb); shot(a, "pleos-6d-records"); tapId(R.id.dHome)
+        (a.findViewById<android.widget.LinearLayout>(R.id.homeTabs)).getChildAt(4).performClick(); (a.findViewById<android.widget.LinearLayout>(R.id.stageList)).getChildAt(1).performClick(); frames(1); shot(a, "pleos-6e-free")
+        (a.findViewById<android.widget.LinearLayout>(R.id.homeTabs)).getChildAt(1).performClick(); tapId(R.id.startGuide); val g = engine(a); field(g, "hint").set(g, "아직이에요. 칸에서 옆으로 3.0 m 벗어났어요."); park(3.0, "ENDED"); shot(a, "pleos-6f-ended"); assertTrue(vis(R.id.againPri) && !vis(R.id.next))
     }
 
     /** ① 아래 줄: 핸들 · 기어 기둥 · 조작부(계기판 / P · 비상등 · 라디오 / 페달) · 미러가 줄 안에 들어오고 서로 겹치지 않는다. 계기판은 조작부 폭 그대로 */
@@ -119,7 +141,7 @@ class PleosWindowTest {
     /** ② 미러 하나: 탭 = 반대쪽(라벨 '왼쪽 미러'/'오른쪽 미러'), 끌기 = 각도, 두 번 누름 = 그 미러 원위치(반대쪽으로 넘어가 버리지 않는다) */
     @Test fun mirror_tap_drag_doubleTap() {
         val (_, a) = open(); layout(a)
-        val mir = a.findViewById<MirrorView>(R.id.mir); val label = a.findViewById<TextView>(R.id.mirLabel); val sw = a.findViewById<Button>(R.id.mirSw)
+        val mir = a.findViewById<MirrorView>(R.id.mir); val label = a.findViewById<TextView>(R.id.mirLabel); val sw = a.findViewById<View>(R.id.mirSw)
         assertEquals("1번(오른쪽 칸)은 오른쪽 미러가 먼저", 1, mir.side); assertEquals("오른쪽 미러", label.text.toString()); assertEquals("왼쪽 미러로", sw.contentDescription.toString())
         val cx = mir.width / 2f; val cy = mir.height / 2f
         click(mir, cx, cy); assertEquals("한 번 누르면 반대쪽", -1, mir.side); assertEquals("왼쪽 미러", label.text.toString()); assertEquals("오른쪽 미러로", sw.contentDescription.toString())
@@ -139,26 +161,26 @@ class PleosWindowTest {
     @Test fun guideMode_hazard_then_D_advancesBadge() {
         val (_, a) = open(R.id.startGuide); layout(a)
         val step = a.findViewById<TextView>(R.id.step); val panel = a.findViewById<ClusterView>(R.id.panel); val top = a.findViewById<TopView>(R.id.topView)
-        assertEquals("연습", a.findViewById<TextView>(R.id.modeChip).text.toString()); assertEquals("1/10", step.text.toString()); assertNull(top.stopMark)
+        assertEquals("연습", a.findViewById<TextView>(R.id.modeChip).text.toString()); assertEquals("1 / 10", step.text.toString()); assertNull(top.stopMark)
         assertTrue(a.findViewById<TextView>(R.id.hintTxt).text.toString().contains("비상등"))
-        a.findViewById<Button>(R.id.hazBtn).performClick(); frames(2)
-        assertEquals("비상등 → 2/10", "2/10", step.text.toString()); assertTrue("✓ 팝업: ${panel.data.msg}", panel.data.msg.startsWith("✓ 비상등"))
+        a.findViewById<View>(R.id.hazBtn).performClick(); frames(2)
+        assertEquals("비상등 → 2/10", "2 / 10", step.text.toString()); assertTrue("✓ 팝업: ${panel.data.msg}", panel.data.msg.startsWith("✓ 비상등"))
         assertTrue("브레이크는 시작 때 밟힌 채(고정)", a.findViewById<BrakeBarView>(R.id.brake).latch)
         a.findViewById<StalkView>(R.id.stalk).step(1); frames(2)   // ▲ 한 번 = D
-        assertEquals("D 가 들어갔다", "D", engine(a).gear); assertEquals("D → 3/10", "3/10", step.text.toString()); assertTrue("✓ 팝업: ${panel.data.msg}", panel.data.msg == "✓ D")   // 완료 이름은 짧게(비상등 · D · 자리 잡기 …, 2026-10-27)
+        assertEquals("D 가 들어갔다", "D", engine(a).gear); assertEquals("D → 3/10", "3 / 10", step.text.toString()); assertTrue("✓ 팝업: ${panel.data.msg}", panel.data.msg == "✓ D")   // 완료 이름은 짧게(비상등 · D · 자리 잡기 …, 2026-10-27)
         assertNotNull("공식 자리 단계엔 '여기서 멈춤' 점선", top.stopMark); run { val e = engine(a); val bp = e.model.bumper(e.pose, false); assertEquals("정지선은 뒷바퀴가 아니라 앞범퍼가 닿을 자리", e.scenario.formulaX - 0.15 + kotlin.math.hypot(bp.x - e.pose.x, bp.y - e.pose.y), top.stopMark!!.x, 0.05) }
         shot(a, "pleos-3-guide-3of7")
         // 브레이크를 떼면 크리핑 → 공식 자리에 오면 "지금 멈춰요" → 서면 다음 단계로
         val hint = a.findViewById<TextView>(R.id.hintTxt); brakeOff(a); var i = 0; while (i < 1200 && hint.text.toString() != "지금 멈춰요") { frames(1); i++ }
         assertEquals("공식 자리에서 멈추라고 한다", "지금 멈춰요", hint.text.toString()); a.findViewById<BrakeBarView>(R.id.brake).let { b -> click(b, b.width - 4f, b.height / 2f) }; frames(10)
-        assertEquals("공식 자리 도달 → 5/10 (프레임 $i)", "5/10", step.text.toString()); assertNull("점선은 그 단계에서만", top.stopMark)
+        assertEquals("공식 자리 도달 → 5/10 (프레임 $i)", "5 / 10", step.text.toString()); assertNull("점선은 그 단계에서만", top.stopMark)
     }
 
     /** ④ 팁 › 타기 전 준비: 의자·핸들 끌기, 룸미러 탭에서 거울 끌기, 사이드미러 탭 = 거울 맞추기 */
     @Test fun prep_seat_room_side() {
         val (_, a) = open(); layout(a)
-        a.findViewById<Button>(R.id.dTips).performClick(); assertEquals(View.VISIBLE, a.findViewById<View>(R.id.tips).visibility)
-        a.findViewById<Button>(R.id.prepSeatBtn).performClick(); frames(2); layout(a)
+        a.findViewById<View>(R.id.dTips).performClick(); assertEquals(View.VISIBLE, a.findViewById<View>(R.id.tips).visibility)
+        a.findViewById<View>(R.id.prepSeatBtn).performClick(); frames(2); layout(a)
         val prep = a.findViewById<View>(R.id.prep); val pv = a.findViewById<PrepView>(R.id.prepView); assertEquals(View.VISIBLE, prep.visibility); assertEquals("seat", pv.tab)
         assertTrue("준비 화면이 그려질 크기 ${pv.width}×${pv.height}", pv.width >= 400 && pv.height >= 200)
         val say = a.findViewById<TextView>(R.id.prepAngle); val pass = a.findViewById<TextView>(R.id.prepPass)
@@ -166,14 +188,14 @@ class PleosWindowTest {
         assertEquals("처음은 너무 뒤", 4, pv.seatStep); assertTrue(say.text.contains("의자를 앞으로")); drag(-pv.width.toFloat(), 0f)
         assertEquals("끝까지 당기면 핸들에 닿는 자리", 0, pv.seatStep); assertTrue(say.text.contains("의자를 뒤로")); assertEquals("", pass.text.toString()); shot(a, "pleos-4a-prep-seat0")
         pv.seat = 2.0; pv.onChange?.invoke(); assertEquals("의자를 맞췄어요", pass.text.toString()); assertEquals("", say.text.toString()); shot(a, "pleos-4a-prep-seat")
-        a.findViewById<Button>(R.id.prepTabWheel).performClick(); frames(1); assertEquals("wheel", pv.tab); assertEquals(0, pv.wheelStep); assertTrue(say.text.contains("핸들을 위로")); drag(0f, -pv.height.toFloat())
+        a.findViewById<View>(R.id.prepTabWheel).performClick(); frames(1); assertEquals("wheel", pv.tab); assertEquals(0, pv.wheelStep); assertTrue(say.text.contains("핸들을 위로")); drag(0f, -pv.height.toFloat())
         assertEquals("끝까지 올리면 계기판이 가린다", 2, pv.wheelStep); assertTrue(say.text.contains("핸들을 아래로")); shot(a, "pleos-4a-prep-wheel")
-        a.findViewById<Button>(R.id.prepTabRoom).performClick(); frames(1); assertEquals("room", pv.tab)
+        a.findViewById<View>(R.id.prepTabRoom).performClick(); frames(1); assertEquals("room", pv.tab)
         drag(-pv.width.toFloat(), 0f); assertEquals("왼쪽 끝", -40.0, pv.mx, 0.1); assertTrue(say.text.toString().startsWith("미러를 오른쪽으로"))
         pv.mx = 0.0; pv.my = 0.0; pv.onChange?.invoke(); assertEquals("룸미러를 맞췄어요", pass.text.toString()); shot(a, "pleos-4b-prep-room")
-        a.findViewById<Button>(R.id.prepTabSide).performClick(); frames(2)
-        assertEquals("사이드미러 탭 = 미러 맞추기", View.VISIBLE, a.findViewById<View>(R.id.mirprac).visibility); assertEquals(View.GONE, prep.visibility); shot(a, "pleos-4c-mirror-practice")
-        a.findViewById<Button>(R.id.mpClose).performClick(); assertEquals(View.VISIBLE, a.findViewById<View>(R.id.tips).visibility)
+        a.findViewById<View>(R.id.dTips).performClick(); a.findViewById<View>(R.id.prepSideBtn).performClick(); frames(2)
+        assertEquals("사이드미러 카드 = 미러 맞추기", View.VISIBLE, a.findViewById<View>(R.id.mirprac).visibility); assertEquals(View.GONE, prep.visibility); shot(a, "pleos-4c-mirror-practice")
+        a.findViewById<View>(R.id.dPlay).performClick(); assertEquals("이어 하기 = 하던 연습으로", View.GONE, a.findViewById<View>(R.id.mirprac).visibility); assertEquals(View.GONE, a.findViewById<View>(R.id.setup).visibility)
     }
 
     /** 홈 중급 탭: 통과 체크 · 점수 · 돌발 사람 그림이 한 줄에 맞게 보이는가 */
@@ -186,10 +208,10 @@ class PleosWindowTest {
     /** ⑤ 8번(중급 · 후면 · 보행자): D 로 가면 사람이 옆에서 걸어 나오고 경보 배너 · 어라운드뷰 · 카메라에 보인다. 멈추면 '멈춤'으로 센다 */
     @Test fun stage8_walker_appears() {
         val c = Robolectric.buildActivity(MainActivity::class.java).setup(); val a = c.get()
-        a.findViewById<View>(R.id.opening).performClick(); field(a, "stageIdx").set(a, 7); a.findViewById<Button>(R.id.startBtn).performClick(); frames(12)
-        if (a.findViewById<View>(R.id.tour).visibility == View.VISIBLE) a.findViewById<Button>(R.id.tourX).performClick(); frames(2); layout(a)
+        a.findViewById<View>(R.id.opening).performClick(); field(a, "stageIdx").set(a, 7); a.findViewById<View>(R.id.startBtn).performClick(); frames(12)
+        frames(2); layout(a)
         val e = engine(a); assertEquals(8, e.scenario.title.substringBefore('.').toInt()); assertEquals(HazType.WALKER, e.scenario.hazType)
-        a.findViewById<Button>(R.id.hazBtn).performClick(); a.findViewById<StalkView>(R.id.stalk).step(1); frames(2); assertEquals("D", e.gear)
+        a.findViewById<View>(R.id.hazBtn).performClick(); a.findViewById<StalkView>(R.id.stalk).step(1); frames(2); assertEquals("D", e.gear)
         brakeOff(a); var i = 0; while (i < 400 && e.hazard == null) { frames(1); i++ }
         val hz = e.hazard; assertNotNull("돌발이 나와야 한다(프레임 $i, 이동 ${"%.1f".format(e.travelled)} m)", hz); assertEquals(HazType.WALKER, hz!!.type)
         assertEquals(View.VISIBLE, a.findViewById<View>(R.id.hazBanner).visibility); assertTrue(a.findViewById<TextView>(R.id.hazBanner).text.toString().contains("보행자"))

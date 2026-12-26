@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 기록(웹 #recs): 연습마다 가장 좋은 점수. 내용은 MainActivity.renderRecs 가 채운다 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:orientation="vertical" android:id="@+id/recs" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg" android:layout_marginTop="96dp" android:paddingLeft="32dp" android:paddingRight="32dp" android:paddingTop="16dp" android:paddingBottom="32dp" android:visibility="gone" android:clickable="true">
+    <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="80dp">
+        <TextView android:text="기록" style="@style/T40B" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+        <TextView android:text="" style="@style/T30" android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/recsSub" android:textColor="@color/fg2" android:layout_marginLeft="16dp" android:layout_marginTop="4dp"/>
+    </LinearLayout>
+    <ScrollView android:scrollbars="none" android:fillViewport="true" android:layout_width="match_parent" android:id="@+id/recScroll" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:orientation="vertical" android:id="@+id/recGrid" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+    </ScrollView>
+</LinearLayout>

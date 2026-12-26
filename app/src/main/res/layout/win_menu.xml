@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 설정 창(웹 .dv-menu): 위에서 뜨는 창 하나. 창 밖 · 닫기로 닫힌다. 음악은 앱에만 있다 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/moreMenu" android:background="#99000000" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" android:clickable="true">
+    <LinearLayout android:orientation="vertical" android:background="@drawable/bg_menu48" android:padding="32dp" android:elevation="12dp" android:clickable="true" android:layout_width="758dp" android:layout_height="wrap_content" android:layout_gravity="top|end" android:layout_marginTop="112dp" android:layout_marginRight="32dp">
+        <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="64dp">
+            <TextView android:text="설정" style="@style/T40B" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"/>
+            <ImageButton android:id="@+id/moreClose" android:src="@drawable/ic_close" android:contentDescription="닫기" style="@style/Ic" android:background="@drawable/bg_dv_plate" android:layout_width="64dp" android:layout_height="64dp"/>
+        </LinearLayout>
+        <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp">
+            <Button android:text="소리" style="@style/Set.Sw" android:id="@+id/soundBtn" android:layout_width="0dp" android:layout_weight="1" android:layout_height="100dp"/>
+            <Button android:text="도움말" style="@style/Set" android:id="@+id/helpBtn" android:drawableRight="@drawable/ic_chev" android:layout_width="0dp" android:layout_weight="1" android:layout_height="100dp" android:layout_marginLeft="12dp"/>
+        </LinearLayout>
+        <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp">
+            <Button android:text="안내 문장" style="@style/Set.Sw" android:id="@+id/coachBtn" android:layout_width="0dp" android:layout_weight="1" android:layout_height="100dp"/>
+            <Button android:text="안내선" style="@style/Set.Sw" android:id="@+id/guideBtn" android:layout_width="0dp" android:layout_weight="1" android:layout_height="100dp" android:layout_marginLeft="12dp"/>
+        </LinearLayout>
+        <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp">
+            <FrameLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="100dp">
+                <Button android:text="화면 밝기" style="@style/Set" android:id="@+id/lookBtn" android:layout_width="match_parent" android:layout_height="match_parent"/>
+                <TextView android:text="" style="@style/T30" android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/lookVal" android:textColor="@color/fg3" android:layout_gravity="center_vertical|end" android:layout_marginRight="24dp"/>
+            </FrameLayout>
+            <FrameLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="100dp" android:layout_marginLeft="12dp">
+                <Button android:text="후진 미러" style="@style/Set" android:id="@+id/dipBtn" android:layout_width="match_parent" android:layout_height="match_parent"/>
+                <TextView android:text="" style="@style/T30" android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/dipVal" android:textColor="@color/fg3" android:layout_gravity="center_vertical|end" android:layout_marginRight="24dp"/>
+            </FrameLayout>
+        </LinearLayout>
+        <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:background="@drawable/bg_set" android:gravity="center_vertical" android:paddingLeft="24dp" android:paddingRight="12dp" android:layout_width="match_parent" android:layout_height="100dp" android:layout_marginTop="12dp">
+            <TextView android:id="@+id/mTitle" style="@style/T24B" android:text="음악" android:singleLine="true" android:ellipsize="end" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>
+            <ImageButton android:id="@+id/mPrev" android:src="@drawable/ic_prev" android:contentDescription="이전 곡" style="@style/Ic" android:layout_width="64dp" android:layout_height="64dp" android:layout_marginLeft="8dp"/>
+            <ImageButton android:id="@+id/mPlay" android:src="@drawable/ic_mplay" android:contentDescription="음악 재생" style="@style/Ic" android:layout_width="64dp" android:layout_height="64dp" android:layout_marginLeft="8dp"/>
+            <ImageButton android:id="@+id/mNext" android:src="@drawable/ic_next" android:contentDescription="다음 곡" style="@style/Ic" android:layout_width="64dp" android:layout_height="64dp" android:layout_marginLeft="8dp"/>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

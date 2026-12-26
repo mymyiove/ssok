@@ -51,7 +51,7 @@ class StalkView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = n
     override fun onDraw(c: Canvas) {
         val W = width.toFloat(); val H = height.toFloat(); if (W <= 0 || H <= 0) return
         // 웹 .dv-gear 와 같다: 검은 유리 부품 위에 D N R, 지금 단만 켜진 흰 칸
-        Part.draw(c, "gear", 0f, 0f, W, H, 26 * d); val pad = 8 * d; val h = (H - 2 * pad) / 3; pText.textSize = 36 * d
+        Part.draw(c, "gear", 0f, 0f, W, H, 26 * d); val pad = 8 * d; val h = (H - 2 * pad) / 3; pText.textSize = 40 * d
         for ((i, k) in KS.withIndex()) { val on = k == gear; rect.set(pad, pad + h * i, W - pad, pad + h * (i + 1))
             if (on) { pFill.color = Part.LIT; c.drawRoundRect(rect, 20 * d, 20 * d, pFill) } else if (k == want) { rect.inset(2 * d, 2 * d); pRing.color = Part.RING; c.drawRoundRect(rect, 18 * d, 18 * d, pRing) }
             pText.color = if (on) Part.INK else if (k == want) Part.WHITE else Part.DIM; c.drawText(k, W / 2, pad + h * (i + 0.5f) + pText.textSize * 0.35f, pText) }

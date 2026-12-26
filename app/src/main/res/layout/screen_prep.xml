@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 타기 전 준비(웹 #prep): 의자 · 핸들 · 룸미러 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:orientation="vertical" android:id="@+id/prep" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg" android:layout_marginTop="96dp" android:paddingLeft="32dp" android:paddingRight="32dp" android:paddingTop="16dp" android:paddingBottom="32dp" android:visibility="gone" android:clickable="true">
+    <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="80dp">
+        <TextView android:text="의자 위치" style="@style/T40B" android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/prepTitle"/>
+        <TextView android:text="의자를 앞뒤로 끌어 보세요" style="@style/T30" android:layout_width="0dp" android:layout_height="wrap_content" android:id="@+id/prepSub" android:textColor="@color/fg2" android:layout_marginLeft="20dp" android:layout_marginTop="4dp" android:singleLine="true" android:layout_weight="1"/>
+    </LinearLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="7dp" android:background="@drawable/bg_view32" android:clipToOutline="true">
+        <app.parkingcoach.render.PrepView android:id="@+id/prepView" android:contentDescription="운전 자세 그림" android:layout_width="match_parent" android:layout_height="match_parent"/>
+    </FrameLayout>
+    <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp">
+        <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:gravity="center_vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content">
+            <TextView android:text="1" style="@style/Num" android:layout_width="32dp" android:layout_height="32dp" android:id="@+id/pp1n" android:background="@drawable/bg_num"/>
+            <TextView android:text="" style="@style/T30" android:layout_width="0dp" android:layout_height="wrap_content" android:id="@+id/pp1" android:textColor="@color/fg2" android:layout_weight="1" android:layout_marginLeft="12dp"/>
+        </LinearLayout>
+        <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:gravity="center_vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginLeft="16dp">
+            <TextView android:text="2" style="@style/Num" android:layout_width="32dp" android:layout_height="32dp" android:id="@+id/pp2n" android:background="@drawable/bg_num"/>
+            <TextView android:text="" style="@style/T30" android:layout_width="0dp" android:layout_height="wrap_content" android:id="@+id/pp2" android:textColor="@color/fg2" android:layout_weight="1" android:layout_marginLeft="12dp"/>
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="44dp" android:layout_marginTop="8dp">
+        <TextView android:text="" style="@style/T30B" android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/prepAngle"/>
+        <TextView android:text="" style="@style/T30B" android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/prepPass" android:textColor="@color/green"/>
+    </LinearLayout>
+    <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:layout_width="match_parent" android:layout_height="100dp" android:layout_marginTop="20dp">
+        <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:background="@drawable/bg_seg32" android:padding="10dp" android:layout_width="0dp" android:layout_weight="932" android:layout_height="match_parent">
+            <Button android:text="의자" style="@style/Seg30" android:id="@+id/prepTabSeat" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/>
+            <Button android:text="핸들" style="@style/Seg30" android:id="@+id/prepTabWheel" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/>
+            <Button android:text="룸미러" style="@style/Seg30" android:id="@+id/prepTabRoom" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/>
+        </LinearLayout>
+        <Button android:text="다시 맞추기" style="@style/Act" android:id="@+id/prepShuffle" android:layout_width="0dp" android:layout_weight="268" android:layout_height="match_parent" android:layout_marginLeft="16dp"/>
+    </LinearLayout>
+</LinearLayout>
