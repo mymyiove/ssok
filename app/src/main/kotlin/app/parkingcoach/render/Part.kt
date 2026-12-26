@@ -20,9 +20,11 @@ object Part {
 }
 
 /** 버튼 배경으로 쓰는 부품. 누르면 밝아진다 */
-class PartDrawable(private val name: String, private val dp: Float) : Drawable() {
+class PartDrawable(private val name: String, private val dp: Float, private val lit: Boolean = false) : Drawable() {
+    private val on = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Part.LIT }
     private val hi = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Scene.rgba(255, 255, 255, 0.16) }; private var down = false
     override fun draw(c: Canvas) { val b = bounds; Part.draw(c, name, b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), b.bottom.toFloat(), 26 * dp)
+        if (lit) c.drawRoundRect(b.left + 8 * dp, b.top + 8 * dp, b.right - 8 * dp, b.bottom - 8 * dp, 18 * dp, 18 * dp, on)   // 켜짐: 테두리는 두고 안쪽만 밝게(기어와 같다)
         if (down) c.drawRoundRect(b.left + 4 * dp, b.top + 4 * dp, b.right - 4 * dp, b.bottom - 4 * dp, 22 * dp, 22 * dp, hi) }
     override fun isStateful() = true
     override fun onStateChange(s: IntArray): Boolean { val d = s.contains(android.R.attr.state_pressed); if (d == down) return false; down = d; invalidateSelf(); return true }

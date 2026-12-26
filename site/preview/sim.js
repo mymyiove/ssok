@@ -578,7 +578,8 @@
   }
 
   // 돌발 동작 사진(3d/h_*.webp, 가로 5칸 × rows 줄. walk = 걷기 장수): px 1 m 의 화소 · pad 발밑 여백 · step 걸음 한 바퀴(두 걸음) 거리 m · sw 그늘 폭
-  const HAZ_PIC = { walker: { k: "person", px: 300, pad: 12, step: 1.3, sw: 0.75, rows: 4, walk: 16 }, child: { k: "child", px: 420, pad: 12, step: 1.25, sw: 0.55, rows: 4, walk: 16 }, cart: { k: "cart", px: 300, pad: 12, step: 1.25, sw: 1.7, rows: 2, walk: 6 } };
+  // 파일 이름 끝의 4 = 줄 수. 그림의 칸 배치를 바꾸면 이름도 바꾼다: 배포 중에 옛 코드와 새 그림이 섞이면 윗줄 다리가 같이 나온다(PM 2026-12-26)
+  const HAZ_PIC = { walker: { k: "person4", px: 300, pad: 12, step: 1.3, sw: 0.75, rows: 4, walk: 16 }, child: { k: "child4", px: 420, pad: 12, step: 1.25, sw: 0.55, rows: 4, walk: 16 }, cart: { k: "cart", px: 300, pad: 12, step: 1.25, sw: 1.7, rows: 2, walk: 6 } };
   const hazPic = t => HAZ_PIC[t] || HAZ_PIC.walker;
   /** 지금 보일 칸: 0~5 걷기(간 거리로 골라 발이 미끄러지지 않는다) · 6 서기 · 7 인사 · 8, 9 놀람 · 10~19 걷기 이어서(어른 · 아이는 16장) */
   function hazFrame(hz) {

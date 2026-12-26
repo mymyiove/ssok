@@ -128,7 +128,9 @@ html.port .dv .dv-haz,html.port .dv .dv-haz.on,html.port .dv .dv-p{background-im
 .dv .dv-pedal{background-color:#3A3B3D;background-image:url(../preview/ctl/pedal.webp)}html.port .dv .dv-pedal{background-image:url(../preview/ctl/pedal_w.webp)}
 .dv .dv-haz:active,.dv .dv-p:active{filter:brightness(1.5)}
 .dv .dv-gear span{border-radius:16px;background-clip:content-box;color:rgba(255,255,255,.72)}
-.dv .dv-gear span.on,.dv .dv-p.on{background:#F4F5F7;color:#131417}
+.dv .dv-gear span.on{background:#F4F5F7;color:#131417}
+/* P 켜짐: 검은 테두리는 두고 안쪽만 밝게 = 기어와 같은 모양. 통째로 밝히면 밝은 바탕에 묻힌다(PM 2026-12-26) */
+.dv .dv-p.on{color:#131417;isolation:isolate}.dv:not(.wide) .dv-p.on{position:relative}.dv .dv-p.on::before{content:"";position:absolute;inset:8px;border-radius:18px;background:#F4F5F7;z-index:-1}
 .dv .dv-haz{color:rgba(255,255,255,.8)}.dv .dv-haz.on,:root[data-theme="light"] .dv .dv-haz.on{color:#FF8A00}.dv .dv-haz.on.blink,:root[data-theme="light"] .dv .dv-haz.on.blink{color:rgba(255,138,0,.4)}
 .dv .dv-pedal .cap{color:#FFF}.dv .dv-pedal .stop{background:rgba(255,255,255,.8)}
 .dv .dv-pedal .fill,:root[data-theme="light"] .dv .dv-pedal .fill{background:rgba(255,255,255,.1)}.dv .dv-pedal.on .fill,:root[data-theme="light"] .dv .dv-pedal.on .fill{background:rgba(255,255,255,.16)}
@@ -301,7 +303,7 @@ html.port .dv.demo .dv-tb#dvDemo{font-size:24px;padding:0 10px;min-width:0}html.
 html:not(.port) .dv:not(.wide) .dv-tv{left:680px;width:auto}   /* 남는 가로는 빈칸으로 두지 않고 어라운드뷰가 쓴다 */
 
 /* 6차 외부 평가(2026-12-25) */
-html.port .dv .dv-p.on{background-image:none}
+
 .done .cells div{flex:1 1 0;min-width:0}
 .dv .dv-ssok button{font-size:30px}
 html.port .dv.demo .dv-tb#dvDemo{padding:0 4px}

@@ -491,7 +491,7 @@ class MainActivity : AppCompatActivity() {
             if (!sim) { brake.set(if (inp.brake) 1.0 else 0.0, inp.brake); syncHaz() }
             if (snap.gear != lastGear) { if (snap.gear == "R" && lastGear != null && mir.dip != "off") clusterSay(if (mir.dip == "both") "후진이라 미러를 내렸어요" else "후진이라 오른쪽 미러를 내렸어요", 1500); lastGear = snap.gear }
             stalk.set(snap.gear)
-            run { val fin = snap.phase == Phase.PARKED || snap.phase == Phase.ENDED; val b = v<Button>(R.id.pBtn); if (b.isActivated != fin) { b.isActivated = fin; if (fin) b.setBackgroundResource(R.drawable.bg_pbtn_on) else b.background = PartDrawable("btn", resources.displayMetrics.density); b.setTextColor(if (fin) Part.INK else Part.WHITE) } }   // P 는 눌러 끝낸 뒤 켜진 채
+            run { val fin = snap.phase == Phase.PARKED || snap.phase == Phase.ENDED; val b = v<Button>(R.id.pBtn); if (b.isActivated != fin) { b.isActivated = fin; b.background = PartDrawable("btn", resources.displayMetrics.density, lit = fin); b.setTextColor(if (fin) Part.INK else Part.WHITE) } }   // P 는 눌러 끝낸 뒤 켜진 채
             setT(R.id.camLabel, if (snap.reverse) "후방 카메라" else "전방 카메라"); run { val want = if (live?.ready == true && !snap.reverse) View.GONE else View.VISIBLE; val l = v<View>(R.id.camLabel); if (l.visibility != want) l.visibility = want }   // 3D 의 전진 화면은 카메라가 아니라 앞유리로 본 모습
             setT(R.id.kindLabel, when (engine.scenario.kind) { Kind.PARALLEL -> "평행 주차"; Kind.ANGLED -> "사선 주차"; else -> if (engine.scenario.forward) "전면 주차" else "후면 주차" })
             val banner = v<TextView>(R.id.hazBanner)
