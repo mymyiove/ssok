@@ -184,7 +184,7 @@ class MainActivity : AppCompatActivity() {
     /** 낱말 가운데에서 줄이 바뀌지 않게 글자 사이를 붙인다(웹 word-break: keep-all) */
     private fun keep(t: String) = t.replace(Regex("(?<=[가-힣A-Z0-9])(?=[가-힣.])"), "\u2060")
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
-    private fun txt(t: CharSequence, sp: Float, c: Int, bold: Boolean = false) = TextView(this).apply { text = t; textSize = sp; setTextColor(col(c)); includeFontPadding = false; if (bold) typeface = android.graphics.Typeface.DEFAULT_BOLD }
+    private fun txt(t: CharSequence, sp: Float, c: Int, bold: Boolean = false) = TextView(this).apply { text = t; textSize = sp; setTextColor(col(c)); includeFontPadding = false; if (bold) typeface = app.parkingcoach.render.Fonts.bold(this@MainActivity) }
     private fun img(id: Int, size: Int) = android.widget.ImageView(this).apply { setImageResource(id); layoutParams = LinearLayout.LayoutParams(dp(size), dp(size)); importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
     /** 이름(30) 아래 설명(24) */
     private fun col2(t: String, sub: String) = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; addView(txt(t, 30f, R.color.fg, true).apply { maxLines = 1 }); if (sub.isNotEmpty()) addView(txt(sub, 24f, R.color.fg2).apply { maxLines = 1 }) }
@@ -216,7 +216,7 @@ class MainActivity : AppCompatActivity() {
         val el = v<LinearLayout>(R.id.stageList); el.removeAllViews(); val cleared = prefs.getStringSet("cleared", emptySet()) ?: emptySet()
         fun pick(idx: Int) { if (idx == stageIdx) return; if (idx == COURSE || idx == DAILY3) course = newCourse(idx); stageIdx = idx; newSeed(); renderList(); renderSetupPane() }   // 고른 줄을 다시 눌러도 시작하지 않는다(시작은 아래 버튼)
         val tabs = v<LinearLayout>(R.id.homeTabs); tabs.removeAllViews(); val tierNames = Tier.ALL.map { it.name }; val names = listOf("오늘") + tierNames + listOf("코스")
-        names.forEachIndexed { i, n -> val tb = Button(this); tb.text = n; tb.textSize = 30f; tb.typeface = android.graphics.Typeface.DEFAULT_BOLD; tb.minWidth = 0; tb.minimumWidth = 0; tb.setPadding(0, 0, 0, 0); tb.maxLines = 1; tb.isSelected = i == homeTab
+        names.forEachIndexed { i, n -> val tb = Button(this); tb.text = n; tb.textSize = 30f; tb.typeface = app.parkingcoach.render.Fonts.bold(this@MainActivity); tb.minWidth = 0; tb.minimumWidth = 0; tb.setPadding(0, 0, 0, 0); tb.maxLines = 1; tb.isSelected = i == homeTab
             tb.setBackgroundResource(if (i == homeTab) R.drawable.bg_seg_on else android.R.color.transparent); tb.setTextColor(col(if (i == homeTab) R.color.fg else R.color.fg2))
             tb.setOnClickListener { homeTab = i; if (tabOf(stageIdx) != i) pick(if (i == 0) DAILY else if (i == names.size - 1) COURSE else Stages.ALL.indices.first { tabOf(it) == i }) else renderList() }; tabs.addView(tb, LinearLayout.LayoutParams(0, -1, 1f)) }
         val dy = daily()
@@ -253,7 +253,7 @@ class MainActivity : AppCompatActivity() {
         mir.side = if (opt.side == Side.L) -1 else 1; mirAdj.clear(); mir.pitchDeg = null; mir.yawDeg = null; mirLabel()   // 칸 쪽 미러가 먼저(PM 2026-10-27)
         demo = if (withDemo) DemoDriver(sc, opt, mistake) else null; demoDone = false; demoSteer0 = vs.steeringDeg; demoHold = null; demoLast = null; demoCapShown = ""
         top.ghostPoses = if (!withDemo) ghostPoses() else emptyList()   // 실시간 고스트 차(연습 모드)
-        demoCap = ""; demoArrived = false; v<View>(R.id.ssokBox).visibility = View.GONE; v<View>(R.id.ssokDim).visibility = View.GONE; bumpMsg = ""; bumpUntil = 0; lastHits = 0
+        demoCap = ""; demoArrived = false; cam.lookZero(); v<View>(R.id.ssokBox).visibility = View.GONE; v<View>(R.id.ssokDim).visibility = View.GONE; bumpMsg = ""; bumpUntil = 0; lastHits = 0
         saved = false; lastScore = null
         v<TextView>(R.id.stageName).text = sc.title
         done.visibility = View.GONE; if (running) v<View>(R.id.dock).visibility = View.GONE; v<View>(R.id.hazBanner).visibility = View.GONE
@@ -413,7 +413,7 @@ class MainActivity : AppCompatActivity() {
             b.setOnClickListener { guard { if ((idx == COURSE || idx == DAILY3) && stageIdx != idx) course = newCourse(idx); stageIdx = idx; homeTab = tabOf(idx); goHome() } }; return b }
         val dl = daily().label; val ex = listOf(listOf(DAILY, "오늘의 상황", dl), listOf(DAILY3, "오늘 3개", dl), listOf(COURSE, "3개 연속", "평균 점수"), listOf(FREE, "자유 연습", "최고 점수")).mapNotNull { r -> best1(lbKey(r[0] as Int))?.let { b -> Triple(r[0] as Int, r[1] as String to r[2] as String, b) } }   // 번호 없는 연습: 기록이 있는 것만
         if (ex.isEmpty() && Stages.ALL.indices.none { best1(lbKey(it)) != null }) { g.gravity = android.view.Gravity.CENTER; g.addView(img(R.drawable.ic_flag88, 88)); g.addView(txt("아직 기록이 없어요", 40f, R.color.fg, true).apply { gravity = android.view.Gravity.CENTER; setPadding(0, dp(24), 0, 0) }); g.addView(txt("점수 모드를 마치고 저장하면 여기에 남아요", 30f, R.color.fg2).apply { gravity = android.view.Gravity.CENTER; setPadding(0, dp(12), 0, dp(32)) })
-            g.addView(Button(this).apply { text = "점수 모드"; textSize = 30f; typeface = android.graphics.Typeface.DEFAULT_BOLD; setTextColor(col(R.color.priFg)); setBackgroundResource(R.drawable.bg_dv_pri); setOnClickListener { guard { goHome(); v<View>(R.id.startBtn).performClick() } } }, LinearLayout.LayoutParams(dp(320), dp(100))); return }
+            g.addView(Button(this).apply { text = "점수 모드"; textSize = 30f; typeface = app.parkingcoach.render.Fonts.bold(this@MainActivity); setTextColor(col(R.color.priFg)); setBackgroundResource(R.drawable.bg_dv_pri); setOnClickListener { guard { goHome(); v<View>(R.id.startBtn).performClick() } } }, LinearLayout.LayoutParams(dp(320), dp(100))); return }
         g.gravity = android.view.Gravity.TOP
         fun head(t: String) = txt(t, 24f, R.color.fg3, true).apply { setPadding(0, dp(4), 0, dp(14)) }
         if (ex.isNotEmpty()) { g.addView(head("오늘 · 코스")); val r = LinearLayout(this); ex.forEachIndexed { i, (k, t, b) -> r.addView(row(k, "", t.first, t.second, b, 80), LinearLayout.LayoutParams(0, -2, 1f).apply { if (i > 0) leftMargin = dp(16) }) }; g.addView(r); g.addView(View(this), LinearLayout.LayoutParams(1, dp(16))) }
@@ -511,7 +511,7 @@ class MainActivity : AppCompatActivity() {
         if (!L.ready) liveMode(0); if (!L.alive) return; if (!L.ready) L.forget()
         val e = mpEngine; val s = mpSnap
         if (mirprac.visibility == View.VISIBLE && e != null && s != null) { if (L.ready) liveMode(2); val m = v<MirrorView>(R.id.mpMirror); L.rects(null, m); L.scene(e.scenario, spec.key); L.frame(LiveScene.frameJson(s, 0.0, false, null, m), still = true) }
-        else { if (L.ready) liveMode(1); if (!over || !L.ready) { L.rects(cam, mir, top); L.scene(engine.scenario, engine.model.spec.key); L.frame(LiveScene.frameJson(snap, steer, guide, cam.stopMark, mir, top)) } } }
+        else { if (L.ready) liveMode(1); if (!over || !L.ready) { L.rects(cam, mir, top); L.scene(engine.scenario, engine.model.spec.key); L.frame(LiveScene.frameJson(snap, steer, guide, cam.stopMark, mir, top, cam)) } } }
 
     // ---- 프레임 루프 ----
     private val frame = object : Choreographer.FrameCallback {
@@ -543,6 +543,7 @@ class MainActivity : AppCompatActivity() {
             if (snap.gear != lastGear) { if (snap.gear == "R" && lastGear != null && mir.dip != "off") clusterSay(if (mir.dip == "both") "후진이라 미러를 내렸어요" else "후진이라 오른쪽 미러를 내렸어요", 1500); lastGear = snap.gear }
             stalk.set(snap.gear)
             run { val fin = snap.phase == Phase.PARKED || snap.phase == Phase.ENDED; val b = v<Button>(R.id.pBtn); if (b.isActivated != fin) { b.isActivated = fin; b.background = PartDrawable("btn", resources.displayMetrics.density, lit = fin); b.setTextColor(if (fin) Part.INK else Part.WHITE) } }   // P 는 눌러 끝낸 뒤 켜진 채
+            cam.lookStep(snap.reverse, snap.hazard != null, now)
             setT(R.id.camLabel, if (snap.reverse) "후방 카메라" else "전방 카메라"); run { val want = if (live?.ready == true && !snap.reverse) View.GONE else View.VISIBLE; val l = v<View>(R.id.camLabel); if (l.visibility != want) l.visibility = want }   // 3D 의 전진 화면은 카메라가 아니라 앞유리로 본 모습
             // 돌발 · 부딪힘 경고: 위 줄을 통째로 덮는 빨간 띠 한 곳(웹 .hazBanner)
             if (snap.hits > lastHits && snap.hazard == null) { bumpUntil = now + 1200; bumpMsg = Regex("^(.*닿았어요)").find(snap.hint)?.value ?: "부딪혔어요" }; lastHits = snap.hits
@@ -638,7 +639,7 @@ class MainActivity : AppCompatActivity() {
         val dipL = mapOf("both" to "양쪽 내림", "right" to "오른쪽 내림", "off" to "안 내림"); var dip = prefs.getString("mirDip", "both") ?: "both"; fun dipSync() { mir.dip = dip; setT(R.id.dipVal, dipL[dip] ?: ""); v<View>(R.id.dipBtn).contentDescription = "후진 미러 " + dipL[dip] }; dipSync()
         v<View>(R.id.dipBtn).setOnClickListener { val o = listOf("both", "right", "off"); dip = o[(o.indexOf(dip) + 1) % 3]; prefs.edit().putString("mirDip", dip).apply(); dipSync() }
         // 미러 하나: 탭 = 반대쪽(오른쪽 위 단추도), 끌기 = 각도, 두 번 = 원위치
-        mir.adjustable = true; mir.onReset = { mirReset() }; mir.onTap = { mirFlip() }; v<View>(R.id.mirSw).setOnClickListener { mirFlip() }
+        cam.draggable = true; mir.adjustable = true; mir.onReset = { mirReset() }; mir.onTap = { mirFlip() }; v<View>(R.id.mirSw).setOnClickListener { mirFlip() }
         v<View>(R.id.hazBtn).setOnClickListener { if (!hazOnScreen) { toast("차의 비상등 버튼을 눌러 주세요"); return@setOnClickListener }; userInput(); simHaz = !simHaz; syncHaz() }
         v<View>(R.id.demoBtn).setOnClickListener { if (demo != null) takeOver() else guard("demo") { load(true, true); start() } }   // 시연 중에는 '직접 하기'
         v<View>(R.id.ssokGo).setOnClickListener { takeOver() }
@@ -649,13 +650,7 @@ class MainActivity : AppCompatActivity() {
         v<View>(R.id.soundBtn).setOnClickListener { v<View>(R.id.dSound).performClick() }; syncSound()
         v<View>(R.id.resetBtn).setOnClickListener { if (demo != null) load(true, true, demoMistake) else guard("again") { load(true) } }
         // 카메라 화면을 끌어도 핸들(시뮬)
-        var camDrag: FloatArray? = null
         if (use3d) live = LiveScene(this, v<View>(R.id.drive).parent as android.view.ViewGroup) { if (live?.ready != true) liveMode(0); livePreview() }.also { it.start() }
-        cam.setOnTouchListener { vw, e -> if (!sim) return@setOnTouchListener false
-            when (e.actionMasked) { MotionEvent.ACTION_DOWN -> { userInput(); camDrag = floatArrayOf(e.x, simSteer.toFloat()); vw.parent.requestDisallowInterceptTouchEvent(true) }
-                MotionEvent.ACTION_MOVE -> camDrag?.let { simSteer = (it[1] + (e.x - it[0]) * 2.2).toDouble().coerceIn(-540.0, 540.0) }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { camDrag = null; vw.performClick() } }
-            true }
         // 홈
         for ((id, k) in listOf(R.id.carAvante to CarSpec.AVANTE, R.id.carGrandeur to CarSpec.GRANDEUR, R.id.carTucson to CarSpec.TUCSON)) v<Button>(id).setOnClickListener { spec = k; prefs.edit().putString("car", spec.key).apply(); renderList(); renderSetupPane() }
         v<View>(R.id.startBtn).setOnClickListener { prefs.edit().putInt("stage", min(stageIdx, Stages.ALL.size)).apply(); mode = "score"; load(true); start() }   // 미리보기에서 본 그 상황으로
@@ -681,7 +676,7 @@ class MainActivity : AppCompatActivity() {
         for ((id, k) in listOf(R.id.prepSeatBtn to "seat", R.id.prepWheelBtn to "wheel", R.id.prepRoomBtn to "room", R.id.prepSideBtn to "side", R.id.prepTabSeat to "seat", R.id.prepTabWheel to "wheel", R.id.prepTabRoom to "room")) v<View>(id).setOnClickListener { prepOpen(k) }
         v<View>(R.id.prepShuffle).setOnClickListener { val p = prepView; when (p.tab) { "room" -> { p.mx = (if (Math.random() < 0.5) -1 else 1) * (14 + Math.random() * 24); p.my = (Math.random() - 0.5) * 50 }; "wheel" -> p.wheel = listOf(0.0, 2.0).filter { it != p.wheel }.random(); else -> p.seat = listOf(0.0, 1.0, 3.0, 4.0).filter { it != p.seat }.random() }; p.invalidate(); prepUpdate() }
         prepView.onChange = { prepUpdate() }; prepBadges()
-        for ((id, w) in listOf(R.id.stp1 to "비상등", R.id.stp2 to "더 가요", R.id.stp3 to "끝까지", R.id.stp4 to "풀어요", R.id.stp5 to "P")) { val tv = v<TextView>(id); val t = tv.text.toString(); val i = keep(t.substringBefore(w)).length; val e = i + keep(w).length; tv.text = android.text.SpannableString(keep(t.substringBefore(w)) + keep(w) + (if (t.substringAfter(w).firstOrNull()?.let { it in '가'..'힣' } == true) "\u2060" else "") + keep(t.substringAfter(w))).apply { setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), i, e, 0); setSpan(android.text.style.ForegroundColorSpan(col(R.color.fg)), i, e, 0) }; tv.letterSpacing = -0.03f }   // 웹의 굵은 낱말
+        for ((id, w) in listOf(R.id.stp1 to "비상등", R.id.stp2 to "더 가요", R.id.stp3 to "끝까지", R.id.stp4 to "풀어요", R.id.stp5 to "P")) { val tv = v<TextView>(id); val t = tv.text.toString(); val i = keep(t.substringBefore(w)).length; val e = i + keep(w).length; tv.text = android.text.SpannableString(keep(t.substringBefore(w)) + keep(w) + (if (t.substringAfter(w).firstOrNull()?.let { it in '가'..'힣' } == true) "\u2060" else "") + keep(t.substringAfter(w))).apply { setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), i, e, 0); setSpan(android.text.style.ForegroundColorSpan(col(R.color.fg)), i, e, 0) } }   // 웹의 굵은 낱말
         v<View>(R.id.dSound).setOnClickListener { sound = !sound; sfx.enabled = sound; prefs.edit().putBoolean("sound", sound).apply(); syncSound()
             if (sound) { sfx.gear(); if (musicMuted) { musicMuted = false; music.toggle() } } else { coach.stop(); if (music.playing) { musicMuted = true; music.toggle() } } }   // 무음 = 음악도 멈춤, 다시 켜면 이어서(PM 2026-10-28, 시안과 같다)
         // 거울 맞추기

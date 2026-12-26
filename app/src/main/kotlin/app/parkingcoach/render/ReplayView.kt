@@ -22,6 +22,7 @@ import kotlin.math.min
  * play() 로 처음부터 다시. 프레임 루프가 invalidate() 를 부른다.
  */
 class ReplayView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = null) : View(ctx, attrs) {
+    init { TopDraw.font(Fonts.bold(ctx)) }
     var model: CarModel? = null
     var scenario: Scenario? = null
     var trace: List<TracePoint> = emptyList()
@@ -32,7 +33,7 @@ class ReplayView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
     /** 내려서 보면: 차 옆 간격(cm). 칸에 들어갔을 때만 */ var gaps: app.parkingcoach.game.GameEngine.Gaps? = null
     private var t0 = 0L; private val pFill = Paint(Paint.ANTI_ALIAS_FLAG)
     init { Sprites.attach(this) }
-    private val pText = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = android.graphics.Typeface.DEFAULT_BOLD }
+    private val pText = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Fonts.bold(context) }
     private val pLine = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
     private val path = Path()
     fun play() { t0 = System.currentTimeMillis(); invalidate() }
@@ -63,7 +64,7 @@ class ReplayView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
         if (ghost.isNotEmpty()) line(ghost, if (light && pic == null) Scene.rgba(30, 34, 40, 0.7) else Scene.rgba(255, 255, 255, 0.9), max(2f, 0.08f * map.scale), floatArrayOf(8f, 7f))
         run { val go = T.take(i + 1).map { Vec(it.pose.x, it.pose.y) }; val w = max(3f, 0.11f * map.scale); line(go, if (light && pic == null) Color.rgb(20, 22, 27) else Color.WHITE, w * 1.9f, null); line(go, Color.rgb(77, 139, 255), w, null) }   // 흰 테두리: 파란 차 위에서도 보이게
         // 글은 알약 바탕 위에(벽 띠와 겹쳐도 읽힌다). 간격(cm)은 다 들어간 마지막 장면에서만
-        val fs = 24 * resources.displayMetrics.density; pText.textSize = fs; pText.typeface = android.graphics.Typeface.DEFAULT_BOLD; val base = fs * 0.35f
+        val fs = 24 * resources.displayMetrics.density; pText.textSize = fs; pText.typeface = Fonts.bold(context); val base = fs * 0.35f
         val g = gaps; if (g != null && i >= T.size - 1) { val b = m.body(pose); val u = Vec(kotlin.math.cos(pose.heading), kotlin.math.sin(pose.heading)); val sg = if (sc.forward) 1 else -1; val off = fs * 2.1 / map.scale; pText.textAlign = Paint.Align.CENTER
             fun tag(du: Double, dv: Double, cm: Int) { val p = Vec(b.c.x + u.x * du - u.y * dv, b.c.y + u.y * du + u.x * dv); val x = map.px(p); val y = map.py(p); val t = "$cm cm"; val w = pText.measureText(t) + fs * 0.8f; val h = fs * 1.5f; rs.set(x - w / 2, y - h / 2, x + w / 2, y + h / 2); pFill.color = Color.rgb(0, 100, 255); c.drawRoundRect(rs, h / 2, h / 2, pFill); pText.color = Color.WHITE; c.drawText(t, x, y + base, pText) }
             tag(0.0, b.hy + off, g.left.cm); tag(0.0, -b.hy - off, g.right.cm); tag(sg * (b.hx + fs * 1.1 / map.scale), 0.0, g.end.cm) }

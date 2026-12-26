@@ -33,6 +33,7 @@ object TopDraw {
     private val pFill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val pStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
     private val pText = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+    /** 글꼴은 화면(View)이 만들어질 때 받는다 */ fun font(t: android.graphics.Typeface) { pText.typeface = t }
     private val path = Path(); private val rect = RectF()
     private var vbSc: Scenario? = null; private var vbBox: OBB? = null
 
@@ -87,16 +88,28 @@ object TopDraw {
     /** 그림 없이 자리 계산만(3D 그림 위에 길을 얹을 때) */
     fun mapOf(W: Float, H: Float, model: CarModel, sc: Scenario, frame: DoubleArray? = null): Map { val VB = range(model, sc); val pj = ParkDraw.Proj(W, H, frame ?: doubleArrayOf(VB.c.x - VB.hx, VB.c.x + VB.hx, VB.c.y - VB.hy, VB.c.y + VB.hy)); return Map(0f, 0f, pj.scale.toFloat(), pj) }
 
-    fun drawTopView(c: Canvas, W: Float, H: Float, model: CarModel, snap: GameSnapshot, sc: Scenario, steer: Double, guide: Boolean, blink: Boolean, pdw: Boolean, light: Boolean = false, stopMark: Vec? = null, ghost: Boolean = true, ghostCar: Pose? = null, minText: Float = 11f, frame: DoubleArray? = null, hi: Boolean = false): Map {
+    /** 어라운드뷰는 순정 탑뷰처럼 내 차가 늘 가운데에서 위를 보고 주차장이 돈다(PM 2026-12-26). view.js drawParkView 의 up 과 같은 범위(UPX · UPY).
+     *  3D 를 못 쓸 때만 쓴다. 구운 옆 차 그림은 각도마다 새로 풀어야 해서 바로 위에서 본 그림으로 그린다 */
+    private const val UPX = 9.3; private const val UPY = 7.8
+    fun drawUp(c: Canvas, W: Float, H: Float, model: CarModel, snap: GameSnapshot, sc: Scenario, steer: Double, guide: Boolean, blink: Boolean, pdw: Boolean, light: Boolean, stopMark: Vec?, ghost: Boolean, ghostCar: Pose?, minText: Float) {
+        val a = Math.PI / 2 - snap.pose.heading
+        fun p(q: Pose): Pose { val v = Vec(q.x, q.y).rot(a); return Pose(v.x, v.y, q.heading + a) }
+        fun b(o: OBB): OBB { return OBB(o.c.rot(a), o.heading + a, o.hx, o.hy) }
+        val body = b(snap.body)
+        val sc2 = sc.copy(slot = b(sc.slot), marks = sc.marks.map { b(it) }, obstacles = sc.obstacles.map { it.copy(box = b(it.box)) }, start = p(sc.start))
+        drawTopView(c, W, H, model, snap.copy(pose = p(snap.pose), body = body), sc2, steer, guide, blink, pdw, light, null, ghost, ghostCar?.let { p(it) }, minText, view = OBB(body.c, 0.0, UPX, UPY), hazAt = snap.hazard?.pos?.rot(a),
+            stopLine = stopMark?.let { Vec(it.x, it.y + 2.4).rot(a) to Vec(it.x, it.y - 2.4).rot(a) }) }
+
+    fun drawTopView(c: Canvas, W: Float, H: Float, model: CarModel, snap: GameSnapshot, sc: Scenario, steer: Double, guide: Boolean, blink: Boolean, pdw: Boolean, light: Boolean = false, stopMark: Vec? = null, ghost: Boolean = true, ghostCar: Pose? = null, minText: Float = 11f, frame: DoubleArray? = null, hi: Boolean = false, view: OBB? = null, hazAt: Vec? = null, stopLine: Pair<Vec, Vec>? = stopMark?.let { Vec(it.x, it.y + 2.4) to Vec(it.x, it.y - 2.4) }): Map {
         val spec = model.spec
-        val VB = range(model, sc)
+        val VB = view ?: range(model, sc)
         // 비스듬히 내려다본 그림(ParkDraw). 그림을 읽는 동안은 바닥만, 못 읽으면 아래 종전 그림
         val pj = ParkDraw.Proj(W, H, frame ?: doubleArrayOf(VB.c.x - VB.hx, VB.c.x + VB.hx, VB.c.y - VB.hy, VB.c.y + VB.hy))
-        when (ParkDraw.state(pj, spec.key, snap.pose.heading, sc, light, hi)) {
+        if (view == null) when (ParkDraw.state(pj, spec.key, snap.pose.heading, sc, light, hi)) {
             Sprites.State.READY -> { ParkDraw.draw(c, pj, model, snap, sc, ParkDraw.Opts(steer, guide, blink, pdw, light, stopMark, ghost, hi)); return Map(0f, 0f, pj.scale.toFloat(), pj) }
             Sprites.State.LOADING -> { pFill.shader = null; pFill.color = ParkDraw.floor(light); c.drawRect(0f, 0f, W, H, pFill); return Map(0f, 0f, pj.scale.toFloat(), pj) }
             Sprites.State.FAILED -> {} }
-        val scale = min(W / (VB.hx * 2).toFloat(), H / (VB.hy * 2).toFloat()) * 0.96f
+        val scale = min(W / (VB.hx * 2).toFloat(), H / (VB.hy * 2).toFloat()) * (if (view == null) 0.96f else 1f)
         val m = Map(W / 2 - (VB.c.x * scale).toFloat(), H / 2 + (VB.c.y * scale).toFloat(), scale)
         val env = sc.env; val under = env == "underground"
         // 라이트(플레오스 심플) = 밝은 회색 아스팔트 + 진한 회색 주차선 / 다크 = 원래 어두운 바닥 (view.js PAL)
@@ -120,7 +133,7 @@ object TopDraw {
             line(c, m, C, if (light) Scene.rgba(40, 44, 52, 0.55) else Scene.rgba(255, 255, 255, 0.6), 1.5f, floatArrayOf(5f, 6f))
             var acc = 0.0; for (i in 1 until C.size) { acc += hypot(C[i].x - C[i - 1].x, C[i].y - C[i - 1].y); if (acc >= 2) { val dx = C[i].x - C[i - 1].x; val dy = C[i].y - C[i - 1].y; val n = hypot(dx, dy).coerceAtLeast(1e-6); val nx = -dy / n * 0.35; val ny = dx / n * 0.35
                 line(c, m, listOf(Vec(C[i].x - nx, C[i].y - ny), Vec(C[i].x + nx, C[i].y + ny)), if (light) Scene.rgba(40, 44, 52, 0.75) else Scene.rgba(255, 255, 255, 0.85), 2f)
-                pText.textSize = max(minText, 0.38f * scale); pText.color = if (light) Scene.rgba(40, 44, 52, 0.8) else Scene.rgba(255, 255, 255, 0.85); pText.isFakeBoldText = true; c.drawText("2 m", m.X(C[i].x + nx * 5.2), m.Y(C[i].y + ny * 5.2), pText); break } } }
+                pText.textSize = max(minText, 0.38f * scale); pText.color = if (light) Scene.rgba(40, 44, 52, 0.8) else Scene.rgba(255, 255, 255, 0.85); c.drawText("2 m", m.X(C[i].x + nx * 5.2), m.Y(C[i].y + ny * 5.2), pText); break } } }
         // 실시간 고스트 차(연습 모드): 공식 경로를 1.5 m 앞서 가는 반투명 파란 차(리서치 2026-10-27)
         if (ghostCar != null) { val off = (spec.wheelbase + spec.frontOverhang - spec.rearOverhang) / 2; val cx = ghostCar.x + cos(ghostCar.heading) * off; val cy = ghostCar.y + sin(ghostCar.heading) * off
             c.save(); c.translate(m.X(cx), m.Y(cy)); c.rotate(-Math.toDegrees(ghostCar.heading).toFloat()); val L = (spec.length * scale).toFloat(); val Wd = (spec.width * scale).toFloat()
@@ -136,15 +149,15 @@ object TopDraw {
         for (sy in doubleArrayOf(spec.width / 2 - 0.12, -(spec.width / 2 - 0.12))) { val cx = p.x + spec.wheelbase * cos(p.heading) - sy * sin(p.heading); val cy = p.y + spec.wheelbase * sin(p.heading) + sy * cos(p.heading)
             poly(c, m, OBB(Vec(cx, cy), p.heading + wr, 0.32, 0.11).corners(), Color.rgb(12, 13, 16), null) }
         if (pdw && snap.phase != Phase.READY) { val b = snap.body
-            for (sn in Scene.sensors(snap, sc)) { val lv = Scene.pdwLevel(sn.d); val ang = Scene.angleOf(b.c, sn.p); val base = hypot(sn.p.x - b.c.x, sn.p.y - b.c.y)
+            for (sn in Scene.sensors(snap, sc, hazAt ?: snap.hazard?.pos)) { val lv = Scene.pdwLevel(sn.d); val ang = Scene.angleOf(b.c, sn.p); val base = hypot(sn.p.x - b.c.x, sn.p.y - b.c.y)
                 for (k in 1..3) { val r = ((base + 0.12 + k * 0.2) * scale).toFloat(); rect.set(m.X(b.c.x) - r, m.Y(b.c.y) - r, m.X(b.c.x) + r, m.Y(b.c.y) + r)
                     pStroke.color = if (k <= lv) Scene.PDW_COL[lv] else if (light) Scene.rgba(0, 0, 0, 0.07) else Scene.PDW_COL[0]; pStroke.strokeWidth = max(2f, 0.1f * scale)
                     // 캔버스 각은 시계 방향(y 아래) 이라 -(ang) 부터 0.28 rad
                     c.drawArc(rect, Math.toDegrees(-(ang + 0.14)).toFloat(), Math.toDegrees(0.28).toFloat(), false, pStroke) } } }
-        if (stopMark != null) { val x = m.X(stopMark.x); pStroke.color = Color.rgb(0, 224, 116); pStroke.strokeWidth = max(2f, 0.06f * scale); pStroke.pathEffect = android.graphics.DashPathEffect(floatArrayOf(6f, 5f), 0f)
-            c.drawLine(x, m.Y(stopMark.y + 2.4), x, m.Y(stopMark.y - 2.4), pStroke); pStroke.pathEffect = null
-            pText.textSize = max(minText * 1.12f, 0.45f * scale); pText.color = Color.rgb(0, 224, 116); pText.isFakeBoldText = true; val hw = pText.measureText("여기서 멈춰요") / 2 + 8; c.drawText("여기서 멈춰요", x.coerceIn(hw, max(hw, W - hw)), m.Y(stopMark.y + 2.4) - 6, pText) }   // 연습 모드: 핸들을 돌릴 자리
-        snap.hazard?.let { hz -> val x = m.X(hz.pos.x); val y = m.Y(hz.pos.y); val rr = max(8f, ((hz.type.r + 0.12) * scale).toFloat())
+        stopLine?.let { (q, e) -> val x = m.X((q.x + e.x) / 2); val y = min(m.Y(q.y), m.Y(e.y)); pStroke.color = Color.rgb(0, 224, 116); pStroke.strokeWidth = max(2f, 0.06f * scale); pStroke.pathEffect = android.graphics.DashPathEffect(floatArrayOf(6f, 5f), 0f)
+            c.drawLine(m.X(q.x), m.Y(q.y), m.X(e.x), m.Y(e.y), pStroke); pStroke.pathEffect = null
+            if (view == null) { pText.textSize = max(minText * 1.12f, 0.45f * scale); pText.color = Color.rgb(0, 224, 116); val hw = pText.measureText("여기서 멈춰요") / 2 + 8; c.drawText("여기서 멈춰요", x.coerceIn(hw, max(hw, W - hw)), y - 6, pText) } }   // 연습 모드: 핸들을 돌릴 자리(글자는 큰 화면에 있다)
+        snap.hazard?.let { hz -> val hp = hazAt ?: hz.pos; val x = m.X(hp.x); val y = m.Y(hp.y); val rr = max(8f, ((hz.type.r + 0.12) * scale).toFloat())
             pFill.color = Scene.rgba(255, 70, 70, 0.28); c.drawCircle(x, y, rr * 1.6f, pFill)                                                 // 경고 테
             pStroke.color = Color.rgb(255, 70, 70); pStroke.strokeWidth = 2f; pStroke.pathEffect = null
             if (hz.type == app.parkingcoach.sim.HazType.CART) { rect.set(x - rr * 0.9f, y - rr * 0.6f, x + rr * 0.9f, y + rr * 0.6f); pFill.color = Color.rgb(215, 218, 224); c.drawRect(rect, pFill); c.drawRect(rect, pStroke) }
@@ -156,6 +169,7 @@ object TopDraw {
 }
 
 class TopView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = null) : View(ctx, attrs) {
+    init { TopDraw.font(Fonts.bold(ctx)) }
     /** 운전 화면의 어라운드뷰는 낮에도 어두운 그림(조작 띠가 늘 어둡다, 2026-12-03). 홈 미리보기는 테마를 따른다 */
     var engine: GameEngine? = null
     var snap: GameSnapshot? = null
@@ -194,6 +208,7 @@ class TopView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = nul
         val e = engine ?: return; val s = snap ?: return
         val W = width.toFloat(); val H = height.toFloat(); if (W <= 0 || H <= 0 || live) return
         still?.let { rStill.set(0f, 0f, W, H); c.drawBitmap(it, null, rStill, pStill); return }
+        if (!preview) { TopDraw.drawUp(c, W, H, e.model, s, e.scenario, steer, guide, blink, pdw, !Scene.night(context), stopMark, ghost, ghostCar, 16 * resources.displayMetrics.density); return }
         TopDraw.drawTopView(c, W, H, e.model, s, e.scenario, steer, guide, blink, pdw, minText = 16 * resources.displayMetrics.density, light = !Scene.night(context), stopMark = stopMark, ghost = ghost, ghostCar = ghostCar, frame = frame(e, s), hi = preview)
     }
 }

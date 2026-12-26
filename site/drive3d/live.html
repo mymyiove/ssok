@@ -1,7 +1,7 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>쏙 카메라 장면</title>
 <!-- 앱(Kotlin) 운전 화면 맨 뒤에 까는 그림 한 장: 카메라 · 미러 · 어라운드뷰 자리에만 3D 장면을 그린다. 계산 · 조작 · 글자는 앱이 하고, 여기는 받은 값을 그리기만 한다(LiveScene.kt) -->
-<style>html,body{margin:0;height:100%;overflow:hidden;background:#0D0E11}canvas{position:absolute;display:none;border-radius:32px}#cam{border-radius:0}</style></head><body>
+<style>@font-face{font-family:'Asta Sans';src:url(/font/asta.ttf);font-weight:300 800}html,body{margin:0;height:100%;overflow:hidden;background:#0D0E11}canvas{position:absolute;display:none;border-radius:32px}#cam{border-radius:0}</style><script>for(const w of [600,700])document.fonts.load(w+" 24px 'Asta Sans'").catch(()=>{});/* 그림 글자는 미리 불러야 처음부터 이 글꼴이다 */</script></head><body>
 <canvas id="cam"></canvas><canvas id="mir"></canvas><canvas id="top"></canvas>
 <script src="../preview/sim.js"></script>
 <script type="importmap">{"imports":{"three":"../preview/vendor/three.module.min.js"}}</script>
@@ -27,9 +27,9 @@ window.SSOKLive = (() => {
   function go() { if (!rq) rq = requestAnimationFrame(draw); }
   function draw() { rq = 0; const G = self.SSOK_3D; if (!G || !G.ready) { if (G && G.failed) fail(G.why); return; } if (!sc || !fr) return; const t0 = performance.now();
     const pose = { x: fr.p[0], y: fr.p[1], h: fr.p[2] }, snap = { pose, body: S.body(spec, pose), reverse: fr.rev, phase: fr.ph, v: fr.v, hazard: fr.hz ? { type: fr.hz.t, pos: fr.hz.p, vel: fr.hz.d, r: fr.hz.r, height: fr.hz.h, wasStopped: fr.hz.s, pauseLeft: fr.hz.w, crossed: fr.hz.c, bowT: fr.hz.b, hitT: fr.hz.x } : null };
-    if ($("cam").style.display === "block") { const c = $("cam"), g = size(c); V.drawCamera(g, c.width, c.height, S, spec, snap, sc, fr.st, { guide: fr.guide, stopMark: fr.stop ? { x: fr.stop[0], y: fr.stop[1] } : null }); }
+    if ($("cam").style.display === "block") { const c = $("cam"), g = size(c); V.drawCamera(g, c.width, c.height, S, spec, snap, sc, fr.st, { guide: fr.guide, stopMark: fr.stop ? { x: fr.stop[0], y: fr.stop[1] } : null, look: fr.lk ? { yaw: fr.lk[0], pitch: fr.lk[1] } : null }); }
     if ($("mir").style.display === "block") { const c = $("mir"), g = size(c), o = { blink: fr.blink, dip: fr.dip, noBcw: fr.nobcw }; if (fr.mp != null) o.pitchDeg = fr.mp; if (fr.my != null) o.yawDeg = fr.my; V.drawMirror(g, c.width, c.height, S, spec, snap, sc, fr.side, o); }
-    if ($("top").style.display === "block" && fr.tf && (!(API.frames & 1) || !told)) { const c = $("top"), g = size(c); V.drawTopView(g, c.width, c.height, S, spec, snap, sc, fr.st, { guide: fr.tg, blink: fr.tb, light: fr.tl, stopMark: fr.stop ? { x: fr.stop[0], y: fr.stop[1] } : null, markCol: "#00E074", frame: fr.tf }); }   // 두 번에 한 번만: 카메라가 먼저
+    if ($("top").style.display === "block" && fr.tf && (!(API.frames & 1) || !told)) { const c = $("top"), g = size(c); V.drawTopView(g, c.width, c.height, S, spec, snap, sc, fr.st, { guide: fr.tg, blink: fr.tb, light: fr.tl, stopMark: fr.stop ? { x: fr.stop[0], y: fr.stop[1] } : null, markCol: "#00E074", frame: fr.tf, up: true }); }   // 두 번에 한 번만: 카메라가 먼저
     if (G.failed) return fail(G.why); API.frames++; if (!told) { told = true; tell("ready"); }
     // 속도: 화면 간격까지 잰다. 느리면 해상도 → 바닥 비침 순으로 낮추고, 그래도 느리면 앱의 종전 그림으로 돌린다
     if (API.last && t0 - API.last < 400) t.push(t0 - API.last); API.last = t0; if (t.length >= 90) { const m = t.sort((a, b) => a - b)[45]; t = []; if (m > 42 && !API.fixed) { if (API.scale > 0.7) API.scale = 0.65; else if (!G.noShine) G.noShine = true; else if (m > 70) return fail("slow " + Math.round(m) + " ms"); } tell("ms", m.toFixed(1)); } }

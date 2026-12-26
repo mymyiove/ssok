@@ -175,7 +175,7 @@ API.overview = function (g, W, H, C, ink, S, spec, snap, sc) {
     INK.t.needsUpdate = true; INK.m.material.uniforms.t.value = INK.t; INK.m.material.uniforms.q.value.set(W, H); INK.m.position.set(C.T[0], 0.014, -C.T[1]); c.scene.add(INK.m);
     c.own.visible = true; placeCar(c.own, snap.body); c.doneMesh.visible = false; c.mark.visible = false; for (const m of c.hide) m.visible = false; if (c.roof) c.roof.visible = false; fog.near = 500; fog.far = 900;
     for (const q of c.cut) { q.m.visible = q.h > 0; if (q.h > 0) { q.m.scale.y = q.h / q.z; q.m.position.y = q.h / 2; } }
-    const eye = [C.T[0], C.T[1] - C.D * Math.cos(C.E)]; putHazard(S, snap.hazard, { pos: eye, yaw: Math.PI / 2 });
+    const back = C.D * Math.cos(C.E), eye = [C.T[0] - back * Math.cos(C.h), C.T[1] - back * Math.sin(C.h)]; putHazard(S, snap.hazard, { pos: eye, yaw: C.h });   // h = 화면 위쪽이 되는 방향
     const cv = R.domElement; if (cv.width < W || cv.height < H) R.setSize(Math.max(cv.width, W), Math.max(cv.height, H), false);
     const n = 6, k = n / C.f; oc.position.set(eye[0], C.D * Math.sin(C.E), -eye[1]); oc.up.set(0, 1, 0); oc.lookAt(C.T[0], 0, -C.T[1]); oc.near = n; oc.far = 160;
     oc.projectionMatrix.makePerspective(-C.cx * k, (W - C.cx) * k, C.cy * k, -(H - C.cy) * k, n, 160); oc.projectionMatrixInverse.copy(oc.projectionMatrix).invert();

@@ -24,6 +24,7 @@ import kotlin.math.abs
  * 그림은 어라운드뷰와 같은 코드(TopDraw)라 실제 연습 화면과 같은 모습이다. 칸 사이 간격 24dp = 아래 글 다섯 칸과 같은 격자.
  */
 class StepsView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = null) : View(ctx, attrs) {
+    init { TopDraw.font(Fonts.bold(ctx)) }
     private var eng: GameEngine? = null
     private var shots: List<GameSnapshot> = emptyList()
     private var fr: DoubleArray? = null

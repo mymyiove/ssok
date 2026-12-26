@@ -35,7 +35,7 @@ node tests/sim.test.mjs         # 15 스테이지 × 3 차종 시연 완주
 ```
 
 ## APK
-`apk/정호준_쏙_release.apk` (release 빌드 · 테스트 키 서명, versionName 1.5.0 · 2026-12-04, 패키지 `app.parkingcoach`). 공모전 접수본은 1.0.0(2026-11-03, git 기록). 그 뒤 바뀐 것: 실차 브레이크를 떼면 서서히 출발(1.1.0) · 경고음을 크게, 주차 중 음악 줄임(1.2) · 효과음·엔진음을 실제 녹음으로(1.3) · 코치 음성을 녹음 목소리로(1.4.0).
+`apk/정호준_쏙_release.apk` (release 빌드 · 정식 키 서명, versionName 1.6.0 · 2026-12-26, 패키지 `app.parkingcoach`). 공모전 접수본은 1.0.0(2026-11-03, git 기록). 그 뒤 바뀐 것: 실차 브레이크를 떼면 서서히 출발(1.1.0) · 경고음을 크게, 주차 중 음악 줄임(1.2) · 효과음·엔진음을 실제 녹음으로(1.3) · 코치 음성을 녹음 목소리로(1.4.0). 1.6.0: 3D 주차장 · 새 화면 · 플레오스 글꼴 · 카메라 화면을 끌어 옆 보기. 1.5.0 이하가 깔린 기기는 서명이 달라 지우고 설치한다(앱 기록도 지워진다).
 
 ## 구조
 ```
@@ -52,7 +52,7 @@ docs/     기획서 원본·제출물, 개발 노트(docs/dev-notes.md)
 | AndroidX core-ktx · appcompat, Kotlin 표준 라이브러리 | 앱 | Apache License 2.0 |
 | JUnit 4 · Robolectric · Paparazzi | 테스트만 | EPL 1.0 · MIT · Apache 2.0 |
 | Playwright | 시안 검사(개발용) | Apache 2.0 |
-| Asta Sans · Pretendard | 웹 시안 글꼴 | SIL Open Font License 1.1 |
+| Asta Sans(42dot, 플레오스 시스템 글꼴) · Pretendard | 앱 · 웹앱 글꼴(Pretendard 는 웹 예비) | SIL Open Font License 1.1 |
 | 연주곡 3곡(`app/src/main/assets/music`) | 앱 음악 | 팀이 직접 만든 곡 |
 | 코치 음성 108문장(`app/src/main/assets/voice` · `site/preview/voice`) | 앱·웹 시안 안내 음성 | 팀이 ElevenLabs 로 만든 음성(유료 요금제) |
 

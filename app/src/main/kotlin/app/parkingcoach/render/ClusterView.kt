@@ -27,8 +27,8 @@ class ClusterView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? =
     private val pFill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val pLine = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1f; color = Scene.rgba(255, 255, 255, 0.10) }
     private val pText = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val med: Typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-    private val bold: Typeface = Typeface.create("sans-serif", Typeface.BOLD)
+    private val med: Typeface = Fonts.med(context)
+    private val bold: Typeface = Fonts.bold(context)
     private val rect = RectF(); private val path = Path()
     private val DIM = Color.rgb(141, 147, 160); private val DIM2 = Color.rgb(74, 79, 89); private val WH = Color.rgb(244, 245, 247); private val RED = Color.rgb(255, 90, 90); private val GREEN = Color.rgb(53, 208, 122)
 

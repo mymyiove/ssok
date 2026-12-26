@@ -28,7 +28,7 @@ class PrepView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = nu
 
     private var drag: DoubleArray? = null; private var last: String? = null; private var prev: String? = null; private var t0 = 0L; private var boxW = 0f; private var boxH = 0f
     private val pB = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG); private val dst = RectF()
-    private val pT = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+    private val pT = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = Fonts.med(context) }
     init { Sprites.attach(this) }
 
     private fun img(n: String): Bitmap? = Sprites.load("prep:$n", "preview/prep/$n.webp")

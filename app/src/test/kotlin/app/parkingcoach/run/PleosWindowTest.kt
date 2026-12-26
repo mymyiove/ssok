@@ -91,6 +91,16 @@ class PleosWindowTest {
     }
 
     @org.junit.After fun lookReset() { androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO) }   // 밝기는 프로세스 전체에 남는다
+    /** 카메라 화면을 끌면 고개가 돌고, 손을 떼고 2초 뒤 앞으로 돌아온다. 기어를 바꾸면 바로 앞 */
+    @Test fun camera_drag_look() {
+        val (_, a) = open(); layout(a); val cam = a.findViewById<app.parkingcoach.render.CameraView>(R.id.cam); val y = cam.height / 2f; val x = cam.width / 2f
+        tap(cam, x, y, MotionEvent.ACTION_DOWN); tap(cam, x - 500f, y, MotionEvent.ACTION_MOVE); assertTrue("왼쪽으로 끌면 오른쪽이 보인다 ${cam.lookYaw}", cam.lookYaw < -30); frames(3); assertTrue("누르는 동안 그대로", cam.lookYaw < -30); shot(a, "pleos-8-look-right")
+        tap(cam, x - 9000f, y, MotionEvent.ACTION_MOVE); assertEquals(-80.0, cam.lookYaw, 0.01); tap(cam, x, y, MotionEvent.ACTION_UP)
+        val t = System.currentTimeMillis(); cam.lookStep(false, false, t + 500); assertEquals("2초 안에는 그대로", -80.0, cam.lookYaw, 0.01); repeat(60) { cam.lookStep(false, false, t + 3000) }; assertEquals("앞으로", 0.0, cam.lookYaw, 0.0)
+        tap(cam, x, y, MotionEvent.ACTION_DOWN); tap(cam, x + 300f, y, MotionEvent.ACTION_MOVE); assertTrue(cam.lookYaw > 20); cam.lookStep(true, false, t); assertEquals("기어를 바꾸면 바로 앞", 0.0, cam.lookYaw, 0.0)
+        tap(cam, x, y, MotionEvent.ACTION_DOWN); tap(cam, x + 300f, y, MotionEvent.ACTION_MOVE); assertTrue("후방 카메라는 반대 부호", cam.lookYaw < -20); cam.lookStep(true, true, t); assertEquals("돌발이면 바로 앞", 0.0, cam.lookYaw, 0.0)
+    }
+
     /** 어두운 화면: 설정의 '화면 밝기'로 바꿔도 글과 바탕이 같이 바뀐다 */
     @Test @Config(qualifiers = "w1280dp-h912dp-land-night-mdpi") fun dark_screens() {
         org.robolectric.RuntimeEnvironment.getApplication().getSharedPreferences("ssok", 0).edit().putString("look", "auto").commit()

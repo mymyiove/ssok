@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
-import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
@@ -22,7 +21,7 @@ class StalkView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = n
     var onLockedTouch: (() -> Unit)? = null
     private val d = resources.displayMetrics.density
     private var dragY = 0f; private var dragging = false; private var moved = 0
-    private val pFill = Paint(Paint.ANTI_ALIAS_FLAG); private val pText = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = Typeface.create("sans-serif", Typeface.BOLD) }
+    private val pFill = Paint(Paint.ANTI_ALIAS_FLAG); private val pText = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = Fonts.bold(context) }
     private val rect = RectF()
     private val KS = listOf("D", "N", "R")
     init { Sprites.attach(this) }

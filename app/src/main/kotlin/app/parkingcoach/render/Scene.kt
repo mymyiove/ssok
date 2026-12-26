@@ -447,13 +447,13 @@ object Scene {
 
     /** 8방향 주차 거리 센서(현대 PDW): 앞 3 · 뒤 3 · 옆 2 자리에서 가장 가까운 장애물·사람까지 거리(m) */
     data class Sensor(val k: String, val p: Vec, val d: Double, val du: Double, val dv: Double)
-    fun sensors(snap: GameSnapshot, sc: Scenario): List<Sensor> {
+    fun sensors(snap: GameSnapshot, sc: Scenario, hazAt: Vec? = snap.hazard?.pos): List<Sensor> {
         val b = snap.body; val u = Vec(cos(b.heading), sin(b.heading)); val v = Vec(-sin(b.heading), cos(b.heading))
         fun at(du: Double, dv: Double) = Vec(b.c.x + u.x * b.hx * du + v.x * b.hy * dv, b.c.y + u.y * b.hx * du + v.y * b.hy * dv)
         val spots = listOf(Triple("FL", 1.0, 0.7), Triple("F", 1.0, 0.0), Triple("FR", 1.0, -0.7), Triple("RL", -1.0, 0.7), Triple("R", -1.0, 0.0), Triple("RR", -1.0, -0.7), Triple("L", 0.0, 1.0), Triple("Rt", 0.0, -1.0))
         return spots.map { (k, du, dv) -> val p = at(du, dv); var d = 9.0
             for (o in sc.obstacles) d = min(d, o.box.distTo(p))
-            snap.hazard?.let { d = min(d, max(0.0, hypot(it.pos.x - p.x, it.pos.y - p.y) - it.type.r)) }
+            snap.hazard?.let { val q = hazAt ?: it.pos; d = min(d, max(0.0, hypot(q.x - p.x, q.y - p.y) - it.type.r)) }
             if (du == 0.0 && d >= 0.3) d = 9.0   // 측방은 30 cm 안만(기아 KA4 2026 설명서, sensors() 시안과 같다)
             Sensor(k, p, d, du, dv) }
     }

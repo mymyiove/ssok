@@ -206,7 +206,7 @@
     <button class="close" id="helpClose">닫기</button>
     <div class="wrap">
       <h2>초보 팁 <span class="seg2"><button data-tab="tips">주차 요령</button><button data-tab="help" class="on">화면 보는 법</button></span></h2>
-      <div class="hp"><section class="hp-cam"><h3>카메라 선</h3><canvas id="helpCam" role="img" aria-label="후방 카메라 화면 보기"></canvas><ul><li><i style="background:#FFC224"></i><b>노란 선</b> 내 차가 갈 길</li><li><i class="dash"></i><b>파란 점선</b> 핸들을 풀면 갈 길</li><li><i style="background:#FF4339"></i><b>빨간 선</b> 차 뒤 0.5 m</li></ul></section><section><h3>조작</h3><dl><div><dt>핸들</dt><dd>끌어서 돌려요</dd></div><div><dt>브레이크</dt><dd>누를 때마다 서거나 가요</dd></div><div><dt>기어</dt><dd>브레이크를 밟고 바꿔요</dd></div><div><dt>비상등</dt><dd>주차하기 전에 켜요</dd></div><div><dt>P</dt><dd>차를 멈춘 뒤 눌러요</dd></div></dl></section><section><h3>화면과 모드</h3><dl><div><dt>어라운드뷰</dt><dd>위에서 본 내 차예요</dd></div><div><dt>사이드미러</dt><dd>누르면 반대쪽이 보여요</dd></div><div><dt>시연 보기</dt><dd>차가 먼저 보여 줘요</dd></div><div><dt>실수 보기</dt><dd>흔한 실수를 보여 줘요</dd></div><div><dt>점수 모드</dt><dd>가운데, 나란함, 안전을 재요</dd></div></dl></section></div>
+      <div class="hp"><section class="hp-cam"><h3>카메라 선</h3><canvas id="helpCam" role="img" aria-label="후방 카메라 화면 보기"></canvas><ul><li><i style="background:#FFC224"></i><b>노란 선</b> 내 차가 갈 길</li><li><i class="dash"></i><b>파란 점선</b> 핸들을 풀면 갈 길</li><li><i style="background:#FF4339"></i><b>빨간 선</b> 차 뒤 0.5 m</li></ul></section><section><h3>조작</h3><dl><div><dt>핸들</dt><dd>끌어서 돌려요</dd></div><div><dt>브레이크</dt><dd>누를 때마다 서거나 가요</dd></div><div><dt>기어</dt><dd>브레이크를 밟고 바꿔요</dd></div><div><dt>비상등</dt><dd>주차하기 전에 켜요</dd></div><div><dt>P</dt><dd>차를 멈춘 뒤 눌러요</dd></div></dl></section><section><h3>화면과 모드</h3><dl><div><dt>카메라 화면</dt><dd>끌면 옆이 보여요</dd></div><div><dt>어라운드뷰</dt><dd>위에서 본 내 차예요</dd></div><div><dt>사이드미러</dt><dd>누르면 반대쪽이 보여요</dd></div><div><dt>시연 · 실수 보기</dt><dd>차가 먼저 보여 줘요</dd></div><div><dt>점수 모드</dt><dd>가운데, 나란함, 안전을 재요</dd></div></dl></section></div>
     </div>
   </div>
   <div class="overlay tips recs" id="recs"><div class="wrap"><h2>기록 <small id="recsSub"></small></h2><div class="recGrid" id="recGrid"></div></div></div>
@@ -268,11 +268,11 @@
   </div>
 </div>
 
-<script src="sim.js?v=52"></script>
+<script src="sim.js?v=53"></script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-<script type="module" src="view3d.js?v=52"></script>
+<script type="module" src="view3d.js?v=53"></script>
 <script src="prep.js"></script>
-<script src="../drive3d/view.js?v=52"></script>
+<script src="../drive3d/view.js?v=53"></script>
 <script>
 (() => {
 const SSOK = window.SSOK, V = window.SSOK_VIEW, $ = id => document.getElementById(id);
@@ -436,7 +436,7 @@ const coachUi = () => { $("coachBtn").classList.toggle("on", S.coach !== "off");
 $("hintBtn").onclick = () => { S.hintUntil = performance.now() + 3000; };
 
 // ---- 로드 / 시작 / 홈 / 독 ----
-function load(keepSeed, demo) {
+function load(keepSeed, demo) { if (S.look) lookZero();
   if (!demo && S.mode === "demo") S.mode = "guide";   // 시연이 아니면 늘 연습 아니면 점수다(외부 평가 24차: 시연에서 다시를 누르면 어느 모드도 아니었다)
   S.demoArg = demo; if (!keepSeed) newSeed();
   const opt = currentOpt(); S.sc = SSOK.build(S.spec, opt, S.seed, demo ? { noStartJitter: true } : null); S.mirSide = opt.side === "L" ? -1 : 1; mirLabel();
@@ -538,6 +538,14 @@ $("mirSw").onclick = e => { e.stopPropagation(); mirFlip(); };
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", () => { md = null; }); }
 S.mirDip = store.get("ssok.mirDip", "both"); const DIP_L = { both: "양쪽 내림", right: "오른쪽 내림", off: "안 내림" };
 const mirOpts = (side, blink) => { const a = S.mirAdj[side]; return a ? { blink, pitchDeg: a.pitch, yawDeg: a.yaw, dip: S.mirDip } : { blink, dip: S.mirDip }; };
+// 카메라 화면 끌기 = 고개 돌려 보기(PM 2026-12-26): 화면이 손가락을 따라온다. 손을 떼면 2초 뒤 앞으로. 돌발 · 기어를 바꾸면 바로 앞으로. 앱 CameraView 와 같다
+S.look = { yaw: 0, pitch: 0, rev: false, haz: false, until: 0 }; let lookD = null;
+const lookZero = () => { S.look.yaw = S.look.pitch = 0; lookD = null; };
+camC.style.touchAction = "none"; camC.style.cursor = "grab";
+camC.addEventListener("pointerdown", e => { e.preventDefault(); lookD = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: S.look.yaw, pitch: S.look.pitch }; camC.setPointerCapture(e.pointerId); camC.style.cursor = "grabbing"; });
+camC.addEventListener("pointermove", e => { if (!lookD || e.pointerId !== lookD.id) return; const k = 100 / camC.getBoundingClientRect().width, m = S.look.rev ? 60 : 80; S.look.yaw = Math.max(-m, Math.min(m, lookD.yaw + (e.clientX - lookD.x) * k * (S.look.rev ? -1 : 1))); S.look.pitch = Math.max(-12, Math.min(18, lookD.pitch - (e.clientY - lookD.y) * k)); });   // 후방 카메라는 좌우가 뒤집힌 그림
+for (const t of ["pointerup", "pointercancel"]) camC.addEventListener(t, () => { lookD = null; S.look.until = performance.now() + 2000; camC.style.cursor = "grab"; });
+function lookStep(rev, haz) { const L = S.look; if (rev !== L.rev || haz && !L.haz) lookZero(); L.rev = rev; L.haz = haz; if (!lookD && performance.now() > L.until) { L.yaw *= 0.82; L.pitch *= 0.82; if (Math.abs(L.yaw) + Math.abs(L.pitch) < 0.3) L.yaw = L.pitch = 0; } return L; }
 function fit(cv) { const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1); const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } return [w, h]; }
 
 // ---- 입력 ----
@@ -657,9 +665,6 @@ wb.addEventListener("pointerdown", e => { e.preventDefault(); userInput(); wdrag
 wb.addEventListener("pointermove", e => { if (!wdrag) return; let d = angAt(e) - wdrag.a; while (d > 180) d -= 360; while (d < -180) d += 360; wdrag.s = Math.max(-540, Math.min(540, wdrag.s + d)); { const atL = Math.abs(wdrag.s) >= 540; if (atL && !wdrag.lock) SFX.lock(); wdrag.lock = atL; }; wdrag.a = angAt(e); S.steer = wdrag.s; steerEl.value = Math.round(S.steer); });
 wb.addEventListener("pointerup", () => wdrag = null); wb.addEventListener("pointercancel", () => wdrag = null);
 wb.addEventListener("dblclick", () => { S.steer = 0; steerEl.value = 0; });
-let drag = null; camC.addEventListener("pointerdown", e => { userInput(); drag = { x: e.clientX, s: S.steer }; camC.setPointerCapture(e.pointerId); });
-camC.addEventListener("pointermove", e => { if (!drag) return; S.steer = Math.max(-540, Math.min(540, drag.s + (e.clientX - drag.x) * 2.2)); steerEl.value = Math.round(S.steer); });
-camC.addEventListener("pointerup", () => drag = null);
 const keys = {}; let hintKey = false;
 window.addEventListener("keydown", e => { if (e.target.tagName === "SELECT") return; if (e.target.tagName === "INPUT" && e.target.type !== "range") return;
   if (e.target.tagName === "BUTTON" && e.key === " ") e.preventDefault();
@@ -777,7 +782,7 @@ function frame(now) { { const end = $("done").classList.contains("show"), t = en
   if (nb && hazOn && S.running && snap.phase !== "PARKED" && snap.phase !== "ENDED") (blink ? SFX.tick : SFX.tock)();
   const hid = COVER.some(k => $(k).classList.contains("show")) && S.warm === S.sc && SSOK_READY(); S.warm = S.sc;   // 홈 · 팁처럼 화면을 다 덮는 창이 떠 있으면 뒤의 3D 는 그리지 않는다(발열 · 배터리)
   const snapC = snap.gear !== "R" && S.guideNow && S.guideNow.k <= 3 && snap.reverse ? { ...snap, reverse: false } : snap; const [cw, ch] = fit(camC); if (S.demo) { if (snap.elapsed < 0.1 && snap.pose.x < S.sc.formulaX - 0.5) S.demoArr = false; if (snap.pose.x >= S.sc.formulaX - 0.1 || snap.gear === "R") S.demoArr = true; }
-  const dvStop = !snap.hazard && snap.phase !== "HIT" && !S.eng.rec && ((S.guideNow && (S.guideNow.k === 2 || S.guideNow.k === 3)) || (S.demo && !S.demoArr && snap.gear === "D")) && S.sc.formulaX !== undefined ? (() => { const bp = SSOK.bumper(S.spec, snap.pose, false); return { x: S.sc.formulaX - 0.15 + Math.hypot(bp[0] - snap.pose.x, bp[1] - snap.pose.y), y: S.sc.start.y }; })() : null; if (!hid) V.drawCamera(camC.getContext("2d"), cw, ch, SSOK, S.spec, snapC, S.sc, S.steer, { guide: S.guide, stopMark: dvStop });
+  const dvStop = !snap.hazard && snap.phase !== "HIT" && !S.eng.rec && ((S.guideNow && (S.guideNow.k === 2 || S.guideNow.k === 3)) || (S.demo && !S.demoArr && snap.gear === "D")) && S.sc.formulaX !== undefined ? (() => { const bp = SSOK.bumper(S.spec, snap.pose, false); return { x: S.sc.formulaX - 0.15 + Math.hypot(bp[0] - snap.pose.x, bp[1] - snap.pose.y), y: S.sc.start.y }; })() : null; if (!hid) V.drawCamera(camC.getContext("2d"), cw, ch, SSOK, S.spec, snapC, S.sc, S.steer, { guide: S.guide, stopMark: dvStop, look: lookStep(snapC.reverse, !!snap.hazard) });
   const [tw, th] = fit(topC); if (!hid) dvTop(topC.getContext("2d"), tw, th, SSOK, S.spec, snapC, S.sc, S.steer, { guide: S.guide, blink: hazOn && blink, light: false, stopMark: dvStop, ghostCar: S.coach !== "off" && !S.demo && snap.started && !snap.inSlot && snap.phase !== "PARKED" ? ghostCarNow(snap.pose) : null });
   const [mw, mh] = fit(mirC); if (mw > 0 && !hid) V.drawMirror(mirC.getContext("2d"), mw, mh, SSOK, S.spec, snap, S.sc, S.mirSide, mirOpts(S.mirSide, hazOn && blink));
   { const wbx = $("wheelBox"), hh = Math.min(wbx.parentElement.clientHeight, wbx.parentElement.clientWidth); if (hh > 40 && wbx.clientHeight !== hh) { wbx.style.height = wbx.style.width = hh + "px"; } }
@@ -916,14 +921,12 @@ function dvSteps(gs, k) { if (gs && /^P를 눌러 주차/.test(gs[k].t)) k = gs.
   const st = gs[k], c = st.cond, last = k === gs.length - 1; dvX = c === "X" && k === 3; dvXk = k; dvXt = st.t; dvWant = k === 0 ? "H" : /^P를/.test(st.t) ? "P" : /D에/.test(st.t) ? "D" : /R에/.test(st.t) ? "R" : ""; dvTarget = c === ">" ? 1 : c === "<" ? -1 : c === "Z" || /가운데로|핸들을 풀어요/.test(st.t) ? 0 : !c && /오른쪽 끝까지/.test(st.t) ? 1 : !c && /왼쪽 끝까지/.test(st.t) ? -1 : null; }
 const snap0 = () => null; const turns = d => { const a = Math.abs(d); if (a < 15) return "가운데"; const side = d > 0 ? "오른쪽 " : "왼쪽 "; return side + (a >= 520 ? "끝까지" : a < 135 ? "조금" : a < 270 ? "반 바퀴" : a < 450 ? "한 바퀴" : "한 바퀴 반"); };
 const dvOff = document.createElement("canvas"); dvOff.width = dvOff.height = 2000;
-/* 어라운드뷰: 주차장은 고정하고 차만 움직인다(홈 · 결과 화면과 같은 방향). 보이는 범위는 장면마다 한 번 정하고, 차가 벗어날 때만 넓힌다 */
-function dvTop(_g, _w, _h, K, spec, snap, sc, steer, opts) { const cv = $("tv"), [w, h] = fit(cv); if (w <= 0) return; const c = snap.body.c, t = sc.slot.c, hd = Math.cos(snap.pose.h);
-  if (!sc._fx) { const e = 3, d = Math.abs(hd) > 0.5 ? Math.sign(hd) * 6.5 : 0; sc._fx = [Math.min(c[0], t[0], t[0] + d) - e, Math.max(c[0], t[0], t[0] + d) + e, Math.min(c[1], t[1]) - e, Math.max(c[1], t[1]) + e]; }
-  const f = sc._fx, m = 2.6; f[0] = Math.min(f[0], c[0] - m); f[1] = Math.max(f[1], c[0] + m); f[2] = Math.min(f[2], c[1] - m); f[3] = Math.max(f[3], c[1] + m);
-  if (V.pvReady(spec, sc, !isDark())) { const g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); V.drawTopView(g, w, h, K, spec, snap, sc, steer, { ...opts, light: !isDark(), markCol: "#00E074", frame: f }); return; }
+/* 어라운드뷰: 순정 탑뷰처럼 내 차가 늘 가운데에서 위를 보고 주차장이 돈다(PM 2026-12-26). 앞 · 뒤 화면의 왼쪽 · 오른쪽과 늘 같다 */
+function dvTop(_g, _w, _h, K, spec, snap, sc, steer, opts) { const cv = $("tv"), [w, h] = fit(cv); if (w <= 0) return; const c = snap.body.c, g = cv.getContext("2d");
+  if (V.pvReady(spec, sc, !isDark())) { g.setTransform(1, 0, 0, 1, 0, 0); V.drawTopView(g, w, h, K, spec, snap, sc, steer, { ...opts, light: !isDark(), markCol: "#00E074", frame: true, up: true }); return; }
   const r = V.drawTopView(dvOff.getContext("2d", { willReadFrequently: true }), 2000, 2000, K, spec, snap, sc, steer, { ...opts, light: !isDark(), noText: true, noVig: true, markCol: "#00E074" });
-  const g = cv.getContext("2d"), z = Math.min(w / (f[1] - f[0]), h / (f[3] - f[2])) / r.scale; g.setTransform(1, 0, 0, 1, 0, 0); { const px = dvOff.getContext("2d").getImageData(r.X(sc._vb.c[0]) | 0, r.Y(sc._vb.c[1] + sc._vb.hy * 0.9) | 0, 1, 1).data; g.fillStyle = `rgb(${px[0]},${px[1]},${px[2]})`; } g.fillRect(0, 0, w, h);
-  g.imageSmoothingQuality = "high"; g.save(); g.translate(w / 2, h / 2); g.scale(z, z); g.translate(-r.X((f[0] + f[1]) / 2), -r.Y((f[2] + f[3]) / 2)); g.drawImage(dvOff, 0, 0); g.restore(); }
+  const z = w / (2 * V.UPX) / r.scale; g.setTransform(1, 0, 0, 1, 0, 0); { const px = dvOff.getContext("2d").getImageData(r.X(sc._vb.c[0]) | 0, r.Y(sc._vb.c[1] + sc._vb.hy * 0.9) | 0, 1, 1).data; g.fillStyle = `rgb(${px[0]},${px[1]},${px[2]})`; } g.fillRect(0, 0, w, h);
+  g.imageSmoothingQuality = "high"; g.save(); g.translate(w / 2, h / 2); g.rotate(snap.pose.h - Math.PI / 2); g.scale(z, z); g.translate(-r.X(c[0]), -r.Y(c[1])); g.drawImage(dvOff, 0, 0); g.restore(); }
 { let lt = "", ls = null; const tick = () => {
     if (S.demo) { const m = S.demo.opt.mistake ? "실수" : "시연"; if ($("dvCount").textContent !== m) $("dvCount").textContent = m; } else if (S.wasDemo) { dvKey = "-"; $("dvCount").textContent = "";   /* 시연 표시를 지운다: 점수 모드에는 단계 숫자가 없어 "시연"이 남았다(외부 평가 19차) */ if (S.running) S.clusterMsg = { t: "이제 직접 해 보세요", until: performance.now() + 2000 }; } S.wasDemo = !!S.demo;
     const t = (S.demo ? $("demoCap").textContent : S.coach === "off" && S.running && S.eng.phase === "DRIVING" && !/부딪|닿았|멀리|기다려|지나갔|잘 멈췄|천천히 가요|5분|^P를 눌러/.test($("hintTxt").textContent) ? S.eng.inSlot && S.eng.lastV === 0 ? "P를 눌러 주차를 끝내요" : GOAL : $("hintTxt").textContent).replace(/^[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}\s]+/u, "");   /* 앞에 그림이 이미 있어 이모지는 뺀다 */ const lk = t + "|" + $("dvCount").textContent;   /* 숫자가 생기면 자리가 줄어든다 */ if (lk !== lt) { lt = lk; const el = $("dvTxt"); if (el.textContent !== t) el.textContent = t; el.classList.remove("long"); el.classList.toggle("long", el.scrollWidth > el.clientWidth + 1); $("dvPic").innerHTML = capPic(t); }

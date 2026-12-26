@@ -29,8 +29,22 @@ class CameraView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
     var guide = true
     /** 3D 장면이 뒤에서 그리는 중이면 여기는 비워 둔다(LiveScene) */
     var live = false
+    /** 끌어서 고개 돌려 보기(도): lookYaw + 왼쪽 · lookPitch + 아래. 손을 떼면 2초 뒤 앞으로, 돌발 · 기어를 바꾸면 바로 앞으로 — 웹 S.look 과 같다 */
+    var lookYaw = 0.0; private set
+    var lookPitch = 0.0; private set
+    private var lookD: FloatArray? = null; private var lookRev = false; private var lookHaz = false; private var lookUntil = 0L
+    fun lookZero() { lookYaw = 0.0; lookPitch = 0.0; lookD = null }
+    fun lookStep(rev: Boolean, haz: Boolean, now: Long) { if (rev != lookRev || haz && !lookHaz) lookZero(); lookRev = rev; lookHaz = haz
+        if (lookD == null && now > lookUntil) { lookYaw *= 0.82; lookPitch *= 0.82; if (abs(lookYaw) + abs(lookPitch) < 0.3) { lookYaw = 0.0; lookPitch = 0.0 } } }
+    var draggable = false
+    @android.annotation.SuppressLint("ClickableViewAccessibility") override fun onTouchEvent(e: android.view.MotionEvent): Boolean { if (!draggable) return false
+        when (e.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> { lookD = floatArrayOf(e.x, e.y, lookYaw.toFloat(), lookPitch.toFloat()); parent?.requestDisallowInterceptTouchEvent(true) }
+            android.view.MotionEvent.ACTION_MOVE -> lookD?.let { d -> val k = 100.0 / width; val m = if (lookRev) 60.0 else 80.0; lookYaw = (d[2] + (e.x - d[0]) * k * (if (lookRev) -1 else 1)).coerceIn(-m, m); lookPitch = (d[3] - (e.y - d[1]) * k).coerceIn(-12.0, 18.0) }   // 후방 카메라는 좌우가 뒤집힌 그림
+            android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> { lookD = null; lookUntil = System.currentTimeMillis() + 2000 } }
+        return true }
     var stopMark: Vec? = null   // 앞범퍼가 닿을 자리(초록 선 + 여기서 멈춤) — 웹 drive3d/view.js 와 같다
-    private val pText = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Scene.rgba(255, 255, 255, 0.92); typeface = android.graphics.Typeface.DEFAULT_BOLD   /* 화면 글자와 같은 글꼴(종전 고정폭은 다른 화면과 따로 놀았다, 검수 2026-12-03) */ }
+    private val pText = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Scene.rgba(255, 255, 255, 0.92); typeface = Fonts.bold(context)   /* 화면 글자와 같은 글꼴(종전 고정폭은 다른 화면과 따로 놀았다, 검수 2026-12-03) */ }
     private val pBump = Paint(Paint.ANTI_ALIAS_FLAG); private val bumpPath = android.graphics.Path()
     private var bumpH = -1f; private var bumpSh: Shader? = null
     /** 앞에 사람 · 카트가 나오면 앞 카메라를 들어 머리까지 보이게 한다(다리만 보였다). 갑자기 튀지 않게 조금씩 */
@@ -38,20 +52,20 @@ class CameraView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
     private fun front(s: GameSnapshot): Scene.CamParams { lift += ((if (s.hazard != null) 1.0 else 0.0) - lift) * 0.25; return if (lift < 0.01) Scene.FRONT else Scene.FRONT.copy(h = Scene.FRONT.h + 0.45 * lift, pitch = Scene.FRONT.pitch - Math.toRadians(30.0) * lift) }
     private fun rear(s: GameSnapshot): Scene.CamParams { lift += ((if (s.hazard != null) 1.0 else 0.0) - lift) * 0.2; return if (lift < 0.01) Scene.REAR else Scene.REAR.copy(pitch = Scene.REAR.pitch - Math.toRadians(9.0) * lift) }
     private val pEdge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Scene.rgba(170, 200, 255, 0.55) }
-    private val pOut = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeJoin = Paint.Join.ROUND; color = Scene.rgba(10, 12, 16, 0.75); typeface = android.graphics.Typeface.DEFAULT_BOLD }
+    private val pOut = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeJoin = Paint.Join.ROUND; color = Scene.rgba(10, 12, 16, 0.75); typeface = Fonts.bold(context) }
 
     override fun onDraw(c: Canvas) {
         if (live) return
         val e = engine ?: return; val s = snap ?: return
         val W = width.toFloat(); val H = height.toFloat(); if (W <= 0 || H <= 0) return
         val rev = s.reverse; val pose = s.pose; val spec = e.model.spec; val sc = e.scenario
-        val cam = Scene.Cam(e.model.bumper(pose, rev), if (rev) pose.heading + Math.PI else pose.heading, if (rev) rear(s) else front(s), W, H)
+        val cam = Scene.Cam(e.model.bumper(pose, rev), (if (rev) pose.heading + Math.PI else pose.heading) + Math.toRadians(lookYaw), (if (rev) rear(s) else front(s)).let { it.copy(pitch = it.pitch + Math.toRadians(lookPitch)) }, W, H)
         Scene.drawScene(cam, c, W, H, spec, s, sc, ownBody = false, blink = false)
         val sm = stopMark
         if (sm != null && !rev) { val segs = cam.path(listOf(Vec(sm.x, sm.y - 2.6), Vec(sm.x, sm.y + 2.6)), 0.01); Scene.strokeSegs(c, segs, Color.rgb(0, 224, 116), W / 90)
             if (segs.isNotEmpty()) { var x0 = 1e9f; var x1 = -1e9f; var y = 0f; var n = 0; for (sg in segs) for (p in listOf(sg.first, sg.second)) { x0 = min(x0, p[0]); x1 = max(x1, p[0]); y += p[1]; n++ }
                 pText.textSize = W / 36; pOut.textSize = pText.textSize; pOut.strokeWidth = max(4f, W / 200); pText.textAlign = Paint.Align.CENTER; pOut.textAlign = Paint.Align.CENTER
-                val cx = ((x0 + x1) / 2).coerceIn(W * 0.2f, W * 0.8f); val cy = y / n - W / 60; if (y / n < H) { c.drawText("여기서 멈춰요", cx, cy, pOut); c.drawText("여기서 멈춰요", cx, cy, pText) }   // 선이 보일 때만 글자를 쓴다(웹과 같다)
+                val cx = ((x0 + x1) / 2).coerceIn(W * 0.2f, W * 0.8f); val cy = y / n - W / 60; if (y / n < H && x1 > 0 && x0 < W) { c.drawText("여기서 멈춰요", cx, cy, pOut); c.drawText("여기서 멈춰요", cx, cy, pText) }   // 선이 보일 때만 글자를 쓴다(웹과 같다)
                 pText.textAlign = Paint.Align.LEFT; pOut.textAlign = Paint.Align.LEFT } }
         if (guide && rev) {   // 가이드선 · 거리 눈금은 후진(R)에서만 — 실차도 후방 카메라에만 나온다(PM 2026-12-04 "드라이브인데 왜 눈금이")
             // 가이드는 바닥 선이라 벽·차를 만나면 거기서 끊는다(낮은 연석은 가리지 않는다) — view.js drawCamera 와 같다

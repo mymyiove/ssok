@@ -23,7 +23,7 @@ class BrakeBarView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
     var onTouchStart: (() -> Unit)? = null
     private var hold = false; private var downX = 0f; private var was = false; private var drag = false   // 톡 = 밟음 · 뗌이 번갈아, 끌면 그 자리가 세기(웹과 같다)
     private val pFill = Paint(Paint.ANTI_ALIAS_FLAG); private val clip = Path()
-    private val pText = Paint(Paint.ANTI_ALIAS_FLAG).apply { isFakeBoldText = true }
+    private val pText = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Fonts.bold(context) }
     private val rect = RectF()
 
     fun set(d: Double, latched: Boolean) { depth = d.coerceIn(0.0, 1.0); latch = latched && depth >= 0.6; invalidate(); onChange?.invoke(depth) }

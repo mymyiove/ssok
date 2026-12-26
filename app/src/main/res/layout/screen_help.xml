@@ -82,6 +82,13 @@
                 <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:minHeight="104dp">
                     <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/line"/>
                     <LinearLayout android:orientation="vertical" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+                        <TextView android:text="카메라 화면" style="@style/T30B" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+                        <TextView android:text="끌면 옆이 보여요" style="@style/T30" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/fg2" android:layout_marginTop="2dp"/>
+                    </LinearLayout>
+                </LinearLayout>
+                <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:minHeight="104dp">
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/line"/>
+                    <LinearLayout android:orientation="vertical" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
                         <TextView android:text="어라운드뷰" style="@style/T30B" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
                         <TextView android:text="위에서 본 내 차예요" style="@style/T30" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/fg2" android:layout_marginTop="2dp"/>
                     </LinearLayout>
@@ -96,15 +103,8 @@
                 <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:minHeight="104dp">
                     <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/line"/>
                     <LinearLayout android:orientation="vertical" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-                        <TextView android:text="시연 보기" style="@style/T30B" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+                        <TextView android:text="시연 · 실수 보기" style="@style/T30B" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
                         <TextView android:text="차가 먼저 보여 줘요" style="@style/T30" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/fg2" android:layout_marginTop="2dp"/>
-                    </LinearLayout>
-                </LinearLayout>
-                <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:minHeight="104dp">
-                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/line"/>
-                    <LinearLayout android:orientation="vertical" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-                        <TextView android:text="실수 보기" style="@style/T30B" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-                        <TextView android:text="흔한 실수를 보여 줘요" style="@style/T30" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/fg2" android:layout_marginTop="2dp"/>
                     </LinearLayout>
                 </LinearLayout>
                 <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:minHeight="104dp">
