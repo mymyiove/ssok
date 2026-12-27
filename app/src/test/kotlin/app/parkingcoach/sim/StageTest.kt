@@ -140,10 +140,10 @@ class StageTest {
             cars.forEachIndexed { i, c -> assertEquals("$m car$i x", c.x, got[i].box.c.x, 1e-4); assertEquals("$m car$i y", c.y, got[i].box.c.y, 1e-4); assertEquals("$m car$i color", c.color, got[i].color); assertEquals("$m car$i model", c.model, got[i].model) }
         }
         check(6, 12345, "underground", -2.56867, 3.99911, -0.00807, 6, listOf(Car(-2.72428, -2.62929, 0xFF4A5D4F.toInt(), "AVANTE"), Car(2.69130, -2.65197, 0xFF3D5A99.toInt(), "TUCSON"), Car(-5.48385, -2.53298, 0xFFE8E8EA.toInt(), "TUCSON"), Car(5.31729, -2.69969, 0xFF6B6F78.toInt(), "TUCSON")))
-        check(10, 777, "outdoor", -14.49127, 3.05791, -0.03444, 6, listOf(Car(-3.71267, -2.95206, 0xFFC9CCD2.toInt(), "GRANDEUR"), Car(3.73559, -2.74796, 0xFFD8D2C2.toInt(), "AVANTE"), Car(-7.50532, -2.92550, 0xFF6B6F78.toInt(), "GRANDEUR"), Car(7.65947, -2.94728, 0xFF6B6F78.toInt(), "TUCSON")))
+        check(10, 777, "outdoor", -14.49127, 3.05791, -0.03444, 6, listOf(Car(-3.78138, -2.88335, 0xFFC9CCD2.toInt(), "GRANDEUR"), Car(3.73559, -2.74796, 0xFFD8D2C2.toInt(), "AVANTE"), Car(-7.57361, -2.85721, 0xFF6B6F78.toInt(), "GRANDEUR"), Car(7.65947, -2.94728, 0xFF6B6F78.toInt(), "TUCSON")))
         check(14, 4242, "underground", -3.57426, 1.35624, -0.00214, 3, listOf(Car(6.05000, -1.11557, 0xFF3D5A99.toInt(), "GRANDEUR"), Car(-5.90750, -1.06704, 0xFF6B6F78.toInt(), "AVANTE")))
-        check(11, 6, "night", -2.67841, -3.36747, 0.01093, 6, listOf(Car(-2.57019, 2.29466, 0xFF6B6F78.toInt(), "AVANTE"), Car(2.56535, 2.29362, 0xFF3D5A99.toInt(), "TUCSON"), Car(-4.99550, 2.33371, 0xFF3D5A99.toInt(), "GRANDEUR"), Car(5.01748, 2.43920, 0xFFC9CCD2.toInt(), "TUCSON")))
-        check(11, 30, "rain", -3.00954, -3.17063, -0.00102, 6, listOf(Car(-2.55010, 2.56682, 0xFF6B6F78.toInt(), "AVANTE"), Car(2.56757, 2.60808, 0xFFD8D2C2.toInt(), "AVANTE"), Car(-5.07554, 2.60467, 0xFF6B6F78.toInt(), "TUCSON"), Car(4.95182, 2.59487, 0xFF2B2D33.toInt(), "AVANTE")))
+        check(11, 6, "night", -2.67841, -3.36747, 0.01093, 6, listOf(Car(-2.57019, 2.44250, 0xFF6B6F78.toInt(), "AVANTE"), Car(2.56535, 2.38000, 0xFF3D5A99.toInt(), "TUCSON"), Car(-4.99550, 2.50000, 0xFF3D5A99.toInt(), "GRANDEUR"), Car(5.01748, 2.43920, 0xFFC9CCD2.toInt(), "TUCSON")))
+        check(11, 30, "rain", -3.00954, -3.17063, -0.00102, 6, listOf(Car(-2.55010, 2.55750, 0xFF6B6F78.toInt(), "AVANTE"), Car(2.56757, 2.55750, 0xFFD8D2C2.toInt(), "AVANTE"), Car(-5.07554, 2.60467, 0xFF6B6F78.toInt(), "TUCSON"), Car(4.95182, 2.55750, 0xFF2B2D33.toInt(), "AVANTE")))
     }
 
     @Test fun randomSituationsStartValid() {

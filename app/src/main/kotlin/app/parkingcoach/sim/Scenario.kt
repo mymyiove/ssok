@@ -143,8 +143,8 @@ data class Scenario(
             // 옆 차 = 현대차 셋 중 하나, 실제 치수. 평행 앞뒤 차는 차 길이와 무관하게 틈이 같도록 범퍼 선 기준(bumperAt ±1)으로 놓는다.
             fun car(c: Vec, h: Double, label: String, bumperAt: Int = 0): Obstacle {
                 // 평행에선 앞뒤 차를 틈 방향으로 흔들지 않는다(고급 틈은 한 번에 들어가는 최소)
-                val u = Vec(cos(h), sin(h)); val v = Vec(-sin(h), cos(h)); val dl = if (opt.kind == Kind.PARALLEL) rnd(0.0) else rnd(J.nb * 1.6); val dw = rnd(J.nb * 0.6)
-                val color = colorOf(); val M = modelOf(); val hx = M.length / 2; val hy = M.width / 2; val shift = bumperAt * hx
+                val u = Vec(cos(h), sin(h)); val v = Vec(-sin(h), cos(h)); val dl0 = if (opt.kind == Kind.PARALLEL) rnd(0.0) else rnd(J.nb * 1.6); val dw = rnd(J.nb * 0.6)
+                val color = colorOf(); val M = modelOf(); val hx = M.length / 2; val hy = M.width / 2; val room = maxOf(0.0, SL / 2 - hx - 0.06); val dl = dl0.coerceIn(-room, room); val shift = bumperAt * hx
                 return Obstacle(OBB(c + u * (dl + shift) + v * dw, h, hx, hy), label, isCar = true, color = color, model = M.key)
             }
             var formulaX = 0.0; var swing = PI / 4
@@ -156,16 +156,17 @@ data class Scenario(
                     forward = opt.kind == Kind.PERP_FWD
                     if (forward && opt.neighbors != Neigh.NONE) coachKey = "perp_fwd_tight"
                     slot = OBB(Vec(0.0, -SL / 2), PI / 2, SL / 2, SW / 2)
-                    for (k in listOf(-2, -1, 1, 2)) marks += OBB(Vec(k * SW, -SL / 2), PI / 2, SL / 2, SW / 2)
+                    // 기둥 자리 1 m 만큼 그쪽 칸은 선과 차가 같이 밀린다(sim.js off)
+                    val pillarSide = if (forward) -1.0 else 1.0; val hasPillar = opt.neighbors == Neigh.PILLAR; val off = { k: Int -> if (hasPillar && Math.signum(k.toDouble()) == pillarSide) pillarSide else 0.0 }
+                    for (k in listOf(-2, -1, 1, 2)) marks += OBB(Vec(k * SW + off(k), -SL / 2), PI / 2, SL / 2, SW / 2)
                     obs += Obstacle(OBB(Vec(0.0, -SL - T.backGap), 0.0, 9.0, 0.25), "벽", isCar = false)   // 뒤 벽 거리는 난이도별(sim.js backGap)
                     obs += Obstacle(OBB(Vec(0.0, lane + 0.3), 0.0, 12.0, 0.3), "벽", isCar = false)
                     // 기둥은 입구 모서리. 후면은 회전 안쪽(오른쪽), 전면은 접근 쪽(왼쪽) — 전면에서 바깥쪽 기둥은 한 번에 들어갈 수 없는 기하.
-                    val pillarSide = if (forward) -1.0 else 1.0; val hasPillar = opt.neighbors == Neigh.PILLAR
                     if (hasPillar) obs += Obstacle(OBB(Vec(pillarSide * (SW / 2 + 0.5), -0.5), 0.0, 0.3, 0.3), "기둥", isCar = false)
                     if (opt.neighbors != Neigh.NONE) {
-                        obs += car(Vec(-SW - (if (hasPillar && pillarSide < 0) 1.0 else 0.0), -SL / 2), PI / 2, "옆 차")
-                        obs += car(Vec(SW + (if (hasPillar && pillarSide > 0) 1.0 else 0.0), -SL / 2), PI / 2, "옆 차")
-                        if (lcg != null) for (k in listOf(-2, 2)) if (rng() < 0.7) obs += car(Vec(k * SW + (if (hasPillar && Math.signum(k.toDouble()) == pillarSide) Math.signum(k.toDouble()) * 1.0 else 0.0), -SL / 2), PI / 2, "옆 차")
+                        obs += car(Vec(-SW + off(-1), -SL / 2), PI / 2, "옆 차")
+                        obs += car(Vec(SW + off(1), -SL / 2), PI / 2, "옆 차")
+                        if (lcg != null) for (k in listOf(-2, 2)) if (rng() < 0.7) obs += car(Vec(k * SW + off(k), -SL / 2), PI / 2, "옆 차")
                     }
                     // 전면에 옆 차가 있으면 반대쪽(먼 벽 쪽)으로 붙여서 시작 — 연수 공식 '전면주차는 바깥쪽으로 최대한 붙여서'
                     val y0 = lane / 2 + 0.2 + (if (forward && opt.neighbors != Neigh.NONE) 0.7 else 0.0)

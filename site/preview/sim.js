@@ -130,23 +130,23 @@
     const lane = opt.lane || (opt.kind === "angled" ? T.aLane : (opt.kind === "perp_fwd" && opt.neighbors !== "none" ? Math.max(T.lane, 6.5) : T.lane));
     const obs = [], marks = []; let slot, start, forward = false, coachKey = opt.kind, formulaX = 0, swing = PI / 4;
     // 옆 차 = 현대차 셋 중 하나, 실제 치수(아반떼 4.77×1.86 · 그랜저 5.05×1.88 · 투싼 4.64×1.87). 평행 앞뒤 차는 차 길이와 무관하게 틈이 같도록 범퍼 선 기준으로 놓는다.
-    const car = (c, h, label, bumperAt) => { const u = [Math.cos(h), Math.sin(h)], v = [-Math.sin(h), Math.cos(h)], dl = opt.kind === "parallel" ? rnd(0) : rnd(J.nb * 1.6), dw = rnd(J.nb * 0.6);
-      const color = colorOf(), model = modelOf(), M = SPECS[model], hx = M.length / 2, hy = M.width / 2, shift = bumperAt ? bumperAt * hx : 0;
+    const car = (c, h, label, bumperAt) => { const u = [Math.cos(h), Math.sin(h)], v = [-Math.sin(h), Math.cos(h)], dl0 = opt.kind === "parallel" ? rnd(0) : rnd(J.nb * 1.6), dw = rnd(J.nb * 0.6);
+      const color = colorOf(), model = modelOf(), M = SPECS[model], hx = M.length / 2, hy = M.width / 2, room = Math.max(0, SL / 2 - hx - 0.06), dl = Math.max(-room, Math.min(room, dl0)), shift = bumperAt ? bumperAt * hx : 0;
       return { b: obb([c[0] + u[0] * (dl + shift) + v[0] * dw, c[1] + u[1] * (dl + shift) + v[1] * dw], h, hx, hy), label, car: true, color, model }; };
     if (opt.kind === "perp_rev" || opt.kind === "perp_fwd") {
       forward = opt.kind === "perp_fwd";
       if (forward && opt.neighbors !== "none") coachKey = "perp_fwd_tight";
       slot = obb([0, -SL / 2], PI / 2, SL / 2, SW / 2);
-      for (const k of [-2, -1, 1, 2]) marks.push(obb([k * SW, -SL / 2], PI / 2, SL / 2, SW / 2));
+      const pillarSide = forward ? -1 : 1, hasPillar = opt.neighbors === "pillar", off = k => hasPillar && Math.sign(k) === pillarSide ? pillarSide : 0;   // 기둥 자리 1 m 만큼 그쪽 칸은 선과 차가 같이 밀린다(PM 2026-12-27 "일부 차가 밖으로")
+      for (const k of [-2, -1, 1, 2]) marks.push(obb([k * SW + off(k), -SL / 2], PI / 2, SL / 2, SW / 2));
       obs.push({ b: obb([0, -SL - (T.backGap || 0.4)], 0, 9, 0.25), label: "벽", car: false });   // 뒤 벽 거리는 난이도별(PM 2026-10-27 "쉬운 난이도는 넓혀야")
       obs.push({ b: obb([0, lane + 0.3], 0, 12, 0.3), label: "벽", car: false });
       // 기둥은 입구 모서리. 후면은 회전 안쪽(오른쪽), 전면은 접근 쪽(왼쪽) — 전면에서 바깥쪽 기둥은 한 번에 들어갈 수 없는 기하.
-      const pillarSide = forward ? -1 : 1, hasPillar = opt.neighbors === "pillar";
       if (hasPillar) obs.push({ b: obb([pillarSide * (SW / 2 + 0.5), -0.5], 0, 0.3, 0.3), label: "기둥", car: false });
       if (opt.neighbors !== "none") {
-        obs.push(car([-SW - (hasPillar && pillarSide < 0 ? 1.0 : 0), -SL / 2], PI / 2, "옆 차"));
-        obs.push(car([SW + (hasPillar && pillarSide > 0 ? 1.0 : 0), -SL / 2], PI / 2, "옆 차"));
-        if (seed !== undefined && seed !== null) for (const k of [-2, 2]) if (rng() < 0.7) obs.push(car([k * SW + (hasPillar ? Math.sign(k) * (Math.sign(k) === pillarSide ? 1.0 : 0) : 0), -SL / 2], PI / 2, "옆 차"));
+        obs.push(car([-SW + off(-1), -SL / 2], PI / 2, "옆 차"));
+        obs.push(car([SW + off(1), -SL / 2], PI / 2, "옆 차"));
+        if (seed !== undefined && seed !== null) for (const k of [-2, 2]) if (rng() < 0.7) obs.push(car([k * SW + off(k), -SL / 2], PI / 2, "옆 차"));
       }
       // 전면에 옆 차가 있으면 반대쪽(먼 벽 쪽)으로 붙여서 시작한다 — 연수 공식 '전면주차는 바깥쪽으로 최대한 붙여서'
       const y0 = lane / 2 + 0.2 + (forward && opt.neighbors !== "none" ? 0.7 : 0);

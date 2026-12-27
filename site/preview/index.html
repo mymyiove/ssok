@@ -268,11 +268,11 @@
   </div>
 </div>
 
-<script src="sim.js?v=55"></script>
+<script src="sim.js?v=56"></script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-<script type="module" src="view3d.js?v=55"></script>
+<script type="module" src="view3d.js?v=56"></script>
 <script src="prep.js"></script>
-<script src="../drive3d/view.js?v=55"></script>
+<script src="../drive3d/view.js?v=56"></script>
 <script>
 (() => {
 const SSOK = window.SSOK, V = window.SSOK_VIEW, $ = id => document.getElementById(id);
@@ -548,7 +548,7 @@ for (const t of ["pointerup", "pointercancel"]) camC.addEventListener(t, () => {
 /** 느린 기기: 화면 간격 90번의 가운데 값이 42 ms 를 넘으면 바닥 비침을 끈다(앱 live.html 과 같은 기준) */
 const GAP = { t: [], last: 0 }; function slow3d() { const G = window.SSOK_3D, n = performance.now(); if (!G || !G.ready || G.noShine) return; if (n - GAP.last < 400) GAP.t.push(n - GAP.last); GAP.last = n; if (GAP.t.length >= 90) { if (GAP.t.sort((a, b) => a - b)[45] > 42) G.noShine = true; GAP.t = []; } }
 function lookStep(rev, haz) { const L = S.look; if (rev !== L.rev || haz && !L.haz) lookZero(); L.rev = rev; L.haz = haz; if (!lookD && performance.now() > L.until) { L.yaw *= 0.82; L.pitch *= 0.82; if (Math.abs(L.yaw) + Math.abs(L.pitch) < 0.3) L.yaw = L.pitch = 0; } return L; }
-function fit(cv) { const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1); const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } return [w, h]; }
+function fit(cv, max) { const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1, max ? Math.max(0.5, max / Math.max(1, r.width)) : 9); const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } return [w, h]; }
 
 // ---- 입력 ----
 const steerEl = $("steer");
@@ -783,10 +783,11 @@ function frame(now) { { const end = $("done").classList.contains("show"), t = en
   // 비상등 틱·톡: 조용하게(PM 2026-12-03 "켜졌는지도 모르겠다"). 10-25 에는 크게 내내 울려서 뺐었다. 깜빡이(레버)는 소리 없음
   if (nb && hazOn && S.running && snap.phase !== "PARKED" && snap.phase !== "ENDED") (blink ? SFX.tick : SFX.tock)();
   const hid = COVER.some(k => $(k).classList.contains("show")) && S.warm === S.sc && SSOK_READY(); S.warm = S.sc;   // 홈 · 팁처럼 화면을 다 덮는 창이 떠 있으면 뒤의 3D 는 그리지 않는다(발열 · 배터리)
-  const snapC = snap.gear !== "R" && S.guideNow && S.guideNow.k <= 3 && snap.reverse ? { ...snap, reverse: false } : snap; const [cw, ch] = fit(camC); if (S.demo) { if (snap.elapsed < 0.1 && snap.pose.x < S.sc.formulaX - 0.5) S.demoArr = false; if (snap.pose.x >= S.sc.formulaX - 0.1 || snap.gear === "R") S.demoArr = true; }
-  const dvStop = !snap.hazard && snap.phase !== "HIT" && !S.eng.rec && ((S.guideNow && (S.guideNow.k === 2 || S.guideNow.k === 3)) || (S.demo && !S.demoArr && snap.gear === "D")) && S.sc.formulaX !== undefined ? (() => { const bp = SSOK.bumper(S.spec, snap.pose, false); return { x: S.sc.formulaX - 0.15 + Math.hypot(bp[0] - snap.pose.x, bp[1] - snap.pose.y), y: S.sc.start.y }; })() : null; if (!hid && S.running) slow3d(); if (!hid) V.drawCamera(camC.getContext("2d"), cw, ch, SSOK, S.spec, snapC, S.sc, S.steer, { guide: S.guide, stopMark: dvStop, look: lookStep(snapC.reverse, !!snap.hazard) });
-  const [tw, th] = fit(topC); if (!hid) dvTop(topC.getContext("2d"), tw, th, SSOK, S.spec, snapC, S.sc, S.steer, { guide: S.guide, blink: hazOn && blink, light: false, stopMark: dvStop, ghostCar: S.coach !== "off" && !S.demo && snap.started && !snap.inSlot && snap.phase !== "PARKED" ? ghostCarNow(snap.pose) : null });
-  const [mw, mh] = fit(mirC); if (mw > 0 && !hid) V.drawMirror(mirC.getContext("2d"), mw, mh, SSOK, S.spec, snap, S.sc, S.mirSide, mirOpts(S.mirSide, hazOn && blink));
+  const snapC = snap.gear !== "R" && S.guideNow && S.guideNow.k <= 3 && snap.reverse ? { ...snap, reverse: false } : snap; const G3 = window.SSOK_3D && SSOK_3D.ready ? SSOK_3D : null, pk = [snapC.pose.x.toFixed(3), snapC.pose.y.toFixed(3), snapC.pose.h.toFixed(4), Math.round(S.steer), snapC.reverse, snap.phase, S.spec.key, G3 && G3.noShine, S.running].join(), hk = snap.hazard ? [snap.hazard.type, snap.hazard.pos[0].toFixed(2), snap.hazard.pos[1].toFixed(2), SSOK.hazFrame(snap.hazard), snap.hazard.wasStopped].join() : ""; if (S.sc !== S.gSc) { S.gSc = S.sc; S.gN = (S.gN || 0) + 1; }
+  const [cw, ch] = fit(camC, G3 && 1600); if (S.demo) { if (snap.elapsed < 0.1 && snap.pose.x < S.sc.formulaX - 0.5) S.demoArr = false; if (snap.pose.x >= S.sc.formulaX - 0.1 || snap.gear === "R") S.demoArr = true; }
+  const dvStop = !snap.hazard && snap.phase !== "HIT" && !S.eng.rec && ((S.guideNow && (S.guideNow.k === 2 || S.guideNow.k === 3)) || (S.demo && !S.demoArr && snap.gear === "D")) && S.sc.formulaX !== undefined ? (() => { const bp = SSOK.bumper(S.spec, snap.pose, false); return { x: S.sc.formulaX - 0.15 + Math.hypot(bp[0] - snap.pose.x, bp[1] - snap.pose.y), y: S.sc.start.y }; })() : null; if (!hid && S.running) slow3d(); const lk = lookStep(snapC.reverse, !!snap.hazard); /* 초당 30번, 멎어 있으면 쉰다(노트북 팬 · 배터리, PM 2026-12-27) */ if (!hid && (!G3 || G3.gate("cam", 33, [S.gN, pk, hk, cw, ch, S.guide, dvStop && dvStop.x.toFixed(2), lk && lk.yaw.toFixed(1) + "/" + lk.pitch.toFixed(1), S.sc.env === "rain" ? now : 0].join("|"), 500))) V.drawCamera(camC.getContext("2d"), cw, ch, SSOK, S.spec, snapC, S.sc, S.steer, { guide: S.guide, stopMark: dvStop, look: lk });
+  const [tw, th] = fit(topC, G3 && 900), [vw, vh] = fit($("tv"), G3 && 900); if (!hid && (!G3 || G3.gate("top", 50, [S.gN, pk, hk, tw, th, vw, vh, S.guide, hazOn && blink, dvStop && dvStop.x.toFixed(2), S.coach, !!S.demo, isDark()].join("|"), 150))) dvTop(topC.getContext("2d"), tw, th, SSOK, S.spec, snapC, S.sc, S.steer, { guide: S.guide, blink: hazOn && blink, light: false, stopMark: dvStop, ghostCar: S.coach !== "off" && !S.demo && snap.started && !snap.inSlot && snap.phase !== "PARKED" ? ghostCarNow(snap.pose) : null });
+  const [mw, mh] = fit(mirC, G3 && 700); if (mw > 0 && !hid && (!G3 || G3.gate("mir", 66, [S.gN, pk, hk, mw, mh, S.mirSide, S.mirDip, snap.gear, hazOn && blink, Math.floor(now / 350)].join("|")))) V.drawMirror(mirC.getContext("2d"), mw, mh, SSOK, S.spec, snap, S.sc, S.mirSide, mirOpts(S.mirSide, hazOn && blink));
   { const wbx = $("wheelBox"), hh = Math.min(wbx.parentElement.clientHeight, wbx.parentElement.clientWidth); if (hh > 40 && wbx.clientHeight !== hh) { wbx.style.height = wbx.style.width = hh + "px"; } }
   V.drawWheel(wheelC.getContext("2d"), 560, S.steer, true);
   $("camLabel").textContent = snapC.reverse ? "후방 카메라" : (self.SSOK_3D && SSOK_3D.ready ? "" : "전방 카메라"); { const kl = $("kindLabel"), kt = S.sc.kind === "parallel" ? "평행 주차" : S.sc.kind === "angled" ? "사선 주차" : S.sc.forward ? "전면 주차" : "후면 주차"; if (kl.textContent !== kt) kl.textContent = kt; const lx = $("camLabel").offsetLeft + $("camLabel").offsetWidth + 6; if (kl.__lx !== lx) { kl.__lx = lx; kl.style.left = lx + "px"; } }   // 목표(전진/후진)는 기어와 상관없이 늘 보인다(PM 2026-10-27)
@@ -924,7 +925,7 @@ function dvSteps(gs, k) { if (gs && /^P를 눌러 주차/.test(gs[k].t)) k = gs.
 const snap0 = () => null; const turns = d => { const a = Math.abs(d); if (a < 15) return "가운데"; const side = d > 0 ? "오른쪽 " : "왼쪽 "; return side + (a >= 520 ? "끝까지" : a < 135 ? "조금" : a < 270 ? "반 바퀴" : a < 450 ? "한 바퀴" : "한 바퀴 반"); };
 const dvOff = document.createElement("canvas"); dvOff.width = dvOff.height = 2000;
 /* 어라운드뷰: 순정 탑뷰처럼 내 차가 늘 가운데에서 위를 보고 주차장이 돈다(PM 2026-12-26). 앞 · 뒤 화면의 왼쪽 · 오른쪽과 늘 같다 */
-function dvTop(_g, _w, _h, K, spec, snap, sc, steer, opts) { const cv = $("tv"), [w, h] = fit(cv); if (w <= 0) return; const c = snap.body.c, g = cv.getContext("2d");
+function dvTop(_g, _w, _h, K, spec, snap, sc, steer, opts) { const cv = $("tv"), [w, h] = fit(cv, window.SSOK_3D && SSOK_3D.ready && 900); if (w <= 0) return; const c = snap.body.c, g = cv.getContext("2d");
   if (V.pvReady(spec, sc, !isDark())) { g.setTransform(1, 0, 0, 1, 0, 0); V.drawTopView(g, w, h, K, spec, snap, sc, steer, { ...opts, light: !isDark(), markCol: "#00E074", frame: true, up: true }); return; }
   const r = V.drawTopView(dvOff.getContext("2d", { willReadFrequently: true }), 2000, 2000, K, spec, snap, sc, steer, { ...opts, light: !isDark(), noText: true, noVig: true, markCol: "#00E074" });
   const z = w / (2 * V.UPX) / r.scale; g.setTransform(1, 0, 0, 1, 0, 0); { const px = dvOff.getContext("2d").getImageData(r.X(sc._vb.c[0]) | 0, r.Y(sc._vb.c[1] + sc._vb.hy * 0.9) | 0, 1, 1).data; g.fillStyle = `rgb(${px[0]},${px[1]},${px[2]})`; } g.fillRect(0, 0, w, h);

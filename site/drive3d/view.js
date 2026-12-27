@@ -459,6 +459,7 @@
     return im && im.ok ? im : null; }
   /** 정면·옆면처럼 자주 보이는 각도는 큰 그림(cars/*_hq_*.webp)으로. 옆에 선 차(앞·뒤)와 홈 미리보기의 내 차(옆)만 쓴다. bw = 거울을 뺀 차체 폭 비율 */
   const HQ = { sedan_hq_front: 0.90, suv_hq_front: 0.89, sedan_hq_back: 0.966, suv_hq_back: 0.977 };
+  const HQT = { AVANTE: 0.902, GRANDEUR: 0.909, TUCSON: 0.888 };   // 위에서 본 사진(*_hq_top.webp): 거울을 뺀 차체 폭 비율
   function hqImg(name) { let im = PVI[name]; if (!im && typeof Image !== "undefined") { im = PVI[name] = new Image(); im.onload = () => { im.ok = true; dispatchEvent(new Event("ssokcars")); }; im.src = PVB + "cars/" + name + ".webp"; } return im && im.ok ? im : null; }
   function pvReady(spec, sc, light) { if (G3() && G3().overview) return true; let ok = !!pvImg(spec.key, "own"); for (const o of sc.obs) if (o.car && !pvImg(o.model, light ? "clayL" : "clayD")) ok = false; return ok; }
   let inkCv = null;
@@ -494,8 +495,14 @@
     // 주차 거리 경고(순정 자동주차 화면의 겹친 띠)
     if (opts.pdw !== false && snap.phase !== "READY") { const b = snap.body; for (const sn of sensors(S, spec, snap, sc)) { const lv = pdwLevel(sn.d); if (!lv) continue; const ang = Math.atan2(sn.p[1] - b.c[1], sn.p[0] - b.c[0]), base = Math.hypot(sn.p[0] - b.c[0], sn.p[1] - b.c[1]);
       for (let k = 1; k <= 3; k++) { const r = base + 0.1 + k * 0.24, pts = []; for (let i = -5; i <= 5; i++) pts.push([b.c[0] + Math.cos(ang + i * 0.032) * r, b.c[1] + Math.sin(ang + i * 0.032) * r]); line(pts, 4 - k <= lv ? (k === 1 ? "#FF5A5A" : k === 2 ? "#FFA23A" : "#FFD27A") : C.off, Math.max(2, 0.13 * scale)); } } }
+    const ownPhoto = im => { const b = snap.body, u = [Math.cos(b.h), Math.sin(b.h)], v = [-u[1], u[0]]; g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+      for (const [e, a] of [[0.34, 0.08], [0.24, 0.10], [0.14, 0.13], [0.05, 0.17], [-0.05, 0.22]]) { const pts = []; for (let i = 0; i < 28; i++) { const t = i / 28 * 2 * PI, c = Math.cos(t), s = Math.sin(t), q = 1 / Math.pow(Math.pow(Math.abs(c), 5) + Math.pow(Math.abs(s), 5), 0.2), x = c * q * (b.hx + e), y = s * q * (b.hy + e); pts.push([b.c[0] + u[0] * x + v[0] * y, b.c[1] + u[1] * x + v[1] * y]); } fill(pts, `rgba(0,0,0,${a})`); }   // 바닥 그림자
+      if (up) { const z = b.c[1], e = P(b.c[0], z - b.hx, 0.22), a = P(b.c[0], z + b.hx, 0.62), l = P(b.c[0] - b.hy, z, 0.75), r = P(b.c[0] + b.hy, z, 0.75), w = (r[0] - l[0]) / HQT[(spec.key || "AVANTE")]; g.drawImage(im, e[0] - w / 2, a[1], w, e[1] - a[1]); }
+      else { const e = P(b.c[0], b.c[1] - b.hy), s0 = sAt(b.c[0], b.c[1]), w = 2 * b.hx * s0, hh = w * im.height / im.width; g.drawImage(im, e[0] - w / 2, e[1] - hh + 0.10 * s0, w, hh); }
+      g.restore(); };
     if (D3) { const hz = snap.hazard; if (hz) { const ring = []; for (let i = 0; i < 24; i++) ring.push([hz.pos[0] + Math.cos(i / 24 * 2 * PI) * (hz.r + 0.45), hz.pos[1] + Math.sin(i / 24 * 2 * PI) * (hz.r + 0.45)]); fill(ring, "rgba(255,70,70,.45)"); line(ring, "#FF4646", Math.max(2, 0.06 * scale), null, true); }
-      if (G.overview(out, W, H, { T: up ? [T[0] * tc + T[1] * ts, T[1] * tc - T[0] * ts] : T, h: up ? snap0.pose.h : PI / 2, D: PV.D, E, f, cx, cy }, inkCv, S, spec, snap0, sc0)) { if (opts.blink) glow(out, snap.body, snap.pose.h); return { P, scale, X: x => P(x, T[1])[0], Y: y => P(T[0], y)[1] }; }
+      const own = up ? hqImg((spec.key || "AVANTE").toLowerCase() + "_hq_top") : opts.hi && Math.cos(snap.pose.h) > 0.995 ? hqImg((spec.key || "AVANTE").toLowerCase() + "_hq_side") : null;   // 내 차는 순정 어라운드뷰처럼 사진 한 장(PM 2026-12-27 "우리차만 멋지게"). 늘 같은 각도로 보이는 화면에서만
+      if (G.overview(out, W, H, { noOwn: !!own, T: up ? [T[0] * tc + T[1] * ts, T[1] * tc - T[0] * ts] : T, h: up ? snap0.pose.h : PI / 2, D: PV.D, E, f, cx, cy }, inkCv, S, spec, snap0, sc0)) { if (own) { g = out; ownPhoto(own); } if (opts.blink) glow(out, snap.body, snap.pose.h); return { P, scale, X: x => P(x, T[1])[0], Y: y => P(T[0], y)[1] }; }
       return drawTopView(out, W, H, S, spec, snap0, sc0, steer, opts); }   // 도중에 꺼지면 종전 그림
     // 서 있는 것: 먼 것부터
     const car = (b, h, model, kind, mine) => { const u = [Math.cos(h), Math.sin(h)], v = [-u[1], u[0]];
