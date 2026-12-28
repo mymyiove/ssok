@@ -43,49 +43,53 @@
             <TextView android:text="타기 전 준비" style="@style/T30B" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="20dp"/>
             <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp">
                 <FrameLayout android:background="@drawable/bg_card24" android:layout_width="0dp" android:layout_weight="1" android:layout_height="128dp">
-                    <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:gravity="center_vertical" android:paddingLeft="24dp" android:paddingRight="24dp" android:layout_width="match_parent" android:layout_height="match_parent">
+                    <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:gravity="center_vertical" android:paddingLeft="12dp" android:paddingRight="16dp" android:layout_width="match_parent" android:layout_height="match_parent">
+                        <app.parkingcoach.render.PartView android:tag="pre_seat" android:layout_width="84dp" android:layout_height="84dp" android:layout_marginRight="12dp" android:importantForAccessibility="no"/>
                         <LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content">
                             <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="wrap_content">
                                 <TextView android:text="의자" style="@style/T30B" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-                                <ImageView android:src="@drawable/ic_check_w" android:layout_width="28dp" android:layout_height="28dp" android:id="@+id/pkSeat" android:background="@drawable/bg_ok" android:padding="3dp" android:layout_marginLeft="10dp" android:contentDescription="맞췄어요" android:visibility="gone"/>
                             </LinearLayout>
                         </LinearLayout>
+                        <ImageView android:src="@drawable/ic_check_w" android:layout_width="28dp" android:layout_height="28dp" android:id="@+id/pkSeat" android:background="@drawable/bg_ok" android:padding="3dp" android:contentDescription="맞췄어요" android:visibility="gone"/>
                         <ImageView android:src="@drawable/ic_chev" android:layout_width="28dp" android:layout_height="28dp" android:importantForAccessibility="no"/>
                     </LinearLayout>
                     <View android:id="@+id/prepSeatBtn" android:contentDescription="의자 맞추기" android:clickable="true" android:focusable="true" android:background="@drawable/bg_ripple" android:layout_width="match_parent" android:layout_height="match_parent"/>
                 </FrameLayout>
                 <FrameLayout android:background="@drawable/bg_card24" android:layout_width="0dp" android:layout_weight="1" android:layout_height="128dp" android:layout_marginLeft="16dp">
-                    <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:gravity="center_vertical" android:paddingLeft="24dp" android:paddingRight="24dp" android:layout_width="match_parent" android:layout_height="match_parent">
+                    <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:gravity="center_vertical" android:paddingLeft="12dp" android:paddingRight="16dp" android:layout_width="match_parent" android:layout_height="match_parent">
+                        <app.parkingcoach.render.PartView android:tag="pre_wheel" android:layout_width="84dp" android:layout_height="84dp" android:layout_marginRight="12dp" android:importantForAccessibility="no"/>
                         <LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content">
                             <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="wrap_content">
                                 <TextView android:text="핸들" style="@style/T30B" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-                                <ImageView android:src="@drawable/ic_check_w" android:layout_width="28dp" android:layout_height="28dp" android:id="@+id/pkWheel" android:background="@drawable/bg_ok" android:padding="3dp" android:layout_marginLeft="10dp" android:contentDescription="맞췄어요" android:visibility="gone"/>
                             </LinearLayout>
                         </LinearLayout>
+                        <ImageView android:src="@drawable/ic_check_w" android:layout_width="28dp" android:layout_height="28dp" android:id="@+id/pkWheel" android:background="@drawable/bg_ok" android:padding="3dp" android:contentDescription="맞췄어요" android:visibility="gone"/>
                         <ImageView android:src="@drawable/ic_chev" android:layout_width="28dp" android:layout_height="28dp" android:importantForAccessibility="no"/>
                     </LinearLayout>
                     <View android:id="@+id/prepWheelBtn" android:contentDescription="핸들 맞추기" android:clickable="true" android:focusable="true" android:background="@drawable/bg_ripple" android:layout_width="match_parent" android:layout_height="match_parent"/>
                 </FrameLayout>
                 <FrameLayout android:background="@drawable/bg_card24" android:layout_width="0dp" android:layout_weight="1" android:layout_height="128dp" android:layout_marginLeft="16dp">
-                    <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:gravity="center_vertical" android:paddingLeft="24dp" android:paddingRight="24dp" android:layout_width="match_parent" android:layout_height="match_parent">
+                    <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:gravity="center_vertical" android:paddingLeft="12dp" android:paddingRight="16dp" android:layout_width="match_parent" android:layout_height="match_parent">
+                        <app.parkingcoach.render.PartView android:tag="pre_room" android:layout_width="84dp" android:layout_height="84dp" android:layout_marginRight="12dp" android:importantForAccessibility="no"/>
                         <LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content">
                             <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="wrap_content">
                                 <TextView android:text="룸미러" style="@style/T30B" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-                                <ImageView android:src="@drawable/ic_check_w" android:layout_width="28dp" android:layout_height="28dp" android:id="@+id/pkRoom" android:background="@drawable/bg_ok" android:padding="3dp" android:layout_marginLeft="10dp" android:contentDescription="맞췄어요" android:visibility="gone"/>
                             </LinearLayout>
                         </LinearLayout>
+                        <ImageView android:src="@drawable/ic_check_w" android:layout_width="28dp" android:layout_height="28dp" android:id="@+id/pkRoom" android:background="@drawable/bg_ok" android:padding="3dp" android:contentDescription="맞췄어요" android:visibility="gone"/>
                         <ImageView android:src="@drawable/ic_chev" android:layout_width="28dp" android:layout_height="28dp" android:importantForAccessibility="no"/>
                     </LinearLayout>
                     <View android:id="@+id/prepRoomBtn" android:contentDescription="룸미러 맞추기" android:clickable="true" android:focusable="true" android:background="@drawable/bg_ripple" android:layout_width="match_parent" android:layout_height="match_parent"/>
                 </FrameLayout>
                 <FrameLayout android:background="@drawable/bg_card24" android:layout_width="0dp" android:layout_weight="1" android:layout_height="128dp" android:layout_marginLeft="16dp">
-                    <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:gravity="center_vertical" android:paddingLeft="24dp" android:paddingRight="24dp" android:layout_width="match_parent" android:layout_height="match_parent">
+                    <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:gravity="center_vertical" android:paddingLeft="12dp" android:paddingRight="16dp" android:layout_width="match_parent" android:layout_height="match_parent">
+                        <app.parkingcoach.render.PartView android:tag="pre_side" android:layout_width="84dp" android:layout_height="84dp" android:layout_marginRight="12dp" android:importantForAccessibility="no"/>
                         <LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content">
                             <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="wrap_content">
                                 <TextView android:text="사이드미러" style="@style/T30B" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-                                <ImageView android:src="@drawable/ic_check_w" android:layout_width="28dp" android:layout_height="28dp" android:id="@+id/pkSide" android:background="@drawable/bg_ok" android:padding="3dp" android:layout_marginLeft="10dp" android:contentDescription="맞췄어요" android:visibility="gone"/>
                             </LinearLayout>
                         </LinearLayout>
+                        <ImageView android:src="@drawable/ic_check_w" android:layout_width="28dp" android:layout_height="28dp" android:id="@+id/pkSide" android:background="@drawable/bg_ok" android:padding="3dp" android:contentDescription="맞췄어요" android:visibility="gone"/>
                         <ImageView android:src="@drawable/ic_chev" android:layout_width="28dp" android:layout_height="28dp" android:importantForAccessibility="no"/>
                     </LinearLayout>
                     <View android:id="@+id/prepSideBtn" android:contentDescription="사이드미러 맞추기" android:clickable="true" android:focusable="true" android:background="@drawable/bg_ripple" android:layout_width="match_parent" android:layout_height="match_parent"/>

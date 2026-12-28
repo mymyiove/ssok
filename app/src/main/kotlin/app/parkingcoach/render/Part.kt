@@ -1,5 +1,6 @@
 package app.parkingcoach.render
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -8,6 +9,8 @@ import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
+import android.util.AttributeSet
+import android.view.View
 
 /** 조종칸의 실제 부품 사진(site/preview/ctl, 웹과 같은 파일). 낮 · 밤 같은 부품이라 그 위 글자는 늘 흰색 */
 object Part {
@@ -31,4 +34,10 @@ class PartDrawable(private val name: String, private val dp: Float, private val 
     override fun setAlpha(a: Int) {}
     override fun setColorFilter(f: ColorFilter?) {}
     @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
+}
+
+/** 부품 사진 한 장(타기 전 준비 칸). 어느 사진인지는 레이아웃의 tag, 파일은 웹과 같은 것 */
+class PartView(ctx: Context, a: AttributeSet?) : View(ctx, a) {
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG); private val r = RectF()
+    override fun onDraw(c: Canvas) { val b = Part.bmp(tag as? String ?: return) ?: return; r.set(0f, 0f, width.toFloat(), height.toFloat()); c.drawBitmap(b, null, r, p) }
 }

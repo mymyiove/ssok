@@ -7,6 +7,7 @@ import android.text.Html
 import android.view.Choreographer
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
@@ -477,7 +478,8 @@ class MainActivity : AppCompatActivity() {
     // ---- 타기 전 준비(PM 2026-10-27): 의자·핸들 · 룸미러 · 사이드미러. ✓ 넷은 prefs prep.* ----
     private fun prepOk(k: String) = prefs.getBoolean("prep.$k", false)
     private fun prepMark(k: String, v: Boolean) { if (prepOk(k) == v) return; prefs.edit().putBoolean("prep.$k", v).apply(); prepBadges() }
-    private fun prepBadges() { for ((k, id) in listOf("seat" to R.id.pkSeat, "wheel" to R.id.pkWheel, "room" to R.id.pkRoom, "side" to R.id.pkSide)) v<View>(id).visibility = if (prepOk(k)) View.VISIBLE else View.GONE }
+    private fun prepBadges() { for ((k, id) in listOf("seat" to R.id.pkSeat, "wheel" to R.id.pkWheel, "room" to R.id.pkRoom, "side" to R.id.pkSide)) { val ok = prepOk(k); val m = v<View>(id); m.visibility = if (ok) View.VISIBLE else View.GONE
+        (m.parent as ViewGroup).let { it.getChildAt(it.childCount - 1).visibility = if (ok) View.GONE else View.VISIBLE } } }   // 맞춘 칸은 화살표 자리에 체크
     /** 확인 줄: 빈 동그라미가 통과하면 초록 ✓ 로(색만으로 알리지 않는다, R4) */
     private fun chk(id: Int, nId: Int, ok: Boolean) { setBg(nId, if (ok) R.drawable.bg_ok_ck else R.drawable.bg_num); val t = v<TextView>(id); val c = col(if (ok) R.color.fg else R.color.fg2); if (t.currentTextColor != c) t.setTextColor(c); val a = if (ok) "됐어요" else "아직"; val nv = v<View>(nId); if (nv.contentDescription != a) nv.contentDescription = a }
     private fun prepOpen(tab: String) {

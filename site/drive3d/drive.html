@@ -217,7 +217,7 @@
       <section class="tp tp-ssok">
         <ol><li><b aria-label="Signal"><i>S</i>ignal</b><div><p>비상등을 켜요</p></div></li><li><b aria-label="Stop"><i>S</i>top</b><div><p>비스듬히 나가 멈춰요</p></div></li><li><b aria-label="Orbit"><i>O</i>rbit</b><div><p>천천히 돌아요</p></div></li><li><b aria-label="Keep"><i>K</i>eep</b><div><p>한가운데에 서요</p></div></li></ol><canvas id="stepsCv" role="img" aria-label="후면 주차 네 순간을 위에서 본 그림"></canvas></section>
       <section class="tp tp-prep"><h3>타기 전 준비</h3>
-        <div class="row"><div class="tip prep" data-prep="seat"><i class="ok" id="pkSeat"></i><div class="tx"><h4>의자</h4></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="seat" aria-label="의자 맞추기"></button></div><div class="tip prep" data-prep="wheel"><i class="ok" id="pkWheel"></i><div class="tx"><h4>핸들</h4></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="wheel" aria-label="핸들 맞추기"></button></div><div class="tip prep" data-prep="room"><i class="ok" id="pkRoom"></i><div class="tx"><h4>룸미러</h4></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="room" aria-label="룸미러 맞추기"></button></div><div class="tip prep" data-prep="side"><i class="ok" id="pkSide"></i><div class="tx"><h4>사이드미러</h4></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="side" aria-label="사이드미러 해 보기"></button></div></div></section>
+        <div class="row"><div class="tip prep" data-prep="seat"><img class="pic" src="./ctl/pre_seat.webp?v=66" width="84" height="84" alt=""><i class="ok" id="pkSeat"></i><div class="tx"><h4>의자</h4></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="seat" aria-label="의자 맞추기"></button></div><div class="tip prep" data-prep="wheel"><img class="pic" src="./ctl/pre_wheel.webp?v=66" width="84" height="84" alt=""><i class="ok" id="pkWheel"></i><div class="tx"><h4>핸들</h4></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="wheel" aria-label="핸들 맞추기"></button></div><div class="tip prep" data-prep="room"><img class="pic" src="./ctl/pre_room.webp?v=66" width="84" height="84" alt=""><i class="ok" id="pkRoom"></i><div class="tx"><h4>룸미러</h4></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="room" aria-label="룸미러 맞추기"></button></div><div class="tip prep" data-prep="side"><img class="pic" src="./ctl/pre_side.webp?v=66" width="84" height="84" alt=""><i class="ok" id="pkSide"></i><div class="tx"><h4>사이드미러</h4></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="side" aria-label="사이드미러 해 보기"></button></div></div></section>
     </div>
   </div>
 
@@ -262,11 +262,11 @@
   </div>
 </div>
 
-<script src="sim.js?v=65"></script>
+<script src="sim.js?v=66"></script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-<script type="module" src="view3d.js?v=65"></script>
+<script type="module" src="view3d.js?v=66"></script>
 <script src="prep.js"></script>
-<script src="../drive3d/view.js?v=65"></script>
+<script src="../drive3d/view.js?v=66"></script>
 <script>
 (() => {
 const SSOK = window.SSOK, V = window.SSOK_VIEW, $ = id => document.getElementById(id);
