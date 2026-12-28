@@ -31,14 +31,15 @@ function prep(gltf, wx, wr, drop = 0) {
   for (let i = 0; i < P.count; i++) for (let j = 0; j < 2; j++) if (Math.hypot(P.getX(i) - wx[j], P.getY(i) - wr) < rr) { const k = j * 2 + (P.getZ(i) > 0 ? 0 : 1); face[k] = Math.max(face[k], Math.abs(P.getZ(i))); }
   const body = new THREE.BufferGeometry(); for (const k of ["position", "normal", "uv"]) body.setAttribute(k, geo.attributes[k].clone()); body.setIndex(geo.index); smoothN(body, 60); body.scale(1 / L, 1 / L, 1 / L); body.computeBoundingSphere(); body.userData.keep = true;
   const map = src.material.map; map.anisotropy = 8;
-  return { map, body, rims: null, wheels: face.map((z, k) => ({ c: new THREE.Vector3(wx[k >> 1] / L, wr / L, (k & 1 ? -1 : 1) * (z + 0.004) / L), r: wr / L, rr: rr / L, side: k & 1 ? -1 : 1 })), width: size.z / L, height: size.y / L };
+  return { map, body, len: L, own: null, rims: null, wheels: face.map((z, k) => ({ c: new THREE.Vector3(wx[k >> 1] / L, wr / L, (k & 1 ? -1 : 1) * (z + 0.004) / L), r: wr / L, rr: rr / L, side: k & 1 ? -1 : 1 })), width: size.z / L, height: size.y / L };
 }
 /** 외관 사진을 입힌 재질. 흰 차 사진이라 도장 부분에만 색을 곱해 다른 색 차를 만든다(유리 · 타이어는 그대로).
  *  사진 색과 높이로 유리(위쪽의 검은 면) · 도장(밝은 면) · 고무와 플라스틱(아래쪽의 검은 면)을 갈라 비치는 정도를 다르게 한다. belt = 유리가 시작되는 높이(차 길이 1 기준), 0 이면 휠 */
 function paint(M, hex, belt = 0) { const key = M.map.uuid + hex + belt; if (!paintCache.has(key)) { const col = new THREE.Color(hex), hsl = col.getHSL({}), m = new THREE.MeshStandardMaterial({ map: M.map, roughness: 0.5, metalness: 0, envMap: carEnv, envMapIntensity: 1 }), u = { value: col }, ub = { value: belt || 99 }, um = { value: hsl.l > 0.8 ? 0 : 0.25 };
-    m.userData.u = u; m.onBeforeCompile = s => { s.uniforms.uPaint = u; s.uniforms.uBelt = ub; s.uniforms.uMet = um; s.uniforms.uOwn = { value: Object.values(OWNS).includes(hex) ? 1 : 0 }; s.vertexShader = "varying float vCy; varying vec3 vCp;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvCy = position.y; vCp = position;");
-      s.fragmentShader = "uniform vec3 uPaint; uniform float uBelt, uMet, uOwn; varying float vCy; varying vec3 vCp; uniform mat3 normalMatrix;\n" + s.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
-        float cHi = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)), cLo = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)), cSat = smoothstep(0.35, 0.6, (cHi - cLo) / max(cHi, 0.02));
+    m.userData.u = u; m.onBeforeCompile = s => { s.uniforms.uPaint = u; s.uniforms.uBelt = ub; s.uniforms.uMet = um; s.uniforms.uWh = { value: belt ? new THREE.Vector4(M.wheels[0].c.x, M.wheels[2].c.x, M.wheels[0].r, M.wheels[0].r * WELL) : new THREE.Vector4(9, 9, 0, 0) }; s.uniforms.uOwn = { value: Object.values(OWNS).includes(hex) ? 1 : 0 }; s.vertexShader = "varying float vCy; varying vec3 vCp;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvCy = position.y; vCp = position;");
+      s.fragmentShader = "uniform vec4 uWh; uniform vec3 uPaint; uniform float uBelt, uMet, uOwn; varying float vCy; varying vec3 vCp; uniform mat3 normalMatrix;\n" + s.fragmentShader.replace("#include <map_fragment>", `float cWh = min(distance(vCp.xy, uWh.xz), distance(vCp.xy, uWh.yz)) - uWh.w, cWa = abs(vCp.z) > 0.1 ? clamp(cWh / max(fwidth(cWh), 1e-6) + 0.5, 0.0, 1.0) : 1.0; if (cWa < 0.02) discard;   // 바퀴 집. 가장자리는 alphaToCoverage 로 매끈하게
+        #include <map_fragment>
+        diffuseColor.a = cWa; float cHi = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)), cLo = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)), cSat = smoothstep(0.35, 0.6, (cHi - cLo) / max(cHi, 0.02));
         vec3 cBlur = textureLod(map, vMapUv, 5.0).rgb; float cBody = uBelt > 50.0 ? 0.0 : smoothstep(0.16, 0.42, cHi) * (1.0 - cSat), cGlass = smoothstep(uBelt - 0.004, uBelt + 0.006, vCy) * (1.0 - smoothstep(0.05, 0.16, cHi));
         float cLine = clamp(cHi / max(max(cBlur.r, max(cBlur.g, cBlur.b)), 0.25), 0.0, 1.0); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.80 * cLine), cBody * 0.85);   // 사진에 찍혀 있던 반사는 걷고 이음선만 남긴다
         float cDye = smoothstep(0.10, 0.30, max(cBlur.r, max(cBlur.g, cBlur.b))); diffuseColor.rgb = mix(max(diffuseColor.rgb * mix(vec3(0.75), uPaint, uBelt > 50.0 ? 0.0 : cDye), min(diffuseColor.rgb, vec3(0.018))), diffuseColor.rgb, cSat); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.45, cGlass);`)
@@ -62,7 +63,7 @@ function paint(M, hex, belt = 0) { const key = M.map.uuid + hex + belt; if (!pai
             float hH = smoothstep(0.02, 0.12, hR.y) * smoothstep(0.42, 0.2, hR.y) * smoothstep(0.5, 0.8, abs(hR.z)); gl_FragColor.rgb += vec3(0.95, 0.98, 1.0) * hH * hF * hB * (cBody * 2.2);
             gl_FragColor.rgb += diffuseColor.rgb * cSat * uOwn * 0.35; }
           #include <tonemapping_fragment>`); };
-    m.customProgramCacheKey = () => "ssokpaint6"; lit(m); paintCache.set(key, m); } return paintCache.get(key); }
+    m.alphaToCoverage = !!belt; m.customProgramCacheKey = () => "ssokpaint8"; lit(m); paintCache.set(key, m); } return paintCache.get(key); }
 /** 옆 차 · 멀리 선 차: 오토 파킹 화면처럼 한 가지 색의 매끈한 모형(PM 2026-12-27). 내 차와 빈 칸이 먼저 보이고 그리는 일도 가볍다. 사진은 유리 · 타이어 자리를 가르는 데만 쓴다 */
 function clay(M) { const key = M.map.uuid + "clay"; if (!paintCache.has(key)) { const m = new THREE.MeshStandardMaterial({ map: M.map, roughness: 0.62, metalness: 0, envMap: carEnv }), ub = { value: M.height * 0.655 };
     m.onBeforeCompile = s => { s.uniforms.uBelt = ub; s.vertexShader = "varying vec3 vCp;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvCp = position;");
@@ -83,12 +84,30 @@ function plateFor(kind, n) { if (!plateGeo[kind]) { const [L, ...P] = PLATE[kind
 /** 휠 면 네 장: 옆에서 똑바로 본 그림을 한 번 떠 둔다 */
 function rims(M) { if (M.rims) return M.rims; const sc = new THREE.Scene(); sc.add(new THREE.Mesh(M.body, new THREE.MeshBasicMaterial({ map: M.map, toneMapped: false }))); const old = R.getRenderTarget(), geo = new THREE.CircleGeometry(1, 40); geo.userData.keep = true;
   M.rims = M.wheels.map(w => { const cam = new THREE.OrthographicCamera(-w.rr, w.rr, w.rr, -w.rr, 0.001, 0.3); cam.position.set(w.c.x, w.c.y, w.c.z + w.side * 0.1); cam.lookAt(w.c); const t = new THREE.WebGLRenderTarget(256, 256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 8, samples: 4 }); R.setRenderTarget(t); R.clear(); R.render(sc, cam); return { geo, map: t.texture }; }); R.setRenderTarget(old); return M.rims; }
+/** 내 차 바퀴: 모델의 타이어는 바닥으로 갈수록 안으로 말려 미러에서 파묻혀 보인다(PM 2026-12-28). 바퀴 자리를 둥글게 잘라 내고(paint 의 uWh) 곧게 선 타이어를 끼운다. 휠 면은 타이어 옆면보다 살짝 안쪽.
+ *  out = 바퀴 위 차체 끝에서 1 cm 안쪽. 땅에 닿는 곳은 조금 눌려 평평하다 */
+let tyreMat = null, wellMat = null, touchMat = null, touchGeo = null; const WELL = 1.035;
+function ownWheels(M) { if (M.own) return M.own; const L = M.len, P = M.body.attributes.position, n = P.count, wd = 0.225 / L, sag = 0.008 / L;
+  const outs = M.wheels.map(w => { let z = 0; for (let i = 0; i < n; i++) if (P.getZ(i) * w.side > 0 && Math.abs(P.getX(i) - w.c.x) < 0.12 / L && P.getY(i) > w.r * 2.04 && P.getY(i) < w.r * 2.3) z = Math.max(z, Math.abs(P.getZ(i))); return z - 0.01 / L; });
+  const r = M.wheels[0].r, q = [[0.69, -0.05], [0.72, -0.012], [0.76, -0.003], [0.84, 0], [0.91, -0.004], [0.955, -0.013], [0.985, -0.026], [1, -0.045], [1, -0.18], [0.985, -0.2], [0.95, -0.215], [0.7, -0.22]], tyre = new THREE.LatheGeometry(q.map(([f, z]) => new THREE.Vector2(f * r, z / L)), 72); tyre.rotateX(Math.PI / 2);
+  { const T = tyre.attributes.position; for (let i = 0; i < T.count; i++) { const over = -(r - sag) - T.getY(i); if (over > 0) T.setY(i, -(r - sag)); } } tyre.computeVertexNormals(); tyre.userData.keep = true;
+  tyreMat = tyreMat || lit(new THREE.MeshStandardMaterial({ color: "#1b1c1e", roughness: 0.82, metalness: 0, side: THREE.DoubleSide }));
+  const R1 = r * WELL, d = 0.3 / L, K = 64, I = M.body.index.array;   // 바퀴 집 안쪽(검은 통): 바깥 끝이 둥글게 잘린 차체 끝을 그대로 따라간다
+  const wells = M.wheels.map((w, k) => { const e = new Float32Array(K + 1).fill(-1), c = [], s = []; for (let j = 0; j <= K; j++) { const a = j / K * Math.PI * 2; c.push(w.c.x + Math.cos(a) * R1 * 1.004); s.push(w.r + Math.sin(a) * R1 * 1.004); }
+    for (let t = 0; t < I.length; t += 3) { const A = I[t], B = I[t + 1], C = I[t + 2], cx = P.getX(C), cy = P.getY(C), cz = P.getZ(C), z0 = cz * w.side; if (z0 < 0.3 / L) continue; const ax = P.getX(A) - cx, ay = P.getY(A) - cy, bx = P.getX(B) - cx, by = P.getY(B) - cy, D = ax * by - bx * ay; if (Math.abs(D) < 1e-12) continue;
+      for (let j = 0; j <= K; j++) { const x = c[j] - cx, y = s[j] - cy, u = (x * by - bx * y) / D, v = (ax * y - x * ay) / D; if (u >= 0 && v >= 0 && u + v <= 1) e[j] = Math.max(e[j], (cz + u * (P.getZ(A) - cz) + v * (P.getZ(B) - cz)) * w.side); } }
+    const p = [], q = (j, z) => p.push(Math.cos(j / K * Math.PI * 2) * R1 * 1.006, Math.max(Math.sin(j / K * Math.PI * 2) * R1 * 1.006, -r * 0.9), z * w.side), hi = j => e[j] > 0 ? e[j] : outs[k] - 0.06 / L, lo = outs[k] - d;
+    for (let j = 0; j < K; j++) { q(j, hi(j)); q(j + 1, hi(j + 1)); q(j, lo); q(j, lo); q(j + 1, hi(j + 1)); q(j + 1, lo); q(j, lo); q(j + 1, lo); p.push(0, 0, lo * w.side); }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.computeBoundingSphere(); g.userData.keep = true; return g; });
+  wellMat = wellMat || new THREE.MeshBasicMaterial({ color: "#060607", side: THREE.DoubleSide });
+  return M.own = { tyre, wells, outs, sag }; }
 /** 차 한 대: OBB(b.c · b.h · b.hx · b.hy)에 길이·폭을 맞춘다 → 보이는 차와 부딪히는 상자가 같다 */
 let carNo = 0;
 function makeCar(kind, hex) { const M = MODELS[kind], grp = new THREE.Group(), mat = paint(M, hex, M.height * 0.655);
   const add = (geo, to) => { const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; to.add(m); return m; };
-  add(M.body, grp); { const [g, m] = plateFor(kind, carNo++); grp.add(new THREE.Mesh(g, m)); }
-  grp.userData.wheels = M.wheels.map((w, k) => { const spin = new THREE.Group(); spin.position.copy(w.c); const m = new THREE.Mesh(rims(M)[k].geo, paint(rims(M)[k], hex)); m.receiveShadow = true; m.scale.setScalar(w.rr); if (w.side < 0) m.rotation.y = Math.PI; spin.add(m); grp.add(spin); return { spin, r: w.r }; });
+  const W = ownWheels(M); add(M.body, grp); { const [g, m] = plateFor(kind, carNo++); grp.add(new THREE.Mesh(g, m)); }
+  grp.userData.wheels = M.wheels.map((w, k) => { const spin = new THREE.Group(); spin.position.set(w.c.x, w.r - W.sag, w.side * (W.outs[k] - 0.014 / M.len)); { const t = new THREE.Mesh(W.tyre, tyreMat); t.position.set(w.c.x, w.r - W.sag, w.side * W.outs[k]); if (w.side < 0) t.rotation.y = Math.PI; t.castShadow = t.receiveShadow = true; grp.add(t); const h = new THREE.Mesh(W.wells[k], wellMat); h.position.set(w.c.x, w.r, 0); grp.add(h);
+    const f = new THREE.Mesh(touchGeo = touchGeo || Object.assign(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), { userData: { keep: true } }), touchMat = touchMat || new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 })); f.scale.set(0.62 / M.len, 1, 0.46 / M.len); f.position.set(w.c.x, 0.004 / M.len, w.side * (W.outs[k] - 0.1 / M.len)); f.renderOrder = 1; grp.add(f); }   /* 바퀴가 땅에 닿은 그늘 */ const m = new THREE.Mesh(rims(M)[k].geo, paint(rims(M)[k], hex)); m.receiveShadow = true; m.scale.setScalar(w.rr); if (w.side < 0) m.rotation.y = Math.PI; spin.add(m); grp.add(spin); return { spin, r: w.r }; });
   grp.userData.M = M; return grp; }
 /** 멀리 서 있는 차 여러 대: 차종마다 한 번에 그린다. list = [[차종, OBB]] */
 const FAR = {};
