@@ -267,11 +267,11 @@
   </div>
 </div>
 
-<script src="sim.js?v=61"></script>
+<script src="sim.js?v=62"></script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-<script type="module" src="view3d.js?v=61"></script>
+<script type="module" src="view3d.js?v=62"></script>
 <script src="prep.js"></script>
-<script src="../drive3d/view.js?v=61"></script>
+<script src="../drive3d/view.js?v=62"></script>
 <script>
 (() => {
 const SSOK = window.SSOK, V = window.SSOK_VIEW, $ = id => document.getElementById(id);
@@ -797,7 +797,7 @@ function frame(now) { { const end = $("done").classList.contains("show"), t = en
   const [tw, th] = fit(topC, G3 && 900), [vw, vh] = fit($("tv"), G3 && 900); if (!hid && (!G3 || G3.gate("top", 50, [S.gN, pk, hk, tw, th, vw, vh, S.guide, hazOn && blink, dvStop && dvStop.x.toFixed(2), S.coach, !!S.demo, isDark()].join("|"), 150))) dvTop(topC.getContext("2d"), tw, th, SSOK, S.spec, snapC, S.sc, S.steer, { guide: S.guide, blink: hazOn && blink, light: false, stopMark: dvStop, ghostCar: S.coach !== "off" && !S.demo && snap.started && !snap.inSlot && snap.phase !== "PARKED" ? ghostCarNow(snap.pose) : null });
   const [mw, mh] = fit(mirC, G3 && 700); if (mw > 0 && !hid && (!G3 || G3.gate("mir", 66, [S.gN, pk, hk, mw, mh, S.mirSide, S.mirDip, snap.gear, hazOn && blink, snap.hazard ? Math.floor(now / 350) : 0].join("|")))) V.drawMirror(mirC.getContext("2d"), mw, mh, SSOK, S.spec, snap, S.sc, S.mirSide, mirOpts(S.mirSide, hazOn && blink));
   { const wbx = $("wheelBox"), hh = Math.min(wbx.parentElement.clientHeight, wbx.parentElement.clientWidth); if (hh > 40 && wbx.clientHeight !== hh) { wbx.style.height = wbx.style.width = hh + "px"; } }
-  V.drawWheel(wheelC.getContext("2d"), 560, S.steer, true);
+  V.drawWheel(wheelC.getContext("2d"), 560, S.steer, { want: S.wheelWant });
   $("camLabel").textContent = snapC.reverse ? "후방 카메라" : (self.SSOK_3D && SSOK_3D.ready ? "" : "전방 카메라"); { const kl = $("kindLabel"), kt = S.sc.kind === "parallel" ? "평행 주차" : S.sc.kind === "angled" ? "사선 주차" : S.sc.forward ? "전면 주차" : "후면 주차"; if (kl.textContent !== kt) kl.textContent = kt; const lx = $("camLabel").offsetLeft + $("camLabel").offsetWidth + 6; if (kl.__lx !== lx) { kl.__lx = lx; kl.style.left = lx + "px"; } }   // 목표(전진/후진)는 기어와 상관없이 늘 보인다(PM 2026-10-27)
   // 카메라 오른쪽 위 '가상 기어 N · 브레이크' 줄은 뺐다(PM 2026-10-27 "이건 뭐야" — 계기판 P R N D · 속도 · BRAKE 와 겹치는 내부 말)
   const hzOn = snap.hazard && !(snap.hazard.hitT >= 0) && !snap.hazard.wasStopped ? snap.hazard : null;   // 멈춘 뒤와 부딪힌 뒤에는 위 줄이 말한다
@@ -945,7 +945,7 @@ function dvTop(_g, _w, _h, K, spec, snap, sc, steer, opts) { const cv = $("tv"),
     $("dvDemo").textContent = S.demo ? "직접 하기" : "시연 보기"; $("dvDemo").style.visibility = S.demo && S.demoDone ? "hidden" : ""; $("dvStage").textContent = $("stageName").textContent.replace(/^\d+\.\s*/, ""); $("dvCamTag").textContent = $("camLabel").textContent; { const dv = $("dv"); dv.classList.toggle("rev", /후방/.test($("camLabel").textContent)); dv.classList.toggle("demo", !!S.demo); dv.classList.toggle("wide", innerWidth / innerHeight >= 2); }   /* 앞 · 뒤 화면은 늘 가로를 다 쓴다(기울기는 화면 비율에 맞춰 계산된다) */
     const d = Math.round(S.steer); if (d !== ls) { ls = d; $("dvDot").style.left = (50 + Math.max(-540, Math.min(540, d)) / 540 * 50) + "%"; } { const g = snap0(); $("gblock").querySelectorAll("span").forEach(el => el.classList.toggle("want", dvWant === el.dataset.g && !/멈춰요/.test($("dvTxt").textContent) && !el.classList.contains("on"))); $("pBtn").classList.toggle("want", dvWant === "P"); $("hazBtn").classList.toggle("want", dvWant === "H" && !$("hazBtn").classList.contains("on")); }
     const dvTg = dvTarget === 0 && !/^(지금 )?핸들을 가운데로/.test($("dvTxt").textContent) || dvTarget && !/핸들/.test($("dvTxt").textContent) ? null : dvTarget;   /* 핸들 표시는 핸들 문장과 함께만(닿았을 때 "더"라고 하지 않는다) */ const z = $("dvZone"); z.className = "zone" + (dvTg === null ? "" : dvTg > 0 ? " r" : dvTg < 0 ? " l" : " c");
-    const hit = dvTg !== null && (dvTg === 0 ? Math.abs(d) < 60 : dvTg * d > 515); $("dvDot").classList.toggle("hit", hit); $("dvSteerTxt").textContent = dvTg === null ? turns(d) : hit ? "됐어요" : dvTg === 0 ? "가운데로 더" : dvTg > 0 ? "오른쪽으로 더" : "왼쪽으로 더"; $("dvSteerTxt").classList.toggle("ok", hit); $("dvSteerTxt").classList.toggle("show", dvTg !== null);
+    const hit = dvTg !== null && (dvTg === 0 ? Math.abs(d) < 60 : dvTg * d > 515); S.wheelWant = dvTg !== null && !hit;   /* 돌릴 차례면 핸들에도 파란 테두리(다른 조작 부품과 같다) */ $("dvDot").classList.toggle("hit", hit); $("dvSteerTxt").textContent = dvTg === null ? turns(d) : hit ? "됐어요" : dvTg === 0 ? "가운데로 더" : dvTg > 0 ? "오른쪽으로 더" : "왼쪽으로 더"; $("dvSteerTxt").classList.toggle("ok", hit); $("dvSteerTxt").classList.toggle("show", dvTg !== null);
     const on = $("brake").classList.contains("on"), b = $("dvBrake"); b.classList.toggle("on", on); b.lastElementChild.textContent = on ? "밟음" : "뗌"; { const k = $("rdKmh").textContent, h = $("hazBtn").classList; $("dvKmh").textContent = k; $("dvSpd").classList.toggle("hz", h.contains("on") && !h.contains("blink")); }
     requestAnimationFrame(tick); }; tick(); }
 })();

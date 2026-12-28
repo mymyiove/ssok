@@ -640,9 +640,14 @@
   /** 플랫 핸들(플레오스 시스템 아이콘 꼴): 얇은 검정 선 림 + 3스포크 + 허브 점 네 개 + 12시 파란 점. 모양은 아래 입체 핸들과 같다 */
   /** 핸들 = 2026 투싼 실제 핸들 사진(preview/ctl/wheel.webp). 사진 가운데 = 림의 중심 */
   let wheelIm = null;
-  function drawWheelFlat(g, size, steer) {
+  /** 핸들 사진의 바깥 테(5도마다 가운데에서의 거리, 0~1). 돌릴 차례에 두르는 파란 테두리가 사진 모양을 그대로 따라간다. WheelView.kt 와 같다 */
+  let wheelEdge = null;
+  function edgeOf(im) { const n = 200, c = document.createElement("canvas"); c.width = c.height = n; const q = c.getContext("2d", { willReadFrequently: true }); q.drawImage(im, 0, 0, n, n); const d = q.getImageData(0, 0, n, n).data, out = [];
+    for (let i = 0; i < 72; i++) { const a = i * PI / 36; let r = n / 2 - 1; while (r > n / 4 && d[((n / 2 + Math.sin(a) * r) | 0) * n * 4 + ((n / 2 + Math.cos(a) * r) | 0) * 4 + 3] < 128) r -= 0.5; out.push(r / n); } return out; }
+  function drawWheelFlat(g, size, steer, o) {
     g.clearRect(0, 0, size, size); if (!wheelIm) { if (typeof Image === "undefined") return; wheelIm = new Image(); wheelIm.src = PVB + "../preview/ctl/wheel.webp"; } if (!wheelIm.complete || !wheelIm.naturalWidth) return;
-    g.save(); g.imageSmoothingQuality = "high"; g.translate(size / 2, size / 2); g.rotate(steer * PI / 180); g.drawImage(wheelIm, -size / 2, -size / 2, size, size); g.restore();
+    g.save(); g.imageSmoothingQuality = "high"; g.translate(size / 2, size / 2); g.rotate(steer * PI / 180); g.drawImage(wheelIm, -size / 2, -size / 2, size, size);
+    if (o && o.want) { wheelEdge = wheelEdge || edgeOf(wheelIm); const w = size / 70; g.beginPath(); wheelEdge.forEach((r, i) => { const a = i * PI / 36, k = r * size - w / 2; g.lineTo(Math.cos(a) * k, Math.sin(a) * k); }); g.closePath(); g.lineWidth = w; g.lineJoin = "round"; g.strokeStyle = "#4D8BFF"; g.stroke(); } g.restore();
   }
   function drawWheel(g, size, steer, flat) { if (flat) return drawWheelFlat(g, size, steer, typeof flat === "object" ? flat : null); const c = size / 2, r = size * 0.42; g.clearRect(0, 0, size, size); g.save(); g.translate(c, c); g.rotate(steer * PI / 180);
     const fy = r * 0.87, fx = Math.sqrt(1 - 0.87 * 0.87) * r, a = Math.atan2(fy, fx);   // 위아래 평평한 림
