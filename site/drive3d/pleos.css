@@ -419,3 +419,5 @@ html.lowH #tips .wrap{display:flex!important;flex-direction:column}html.lowH #ti
 html.port #recs h2{flex-direction:row}.recRow .t small,.stg .t small{display:inline;font-size:30px;font-weight:400;color:var(--fg2);margin-left:8px;white-space:nowrap}
 html.port #tips .tp-ssok{flex:none}html.port #stepsCv{flex:none;height:300px}html:not(.port):not(.lowH) .stg{padding:0 20px 0 24px;gap:16px}
 .done .cells div:nth-child(4){flex-grow:1.4}   /* 시간은 세 자리까지 */
+/* SSOK 네 낱말(PM 2026-12-28 "우리 핵심"): 낱말 위 · 설명 아래, 첫 글자만 파랑 */
+html #tips .tp-ssok li{display:flex!important;flex-direction:column;align-items:flex-start!important;gap:4px!important}html #tips .tp-ssok li>b{width:auto;height:auto;font-size:40px;line-height:48px}#tips .tp-ssok li>b i{font-style:normal;color:var(--accentT)}

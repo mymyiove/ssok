@@ -205,7 +205,7 @@
   <div class="overlay tips help" id="help">
     <button class="close" id="helpClose">닫기</button>
     <div class="wrap">
-      <h2><span class="seg2"><button data-tab="tips">주차 요령</button><button data-tab="help" class="on">화면 보는 법</button></span></h2>
+      <h2><span class="seg2"><button data-tab="tips">주차 팁</button><button data-tab="help" class="on">화면 가이드</button></span></h2>
       <div class="hp"><section class="hp-cam"><h3>카메라 선</h3><canvas id="helpCam" role="img" aria-label="후방 카메라 화면 보기"></canvas><ul><li><i style="background:#FFC224"></i><b>노란 선</b> 내 차가 갈 길</li><li><i class="dash"></i><b>파란 점선</b> 곧게 갈 때</li><li><i style="background:#FF4339"></i><b>빨간 선</b> 차 뒤 0.5 m</li></ul></section><section><h3>조작</h3><dl><div><dt>핸들</dt><dd>끌어서 돌려요</dd></div><div><dt>브레이크</dt><dd>누르면 서고, 다시 누르면 가요</dd></div><div><dt>기어</dt><dd>브레이크를 밟고 바꿔요</dd></div></dl></section><section><h3>화면</h3><dl><div><dt>카메라</dt><dd>끌면 옆이 보여요</dd></div><div><dt>미러</dt><dd>누르면 반대쪽이 보여요</dd></div><div><dt>점수 모드</dt><dd>가운데, 나란함, 안전을 재요</dd></div></dl></section></div>
     </div>
   </div>
@@ -213,11 +213,11 @@
   <div class="overlay tips" id="tips">
     <button class="close" id="tipsClose">닫기</button>
     <div class="wrap">
-      <h2><span class="seg2"><button data-tab="tips" class="on">주차 요령</button><button data-tab="help">화면 보는 법</button></span></h2>
+      <h2><span class="seg2"><button data-tab="tips" class="on">주차 팁</button><button data-tab="help">화면 가이드</button></span></h2>
       <section class="tp tp-ssok">
-        <ol><li><b>S</b><div><p>비상등을 켜요</p></div></li><li><b>S</b><div><p>비스듬히 나가 멈춰요</p></div></li><li><b>O</b><div><p>천천히 돌아요</p></div></li><li><b>K</b><div><p>한가운데에 서요</p></div></li></ol><canvas id="stepsCv" role="img" aria-label="후면 주차 네 순간을 위에서 본 그림"></canvas></section>
+        <ol><li><b aria-label="Signal"><i>S</i>ignal</b><div><p>비상등을 켜요</p></div></li><li><b aria-label="Stop"><i>S</i>top</b><div><p>비스듬히 나가 멈춰요</p></div></li><li><b aria-label="Orbit"><i>O</i>rbit</b><div><p>천천히 돌아요</p></div></li><li><b aria-label="Keep"><i>K</i>eep</b><div><p>한가운데에 서요</p></div></li></ol><canvas id="stepsCv" role="img" aria-label="후면 주차 네 순간을 위에서 본 그림"></canvas></section>
       <section class="tp tp-prep"><h3>타기 전 준비</h3>
-        <div class="row"><div class="tip prep" data-prep="seat"><i class="ok" id="pkSeat"></i><div class="tx"><h4>의자 위치</h4></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="seat" aria-label="의자 위치 해 보기"></button></div><div class="tip prep" data-prep="wheel"><i class="ok" id="pkWheel"></i><div class="tx"><h4>핸들 높이</h4></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="wheel" aria-label="핸들 높이, 거리 해 보기"></button></div><div class="tip prep" data-prep="room"><i class="ok" id="pkRoom"></i><div class="tx"><h4>룸미러</h4></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="room" aria-label="룸미러 해 보기"></button></div><div class="tip prep" data-prep="side"><i class="ok" id="pkSide"></i><div class="tx"><h4>사이드미러</h4></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="side" aria-label="사이드미러 해 보기"></button></div></div></section>
+        <div class="row"><div class="tip prep" data-prep="seat"><i class="ok" id="pkSeat"></i><div class="tx"><h4>의자</h4></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="seat" aria-label="의자 맞추기"></button></div><div class="tip prep" data-prep="wheel"><i class="ok" id="pkWheel"></i><div class="tx"><h4>핸들</h4></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="wheel" aria-label="핸들 맞추기"></button></div><div class="tip prep" data-prep="room"><i class="ok" id="pkRoom"></i><div class="tx"><h4>룸미러</h4></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="room" aria-label="룸미러 맞추기"></button></div><div class="tip prep" data-prep="side"><i class="ok" id="pkSide"></i><div class="tx"><h4>사이드미러</h4></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="side" aria-label="사이드미러 해 보기"></button></div></div></section>
     </div>
   </div>
 
@@ -262,11 +262,11 @@
   </div>
 </div>
 
-<script src="sim.js?v=64"></script>
+<script src="sim.js?v=65"></script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-<script type="module" src="view3d.js?v=64"></script>
+<script type="module" src="view3d.js?v=65"></script>
 <script src="prep.js"></script>
-<script src="../drive3d/view.js?v=64"></script>
+<script src="../drive3d/view.js?v=65"></script>
 <script>
 (() => {
 const SSOK = window.SSOK, V = window.SSOK_VIEW, $ = id => document.getElementById(id);
@@ -922,7 +922,7 @@ function drawSteps(only) { const cv = $("stepsCv"), [w, h] = fit(cv); if (!only 
     while (t < 240) { t += 0.02; const i = d.step(eng, 0.02), sn = eng.tick({ steer: i.steer, signal: i.signal, brake: i.brake, gearP: true, hazardLights: i.hazardLights }, 0.02); all.push({ ...sn, pose: { ...sn.pose } }); if (sn.phase === "PARKED" || sn.phase === "HIT") break; }
     const iR = Math.max(1, all.findIndex(a => a.gear === "R")), h0 = all[iR].pose.h; let iT = all.findIndex((a, i) => i > iR && Math.abs(a.pose.h - h0) > 0.7); if (iT < 0) iT = (iR + all.length) >> 1;
     STEPS.cam = all[iT];   /* 그림 넷 = S 비상등 · S 비스듬히 나가 멈춘 자리 · O 도는 중 · K 칸 안. 도움말 카메라도 도는 순간 */
-    const iS = Math.max(0, all.findIndex(a => a.pose.x > sc.slot.c[0] - 3)); STEPS.shots = [all[iS], all[iR], all[iT], all[all.length - 1]]; STEPS.sc = sc; STEPS.spec = spec; const sc0 = sc.slot.c, y1 = Math.max(...STEPS.shots.map(q => q.pose.y)); STEPS.fr = [sc0[0] - 4.6, Math.max(...STEPS.shots.map(q => q.pose.x)) + 4.6, sc0[1] - 2.9, y1 + 3.4]; }
+    const iS = Math.max(0, all.findIndex(a => a.pose.x > sc.slot.c[0] - 3)); STEPS.shots = [all[iS], all[iR], all[iT], all[all.length - 1]]; STEPS.sc = sc; STEPS.spec = spec; const sc0 = sc.slot.c, y1 = Math.max(...STEPS.shots.map(q => q.pose.y)); STEPS.fr = [sc0[0] - 4.6, Math.max(...STEPS.shots.map(q => q.pose.x)) + 4.6, sc0[1] - 2.9, y1 + 4.4]; }
   if (only === true) return; STEPS.w = w + "x" + h; const g = cv.getContext("2d"), gap = w * 24 / cv.getBoundingClientRect().width * (cv.getBoundingClientRect().width / cv.offsetWidth), cw = (w - gap * 3) / 4, off = document.createElement("canvas"); off.width = Math.round(cw); off.height = h; g.clearRect(0, 0, w, h);
   STEPS.shots.forEach((sn, i) => { const o = off.getContext("2d"); o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, off.width, h); V.drawTopView(o, off.width, h, SSOK, spec, { ...sn, body: SSOK.body(spec, sn.pose) }, STEPS.sc, 0, { guide: false, blink: i === 0, light: document.documentElement.dataset.theme === "light", pdw: false, ghost: i < 3, noText: true, frame: STEPS.fr });
     const x = i * (cw + gap); g.save(); g.beginPath(); g.roundRect(x, 0, cw, h, h * 0.12); g.clip(); g.drawImage(off, x, 0); g.restore(); }); }

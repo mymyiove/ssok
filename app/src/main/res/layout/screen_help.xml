@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 팁 › 화면 보는 법(웹 #help): 카메라 선 · 조작 · 화면과 모드 --><LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:orientation="vertical" android:id="@+id/help" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg" android:layout_marginTop="96dp" android:paddingLeft="32dp" android:paddingRight="32dp" android:paddingTop="16dp" android:paddingBottom="32dp" android:visibility="gone" android:clickable="true">
+<!-- 팁 › 화면 가이드(웹 #help): 카메라 선 · 조작 · 화면과 모드 --><LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:orientation="vertical" android:id="@+id/help" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg" android:layout_marginTop="96dp" android:paddingLeft="32dp" android:paddingRight="32dp" android:paddingTop="16dp" android:paddingBottom="32dp" android:visibility="gone" android:clickable="true">
     <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:layout_width="match_parent" android:layout_height="80dp" android:gravity="center_vertical">
         <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:background="@drawable/bg_seg" android:padding="8dp" android:layout_width="wrap_content" android:layout_height="80dp">
-            <Button android:text="주차 요령" style="@style/Seg30" android:id="@+id/tabToTips" android:layout_width="167dp" android:layout_height="match_parent"/>
-            <Button android:text="화면 보는 법" style="@style/Seg30" android:id="@+id/helpOn" android:layout_width="167dp" android:layout_height="match_parent" android:background="@drawable/bg_seg_on" android:textColor="@color/fg"/>
+            <Button android:text="주차 팁" style="@style/Seg30" android:id="@+id/tabToTips" android:layout_width="167dp" android:layout_height="match_parent"/>
+            <Button android:text="화면 가이드" style="@style/Seg30" android:id="@+id/helpOn" android:layout_width="167dp" android:layout_height="match_parent" android:background="@drawable/bg_seg_on" android:textColor="@color/fg"/>
         </LinearLayout>
     </LinearLayout>
     <ScrollView android:scrollbars="none" android:layout_marginTop="20dp" android:fillViewport="true" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">

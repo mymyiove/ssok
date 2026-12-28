@@ -412,7 +412,7 @@ class MainActivity : AppCompatActivity() {
             else -> ask(if (again == "") "연습을 그만할까요?" else if (isCourse() && c != null) "이번 판만 다시 할까요?" else "처음부터 다시 할까요?", "", if (again != "") "다시 하기" else "그만하기", "계속하기", go) } }
     private fun redo(same: Boolean) { if (courseEnd()) { if (lost() == "rec") guard { courseAgain() } else courseAgain() } else guard("again") { load(same) } }
 
-    // ---- 메뉴 위의 화면(기록 · 팁 · 화면 보는 법 · 준비 · 미러) · 설정 창: 하던 연습과 결과는 그대로 두고 덮는다 ----
+    // ---- 메뉴 위의 화면(기록 · 팁 · 화면 가이드 · 준비 · 미러) · 설정 창: 하던 연습과 결과는 그대로 두고 덮는다 ----
     private val recs by lazy { v<View>(R.id.recs) }; private val pages by lazy { listOf(tips, help, recs, prep, mirprac) }
     private fun ovOpen() = pages.any { it.visibility == View.VISIBLE }
     private fun paused() = askV.visibility == View.VISIBLE || (if (done.visibility == View.VISIBLE) ovOpen() else running && (more || ovOpen()))
@@ -469,7 +469,7 @@ class MainActivity : AppCompatActivity() {
     /** 핸들 문장이 나올 때만: 얼마나 더 돌릴지(웹 .dv-turn) */
     private fun steerPill(t: String, steer: Double, show: Boolean = true) { val tg = if ("핸들" !in t) null else if ("오른쪽 끝까지" in t) 1 else if ("왼쪽 끝까지" in t) -1 else if (Regex("^(지금 )?핸들을 가운데로").containsMatchIn(t)) 0 else null; val p = v<TextView>(R.id.steerTxt); val w = if (tg == null || !show) View.GONE else View.VISIBLE; if (p.visibility != w) p.visibility = w; if (tg == null) { wheel.want = false; return }
         val ok = if (tg == 0) abs(steer) < 60 else tg * steer > 515; wheel.want = !ok; setT(R.id.steerTxt, if (ok) "됐어요" else if (tg == 0) "가운데로 더" else if (tg > 0) "오른쪽으로 더" else "왼쪽으로 더"); setBg(R.id.steerTxt, if (ok) R.drawable.bg_pill_ok else R.drawable.bg_dv_plate); val c = if (ok) Color.WHITE else col(R.color.fg); if (p.currentTextColor != c) p.setTextColor(c) }
-    /** 화면 보는 법의 카메라 그림: R 로 핸들을 꺾어 들어가는 순간(웹 drawHelpCam) */
+    /** 화면 가이드의 카메라 그림: R 로 핸들을 꺾어 들어가는 순간(웹 drawHelpCam) */
     private fun helpCam() { try { val sp = CarSpec.AVANTE; val opt = Stages.ALL[1]; val sc = Scenario.build(sp, opt, 1L); val e = GameEngine(sp, seed = 1L); e.load(sc); val d = DemoDriver(sc, opt); var t = 0.0; var s: GameSnapshot? = null
         while (t < 240) { t += 0.02; val sn = e.tick(d.step(e, 0.02).copy(gear = GearState.PARK, sourceName = "demo"), 0.02); if (sn.gear == "R") { val dh = abs(sn.pose.heading - sc.start.heading); s = sn; if (dh > 0.7) break }; if (sn.phase == Phase.PARKED || sn.phase == Phase.HIT) break }
         v<CameraView>(R.id.helpCam).let { it.engine = e; it.snap = s; it.steer = 300.0; it.guide = true; it.invalidate() } } catch (_: Exception) { } }
@@ -629,7 +629,7 @@ class MainActivity : AppCompatActivity() {
             v<ClusterView>(R.id.panel).set(ClusterData(kmh = abs(snap.v) * 3.6, gear = litG, realP = realP,
                 sigL = (sigOn == Signal.LEFT || hazOn) && blink, sigR = (sigOn == Signal.RIGHT || hazOn) && blink, brakeD = snap.brakeDepth.toDouble(), latch = brake.latch,
                 steer = steer, elapsed = snap.elapsed, hits = snap.hits, src = if (sim) "sim" else if (!vs.hazardFromCar) "pleos-haz" else "pleos", msg = if (now < clusterMsgUntil) clusterMsg else ""))
-            // 위 메뉴: 운전 화면만 보일 때는 숨기고, 덮은 화면(홈 · 팁 · 화면 보는 법 · 기록 · 준비 · 미러 · 결과)이 있으면 보인다
+            // 위 메뉴: 운전 화면만 보일 때는 숨기고, 덮은 화면(홈 · 팁 · 화면 가이드 · 기록 · 준비 · 미러 · 결과)이 있으면 보인다
             run { val dn = done.visibility == View.VISIBLE; val ov = ovOpen(); val over = setup.visibility == View.VISIBLE || dn || ov
                 val want = if (over) View.VISIBLE else View.GONE; val dk = v<View>(R.id.dock); if (dk.visibility != want) dk.visibility = want
                 val b = v<Button>(R.id.dPlay); val w = if (ov && (dn || running && snap.phase != Phase.PARKED && snap.phase != Phase.ENDED)) View.VISIBLE else View.GONE; if (b.visibility != w) b.visibility = w; setT(R.id.dPlay, if (dn) "결과 보기" else "이어 하기")

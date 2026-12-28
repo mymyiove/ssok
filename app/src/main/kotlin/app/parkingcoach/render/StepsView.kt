@@ -43,7 +43,7 @@ class StepsView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = n
             val h0 = all[iR].pose.heading
             val iTurn = (iR until all.size).firstOrNull { abs(all[it].pose.heading - h0) > 0.7 } ?: ((iR + all.size) / 2)
             val iS = maxOf(0, all.indexOfFirst { it.pose.x > sc.slot.c.x - 3 })   // 출발 자리는 칸에서 멀어 그림 밖이다: 칸 앞을 지나는 순간
-            shots = listOf(all[iS], all[iR], all[iTurn], all.last()); val sl = sc.slot.c; fr = doubleArrayOf(sl.x - 4.6, sl.x + 6.2, sl.y - 2.9, shots.maxOf { it.pose.y } + 3.4); eng = e
+            shots = listOf(all[iS], all[iR], all[iTurn], all.last()); val sl = sc.slot.c; fr = doubleArrayOf(sl.x - 4.6, sl.x + 6.2, sl.y - 2.9, shots.maxOf { it.pose.y } + 4.4); eng = e
         } catch (_: Exception) { shots = emptyList() }
     }
 
