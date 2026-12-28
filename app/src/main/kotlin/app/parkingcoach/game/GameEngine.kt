@@ -287,7 +287,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
         val ux = cos(sc.slot.heading); val uy = sin(sc.slot.heading); val dx = pose.x - sc.slot.c.x; val dy = pose.y - sc.slot.c.y
         val along = dx * ux + dy * uy; val across = dx * -uy + dy * ux
         if (!b.inside(OBB(sc.slot.c, sc.slot.heading, sc.slot.hx + 0.3, sc.slot.hy + 0.15))) { if (abs(across) > sc.slot.hy * 0.5) out += "옆으로 %.1f m 치우쳤어요".format(abs(across)) else out += if (over) "칸을 지나쳐서 멈췄어요" else "칸에 다 들어가기 전에 P를 눌렀어요" }
-        return if (out.isEmpty()) "아직이에요. 조금만 더 맞춰 보세요." else "아직이에요. " + out.joinToString(" · ") + "."
+        return if (out.isEmpty()) "아직이에요. 조금만 더 맞춰 보세요." else "아직이에요. " + out.joinToString(". ") + "."
     }
     data class Gap(val cm: Int, val what: String)
     data class Gaps(val left: Gap, val right: Gap, val end: Gap, val endLabel: String)
@@ -310,7 +310,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
     fun doneText(): String {
         val base = if (hits == 0) "쏙! 한 번도 부딪히지 않았어요." else "쏙! ${hits}번 부딪혔어요. 다시 보기에서 부딪힌 곳을 확인해 보세요."
         val h = hazStats
-        return if (h.total > 0) "$base 돌발 ${h.total}회 중 ${h.avoided}회 멈춤${if (h.hit > 0) " · ${h.hit}회 사고" else ""}." else base
+        return if (h.total > 0) "$base 돌발 ${h.total}회 중 ${h.avoided}회 ${if (h.hit > 0) "멈추고 ${h.hit}회는 부딪혔어요" else "멈췄어요"}." else base
     }
 
     /** 코칭 진행: 단계마다 '떠나는 조건'(Scenario.CoachStep.cond)이 맞으면 다음 문장으로. */

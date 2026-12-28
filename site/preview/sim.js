@@ -56,10 +56,10 @@
   // 차로 너비 직각 6.0 · 45° 대향 3.5 · 60° 대향 4.5 · 평행 3.3. 초급은 넓게, 중급은 법정, 고급은 구축 주차장(좁은 칸)·어긋난 시작.
   const TIERS = {
     // 초급은 법정 칸보다 넓은 연습용 칸(PM 2026-10-27 "주차칸이 너무 좁다, 움직일 공간이 더 넓어야"): 폭 3.0 = 장애인 칸(3.3) 가까이, 차로 9 m, 구역 여유 room 3 m
-    "초급": { slotW: 3.0, slotL: 5.5, lane: 9.0, backGap: 1.5, gapExtra: 3.0, aLane: 6.5, tol: 10, offset: 0.0, room: 3.0, note: "넓은 칸 3.0×5.5 · 차로 9 m" },
+    "초급": { slotW: 3.0, slotL: 5.5, lane: 9.0, backGap: 1.5, gapExtra: 3.0, aLane: 6.5, tol: 10, offset: 0.0, room: 3.0, note: "넓은 칸 3.0×5.5, 차로 9 m" },
     // 중급 = 요즘 아파트 확장형(PM 2026-10-27 "요즘 아파트 주차장은 좀 더 넓게 짓는다 — 좁은 곳은 고급에"), 고급 = 법정 최소 일반형, 옛 구축 2.3 m 는 고급 기둥 칸(12·15번)에만
-    "중급": { slotW: 2.7, slotL: 5.3, lane: 7.5, backGap: 1.0, gapExtra: 2.4, aLane: 5.5, tol: 8, offset: 0.0, note: "아파트 칸 2.7×5.3 · 차로 7.5 m" },
-    "고급": { slotW: 2.5, slotL: 5.0, lane: 6.0, backGap: 0.9, gapExtra: 1.8, aLane: 3.8, tol: 5, offset: 0.0, note: "최소 칸 2.5×5.0 · 차로 6 m" },
+    "중급": { slotW: 2.7, slotL: 5.3, lane: 7.5, backGap: 1.0, gapExtra: 2.4, aLane: 5.5, tol: 8, offset: 0.0, note: "아파트 칸 2.7×5.3, 차로 7.5 m" },
+    "고급": { slotW: 2.5, slotL: 5.0, lane: 6.0, backGap: 0.9, gapExtra: 1.8, aLane: 3.8, tol: 5, offset: 0.0, note: "최소 칸 2.5×5.0, 차로 6 m" },
   };
   const APPROACH = 7.0;   // 공식 자리까지 D 로 다가가는 거리(m): 시작 때 칸이 앞에 보인다
   const KINDS = { perp_rev: "후면 주차", perp_fwd: "전면 주차", parallel: "평행 주차", angled: "사선 주차" };
@@ -97,7 +97,7 @@
     bits.push(st.kind === "parallel" ? (st.neighbors === "none" ? "앞뒤 차 없음" : (st.tier === "고급" ? "좁은 틈" : "앞뒤 차")) : NEIGH[st.neighbors]);
     if (st.lane) bits.push(`차로 ${st.lane} m`);
     if (st.hazards) bits.push(st.hazards > 1 ? `돌발 ${st.hazards}회` : "돌발");
-    return (st.no ? `${st.no}. ` : "") + `[${st.tier}] ` + bits.join(" · ");
+    return (st.no ? `${st.no}. ` : "") + `[${st.tier}] ` + bits.join(", ");
   }
 
   // 코칭 문장: {R}/{L} 는 핸들 방향(왼쪽 칸이면 뒤집힘). 깜빡이 말은 고정(왼쪽=전진·오른쪽=후진).
@@ -257,7 +257,7 @@
   // 브레이크를 한 번 밟기 전에는 깜빡이를 올려도 움직이지 않는다(실차에서 P 를 빼려면 브레이크를 밟아야 하는 것과 같다).
   /** 환경: 지하 60% · 지상 40%. 고급은 지상 몫을 지상 20 · 밤 12 · 비 8 로 나눈다(카메라 선 읽기가 진짜 어려운 상황) */
   function envOf(r, tier) { if (r < 0.6) return "underground"; if (tier !== "고급") return "outdoor"; return r < 0.8 ? "outdoor" : r < 0.92 ? "night" : "rain"; }
-  const ENV_LABEL = { underground: "지하", outdoor: "지상", night: "지상 · 밤", rain: "지상 · 비" };
+  const ENV_LABEL = { underground: "지하", outdoor: "지상", night: "지상, 밤", rain: "지상, 비" };
   /** 조사 이/가: 마지막 글자에 받침이 있으면 '이', 없으면 '가' (보행자가 · 아이가 · 쇼핑카트가) */
   const ga = w => w + ((w.charCodeAt(w.length - 1) - 0xAC00) % 28 ? "이" : "가");
   const brakeDepth = b => typeof b === "number" ? Math.max(0, Math.min(1, b)) : (b ? 1 : 0);
@@ -475,7 +475,7 @@
       const u = [Math.cos(sc.slot.h), Math.sin(sc.slot.h)], v = [-u[1], u[0]], dx = S.pose.x - sc.slot.c[0], dy = S.pose.y - sc.slot.c[1];
       const along = dx * u[0] + dy * u[1], across = dx * v[0] + dy * v[1];   // 뒷차축 기준 칸 가운데에서 앞뒤·옆으로 얼마나
       if (!inside(b, obb(sc.slot.c, sc.slot.h, sc.slot.hx + 0.3, sc.slot.hy + 0.15))) { if (Math.abs(across) > sc.slot.hy * 0.5) out.push(`옆으로 ${Math.abs(across).toFixed(1)} m 치우쳤어요`); else out.push(S.over ? "칸을 지나쳐서 멈췄어요" : "칸에 다 들어가기 전에 P를 눌렀어요"); }
-      return out.length ? "아직이에요. " + out.join(" · ") + "." : "아직이에요. 조금만 더 맞춰 보세요."; }
+      return out.length ? "아직이에요. " + out.join(". ") + "." : "아직이에요. 조금만 더 맞춰 보세요."; }
     /** 내려서 보면(PM 2026-10-27 아이디어 ④): 끝난 자세에서 왼쪽·오른쪽·앞(또는 뒤) 간격(cm). 옆 = 차 옆면 세 점 → 가장 가까운 장애물(옆 차·기둥·벽) 또는 주차선 중 가까운 것. 앞/뒤 = 범퍼 → 벽·연석·앞 선 */
     gaps() { const S = this, s = S.spec, p = S.pose, sc = S.sc, b = body(s, p), u = [Math.cos(p.h), Math.sin(p.h)], v = [-Math.sin(p.h), Math.cos(p.h)];
       const at = (du, dv) => [b.c[0] + u[0] * b.hx * du + v[0] * b.hy * dv, b.c[1] + u[1] * b.hx * du + v[1] * b.hy * dv];
@@ -487,7 +487,7 @@
       const dl = sc.slot.hx - ((nose[0] - sc.slot.c[0]) * slotU[0] + (nose[1] - sc.slot.c[1]) * slotU[1]) * (((nose[0] - sc.slot.c[0]) * slotU[0] + (nose[1] - sc.slot.c[1]) * slotU[1]) >= 0 ? 1 : -1); if (dl < fb) { fb = dl; fwhat = "칸 끝 선"; }
       return { left: side(1), right: side(-1), end: { cm: Math.max(0, Math.round(fb * 100)), what: fwhat, label: sc.forward ? "앞" : "뒤" } }; }
     doneText() { const h = this.hazStats, base = this.hits === 0 ? "쏙! 한 번도 부딪히지 않았어요." : `쏙! ${this.hits}번 부딪혔어요. 다시 보기에서 부딪힌 곳을 확인해 보세요.`;
-      return h.total ? `${base} 돌발 ${h.total}회 중 ${h.avoided}회 멈춤${h.hit ? ` · ${h.hit}회 사고` : ""}.` : base; }
+      return h.total ? `${base} 돌발 ${h.total}회 중 ${h.avoided}회 ${h.hit ? `멈추고 ${h.hit}회는 부딪혔어요` : "멈췄어요"}.` : base; }
     snap(inp) { const S = this; return { phase: S.phase, pose: S.pose, body: body(S.spec, S.pose), steer: inp.steer, v: S.lastV, hint: S.hint, hits: S.hits, elapsed: S.elapsed,
       coach: S.coach, coachN: S.sc.coach.length, reverse: S.gear === "R" ? true : S.gear === "D" ? false : S.lastReverse, hazard: S.hazard, hazStats: S.hazStats, flash: S.flash,
       coachText: S.sc.coach[Math.min(S.coach, S.sc.coach.length - 1)][0], dirChanges: S.dirChanges, started: S.started, hazLights: !!inp.hazardLights,

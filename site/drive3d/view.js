@@ -606,7 +606,7 @@
     if (gaps) { const b = S.body(spec, pose), u = [Math.cos(pose.h), Math.sin(pose.h)], v = [-u[1], u[0]], sg = sc.forward ? 1 : -1;   // 내려서 보면: 차 옆에 간격(cm)
       const tag = (du, dv, cm) => { const [x, y] = PP(b.c[0] + u[0] * du + v[0] * dv, b.c[1] + u[1] * du + v[1] * dv), tx = `${cm} cm`, w = g.measureText(tx).width + fs * 0.8, h = fs * 1.5; g.fillStyle = "#0064FF"; g.beginPath(); if (g.roundRect) g.roundRect(x - w / 2, y - h / 2, w, h, h / 2); else g.rect(x - w / 2, y - h / 2, w, h); g.fill(); g.fillStyle = "#fff"; g.textAlign = "center"; g.fillText(tx, x, y + 1); };
       const off = fs * 2.1 / scale; tag(0, b.hy + off, gaps.left.cm); tag(0, -b.hy - off, gaps.right.cm); tag(sg * (b.hx + fs * 1.1 / scale), 0, gaps.end.cm); }
-    pill("파란 선 내가 간 길 · 점선 모범 길", W - 8, true, light ? "#3a3f48" : "#c9ced8"); g.textBaseline = "alphabetic"; g.textAlign = "left";
+    pill("파란 선은 내가 간 길, 점선은 모범 길", W - 8, true, light ? "#3a3f48" : "#c9ced8"); g.textBaseline = "alphabetic"; g.textAlign = "left";
   }
 
   /** 핸들 아이콘(요즘 현대 핸들): 더블 D컷 림(디 올 뉴 아반떼) · 9시·3시·6시 3스포크(더 뉴 투싼) · 가로 허브에 모스 부호 H 점 네 개 · 12시 파란 점(가운데 표시) */

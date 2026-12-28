@@ -338,5 +338,5 @@ function stat(t) { let e = document.getElementById("g3stat"); const host = docum
     await Promise.race([document.fonts.load("700 56px 'Asta Sans'", "소화전 AB12").catch(() => 0), new Promise(r => setTimeout(r, 1500))]);   // 번호판 · 소화전 글자
     blobTex = BLOB(); underTex = UNDER(); stripeTex = tex(256, 256, (c, w, h) => { c.fillStyle = "#f2c21a"; c.fillRect(0, 0, w, h); c.fillStyle = "#151515"; for (let i = -4; i < 8; i++) { c.beginPath(); c.moveTo(i * 64, 0); c.lineTo(i * 64 + 32, 0); c.lineTo(i * 64 + 32 + h, h); c.lineTo(i * 64 + h, h); c.fill(); } });
     API.core = { R, envTex, MODELS, build }; API._mk = makeCar; API.ready = true; stat(""); self.dispatchEvent(new Event("ssok3d"));
-  } catch (e) { console.warn("3D 준비 실패 — 종전 그림으로 그립니다", e); API.failed = true; API.why = String(e && e.message || e).slice(0, 60); self.dispatchEvent(new Event("ssok3d")); stat("3D 꺼짐 · " + API.why); setTimeout(() => stat(""), 8000); }
+  } catch (e) { console.warn("3D 준비 실패 — 종전 그림으로 그립니다", e); API.failed = true; API.why = String(e && e.message || e).slice(0, 60); self.dispatchEvent(new Event("ssok3d")); stat("3D 꺼짐, " + API.why); setTimeout(() => stat(""), 8000); }
 })();

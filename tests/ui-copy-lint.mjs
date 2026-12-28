@@ -19,4 +19,9 @@ for (const m of tips.matchAll(/<div class="tip(?: prep)?"[^>]*><h3><span class="
 const what = html.match(/const what = \{([\s\S]*?)\}\[opt\.kind\]/); if (what) for (const m of what[1].matchAll(/"([^"]+)"/g)) if (count(m[1]) > LIM.what) bad(`홈 설명 ${count(m[1])}자 > ${LIM.what}: ${m[1]}`);
 for (const m of html.matchAll(/font-size:\s*(\d+)px/g)) if (+m[1] < 12) bad(`글자 ${m[1]}px < 12px`);
 for (const m of html.matchAll(/font-size:\s*clamp\((\d+)px,/g)) if (+m[1] < 12) bad(`글자 하한 clamp(${m[1]}px) < 12px`);
+// 가운데 점 금지(PM 2026-12-28 "가운데 점 찍는 건 전형적인 AI 표기"): 주석을 뺀 웹앱 · 앱 · 홈페이지 글
+import { readdirSync, statSync } from "node:fs"; const root = new URL("..", import.meta.url).pathname, walk = d => readdirSync(root + d).flatMap(f => statSync(root + d + "/" + f).isDirectory() ? walk(d + "/" + f) : [d + "/" + f]);
+for (const f of ["site/index.html", "site/preview/index.html", "site/preview/sim.js", "site/preview/prep.js", "site/preview/view3d.js", "site/drive3d/view.js", "site/drive3d/live.html", ...walk("app/src/main/kotlin"), ...walk("app/src/main/res").filter(x => x.endsWith(".xml"))]) {
+  const t = readFileSync(root + f, "utf8").replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, " "));
+  t.split("\n").forEach((l, i) => { l = l.replace(/(^|\s)\/\/\s.*$/, "").replace(/\[→·\]/g, ""); if (/·|&middot;|\\u00b7/i.test(l)) bad(`가운데 점 ${f}:${i + 1}: ${/.{0,24}(?:·|&middot;|\\u00b7).{0,16}/i.exec(l)[0]}`); }); }
 console.log(fails ? `\n실패 ${fails}` : "화면 글자 법칙 통과"); process.exit(fails ? 1 : 0);

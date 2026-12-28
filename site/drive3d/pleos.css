@@ -366,3 +366,8 @@ html.lowH .setup .lb td{padding:4px}html.lowH .setup .lb td:first-child{padding-
 html:not(.port) .dv:not(.wide) .dv-spd .tl,html:not(.port) .dv:not(.wide) .dv-spd .tr{top:80px}
 /* 도움말 카메라 선 견본: 노랑 · 파랑은 흰 바탕에서 흐리다(1.6 · 2.5:1). 카메라처럼 어두운 판 위에 둔다(외부 평가 21차) */
 .hp-cam li i{width:28px;margin:0 8px;box-shadow:0 0 0 8px #1E2024;border-radius:2px}.hp-cam li i.dash{background:repeating-linear-gradient(90deg,#50AAFF 0 11px,#1E2024 11px 17px)}
+
+/* 제목은 크게, 상황은 작고 연하게: 가운데 점으로 잇지 않는다(PM 2026-12-28) */
+.setup #setupTitle small{margin-left:14px;font-size:30px;font-weight:500;color:var(--fg2)}
+/* 기록: 오늘과 코스를 따로 묶는다 */
+.recGrid section.ex{flex-direction:row;gap:16px}.recGrid .ex > .g,html.port .recGrid:not(.none) .ex > .g{display:flex;flex-direction:column;flex:1 1 0;min-width:0;gap:12px}.recGrid .ex > .g > div{display:flex;gap:16px}.recGrid .ex.n4 > .g{display:flex}.recGrid .ex.n4 > .g > div,html.port .recGrid .ex > .g > div{flex-direction:column;gap:12px}

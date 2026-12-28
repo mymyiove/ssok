@@ -170,6 +170,9 @@ class MainActivity : AppCompatActivity() {
     /** 기둥은 직각 주차에만 있다: 평행 · 사선에서 고르면 양옆 차로 */
     private fun freeNeigh(): Neigh { val n = Neigh.values()[v<Spinner>(R.id.fNeigh).selectedItemPosition]; val k = Kind.values()[v<Spinner>(R.id.fKind).selectedItemPosition]; return if (n == Neigh.PILLAR && (k == Kind.PARALLEL || k == Kind.ANGLED)) Neigh.CARS else n }
     private fun newSeed() { seed = if (stageIdx == DAILY) daily().seed else if (stageIdx == DAILY3) daily().seed * 10 + (course?.i ?: 0) + 1 else (System.currentTimeMillis() % 1_000_000L) + 1 }
+    /** 제목은 크게, 상황은 작고 연하게: 가운데 점으로 잇지 않는다(PM 2026-12-28) */
+    private fun bigSmall(a: String, b: String): CharSequence = if (b.isEmpty()) a else android.text.SpannableString("$a  $b").apply { val s = a.length; val f = android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        setSpan(android.text.style.RelativeSizeSpan(0.75f), s, length, f); setSpan(android.text.style.ForegroundColorSpan(col(R.color.fg2)), s, length, f); if (android.os.Build.VERSION.SDK_INT >= 28) setSpan(android.text.style.TypefaceSpan(app.parkingcoach.render.Fonts.med(this@MainActivity)), s, length, f) }
     private fun stripNo(t: String) = t.replace(Regex("^\\d+\\. "), "").replace(Regex("^\\[[^]]*] "), "")
 
     // ---- 리더보드(이 기기): 키 lb.<스테이지>.<차종>, 값 "total|name|date|pen|clean;..." ----
@@ -190,7 +193,7 @@ class MainActivity : AppCompatActivity() {
     private fun col2(t: String, sub: String) = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; addView(txt(t, 30f, R.color.fg, true).apply { maxLines = 1 }); if (sub.isNotEmpty()) addView(txt(sub, 24f, R.color.fg2).apply { maxLines = 1 }) }
     /** TOP 5: 기록이 있을 때만 상황 그림 아래에(웹 #lbBox) */
     private fun renderLb() { val l = lbList(); val body = v<LinearLayout>(R.id.lbBody); body.removeAllViews(); v<View>(R.id.lbBox).visibility = if (l.isEmpty() || stageIdx == FREE) View.GONE else View.VISIBLE
-        setT(R.id.lbTitle, "TOP 5 · ${spec.name}"); val n = if (resources.configuration.screenHeightDp >= 860) 5 else 2   // 낮은 화면에서는 상황 그림을 남긴다
+        setT(R.id.lbTitle, "${spec.name} TOP 5"); val n = if (resources.configuration.screenHeightDp >= 860) 5 else 2   // 낮은 화면에서는 상황 그림을 남긴다
         l.take(n).forEachIndexed { i, r -> val row = LinearLayout(this); row.gravity = android.view.Gravity.CENTER_VERTICAL
             fun cell(t: String, w: Float, c: Int, end: Boolean) { row.addView(txt(t, 24f, c).apply { maxLines = 1; gravity = if (end) android.view.Gravity.END else android.view.Gravity.START }, LinearLayout.LayoutParams(0, -2, w)) }
             cell("${i + 1}", 0.5f, R.color.fg, false); cell(r.name, 2f, R.color.fg, false); cell("${r.total}점", 1f, R.color.fg, true); cell("%.1f초".format(r.time), 1.6f, R.color.fg3, true); cell(r.date, 1.4f, R.color.fg3, true); body.addView(row, LinearLayout.LayoutParams(-1, dp(38))) } }
@@ -198,7 +201,7 @@ class MainActivity : AppCompatActivity() {
     // ---- 홈 ----
     private fun KSHORT(st: StageOpt) = when (st.kind) { Kind.PERP_REV -> "후면 주차"; Kind.PERP_FWD -> "전면 주차"; Kind.PARALLEL -> "평행 주차"; Kind.ANGLED -> "사선 주차" }
     /** 이름 아래 설명: 옆 차 없음 · 양옆 차 … 6번과 8번처럼 이름이 같은 줄은 '· 돌발' 로 가른다(웹 subOf) */
-    private fun subOf(st: StageOpt) = stripNo(st.title).split(" · ").getOrElse(1) { "" } + (if (st.hazards > 0 && Stages.ALL.any { o -> o !== st && o.tier == st.tier && o.kind == st.kind && o.neighbors == st.neighbors && o.side == st.side && o.hazards == 0 }) " · 돌발" else "")
+    private fun subOf(st: StageOpt) = stripNo(st.title).split(", ").getOrElse(1) { "" } + (if (st.hazards > 0 && Stages.ALL.any { o -> o !== st && o.tier == st.tier && o.kind == st.kind && o.neighbors == st.neighbors && o.side == st.side && o.hazards == 0 }) ", 돌발" else "")
     /** 스테이지 줄(PM 2026-10-28 "글뿐이라 싫다"): 번호 · 위에서 본 그림 · 이름과 설명 · 돌발 사람 · 점수나 체크(웹 .stg) */
     private fun stageBtn(no: String, name: String, sub: String, right: String, sel: Boolean, st: StageOpt? = null, haz: Int = st?.hazards ?: 0, onClick: () -> Unit): View {
         val b = LinearLayout(this); b.gravity = android.view.Gravity.CENTER_VERTICAL; b.setBackgroundResource(if (sel) R.drawable.bg_row_sel else R.drawable.bg_row); b.setPadding(dp(28), 0, dp(28), 0); b.isSelected = sel
@@ -234,7 +237,7 @@ class MainActivity : AppCompatActivity() {
         if (o.size != neighN) { neighN = o.size; val p = sp.selectedItemPosition; sp.adapter = ArrayAdapter(this, R.layout.spin_item, android.R.id.text1, o).apply { setDropDownViewResource(R.layout.spin_drop) }; sp.setSelection(if (p in o.indices) p else 1) } }
     private fun renderSetupPane() {
         val opt = currentOpt(); v<View>(R.id.freeOpts).visibility = if (stageIdx == FREE) View.VISIBLE else View.GONE; v<View>(R.id.startMistake).visibility = if (opt.kind == Kind.PERP_REV) View.VISIBLE else View.GONE
-        setT(R.id.setupTitle, when (stageIdx) { FREE -> "자유 연습"; COURSE -> "3개 연속"; DAILY3 -> "오늘 3개"; else -> stripNo(opt.title) })
+        setT(R.id.setupTitle, when (stageIdx) { FREE -> "자유 연습"; COURSE -> "3개 연속"; DAILY3 -> "오늘 3개"; else -> bigSmall(stripNo(opt.title).substringBefore(", "), subOf(opt)) })
         // 상황 번호는 화면 어디에도 안 보인다(PM 2026-10-27): seed 는 같은 상황 다시 · 기록에만
         for ((id, k) in listOf(R.id.carAvante to "AVANTE", R.id.carGrandeur to "GRANDEUR", R.id.carTucson to "TUCSON")) { val on = spec.key == k; v<Button>(id).let { it.setBackgroundResource(if (on) R.drawable.bg_seg_on else android.R.color.transparent); it.setTextColor(col(if (on) R.color.fg else R.color.fg2)); it.isSelected = on } }
         renderLb(); val pv = v<TopView>(R.id.preview); val sc = Scenario.build(spec, opt, seed); val pe = GameEngine(spec, seed = seed); pe.load(sc)
@@ -247,7 +250,7 @@ class MainActivity : AppCompatActivity() {
         if (!withDemo && mode == "demo") mode = "guide"   // 시연이 아니면 늘 연습 아니면 점수다(외부 평가 24차)
         demoMistake = mistake; if (!keepSeed) newSeed()
         val opt = currentOpt(); var sc = Scenario.build(spec, opt, seed, noStartJitter = withDemo)
-        sc = when (stageIdx) { FREE -> sc.copy(title = "자유 연습 · " + StageOpt(opt.kind, opt.tier, opt.neighbors, opt.side, hazards = opt.hazards).title); DAILY -> sc.copy(title = "오늘의 상황 ${daily().label} · " + sc.title); COURSE -> sc.copy(title = "졸업 코스 ${course!!.i + 1}/3 · " + sc.title); DAILY3 -> sc.copy(title = "오늘 3개 ${course!!.i + 1}/3 · " + sc.title); else -> sc }
+        sc = when (stageIdx) { FREE -> sc.copy(title = "자유 연습, " + StageOpt(opt.kind, opt.tier, opt.neighbors, opt.side, hazards = opt.hazards).title); DAILY -> sc.copy(title = "오늘의 상황 ${daily().label}, " + sc.title); COURSE -> sc.copy(title = "졸업 코스 ${course!!.i + 1}/3, " + sc.title); DAILY3 -> sc.copy(title = "오늘 3개 ${course!!.i + 1}/3, " + sc.title); else -> sc }
         engine = GameEngine(spec, seed = seed); engine.load(sc); engine.autoPark = withDemo   // 사람은 P 로 끝(PM 2026-10-27), 시연만 저절로
         cam.engine = engine; top.engine = engine; mir.engine = engine; top.stopMark = null
         mir.side = if (opt.side == Side.L) -1 else 1; mirAdj.clear(); mir.pitchDeg = null; mir.yawDeg = null; mirLabel()   // 칸 쪽 미러가 먼저(PM 2026-10-27)
@@ -355,7 +358,7 @@ class MainActivity : AppCompatActivity() {
         lastScore = sc; val bumped = eng.hits + hz.hit > 0
         title.text = if (end) (if (d3) "오늘 3개 끝!" else "3개 연속 끝!") else if (inCourse) "${c!!.i + 1}/3 쏙" else if (guide) "쏙!" else "쏙! ${sc.total}점"; title.setTextColor(col(if (inCourse) R.color.fg else R.color.accentT))
         val head = if (inCourse) "" else if (sc.clean && !eng.rerouting && sc.offCm <= 5 && sc.angDeg <= 2) "실수 없이 들어갔어요" else if (!bumped) (if (hz.missed > 0) "돌발 때 멈추지 않았어요" else if (!guide && sc.noHazLights) "비상등을 켜지 않았어요" else "한 번도 부딪히지 않았어요") else "들어갔지만 부딪혔어요"
-        sub(listOf(head, if (end) (if (guide) "가운데 차이" else "") else "%.1f초".format(eng.elapsed)).filter { it.isNotEmpty() }.joinToString(" · "))
+        sub(if (end) (if (guide) "가운데 차이" else head) else (if (head.isEmpty()) "" else "$head. ") + "%.1f초 걸렸어요.".format(eng.elapsed))
         cells(if (guide && end) c!!.s.mapIndexed { i, s -> Cell("${i + 1}번째", "${s?.offCm ?: 0}", " cm", (s?.offCm ?: 0) > 25) }
             else if (guide) listOf(Cell("가운데 차이", "${sc.offCm}", " cm", sc.offCm > 25), Cell("나란함 차이", "${sc.angDeg}", "도", sc.angDeg > 5), if (hz.total > 0) Cell("돌발 때 멈춤", "${hz.avoided}", "/${hz.total}", hz.avoided < hz.total) else Cell("충돌", "${eng.hits}", "회", eng.hits > 0))
             else if (end) listOf(Cell("평균", "${sc.total}", "점"), Cell("충돌", "${c!!.hits.sum()}", "회", c.hits.sum() > 0), Cell("시간", "%.1f".format(sc.elapsed), "초"))
@@ -416,7 +419,7 @@ class MainActivity : AppCompatActivity() {
             g.addView(Button(this).apply { text = "점수 모드"; textSize = 30f; typeface = app.parkingcoach.render.Fonts.bold(this@MainActivity); setTextColor(col(R.color.priFg)); setBackgroundResource(R.drawable.bg_dv_pri); setOnClickListener { guard { goHome(); v<View>(R.id.startBtn).performClick() } } }, LinearLayout.LayoutParams(dp(320), dp(100))); return }
         g.gravity = android.view.Gravity.TOP
         fun head(t: String) = txt(t, 24f, R.color.fg3, true).apply { setPadding(0, dp(4), 0, dp(14)) }
-        if (ex.isNotEmpty()) { g.addView(head("오늘 · 코스")); val r = LinearLayout(this); ex.forEachIndexed { i, (k, t, b) -> r.addView(row(k, "", t.first, t.second, b, 80), LinearLayout.LayoutParams(0, -2, 1f).apply { if (i > 0) leftMargin = dp(16) }) }; g.addView(r); g.addView(View(this), LinearLayout.LayoutParams(1, dp(16))) }
+        if (ex.isNotEmpty()) { val r = LinearLayout(this); r.isBaselineAligned = false; listOf("오늘" to listOf(DAILY, DAILY3), "코스" to listOf(COURSE, FREE)).forEach { (name, ks) -> val xs = ex.filter { it.first in ks }; if (xs.isNotEmpty()) { val co = LinearLayout(this); co.orientation = LinearLayout.VERTICAL; co.addView(head(name)); val ln = LinearLayout(this); xs.forEachIndexed { i, (k, t, b) -> ln.addView(row(k, "", t.first, t.second, b, 80), LinearLayout.LayoutParams(0, -2, 1f).apply { if (i > 0) leftMargin = dp(16) }) }; co.addView(ln); r.addView(co, LinearLayout.LayoutParams(0, -2, xs.size.toFloat()).apply { if (r.childCount > 0) leftMargin = dp(16) }) } }; g.addView(r); g.addView(View(this), LinearLayout.LayoutParams(1, dp(16))) }
         val cols = LinearLayout(this); cols.isBaselineAligned = false; Tier.ALL.forEachIndexed { ti, tr -> val co = LinearLayout(this); co.orientation = LinearLayout.VERTICAL; co.addView(head(tr.name)); Stages.ALL.forEachIndexed { i, st -> if (st.tier == tr) co.addView(row(i, "%02d".format(st.no), KSHORT(st), subOf(st), best1(lbKey(i)), 88), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) }) }
             cols.addView(co, LinearLayout.LayoutParams(0, -2, 1f).apply { if (ti > 0) leftMargin = dp(16) }) }; g.addView(cols) }
 
@@ -489,7 +492,7 @@ class MainActivity : AppCompatActivity() {
         val body = mpYaw in 14.0..22.0; val e = mpEngine; val mw = if (m.width > 0) m.width.toFloat() else 1216f; val mh = if (m.height > 0) m.height.toFloat() else 445f
         val (wheelOk, line) = if (e == null) false to false else app.parkingcoach.render.Scene.mirrorSees(mw, mh, e.model.spec, mpSnap!!.pose, e.scenario, 1, mpPitch, mpYaw); prepMark("side", body && wheelOk && line)
         chk(R.id.mp1, R.id.mp1n, 1, body); chk(R.id.mp2, R.id.mp2n, 2, wheelOk); chk(R.id.mp3, R.id.mp3n, 3, line)
-        setT(R.id.mpAngle, "%s %.0f° · 바깥으로 %.0f°".format(if (mpPitch <= -0.5) "위로" else "아래로", kotlin.math.abs(mpPitch), mpYaw)); val all = body && wheelOk && line; v<TextView>(R.id.mpPass).setTextColor(col(if (all) R.color.green else R.color.fg))
+        setT(R.id.mpAngle, "%s %.0f°, 바깥으로 %.0f°".format(if (mpPitch <= -0.5) "위로" else "아래로", kotlin.math.abs(mpPitch), mpYaw)); val all = body && wheelOk && line; v<TextView>(R.id.mpPass).setTextColor(col(if (all) R.color.green else R.color.fg))
         setT(R.id.mpPass, if (all) "주차 각도 완성. 뒷바퀴와 주차선이 같이 보여요" else if (mpPitch == 0.0 && mpYaw == 18.0) "평소 각도예요. 주차할 때는 아래로 내려요" else if (mpYaw > 22) "미러를 안쪽으로 끌어요. 차체가 보여야 거리감이 생겨요" else if (mpYaw < 14) "미러를 바깥으로 끌어요. 차체가 너무 많이 보여요" else if (!wheelOk) "미러를 더 아래로 끌어요" else "미러를 위로 끌어요")
     }
 
