@@ -91,14 +91,14 @@ object TopDraw {
     /** 어라운드뷰는 순정 탑뷰처럼 내 차가 늘 가운데에서 위를 보고 주차장이 돈다(PM 2026-12-26). view.js drawParkView 의 up 과 같은 범위(UPX · UPY).
      *  3D 를 못 쓸 때만 쓴다. 구운 옆 차 그림은 각도마다 새로 풀어야 해서 바로 위에서 본 그림으로 그린다 */
     private const val UPX = 7.2; private const val UPY = 7.3
-    fun drawUp(c: Canvas, W: Float, H: Float, model: CarModel, snap: GameSnapshot, sc: Scenario, steer: Double, guide: Boolean, blink: Boolean, pdw: Boolean, light: Boolean, stopMark: Vec?, ghost: Boolean, ghostCar: Pose?, minText: Float) {
+    fun drawUp(c: Canvas, W: Float, H: Float, model: CarModel, snap: GameSnapshot, sc: Scenario, steer: Double, guide: Boolean, blink: Boolean, pdw: Boolean, light: Boolean, stopMark: StopMark?, ghost: Boolean, ghostCar: Pose?, minText: Float) {
         val a = Math.PI / 2 - snap.pose.heading
         fun p(q: Pose): Pose { val v = Vec(q.x, q.y).rot(a); return Pose(v.x, v.y, q.heading + a) }
         fun b(o: OBB): OBB { return OBB(o.c.rot(a), o.heading + a, o.hx, o.hy) }
         val body = b(snap.body)
         val sc2 = sc.copy(slot = b(sc.slot), marks = sc.marks.map { b(it) }, obstacles = sc.obstacles.map { it.copy(box = b(it.box)) }, start = p(sc.start))
         drawTopView(c, W, H, model, snap.copy(pose = p(snap.pose), body = body), sc2, steer, guide, blink, pdw, light, null, ghost, ghostCar?.let { p(it) }, minText, view = OBB(Vec(body.c.x, body.c.y + (if (snap.reverse) -1.3 else 0.9)), 0.0, UPX, UPY), hazAt = snap.hazard?.pos?.rot(a),
-            stopLine = stopMark?.let { Vec(it.x, it.y + 2.4).rot(a) to Vec(it.x, it.y - 2.4).rot(a) }) }
+            stopLine = stopMark?.ends()?.let { it.first.rot(a) to it.second.rot(a) }) }
 
     private val pCut = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.CLEAR) }
     /** 실제 어라운드뷰처럼 앞 · 뒤 범퍼와 양쪽 미러의 카메라 넷이 볼 수 있는 바닥만 남긴다. 그 너머는 막은 것의 색이 바깥으로 늘어진다(PM 2026-12-28, view.js AVM 과 같은 값) */
@@ -118,7 +118,7 @@ object TopDraw {
             val cut = android.graphics.Path(); cut.moveTo(m.X(p.x), m.Y(p.y)); for (i in 0..190) { val a = Math.toRadians(a0 + i - 95.0); cut.lineTo(m.X(p.x + cos(a) * hit[i]), m.Y(p.y + sin(a) * hit[i])) }; cut.close(); cuts += cut }
         for (q in cuts) c.drawPath(q, pCut); c.restore() }
 
-    fun drawTopView(c: Canvas, W: Float, H: Float, model: CarModel, snap: GameSnapshot, sc: Scenario, steer: Double, guide: Boolean, blink: Boolean, pdw: Boolean, light: Boolean = false, stopMark: Vec? = null, ghost: Boolean = true, ghostCar: Pose? = null, minText: Float = 11f, frame: DoubleArray? = null, hi: Boolean = false, view: OBB? = null, hazAt: Vec? = null, stopLine: Pair<Vec, Vec>? = stopMark?.let { Vec(it.x, it.y + 2.4) to Vec(it.x, it.y - 2.4) }): Map {
+    fun drawTopView(c: Canvas, W: Float, H: Float, model: CarModel, snap: GameSnapshot, sc: Scenario, steer: Double, guide: Boolean, blink: Boolean, pdw: Boolean, light: Boolean = false, stopMark: StopMark? = null, ghost: Boolean = true, ghostCar: Pose? = null, minText: Float = 11f, frame: DoubleArray? = null, hi: Boolean = false, view: OBB? = null, hazAt: Vec? = null, stopLine: Pair<Vec, Vec>? = stopMark?.ends()): Map {
         val spec = model.spec
         val VB = view ?: range(model, sc)
         // 비스듬히 내려다본 그림(ParkDraw). 그림을 읽는 동안은 바닥만, 못 읽으면 아래 종전 그림
@@ -197,7 +197,7 @@ class TopView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = nul
     var blink = false
     var pdw = true
     /** 연습 모드: 핸들을 돌릴 자리(공식 자리) 점선 */
-    var stopMark: Vec? = null
+    var stopMark: StopMark? = null
     /** 칸 안 목표 자세(점선 차 + 후진/전진). 미리보기·리플레이는 끈다 */
     var ghost = true
     /** 연습 모드 실시간 고스트 차: 공식 경로 자세 목록 + 지금 보일 자세 */

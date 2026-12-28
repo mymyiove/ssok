@@ -18,6 +18,8 @@ class DemoDriver(private val sc: Scenario, private val opt: StageOpt, val mistak
     /** 조사 이/가: 받침 있으면 이, 없으면 가 (sim.js ga 와 같다) */
     private fun ga(w: String) = w + if ((w.last().code - 0xAC00) % 28 != 0) "이" else "가"
     private val T = opt.tier; private val side = if (opt.side == Side.L) -1.0 else 1.0
+    /** 후면에서 비스듬히 앞으로 나가는 중(초록 선 = 뒷바퀴 자리) */
+    private val turning get() = opt.kind == Kind.PERP_REV && arrived && phase < 2
     private var phase = 0; private var t0 = 0.0; private var hold = 2.0; private var tA = 0.0; private var arrived = false; private var stopHold = 0.0; private var mT: Double? = null; private var centered = false; private var centering = false; private var stopping = false
     var steer = 0.0; private set
     var caption = ""; private set
@@ -62,7 +64,7 @@ class DemoDriver(private val sc: Scenario, private val opt: StageOpt, val mistak
         if (hold > 0) { hold -= dt; val lamp = hold > 1.0; caption = if (lamp) "비상등을 켜 보세요" else "브레이크를 밟은 채 D에 넣어요"
             return VehicleState(steeringDeg = 0f, signal = if (lamp) Signal.OFF else GameEngine.sigOfGear("D"), brake = true, hazardLights = true, gear = GearState.PARK, sourceName = "demo") }
         eng.hazard?.let { caption = "${it.type.emoji} ${ga(it.type.label)} 지나갈 때까지 기다려요"
-            return VehicleState(steeringDeg = steer.toFloat(), signal = if (!arrived || sc.forward) GameEngine.sigOfGear("D") else GameEngine.sigOfGear("R"), brake = true, hazardLights = true, gear = GearState.PARK, sourceName = "demo") }
+            return VehicleState(steeringDeg = steer.toFloat(), signal = if (!arrived || sc.forward || turning) GameEngine.sigOfGear("D") else GameEngine.sigOfGear("R"), brake = true, hazardLights = true, gear = GearState.PARK, sourceName = "demo") }
         if (phase == 0 && !arrived) {
             if (eng.pose.x < sc.formulaX) { caption = say(0)
                 steer = 0.0; return VehicleState(steeringDeg = 0f, signal = GameEngine.sigOfGear("D"), brake = false, hazardLights = true, gear = GearState.PARK, sourceName = "demo") }
@@ -71,10 +73,12 @@ class DemoDriver(private val sc: Scenario, private val opt: StageOpt, val mistak
         if (stopHold > 0) { stopHold -= dt; caption = "지금 멈춰요"
             return VehicleState(steeringDeg = steer.toFloat(), signal = GameEngine.sigOfGear("D"), brake = true, hazardLights = true, gear = GearState.PARK, sourceName = "demo") }
         when (opt.kind) {
-            Kind.PERP_REV -> { signal = GameEngine.sigOfGear("R")
+            Kind.PERP_REV -> {   // 칸 반대쪽으로 비스듬히 나갔다가(1) 칸 쪽으로 꺾어 후진(2) → 곧게(3)
                 if (phase == 0) phase = 1
-                if (phase == 1) { target = 540 * side; cap = say(if (eng.gear != "R") 1 else if (!lk) 2 else if (slow || mistake == "early") 3 else 4); if (hd < Math.toRadians(if (mistake == "early") 25.0 else 0.7)) { phase = 2; if (mistake == "early") mT = trav } }
-                if (phase == 2) { target = 0.0; cap = if (mistake == "early") "아직 비스듬한데 풀었어요" else if (lk0) "핸들을 가운데로 돌려요" else say(5) }
+                if (phase == 1) { signal = GameEngine.sigOfGear("D"); target = -540 * side; cap = say(if (!lk) 1 else if (slow) 2 else 3)
+                    if (eng.turnErr() >= -0.005) { phase = 2; stopHold = 1.0; tA = trav; caption = "지금 멈춰요"; return VehicleState(steeringDeg = steer.toFloat(), signal = signal, brake = true, hazardLights = true, gear = GearState.PARK, sourceName = "demo") } }
+                if (phase == 2) { signal = GameEngine.sigOfGear("R"); target = if (eng.gear != "R") steer else 540 * side; cap = say(if (eng.gear != "R") 4 else if (steer * side < 400) 5 else if (slow || mistake == "early") 6 else 7); if (hd < Math.toRadians(if (mistake == "early") 25.0 else 0.7)) { phase = 3; if (mistake == "early") mT = trav } }
+                if (phase == 3) { signal = GameEngine.sigOfGear("R"); target = 0.0; cap = if (mistake == "early") "아직 비스듬한데 풀었어요" else if (lk0) "핸들을 가운데로 돌려요" else say(8) }
             }
             Kind.ANGLED -> { signal = GameEngine.sigOfGear("D")
                 if (phase == 0) phase = 1

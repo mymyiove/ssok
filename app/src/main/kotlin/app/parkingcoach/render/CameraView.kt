@@ -43,7 +43,7 @@ class CameraView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
             android.view.MotionEvent.ACTION_MOVE -> lookD?.let { d -> val k = 100.0 / width; val m = if (lookRev) 60.0 else 80.0; lookYaw = (d[2] + (e.x - d[0]) * k * (if (lookRev) -1 else 1)).coerceIn(-m, m); lookPitch = (d[3] - (e.y - d[1]) * k).coerceIn(-12.0, 18.0) }   // 후방 카메라는 좌우가 뒤집힌 그림
             android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> { lookD = null; lookUntil = System.currentTimeMillis() + 2000 } }
         return true }
-    var stopMark: Vec? = null   // 앞범퍼가 닿을 자리(초록 선 + 여기서 멈춤) — 웹 drive3d/view.js 와 같다
+    var stopMark: StopMark? = null   // 앞범퍼가 닿을 자리(초록 선 + 여기서 멈춤) — 웹 drive3d/view.js 와 같다
     private val pText = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Scene.rgba(255, 255, 255, 0.92); typeface = Fonts.bold(context)   /* 화면 글자와 같은 글꼴(종전 고정폭은 다른 화면과 따로 놀았다, 검수 2026-12-03) */ }
     private val pBump = Paint(Paint.ANTI_ALIAS_FLAG); private val bumpPath = android.graphics.Path()
     private var bumpH = -1f; private var bumpSh: Shader? = null
@@ -62,7 +62,7 @@ class CameraView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
         val cam = Scene.Cam(e.model.bumper(pose, rev), (if (rev) pose.heading + Math.PI else pose.heading) + Math.toRadians(lookYaw), (if (rev) rear(s) else front(s)).let { it.copy(pitch = it.pitch + Math.toRadians(lookPitch)) }, W, H)
         Scene.drawScene(cam, c, W, H, spec, s, sc, ownBody = false, blink = false)
         val sm = stopMark
-        if (sm != null && !rev) { val segs = cam.path(listOf(Vec(sm.x, sm.y - 2.6), Vec(sm.x, sm.y + 2.6)), 0.01); Scene.strokeSegs(c, segs, Color.rgb(0, 224, 116), W / 90)
+        if (sm != null && sm.h == null && !rev) { val segs = cam.path(listOf(Vec(sm.x, sm.y - 2.6), Vec(sm.x, sm.y + 2.6)), 0.01); Scene.strokeSegs(c, segs, Color.rgb(0, 224, 116), W / 90)
             if (segs.isNotEmpty()) { var x0 = 1e9f; var x1 = -1e9f; var y = 0f; var n = 0; for (sg in segs) for (p in listOf(sg.first, sg.second)) { x0 = min(x0, p[0]); x1 = max(x1, p[0]); y += p[1]; n++ }
                 pText.textSize = 30 * resources.displayMetrics.density; pOut.textSize = pText.textSize; pOut.strokeWidth = max(4f, W / 200); pText.textAlign = Paint.Align.CENTER; pOut.textAlign = Paint.Align.CENTER
                 val cx = ((x0 + x1) / 2).coerceIn(W * 0.2f, W * 0.8f); val cy = y / n - W / 60; if (y / n < H && x1 > 0 && x0 < W) { c.drawText("여기서 멈춰요", cx, cy, pOut); c.drawText("여기서 멈춰요", cx, cy, pText) }   // 선이 보일 때만 글자를 쓴다(웹과 같다)

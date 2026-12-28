@@ -408,4 +408,14 @@ html.port .dv .dv-foot{grid-template-columns:280px 112px minmax(0,1fr) 112px;gri
 .done .rpbar button{min-width:64px;width:64px;padding:0;display:grid;place-items:center}.done .rpbar svg{width:32px;height:32px}
 .tips h2{height:80px;margin-bottom:24px!important}html.lowH .tips h2{margin-bottom:16px!important}
 /* SSOK 글자가 40이 되면서 칸을 글자만큼만 쓴다: 문장이 한 줄에 들어간다 */
-#tips .tp-ssok li{display:flex!important;align-items:center!important;gap:12px!important}html:not(.port) #tips .tp-ssok ol{grid-template-columns:.9fr 1.15fr .95fr 1fr}html:not(.port) #tips .tp-ssok li:not(:first-child){padding:0 0 0 20px}#tips .tp-ssok li b{flex:none;width:auto!important;min-width:0!important;line-height:1.2!important}#tips .tp-ssok li p{margin:0!important}
+#tips .tp-ssok li{display:flex!important;align-items:center!important;gap:12px!important}#tips .tp-ssok li b{flex:none;width:auto!important;min-width:0!important;line-height:1.2!important}#tips .tp-ssok li p{margin:0!important}
+/* 팁: SSOK 네 글자 바로 아래 같은 순서의 그림 넷, 그다음 타기 전 준비(PM 2026-12-28) */
+#tips .tp-ssok{flex:1;min-height:0;display:flex;flex-direction:column;gap:16px}#tips .tp-ssok ol{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0 24px!important}#tips .tp-ssok li{padding:0!important;border:0!important}#tips .tp-ssok li p{white-space:nowrap}
+html #stepsCv{display:block!important;flex:1;min-height:0;width:100%;margin:0}#tips .tp-prep{flex:none;margin-top:24px}
+html.port #tips .tp-ssok{display:flex!important;gap:16px}html.port #tips .tp-ssok ol{gap:8px 16px!important}html.port #tips .tp-ssok li{flex-direction:column;align-items:flex-start!important;gap:4px!important}html.port #tips .tp-ssok li p{white-space:normal;word-break:keep-all}
+html.lowH #tips .wrap{display:flex!important;flex-direction:column}html.lowH #tips .tp-prep{margin-top:16px;padding-top:16px}html.lowH #tips .tp-prep .row{grid-template-columns:repeat(4,minmax(0,1fr))}html.lowH #tips .tip.prep{min-height:80px}html.lowH #tips .tp-ssok{gap:12px}
+/* 기록: 홈과 같은 탭 하나에 한 난이도 */
+#recs h2{display:flex;align-items:center;gap:24px}#recTabs{flex:none;width:412px}#recTabs button{flex:1;min-width:0;padding:0}#recTabs.hidden{display:none}html .recGrid:not(.none){grid-template-columns:minmax(0,1fr)!important}html .recGrid:not(.none) section{display:flex!important;flex-direction:column;gap:12px}
+html.port #recs h2{flex-direction:row}.recRow .t small,.stg .t small{display:inline;font-size:30px;font-weight:400;color:var(--fg2);margin-left:8px;white-space:nowrap}
+html.port #tips .tp-ssok{flex:none}html.port #stepsCv{flex:none;height:300px}html:not(.port):not(.lowH) .stg{padding:0 20px 0 24px;gap:16px}
+.done .cells div:nth-child(4){flex-grow:1.4}   /* 시간은 세 자리까지 */

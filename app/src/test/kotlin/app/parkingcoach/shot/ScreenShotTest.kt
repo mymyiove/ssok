@@ -54,7 +54,7 @@ class ScreenShotTest {
         paparazzi.snapshot(root, "home") }
     /** 연습하기 모드(PM 2026-10-27): 단계 배지 3/7 + 어라운드뷰 '여기서 멈춤' 점선 + 상단 '연습' 칩 */
     @Test fun play_guide_stage1() { val root = paparazzi.inflate<View>(R.layout.activity_main); play(root, 0, 2, 0.0, false)
-        val e = root.v<TopView>(R.id.topView).engine!!; root.v<TopView>(R.id.topView).stopMark = app.parkingcoach.sim.Vec(e.scenario.formulaX, e.scenario.start.y)
+        val e = root.v<TopView>(R.id.topView).engine!!; root.v<TopView>(R.id.topView).stopMark = app.parkingcoach.render.StopMark(e.scenario.formulaX, e.scenario.start.y)
         root.v<TextView>(R.id.step).text = "3 / 10"; root.v<TextView>(R.id.hintTxt).text = "칸을 지나쳐 뒷차축이 옆 칸을 지날 때까지 천천히."; root.v<TextView>(R.id.modeChip).text = "연습"
         root.v<TextView>(R.id.modeChip).backgroundTintList = android.content.res.ColorStateList.valueOf(root.context.getColor(R.color.accent)); root.v<TextView>(R.id.modeChip).setTextColor(android.graphics.Color.WHITE)
         paparazzi.snapshot(root, "play-01-guide") }
@@ -78,6 +78,7 @@ internal fun playShot(root: View, stage: Int, seed: Long, steer: Double, reverse
     var s = e.tick(VehicleState(brake = true, gear = GearState.PARK, hazardLights = true, sourceName = "sim"), 0.02)
     var t = 0.0
     while (e.pose.x < sc.formulaX && t < 60) { s = e.tick(VehicleState(signal = Signal.RIGHT, brake = false, hazardLights = true, gear = GearState.PARK, sourceName = "sim"), 0.02); t += 0.02 }
+    if (opt.kind == app.parkingcoach.sim.Kind.PERP_REV) while (e.turnErr() < 0 && t < 60) { s = e.tick(VehicleState(steeringDeg = if (opt.side == app.parkingcoach.sim.Side.L) 540f else -540f, signal = Signal.RIGHT, brake = false, hazardLights = true, gear = GearState.PARK, sourceName = "sim"), 0.02); t += 0.02 }   // 비스듬히 나가 뒷바퀴가 초록 선에
     s = e.tick(VehicleState(signal = if (reverse) Signal.LEFT else Signal.RIGHT, brake = true, hazardLights = true, gear = GearState.PARK, sourceName = "sim"), 0.02)
     for (i in 0 until 40) s = e.tick(VehicleState(steeringDeg = steer.toFloat(), signal = if (reverse) Signal.LEFT else Signal.RIGHT, brake = false, hazardLights = true, gear = GearState.PARK, sourceName = "sim"), 0.02)
     root.v<CameraView>(R.id.cam).apply { engine = e; snap = s; this.steer = steer }

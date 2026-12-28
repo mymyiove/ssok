@@ -3,6 +3,7 @@ package app.parkingcoach.sim
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.acos
+import kotlin.math.asin
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
@@ -115,9 +116,16 @@ data class Scenario(
         headingDiff(heading) < Math.toRadians(tolDeg) && body.inside(OBB(slot.c, slot.heading, slot.hx + 0.3, slot.hy + 0.15))
 
     companion object {
+        /** 후면: 옆 차와 띄우는 거리 · 앞 벽 여유 · 가장 작은 각(sim.js REV) */
+        const val REV_SIDE = 0.8; const val REV_FRONT = 0.4; const val REV_MIN = 30.0
+        /** 이 자세에서 칸 쪽으로 끝까지 꺾어 후진하면 칸 가운데에서 얼마나 벗어나나(m, 음수 = 더 가야 한다). sim.js turnErr */
+        fun turnErr(spec: CarSpec, slot: OBB, q: Pose): Double { val s = if (slot.c.y < 0) 1 else -1; return q.x - slot.c.x - spec.minTurnRadius * (1 - sin(q.heading * s)) }
+        /** 지금 자세에서 칸 반대쪽으로 끝까지 꺾고 나아가면 설 자리(뒷차축) = 초록 선. sim.js turnStop */
+        fun turnStop(spec: CarSpec, slot: OBB, q: Pose): Pose { val s = if (slot.c.y < 0) 1 else -1; val R = spec.minTurnRadius; val h0 = q.heading * s; val a = asin(((R - (q.x - slot.c.x) + R * sin(h0)) / (2 * R)).coerceIn(-1.0, 1.0))
+            return Pose(slot.c.x + R * (1 - sin(a)), q.y + s * R * (cos(h0) - cos(a)), a * s) }
         // 코칭 표(PM 2026-10-27 "글자 극단적으로 줄여": 코치 ≤ 22자 · 연습 ≤ 24자 · 완료 이름 ≤ 8자) = sim.js COACH
         private val COACH: Map<String, List<CoachStep>> = mapOf(
-            "perp_rev" to listOf(CoachStep("앞 범퍼가 초록 선에 오면 멈춰요", 'X', "자리 잡기"), CoachStep("브레이크를 밟은 채 R에 넣어요", 'R', "R"), CoachStep("핸들을 {R} 끝까지 돌려요", '>', "핸들 끝까지"), CoachStep("브레이크를 떼고 천천히 후진해요", 'M', "후진"), CoachStep("천천히 들어가요", 'Z', "핸들 가운데로"), CoachStep("주차선 안까지 곧게 들어가요", 'E', "들어가기")),
+            "perp_rev" to listOf(CoachStep("앞 범퍼가 초록 선에 오면 멈춰요", 'X', "자리 잡기"), CoachStep("핸들을 {L} 끝까지 돌려요", '<', "핸들 끝까지"), CoachStep("브레이크를 떼고 천천히 앞으로 가요", 'M', "전진"), CoachStep("뒷바퀴가 초록 선에 오면 멈춰요", 'W', "비스듬히"), CoachStep("브레이크를 밟은 채 R에 넣어요", 'R', "R"), CoachStep("핸들을 {R} 끝까지 돌려요", '>', "핸들 반대로"), CoachStep("브레이크를 떼고 천천히 후진해요", 'M', "후진"), CoachStep("천천히 들어가요", 'Z', "핸들 가운데로"), CoachStep("주차선 안까지 곧게 들어가요", 'E', "들어가기")),
             "perp_fwd" to listOf(CoachStep("앞 범퍼가 초록 선에 오면 멈춰요", 'X', "자리 잡기"), CoachStep("핸들을 {R} 끝까지 돌려요", '>', "핸들 끝까지"), CoachStep("브레이크를 떼고 천천히 앞으로 가요", 'M', "전진"), CoachStep("천천히 들어가요", 'Z', "핸들 가운데로"), CoachStep("주차선 안까지 곧게 들어가요", 'E', "들어가기")),
             "perp_fwd_tight" to listOf(CoachStep("앞 범퍼가 초록 선에 오면 멈춰요", 'X', "자리 잡기"), CoachStep("핸들을 {R} 끝까지 돌려요", '>', "핸들 끝까지"), CoachStep("차가 30도쯤 돌면 멈춰요", 'T', "30도"), CoachStep("브레이크를 밟은 채 R에 넣어요", 'R', "R"), CoachStep("핸들을 {L} 끝까지 돌려요", '<', "핸들 반대로"), CoachStep("2 m쯤 뒤로 빼요", 'B', "한 번 빼기"), CoachStep("브레이크를 밟은 채 D에 넣어요", 'F', "D"), CoachStep("핸들을 {R} 끝까지 돌려요", '>', "핸들 끝까지"), CoachStep("천천히 들어가요", 'Z', "핸들 가운데로"), CoachStep("주차선 안까지 곧게 들어가요", 'E', "들어가기")),
             "parallel" to listOf(CoachStep("앞 범퍼가 초록 선에 오면 멈춰요", 'X', "자리 잡기"), CoachStep("브레이크를 밟은 채 R에 넣어요", 'R', "R"), CoachStep("핸들을 {R} 끝까지 돌려요", '>', "핸들 끝까지"), CoachStep("브레이크를 떼고 천천히 후진해요", 'M', "후진"), CoachStep("차가 45도쯤 돌면 멈춰요", 'D', "45도"), CoachStep("핸들을 {L} 끝까지 돌려요", '<', "핸들 반대로"), CoachStep("연석과 나란해지면 멈춰요", 'E', "나란히")),
@@ -169,10 +177,12 @@ data class Scenario(
                         if (lcg != null) for (k in listOf(-2, 2)) if (rng() < 0.7) obs += car(Vec(k * SW + off(k), -SL / 2), PI / 2, "옆 차")
                     }
                     // 전면에 옆 차가 있으면 반대쪽(먼 벽 쪽)으로 붙여서 시작 — 연수 공식 '전면주차는 바깥쪽으로 최대한 붙여서'
-                    val y0 = lane / 2 + 0.2 + (if (forward && opt.neighbors != Neigh.NONE) 0.7 else 0.0)
-                    // 후면: 뒷차축이 칸 중심선에서 R 앞에 있으면 가득 꺾은 후진 사분원 뒤 칸에 정렬(+0.15 여유). 고급은 offset 만큼 더 지나친 자리.
+                    val y0 = if (forward) lane / 2 + 0.2 + (if (opt.neighbors != Neigh.NONE) 0.7 else 0.0) else REV_SIDE + spec.width / 2
+                    // 후면(PM 2026-12-28): 옆 차와 0.8 m 띄워 곧게 가다가 칸 반대쪽으로 끝까지 꺾어 swing 만큼 비스듬히 나간 뒤, 칸 쪽으로 끝까지 꺾어 후진한다.
+                    // swing 은 섰을 때 뒷차축이 칸 앞쪽 선에 오는 각. 앞이 벽에 0.4 m 안으로 가까워지는 좁은 통로에서는 그만큼 덜 꺾는다(sim.js 와 같다)
+                    if (!forward) { swing = asin(1 - SW / 2 / R); val f = spec.length - spec.rearOverhang; while (swing > Math.toRadians(REV_MIN) && y0 + R * (1 - cos(swing)) + f * sin(swing) + spec.width / 2 * cos(swing) > lane - REV_FRONT) swing -= Math.toRadians(0.5) }
                     // 전면: 뒷차축이 칸 중심선에서 R 뒤일 때 가득 꺾으면 정렬(옆 차 없을 때). 그 1 m 전에서 시작.
-                    formulaX = if (forward) (if (opt.neighbors == Neigh.NONE) -R else -R + 2.5) else R + 0.05
+                    formulaX = if (forward) (if (opt.neighbors == Neigh.NONE) -R else -R + 2.5) else R * (1 - 2 * sin(swing))
                     start = Pose(formulaX - APPROACH, y0, 0.0)   // 칸이 앞에 보이는 자리에서 D 로 다가가 자리를 잡는다
                 }
                 Kind.PARALLEL -> {
@@ -201,12 +211,13 @@ data class Scenario(
                     start = Pose(formulaX - APPROACH, y0, 0.0)
                 }
             }
-            if (lcg != null) { val dx = rnd(J.x); val dy = rnd(J.y); val dh = Math.toRadians(rnd(if (opt.kind == Kind.PARALLEL) min(J.h, 1.5) else J.h)); if (!noStartJitter) start = Pose(start.x + dx, start.y + dy, start.heading + dh) }
+            if (lcg != null) { val dx = rnd(J.x); val dy = rnd(J.y); val dh = Math.toRadians(rnd(if (opt.kind == Kind.PARALLEL) min(J.h, 1.5) else if (opt.kind == Kind.PERP_REV) min(J.h, 1.0) else J.h)); if (!noStartJitter) start = Pose(start.x + dx, start.y + dy, start.heading + dh) }
             // 멈출 자리는 실제 시작 자세에 맞춘다: 그 각에서 끝까지 꺾은 원이 칸 가운데로 끝나는 x. h = 0 이면 위 공식 그대로 (sim.js 와 같다)
             run { val h = start.heading; val t = tan(h); val cy = slot.c.y; val s2 = sqrt(0.5)
                 when (opt.kind) {
                     Kind.ANGLED -> formulaX = (cy - 2 * R * s2 - R * sin(h) + R * cos(h) - start.y + start.x * t) / (1 + t)
                     Kind.PARALLEL -> { val x0 = formulaX; repeat(4) { swing = acos(((cos(h) + 1 - (start.y + (formulaX - start.x) * t - cy) / R) / 2).coerceIn(0.6, 0.8)); formulaX = x0 + 2 * R * (sin(swing) - s2) - R * sin(h) } }
+                    Kind.PERP_REV -> formulaX += R * sin(h)
                     else -> formulaX -= R * sin(h)
                 } }
             // 고급은 자리가 좁다: 지킬 수 있는 문장으로(sim.js HARD 와 같다)
@@ -224,7 +235,7 @@ data class Scenario(
             coach = coach.map { CoachStep(it.text.replace("{R}", rw).replace("{L}", lw), it.cond, it.ok) }
             // 화면 범위: 긴 벽은 세로 범위에만 넣는다
             val walls = obs.filter { it.box.hx > 5 }
-            val rest = listOf(slot) + obs.filter { it.box.hx <= 5 }.map { it.box } + marks + listOf(CarModel(spec).body(start), CarModel(spec).body(Pose(formulaX, start.y, 0.0)))
+            val rest = listOf(slot) + obs.filter { it.box.hx <= 5 }.map { it.box } + marks + listOf(CarModel(spec).body(start), CarModel(spec).body(Pose(formulaX, start.y, 0.0))) + (if (opt.kind == Kind.PERP_REV) listOf(CarModel(spec).body(turnStop(spec, slot, Pose(formulaX, start.y, start.heading)))) else emptyList())
             var x0 = Double.MAX_VALUE; var y0 = Double.MAX_VALUE; var x1 = -Double.MAX_VALUE; var y1 = -Double.MAX_VALUE
             rest.forEach { b -> b.corners().forEach { p -> x0 = min(x0, p.x); y0 = min(y0, p.y); x1 = maxOf(x1, p.x); y1 = maxOf(y1, p.y) } }
             var bx = (x1 - x0) / 2 + 0.4; var by = (y1 - y0) / 2 + 0.4; var cx = (x0 + x1) / 2; var cyb = (y0 + y1) / 2

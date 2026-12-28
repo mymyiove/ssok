@@ -29,6 +29,11 @@ import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.sin
 
+/** 초록 선. h 가 없으면 앞 범퍼가 닿을 선(앞 화면에도 보인다), 있으면 비스듬히 나가 뒷바퀴가 설 선(그 자세의 뒷차축) — 웹 view.js stopMark 와 같다 */
+class StopMark(val x: Double, val y: Double, val h: Double? = null) {
+    fun ends(): Pair<Vec, Vec> { val a = h ?: 0.0; val l = if (h == null) 2.4 else 1.7; val dx = -kotlin.math.sin(a) * l; val dy = kotlin.math.cos(a) * l; return Vec(x + dx, y + dy) to Vec(x - dx, y - dy) }
+}
+
 /**
  * 오토파킹뷰(view.js drawParkView 와 같은 수식 · 같은 그림): 플레오스 순정 자동주차 화면처럼 40° 로 비스듬히 내려다본다. 주차장은 고정, 차만 움직인다.
  * 차 = 4° 간격 90각도로 구운 그림(10칸 × 9줄, 한 칸 5.6 × 4.9 m). 3D 엔진이 필요 없다. 그림을 못 읽으면 TopDraw 의 종전 그림으로 그린다.
@@ -37,7 +42,7 @@ object ParkDraw {
     private const val E = 40 * PI / 180; private const val D = 34.0; private const val FW = 5.6; private const val UP = 0.35; private const val N = 90; private const val CO = 10; private const val RO = 9
     /** 큰 그림에서 거울을 뺀 차체 폭 비율 */
     private val HQ = mapOf("sedan_hq_front" to 0.90, "suv_hq_front" to 0.89, "sedan_hq_back" to 0.966, "suv_hq_back" to 0.977)
-    class Opts(val steer: Double = 0.0, val guide: Boolean = true, val blink: Boolean = false, val pdw: Boolean = true, val light: Boolean = false, val stopMark: Vec? = null, val ghost: Boolean = true,
+    class Opts(val steer: Double = 0.0, val guide: Boolean = true, val blink: Boolean = false, val pdw: Boolean = true, val light: Boolean = false, val stopMark: StopMark? = null, val ghost: Boolean = true,
                /** 내 차가 옆을 볼 때 큰 그림(홈 미리보기) */ val hi: Boolean = false)
 
     private val pF = Paint(Paint.ANTI_ALIAS_FLAG); private val pG = Paint(Paint.ANTI_ALIAS_FLAG); private val pB = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG)
@@ -102,7 +107,7 @@ object ParkDraw {
         if (o.ghost && snap.phase != Phase.PARKED) { val gh = if (sc.kind == Kind.PERP_FWD) sc.slot.heading + PI else sc.slot.heading   // 앞코 방향
             fun at(a: Double, b: Double) = Vec(sc.slot.c.x + cos(gh) * a - sin(gh) * b, sc.slot.c.y + sin(gh) * a + cos(gh) * b)
             for (i in 0..1) { val a = 1.1 - i * 0.75; line(c, p, listOf(at(a - 0.45, 0.55), at(a, 0.0), at(a - 0.45, -0.55)), slot, mk * 1.5) } }
-        o.stopMark?.let { line(c, p, listOf(Vec(it.x, it.y + 2.4), Vec(it.x, it.y - 2.4)), Color.rgb(0, 224, 116), max(2.0, 0.08 * k), floatArrayOf(7f, 6f)) }
+        o.stopMark?.let { line(c, p, it.ends().toList(), Color.rgb(0, 224, 116), max(2.0, 0.08 * k), floatArrayOf(7f, 6f)) }
         if (o.guide) { val (l, r) = model.predictedPath(snap.pose, o.steer, snap.reverse, 4.0, 40)   // 갈 길: 띠
             if (l.size > 1) { val a = l.first(); val b = l.last(); pG.shader = LinearGradient(p.x(a.x, a.y), p.y(a.y), p.x(b.x, b.y), p.y(b.y), if (light) Scene.rgba(245, 180, 0, 0.42) else Scene.rgba(255, 210, 40, 0.40), Scene.rgba(255, 210, 40, 0.04), Shader.TileMode.CLAMP)
                 trace(p, l + r.asReversed(), 0.0, true); c.drawPath(path, pG); pG.shader = null; for (q in listOf(l, r)) line(c, p, q, if (light) Color.rgb(224, 164, 0) else Color.rgb(255, 210, 40), max(2.0, 0.06 * k)) } }

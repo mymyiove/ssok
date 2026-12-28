@@ -86,10 +86,10 @@ class LiveScene(private val act: Activity, private val root: ViewGroup, private 
         fun sceneJson(sc: Scenario, car: String): String = JSONObject().put("car", car).put("paint", ParkDraw.paint).put("kind", sc.kind.name.lowercase()).put("fwd", sc.forward).put("env", sc.env).put("slot", box(sc.slot)).put("bounds", box(sc.bounds))
             .put("start", JSONArray(listOf(sc.start.x, sc.start.y, sc.start.heading))).put("room", sc.room).put("fx", sc.formulaX).put("marks", JSONArray(sc.marks.map { box(it) }))
             .put("obs", JSONArray(sc.obstacles.map { JSONObject().put("b", box(it.box)).put("l", it.label).put("c", it.isCar).put("m", it.model).put("k", "#%06X".format(it.color and 0xFFFFFF)) })).toString()
-        fun frameJson(s: GameSnapshot, steer: Double, guide: Boolean, stop: Vec?, mir: MirrorView, top: TopView? = null, cam: CameraView? = null): String { val o = JSONObject()
+        fun frameJson(s: GameSnapshot, steer: Double, guide: Boolean, stop: StopMark?, mir: MirrorView, top: TopView? = null, cam: CameraView? = null): String { val o = JSONObject()
             .put("p", JSONArray(listOf(s.pose.x, s.pose.y, s.pose.heading))).put("rev", s.reverse).put("ph", s.phase.name).put("v", s.v).put("st", steer).put("guide", guide)
             .put("side", mir.side).put("dip", mir.dip).put("blink", mir.blink).put("nobcw", mir.noBcw)
-            mir.pitchDeg?.let { o.put("mp", it) }; mir.yawDeg?.let { o.put("my", it) }; stop?.let { o.put("stop", JSONArray(listOf(it.x, it.y))) }
+            mir.pitchDeg?.let { o.put("mp", it) }; mir.yawDeg?.let { o.put("my", it) }; stop?.let { o.put("stop", JSONArray(listOfNotNull(it.x, it.y, it.h))) }
             s.hazard?.let { h -> o.put("hz", JSONObject().put("t", h.type.name.lowercase()).put("p", JSONArray(listOf(h.pos.x, h.pos.y))).put("d", JSONArray(listOf(h.vel.x, h.vel.y))).put("r", h.type.r).put("h", h.type.height).put("s", h.wasStopped).put("w", h.pauseLeft).put("c", h.crossed).put("b", h.bowT).put("x", h.hitT)) }
             cam?.let { if (it.lookYaw != 0.0 || it.lookPitch != 0.0) o.put("lk", JSONArray(listOf(it.lookYaw, it.lookPitch))) }
             top?.let { t -> val f = t.range() ?: return@let; o.put("tf", JSONArray(f.toList())).put("tg", t.guide).put("tb", t.blink).put("tl", t.light()) }

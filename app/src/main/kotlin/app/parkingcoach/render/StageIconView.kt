@@ -46,8 +46,8 @@ class StageIconView(ctx: Context, private val st: StageOpt, private val ink: Int
             }
             Kind.ANGLED -> {
                 line(c, "M 1 3 L 11 27 M 12 3 L 22 27 M 23 3 L 33 27 M 34 3 L 44 27", 1.4f, 1f)
-                if (cars) { car(c, 3.5f, 7f, 6f, 15f, ink, gA, ' ', -22.6f); car(c, 25.5f, 7f, 6f, 15f, ink, gA, ' ', -22.6f) }
-                car(c, 14.5f, 7f, 6f, 15f, accent, 255, 'b', -22.6f)
+                if (cars) { car(c, 8.3f, 7f, 6f, 15f, ink, gA, ' ', -22.6f); car(c, 30.3f, 7f, 6f, 15f, ink, gA, ' ', -22.6f) }
+                car(c, 19.3f, 7f, 6f, 15f, accent, 255, 'b', -22.6f)
             }
             else -> {
                 line(c, "M 4 3 L 4 27 L 40 27 L 40 3 M 16 3 L 16 27 M 28 3 L 28 27", 1.4f, 1f)

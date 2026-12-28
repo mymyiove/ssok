@@ -101,12 +101,12 @@
   }
 
   // 코칭 문장: {R}/{L} 는 핸들 방향(왼쪽 칸이면 뒤집힘). 깜빡이 말은 고정(왼쪽=전진·오른쪽=후진).
-  // cond = 이 단계를 떠나는 조건: X 공식 자리 도달(뒷차축 x) · R/F 가상 기어 R/D · > 핸들 {R} 400°↑ · < 핸들 {L} 400°↑ · M 0.5 m 움직임 · Z 핸들 가운데 + 칸과 15° 안 · T 33° 돎 · B 1.8 m 뒤로 · D 칸과 42° 넘음 · E 마지막(칸 안에 들어오면 끝)
+  // cond = 이 단계를 떠나는 조건: X 공식 자리 도달(뒷차축 x) · R/F 가상 기어 R/D · > 핸들 {R} 400°↑ · < 핸들 {L} 400°↑ · M 0.5 m 움직임 · Z 핸들 가운데 + 칸과 15° 안 · T 33° 돎 · W 여기서 반대로 끝까지 꺾어 후진하면 칸 가운데(turnErr) · B 1.8 m 뒤로 · D 칸과 42° 넘음 · E 마지막(칸 안에 들어오면 끝)
   // 첫 단계는 늘 '비상등 켜고 D 로 다가가 자리 잡기' — 주차 전 비상등은 뒤차에 알리는 기본 예절
   // 코칭 표(PM 2026-10-27 "글자 극단적으로 줄여": 코치 ≤ 22자 · 연습 ≤ 24자 · 완료 이름 ≤ 8자, tests/ui-copy-lint.mjs 가 막는다) = Kotlin Scenario.COACH
   // 한 동작 = 한 문장(PM 2026-12-24 문구 정리): 화면 · 음성 · 시연이 모두 이 문장을 쓴다. [문장, 조건, 완료 이름]
   const COACH = {
-    perp_rev: [["앞 범퍼가 초록 선에 오면 멈춰요", "X", "자리 잡기"], ["브레이크를 밟은 채 R에 넣어요", "R", "R"], ["핸들을 {R} 끝까지 돌려요", ">", "핸들 끝까지"], ["브레이크를 떼고 천천히 후진해요", "M", "후진"], ["천천히 들어가요", "Z", "핸들 가운데로"], ["주차선 안까지 곧게 들어가요", "E", "들어가기"]],
+    perp_rev: [["앞 범퍼가 초록 선에 오면 멈춰요", "X", "자리 잡기"], ["핸들을 {L} 끝까지 돌려요", "<", "핸들 끝까지"], ["브레이크를 떼고 천천히 앞으로 가요", "M", "전진"], ["뒷바퀴가 초록 선에 오면 멈춰요", "W", "비스듬히"], ["브레이크를 밟은 채 R에 넣어요", "R", "R"], ["핸들을 {R} 끝까지 돌려요", ">", "핸들 반대로"], ["브레이크를 떼고 천천히 후진해요", "M", "후진"], ["천천히 들어가요", "Z", "핸들 가운데로"], ["주차선 안까지 곧게 들어가요", "E", "들어가기"]],
     perp_fwd: [["앞 범퍼가 초록 선에 오면 멈춰요", "X", "자리 잡기"], ["핸들을 {R} 끝까지 돌려요", ">", "핸들 끝까지"], ["브레이크를 떼고 천천히 앞으로 가요", "M", "전진"], ["천천히 들어가요", "Z", "핸들 가운데로"], ["주차선 안까지 곧게 들어가요", "E", "들어가기"]],
     perp_fwd_tight: [["앞 범퍼가 초록 선에 오면 멈춰요", "X", "자리 잡기"], ["핸들을 {R} 끝까지 돌려요", ">", "핸들 끝까지"], ["차가 30도쯤 돌면 멈춰요", "T", "30도"], ["브레이크를 밟은 채 R에 넣어요", "R", "R"], ["핸들을 {L} 끝까지 돌려요", "<", "핸들 반대로"], ["2 m쯤 뒤로 빼요", "B", "한 번 빼기"], ["브레이크를 밟은 채 D에 넣어요", "F", "D"], ["핸들을 {R} 끝까지 돌려요", ">", "핸들 끝까지"], ["천천히 들어가요", "Z", "핸들 가운데로"], ["주차선 안까지 곧게 들어가요", "E", "들어가기"]],
     parallel: [["앞 범퍼가 초록 선에 오면 멈춰요", "X", "자리 잡기"], ["브레이크를 밟은 채 R에 넣어요", "R", "R"], ["핸들을 {R} 끝까지 돌려요", ">", "핸들 끝까지"], ["브레이크를 떼고 천천히 후진해요", "M", "후진"], ["차가 45도쯤 돌면 멈춰요", "D", "45도"], ["핸들을 {L} 끝까지 돌려요", "<", "핸들 반대로"], ["연석과 나란해지면 멈춰요", "E", "나란히"]],
@@ -118,6 +118,13 @@
   const CAR_COLORS = ["#e8e8ea", "#c9ccd2", "#2b2d33", "#6b6f78", "#3d5a99", "#8a2b2b", "#d8d2c2", "#4a5d4f"];
   /** 난이도별 흔들기 폭: 시작 위치(m)·각(°)·옆 차 위치(m). 고급일수록 '공식 자리'에서 멀다. */
   const JITTER = { "초급": { x: 0.15, y: 0.1, h: 2, nb: 0.12 }, "중급": { x: 0.25, y: 0.15, h: 3, nb: 0.15 }, "고급": { x: 0.4, y: 0.2, h: 4, nb: 0.15 } };
+
+  /** 후면(PM 2026-12-28 "오른쪽에 붙여서 가다가 왼쪽으로 비스듬히, 뒷바퀴가 선쯤 오면 후진"): 옆 차와 띄우는 거리 · 앞 벽 여유 · 가장 작은 각 */
+  const REV = { side: 0.8, front: 0.4, min: 30 };
+  /** 이 자세에서 칸 쪽으로 끝까지 꺾어 후진하면 칸 가운데에서 얼마나 벗어나나(m, 음수 = 더 가야 한다). 핸들을 일찍 · 늦게 꺾었어도 이 값이 0 인 데서 서면 가운데로 들어간다 */
+  function turnErr(spec, sc, q) { const s = sc.slot.c[1] < 0 ? 1 : -1; return q.x - sc.slot.c[0] - minR(spec) * (1 - Math.sin(q.h * s)); }
+  /** 지금 자세에서 칸 반대쪽으로 끝까지 꺾고 나아가면 설 자리(뒷차축) = 초록 선 */
+  function turnStop(spec, sc, q) { const s = sc.slot.c[1] < 0 ? 1 : -1, R = minR(spec), h0 = q.h * s, a = Math.asin(Math.max(-1, Math.min(1, (R - (q.x - sc.slot.c[0]) + R * Math.sin(h0)) / (2 * R)))); return { x: sc.slot.c[0] + R * (1 - Math.sin(a)), y: q.y + s * R * (Math.cos(h0) - Math.cos(a)), h: a * s }; }
 
   /** 스테이지/자유 옵션 → 시나리오. opt: {kind, tier, neighbors, side, hazards, hazType?, lane?, no?}
    *  seed 를 주면 매번 다른 상황(시작 자세·옆 차 위치·색·지하/지상). 없으면 정본 자리(테스트·공식 검증 기준). */
@@ -149,11 +156,13 @@
         if (seed !== undefined && seed !== null) for (const k of [-2, 2]) if (rng() < 0.7) obs.push(car([k * SW + off(k), -SL / 2], PI / 2, "옆 차"));
       }
       // 전면에 옆 차가 있으면 반대쪽(먼 벽 쪽)으로 붙여서 시작한다 — 연수 공식 '전면주차는 바깥쪽으로 최대한 붙여서'
-      const y0 = lane / 2 + 0.2 + (forward && opt.neighbors !== "none" ? 0.7 : 0);
-      // 후면: 뒷차축이 칸 중심선에서 R 앞에 있으면 가득 꺾은 후진 사분원 뒤 칸에 정렬된다(+0.05 여유). 고급은 offset 만큼 더 지나친 자리.
+      const y0 = forward ? lane / 2 + 0.2 + (opt.neighbors !== "none" ? 0.7 : 0) : REV.side + spec.width / 2;
+      // 후면: 옆 차와 0.8 m 띄워 곧게 가다가 칸 반대쪽으로 끝까지 꺾어 swing 만큼 비스듬히 나간 뒤, 칸 쪽으로 끝까지 꺾어 후진한다.
+      // swing 은 섰을 때 뒷차축이 칸 앞쪽 선에 오는 각(R(1 − sin a) = 칸 폭 / 2). 앞이 벽에 0.4 m 안으로 가까워지는 좁은 통로에서는 그만큼 덜 꺾는다(뒷차축은 선을 조금 지난다).
+      if (!forward) { swing = Math.asin(1 - SW / 2 / R); const f = spec.wheelbase + frontOverhang(spec); while (swing > rad(REV.min) && y0 + R * (1 - Math.cos(swing)) + f * Math.sin(swing) + spec.width / 2 * Math.cos(swing) > lane - REV.front) swing -= rad(0.5); }
       // 전면: 뒷차축이 칸 중심선에서 R 뒤에 있을 때 가득 꺾으면 정렬(옆 차 없을 때). 그 1 m 전에서 시작. 옆 차가 있으면 더 지나쳐서 꺾고 한 번 뺀다.
-      // 공식대로라면 핸들을 끝까지 돌리는 뒷차축 x: 후면 = R(+0.05), 전면(옆 차 없음) = −R, 전면(옆 차) = −R + 2.5(지나쳐서 꺾고 한 번 뺀다)
-      formulaX = forward ? (opt.neighbors === "none" ? -R : -R + 2.5) : R + 0.05;
+      // 공식대로라면 핸들을 끝까지 돌리는 뒷차축 x: 후면 = R(1 − 2 sin swing), 전면(옆 차 없음) = −R, 전면(옆 차) = −R + 2.5(지나쳐서 꺾고 한 번 뺀다)
+      formulaX = forward ? (opt.neighbors === "none" ? -R : -R + 2.5) : R * (1 - 2 * Math.sin(swing));
       // 시작은 그보다 APPROACH 만큼 앞(x 작은 쪽): 칸이 앞에 보이는 자리에서 D 로 다가가 자리를 잡는다
       start = { x: formulaX - APPROACH, y: y0, h: 0 };
     } else if (opt.kind === "parallel") {
@@ -180,12 +189,12 @@
       formulaX = xEnd - R * Math.SQRT1_2;
       start = { x: formulaX - APPROACH, y: y0, h: 0 };
     }
-    if (seed !== undefined && seed !== null) { const dx = rnd(J.x), dy = rnd(J.y), dh = rad(rnd(opt.kind === "parallel" ? Math.min(J.h, 1.5) : J.h)); if (!(flags && flags.noStartJitter)) start = { x: start.x + dx, y: start.y + dy, h: start.h + dh }; }
+    if (seed !== undefined && seed !== null) { const dx = rnd(J.x), dy = rnd(J.y), dh = rad(rnd(opt.kind === "parallel" ? Math.min(J.h, 1.5) : opt.kind === "perp_rev" ? Math.min(J.h, 1) /* 옆 차 가까이 곧게 지나간다 */ : J.h)); if (!(flags && flags.noStartJitter)) start = { x: start.x + dx, y: start.y + dy, h: start.h + dh }; }
     // 멈출 자리는 실제 시작 자세에 맞춘다(PM 2026-12-25 "가운데에 잘 댔는지"): 2~4° 비스듬히 다가가면 정해진 자리에서는 30 cm 넘게 치우쳤다. 그 각에서 끝까지 꺾은 원이 칸 가운데로 끝나는 x. h = 0 이면 위 공식 그대로
     { const h = start.h, t = Math.tan(h), cy = slot.c[1], yAt = x => start.y + (x - start.x) * t;
       if (opt.kind === "angled") formulaX = (cy - 2 * R * Math.SQRT1_2 - R * Math.sin(h) + R * Math.cos(h) - start.y + start.x * t) / (1 + t);
       else if (opt.kind === "parallel") { const x0 = formulaX; for (let i = 0; i < 4; i++) { swing = Math.acos(Math.max(0.6, Math.min(0.8, (Math.cos(h) + 1 - (yAt(formulaX) - cy) / R) / 2))); formulaX = x0 + 2 * R * (Math.sin(swing) - Math.SQRT1_2) - R * Math.sin(h); } }
-      else formulaX -= R * Math.sin(h); }
+      else formulaX += (opt.kind === "perp_rev" ? R : -R) * Math.sin(h); }
     // 고급은 자리가 좁아 2 m 를 못 물러나고 나란해지기 전에 뒤차에 닿는다: 지킬 수 있는 문장으로(외부 평가 15차)
     const HARD = opt.tier !== "고급" ? {} : coachKey === "perp_fwd_tight" ? { B: "브레이크를 떼고 천천히 후진해요" } : coachKey === "parallel" ? { E: "뒤차에 가까워지면 멈춰요" } : {};
     let coach = COACH[coachKey].map(([t, c, o]) => [HARD[c] || t, c, HARD[c] || t, o]);   // [문장, 조건, 음성(같은 문장), 완료 이름] — Kotlin CoachStep 과 같다
@@ -194,7 +203,7 @@
       start = { x: start.x, y: -start.y, h: -start.h }; coach = coach.map(([t, c, g, o]) => [t, FLIP[c] || c, g, o]); }
     const Rw = flipSide ? "왼쪽" : "오른쪽", Lw = flipSide ? "오른쪽" : "왼쪽";
     const rl = x => x.replace(/\{R\}/g, Rw).replace(/\{L\}/g, Lw); coach = coach.map(([t, c, g, o]) => [rl(t), c, rl(g), o]);
-    const walls = obs.filter(o => o.b.hx > 5), rest = [slot, ...obs.filter(o => o.b.hx <= 5).map(o => o.b), ...marks, body(spec, start), body(spec, { x: formulaX, y: start.y, h: 0 })];
+    const walls = obs.filter(o => o.b.hx > 5), rest = [slot, ...obs.filter(o => o.b.hx <= 5).map(o => o.b), ...marks, body(spec, start), body(spec, { x: formulaX, y: start.y, h: 0 })]; if (opt.kind === "perp_rev") rest.push(body(spec, turnStop(spec, { slot }, { x: formulaX, y: start.y, h: start.h })));
     const bb = bboxOf(rest, 0.4);
     if (walls.length) { let y0 = bb.c[1] - bb.hy, y1 = bb.c[1] + bb.hy; walls.forEach(w => corners(w.b).forEach(p => { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); })); bb.c = [bb.c[0], (y0 + y1) / 2]; bb.hy = (y1 - y0) / 2 + 0.2; }
     return { title: opt.title || stageTitle(opt), kind: opt.kind, tier: opt.tier, forward, slot, obs, marks, start, coach,
@@ -375,7 +384,7 @@
     /** 나란해지기 직전(핸들을 풀 때)에는 천천히 간다: 반응이 빠르거나 늦어도 풀린 각이 크게 다르지 않다(외부 평가 10차) */
     aligning(steer) { const S = this, k = S.sc.coach[S.coach][1], g = S.rec && S.rec.segs && S.rec.segs[0];
       if (S.rec) return !!g && g.len - (S.travelled - S.rec.at) < 0.5 || !!S.danger(steer, S.gear === "R" ? -1 : 1);   // 길 찾기에서는 멈출 자리 앞 · 무엇에 가까울 때
-      const hd = headingDiff(S.sc, S.pose.h); return k === "Z" && hd < rad(18) || k === "X" && S.sc.formulaX - S.pose.x < 1.1 || k === "D" && hd > S.sc.swing - rad(12); }
+      const hd = headingDiff(S.sc, S.pose.h); return k === "Z" && hd < rad(18) || k === "X" && S.sc.formulaX - S.pose.x < 1.1 || k === "W" && turnErr(S.spec, S.sc, S.pose) > -0.9 || k === "D" && hd > S.sc.swing - rad(12); }
     /** 핸들을 푼 채 곧게 가면 칸에 들어가나 */
     straightIn(dir, k = 1) { let q = this.pose; for (let i = 0; i < 40; i++) { const b = body(this.spec, q); if (parked(this.sc, b, q.h) && (this.refits >= 2 || fitOk(this.sc, q, k))) return true; if (collides(this.sc, b)) return false; q = step(this.spec, q, 0, dir, 0.2); } return false; }
     /** 지금 할 일 한 가지: 닿음 → 다 들어옴 → 길 찾기(어긋났을 때) → 단계 문장. 멈출 자리에서는 설 때까지 '지금 멈춰요' */
@@ -401,7 +410,7 @@
             case ">": go = st > 515; break; case "<": go = st < -515; break;
             case "M": go = went > 0.5; break; case "B": stop = went > 1.8; break;
             case "Z": go = Math.abs(st) < 60 && hd < rad(15); early = Math.abs(st) < 60 && !go; break;
-            case "T": stop = hd < rad(59); break; case "D": stop = hd > S.sc.swing - rad(2.5); break;
+            case "T": stop = hd < rad(59); break; case "W": stop = turnErr(S.spec, S.sc, S.pose) >= -0.17; break; case "D": stop = hd > S.sc.swing - rad(2.5); break;
           }
           if (stop) S.met = true;
           if (S.met) { if (v !== 0) return "지금 멈춰요"; go = true; }
@@ -415,9 +424,9 @@
         const h0 = S.pose.h - S.sc.start.h, off = k === "X" ? Math.abs(Math.atan2(Math.sin(h0), Math.cos(h0))) > rad(15) : "MTZ".includes(k) && (!par || k === "Z") && hd > S.hdMin + rad(15);
         if (early) S.rec = { hit: null, segs: null, early: true };
         else if (off) S.rec = { hit: null, segs: null, off: true };
-        else if (v !== 0 && S.danger(st, v) || (k === "Z" || last) && hd > S.hdMin + rad(5) && S.hdMin < rad(15) || last && Math.abs(st) < 8 && !S.straightIn(need === "R" ? -1 : 1, 2)) S.rec = { hit: null, segs: null };
+        else if (v !== 0 && S.danger(st, v, k === "W" ? 1 : 3) /* 비스듬히 나갈 때는 앞 벽 40 cm 앞이 설 자리다 */ || (k === "Z" || last) && hd > S.hdMin + rad(5) && S.hdMin < rad(15) || last && Math.abs(st) < 8 && !S.straightIn(need === "R" ? -1 : 1, 2)) S.rec = { hit: null, segs: null };
         else { if (S.gear !== need && (S.gear !== "N" || S.travelled > 0) && k !== (need === "D" ? "R" : "F")) return gearTxt(need);
-          if (v === 0 && S.gear === need && S.travelled > 0 && ("XTBD".includes(k) || last && Math.abs(st) < 60 || (k === "Z" || last && par) && hd > rad(5) && (k !== "Z" || Math.abs(st) > 300))) return goTxt(need);
+          if (v === 0 && S.gear === need && S.travelled > 0 && ("XTBDW".includes(k) || last && Math.abs(st) < 60 || (k === "Z" || last && par) && hd > rad(5) && (k !== "Z" || Math.abs(st) > 300))) return goTxt(need);
           if (v === 0 && k === "Z" && S.gear === need && S.travelled > 0) return "핸들을 가운데로 돌려요";   // 서 있는데 움직이며 볼 일이 남았으면 먼저 출발
           if (k === "Z" && v !== 0 && (S.cue === S.coach || Math.abs(st) >= 60 && hd < Math.abs(v) * Math.tan(rad(S.spec.maxWheelDeg * Math.min(1, Math.abs(st) / S.spec.maxSteer))) / S.spec.wheelbase * 1.2)) { S.cue = S.coach; return "지금 핸들을 가운데로 돌려요"; }   // 알아듣고(0.45초) 푸는(1초) 동안 더 도는 만큼 먼저 말한다
           if (k === "X" && v !== 0 && Math.abs(st) > 180) return "핸들을 가운데로 돌려요";   // 자리 잡기는 곧게 간다
@@ -529,7 +538,7 @@
       this.stopping = false;
       if (eng.inSlot && !(opt.kind === "parallel" && this.phase < 3)) { this.caption = "P를 눌러 주차를 끝내요"; return { steer: this.steer, signal: "OFF", brake: true, hazardLights: true, caption: this.caption, done: false }; }
       if (this.hold > 0) { this.hold -= dt; const lamp = this.hold > 1.0; this.caption = lamp ? "비상등을 켜 보세요" : "브레이크를 밟은 채 D에 넣어요"; return { steer: 0, signal: lamp ? "OFF" : sigOfGear("D"), brake: true, hazardLights: true, caption: this.caption, done: false }; }
-      if (eng.hazard) { this.caption = `${eng.hazard.emoji} ${ga(eng.hazard.label)} 지나갈 때까지 기다려요`; return { steer: this.steer, signal: this.arrived ? (sc.forward ? sigOfGear("D") : sigOfGear("R")) : sigOfGear("D"), brake: true, hazardLights: true, caption: this.caption, done: false }; }
+      if (eng.hazard) { this.caption = `${eng.hazard.emoji} ${ga(eng.hazard.label)} 지나갈 때까지 기다려요`; return { steer: this.steer, signal: this.arrived && !sc.forward && !(opt.kind === "perp_rev" && this.phase < 2) ? sigOfGear("R") : sigOfGear("D"), brake: true, hazardLights: true, caption: this.caption, done: false }; }
       // 접근: 공식 자리까지 D 로. 후진 코스는 거기서 멈추고 R.
       if (this.phase === 0 && !this.arrived) {
         if (eng.pose.x < sc.formulaX) { this.caption = say(0);
@@ -538,10 +547,12 @@
       }
       if (this.stopHold > 0) { this.stopHold -= dt; this.caption = "지금 멈춰요"; return { steer: this.steer, signal: sigOfGear("D"), brake: true, hazardLights: true, caption: this.caption, done: false }; }   // 레버 방향을 바꾼 뒤 남아 있던 반대 신호(전진 주차에서 한 순간 R·후방 카메라로 튀던 것)
       switch (opt.kind) {
-        case "perp_rev": signal = sigOfGear("R");
+        case "perp_rev":   // 칸 반대쪽으로 비스듬히 나갔다가(1) 칸 쪽으로 꺾어 후진(2) → 곧게(3)
           if (this.phase === 0) this.phase = 1;
-          if (this.phase === 1) { target = 540 * side; cap = say(eng.gear !== "R" ? 1 : !lk ? 2 : slow || opt.mistake === "early" ? 3 : 4); if (hd < rad(opt.mistake === "early" ? 25 : 0.7)) { this.phase = 2; if (opt.mistake === "early") this.mT = trav; } }
-          if (this.phase === 2) { target = 0; cap = opt.mistake === "early" ? "아직 비스듬한데 풀었어요" : lk0 ? "핸들을 가운데로 돌려요" : say(5); }
+          if (this.phase === 1) { signal = sigOfGear("D"); target = -540 * side; cap = say(!lk ? 1 : slow ? 2 : 3);
+            if (turnErr(this.spec, sc, eng.pose) >= -0.005) { this.phase = 2; this.stopHold = 1.0; this.tA = trav; this.caption = "지금 멈춰요"; return { steer: this.steer, signal, brake: true, hazardLights: true, caption: this.caption, done: false }; } }
+          if (this.phase === 2) { signal = sigOfGear("R"); target = eng.gear !== "R" ? this.steer : 540 * side; cap = say(eng.gear !== "R" ? 4 : this.steer * side < 400 ? 5 : slow || opt.mistake === "early" ? 6 : 7); if (hd < rad(opt.mistake === "early" ? 25 : 0.7)) { this.phase = 3; if (opt.mistake === "early") this.mT = trav; } }
+          if (this.phase === 3) { signal = sigOfGear("R"); target = 0; cap = opt.mistake === "early" ? "아직 비스듬한데 풀었어요" : lk0 ? "핸들을 가운데로 돌려요" : say(8); }
           break;
         case "angled": signal = sigOfGear("D");
           if (this.phase === 0) this.phase = 1;
@@ -591,5 +602,5 @@
     const n = Math.hypot(hz.vel[0], hz.vel[1]) || 1, d = (hz.pos[0] * hz.vel[0] + hz.pos[1] * hz.vel[1]) / n / hazPic(hz.type).step, w = hazPic(hz.type).walk, j = Math.floor((d - Math.floor(d)) * w) % w; return j < 6 ? j : j + 4;
   }
   return { START_HINT, BOW, HIT_HOLD, hazPic, hazFrame, SPECS, MODELS, TIERS, KINDS, ENV_LABEL, envOf, NEIGH, SIDES, HAZ, HAZ_TYPES, STAGES, CAR_COLORS, JITTER, Demo, stageTitle, build, collides, parked, headingDiff,
-    obb, corners, intersects, inside, distPoint, bboxOf, ratio, frontOverhang, minR, wheelRad, step, body, rearCorners, frontCorners, path, bumper, Engine };
+    obb, corners, intersects, inside, distPoint, bboxOf, ratio, frontOverhang, minR, wheelRad, step, body, rearCorners, frontCorners, path, bumper, turnErr, turnStop, Engine };
 });

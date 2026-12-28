@@ -24,8 +24,9 @@ function solve(spec, sc, stage, opts = {}) {
     const brakeForHazard = opts.stopForHazard && eng.hazard;
     if (approaching) { if (eng.pose.x < sc.formulaX) { const sn = eng.tick({ steer: 0, signal: "RIGHT", brake: !!brakeForHazard || eng.gear !== "D", gearP: true, hazardLights: true }, dt); if (sn.phase === "HIT" && !opts.keepGoing) return { parked: false, hits: eng.hits, t: eng.elapsed, haz: eng.hazStats, hitLog: [sn.hint] }; continue; } approaching = false; }
     if (stage.kind === "perp_rev") {
-      signal = "LEFT";
-      if (phase === 0 && trav >= T.offset) phase = 1;
+      // 칸 반대쪽으로 비스듬히 나갔다가 칸 쪽으로 꺾어 후진
+      signal = phase < 1 ? "RIGHT" : "LEFT";
+      if (phase === 0) { steer = -540 * sideSign; if (S.turnErr(spec, sc, eng.pose) >= 0) { phase = 1; signal = "LEFT"; } }
       if (phase === 1) { steer = 540 * sideSign; if (hd < rad(0.7)) phase = 2; }
       if (phase === 2) steer = 0;
     } else if ((stage.kind === "perp_fwd" && stage.neighbors === "none") || stage.kind === "angled") {
@@ -120,6 +121,7 @@ ok(dbad === 0, `시연 실패 ${dbad}/${dn}`); console.log(`시연 ${dn}회 확�
 { const spec = S.SPECS.AVANTE, sc = S.build(spec, S.STAGES[0]), eng = new S.Engine(spec, sc, 1); const dt = 0.02;
   eng.tick({ steer: 0, signal: "RIGHT", brake: true, gearP: true, hazardLights: true }, dt);
   while (eng.pose.x < sc.formulaX) eng.tick({ steer: 0, signal: "RIGHT", brake: false, gearP: true, hazardLights: true }, dt);
+  while (S.turnErr(spec, sc, eng.pose) < 0) eng.tick({ steer: -540, signal: "RIGHT", brake: false, gearP: true, hazardLights: true }, dt);
   eng.tick({ steer: 540, signal: "LEFT", brake: true, gearP: true, hazardLights: true }, dt); let ph = 1, n = 0;
   while (!eng.inSlot && n++ < 3000) { const hd = S.headingDiff(sc, eng.pose.h); if (ph === 1 && hd < rad(0.7)) ph = 2; eng.tick({ steer: ph === 1 ? 540 : 0, signal: "LEFT", brake: false, gearP: true, hazardLights: true }, dt); }
   ok(eng.inSlot && eng.phase !== "PARKED", "칸에 들어왔는데 N 없이 끝남"); eng.tick({ steer: 0, signal: "LEFT", brake: true, gearP: true }, dt); ok(eng.phase !== "PARKED", "R 인 채 밟기만 했는데 끝남");
@@ -163,5 +165,10 @@ console.log("돌발 사람 동작 확인");
 // 시연은 모든 스테이지 · 모든 차에서 칸 가운데에 나란히(98점 이상)
 for (const k of Object.keys(S.SPECS)) for (const st0 of S.STAGES) for (const side of ["L", "R"]) { const st = { ...st0, side, hazards: 0 }, sp = S.SPECS[k], sc = S.build(sp, st, 3, { noStartJitter: true }), e = new S.Engine(sp, sc, 3), d = new S.Demo(S, sp, sc, st);
   for (let t = 0; t < 240; t += 0.02) if (e.tick({ ...d.step(e, 0.02), gearP: true }, 0.02).phase === "PARKED") break; ok(e.phase === "PARKED" && e.score().total >= 98, `${k} ${st.no}번 시연 ${e.score().total}점`); } console.log("시연 가운데 확인");
+// 후면(PM 2026-12-28): 섰을 때 뒷바퀴가 칸 앞쪽 선 근처, 옆 차와 0.8 m. 핸들을 30 cm 일찍 · 늦게 꺾어도 초록 선에서 서면 칸 가운데 20 cm 안
+for (const k of Object.keys(S.SPECS)) for (const st0 of S.STAGES.filter(q => q.kind === "perp_rev")) for (const side of ["L", "R"]) for (const off of [-0.3, 0, 0.3]) { const st = { ...st0, side, hazards: 0 }, sp = S.SPECS[k], sc = S.build(sp, st), R = S.minR(sp), sd = side === "L" ? -1 : 1;
+  let q = { ...sc.start, x: sc.formulaX + off }; const t = S.turnStop(sp, sc, q), line = sc.slot.hy; while (S.turnErr(sp, sc, q) < 0) q = S.step(sp, q, -540 * sd, 1, 0.01); ok(Math.hypot(q.x - t.x, q.y - t.y) < 0.03, `${k} ${st.no} 초록 선과 설 자리가 다름`);
+  if (!off) ok(t.x > line - 0.1 && t.x < line + 1.05, `${k} ${st.no} 뒷바퀴가 칸 선에서 ${(t.x - line).toFixed(2)} m`); if (!off && st.tier !== "고급") ok(Math.abs(t.x - line) < 0.1, `${k} ${st.no} 뒷바퀴가 칸 선에서 ${(t.x - line).toFixed(2)} m`);
+  while (S.headingDiff(sc, q.h) > rad(0.7)) q = S.step(sp, q, 540 * sd, -1, 0.01); ok(Math.abs(q.x) < 0.05, `${k} ${st.no} ${off} 꺾어도 가운데서 ${q.x.toFixed(2)} m`); } console.log("후면 진입 자리 확인");
 console.log(fails ? `\n실패 ${fails}` : "\n모두 통과");
 process.exit(fails ? 1 : 0);

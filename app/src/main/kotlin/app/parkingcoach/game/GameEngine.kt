@@ -326,7 +326,9 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
     /** 멈출 자리 · 나란해지기 직전에는 천천히 간다: 반응이 빠르거나 늦어도 자리와 각이 크게 다르지 않다(sim.js aligning 과 같다) */
     private fun aligning(steer: Double): Boolean { val k = scenario.coach[coachStep].cond; val r = rec
         if (r != null) { val g = r.segs?.firstOrNull(); return g != null && g.len - (travelled - r.at) < 0.5 || danger(steer, if (gear == "R") -1.0 else 1.0) != null }   // 길 찾기에서는 멈출 자리 앞 · 무엇에 가까울 때
-        val hd = scenario.headingDiff(pose.heading); return k == 'Z' && hd < Math.toRadians(18.0) || k == 'X' && scenario.formulaX - pose.x < 1.1 || k == 'D' && hd > scenario.swing - Math.toRadians(12.0) }
+        val hd = scenario.headingDiff(pose.heading); return k == 'Z' && hd < Math.toRadians(18.0) || k == 'X' && scenario.formulaX - pose.x < 1.1 || k == 'D' && hd > scenario.swing - Math.toRadians(12.0) || k == 'W' && turnErr() > -0.9 }
+    /** 여기서 칸 쪽으로 끝까지 꺾어 후진하면 칸 가운데에서 벗어나는 거리(음수 = 더 가야) */
+    fun turnErr() = Scenario.turnErr(model.spec, scenario.slot, pose)
     /** 핸들을 푼 채 곧게 가면 칸에 들어가나 */
     private fun straightIn(dir: Double, k: Double = 1.0): Boolean { var q = pose; repeat(40) { val b = model.body(q); if (scenario.parked(b, q.heading) && (refits >= 2 || app.parkingcoach.sim.Planner.fitOk(scenario, q, k))) return true; if (scenario.collides(b) != null) return false; q = model.step(q, 0.0, dir, 0.2) }; return false }
     /** 지금 할 일 한 가지(sim.js nextHint 와 같다): 닿음 → 다 들어옴 → 길 찾기(어긋났을 때) → 단계 문장. 멈출 자리에서는 설 때까지 '지금 멈춰요' */
@@ -354,7 +356,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
                     '>' -> go = st > 515; '<' -> go = st < -515
                     'M' -> go = went > 0.5; 'B' -> stop = went > 1.8
                     'Z' -> { go = abs(st) < 60 && hd < Math.toRadians(15.0); early = abs(st) < 60 && !go }
-                    'T' -> stop = hd < Math.toRadians(59.0); 'D' -> stop = hd > scenario.swing - Math.toRadians(2.5)
+                    'T' -> stop = hd < Math.toRadians(59.0); 'W' -> stop = turnErr() >= -0.17; 'D' -> stop = hd > scenario.swing - Math.toRadians(2.5)
                 }
                 if (stop) met = true
                 if (met) { if (v != 0.0) return "지금 멈춰요"; go = true }
@@ -368,10 +370,10 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
             val h0 = pose.heading - scenario.start.heading; val off = if (k == 'X') abs(kotlin.math.atan2(sin(h0), cos(h0))) > Math.toRadians(15.0) else k in "MTZ" && (!par || k == 'Z') && hd > hdMin + Math.toRadians(15.0)
             if (early) { rec = Rec(null); rec!!.early = true }
             else if (off) { rec = Rec(null); rec!!.off = true }
-            else if (v != 0.0 && danger(st, v) != null || (k == 'Z' || last) && hd > hdMin + Math.toRadians(5.0) && hdMin < Math.toRadians(15.0) || last && abs(st) < 8 && !straightIn(if (need == "R") -1.0 else 1.0, 2.0)) rec = Rec(null)
+            else if (v != 0.0 && danger(st, v, if (k == 'W') 1 else 3) != null /* 비스듬히 나갈 때는 앞 벽 40 cm 앞이 설 자리다 */ || (k == 'Z' || last) && hd > hdMin + Math.toRadians(5.0) && hdMin < Math.toRadians(15.0) || last && abs(st) < 8 && !straightIn(if (need == "R") -1.0 else 1.0, 2.0)) rec = Rec(null)
             else {
                 if (gear != need && (gear != "N" || travelled > 0) && k != (if (need == "D") 'R' else 'F')) return gearTxt(need)
-                if (v == 0.0 && gear == need && travelled > 0 && (k in "XTBD" || last && abs(st) < 60 || (k == 'Z' || last && par) && hd > Math.toRadians(5.0) && (k != 'Z' || abs(st) > 300))) return goTxt(need)   // 서 있는데 움직이며 볼 일이 남았으면 먼저 출발
+                if (v == 0.0 && gear == need && travelled > 0 && (k in "XTBDW" || last && abs(st) < 60 || (k == 'Z' || last && par) && hd > Math.toRadians(5.0) && (k != 'Z' || abs(st) > 300))) return goTxt(need)   // 서 있는데 움직이며 볼 일이 남았으면 먼저 출발
                 if (v == 0.0 && k == 'Z' && gear == need && travelled > 0) return "핸들을 가운데로 돌려요"
                 if (k == 'Z' && v != 0.0 && (cue == coachStep || abs(st) >= 60 && hd < abs(v) * kotlin.math.tan(Math.toRadians(model.spec.maxWheelDeg * kotlin.math.min(1.0, abs(st) / model.spec.maxSteeringDeg))) / model.spec.wheelbase * 1.2)) { cue = coachStep; return "지금 핸들을 가운데로 돌려요" }   // 알아듣고 푸는 동안 더 도는 만큼 먼저 말한다
                 if (k == 'X' && v != 0.0 && abs(st) > 180) return "핸들을 가운데로 돌려요"   // 자리 잡기는 곧게 간다

@@ -223,19 +223,19 @@ class PleosWindowTest {
     @Test fun guideMode_hazard_then_D_advancesBadge() {
         val (_, a) = open(R.id.startGuide); layout(a)
         val step = a.findViewById<TextView>(R.id.step); val panel = a.findViewById<ClusterView>(R.id.panel); val top = a.findViewById<TopView>(R.id.topView)
-        assertEquals("연습", a.findViewById<TextView>(R.id.modeChip).text.toString()); assertEquals("1 / 10", step.text.toString()); assertNull(top.stopMark)
+        assertEquals("연습", a.findViewById<TextView>(R.id.modeChip).text.toString()); assertEquals("1 / 13", step.text.toString()); assertNull(top.stopMark)
         assertTrue(a.findViewById<TextView>(R.id.hintTxt).text.toString().contains("비상등"))
         a.findViewById<View>(R.id.hazBtn).performClick(); frames(2)
-        assertEquals("비상등 → 2/10", "2 / 10", step.text.toString()); assertTrue("✓ 팝업: ${panel.data.msg}", panel.data.msg.startsWith("✓ 비상등"))
+        assertEquals("비상등 → 2/13", "2 / 13", step.text.toString()); assertTrue("✓ 팝업: ${panel.data.msg}", panel.data.msg.startsWith("✓ 비상등"))
         assertTrue("브레이크는 시작 때 밟힌 채(고정)", a.findViewById<BrakeBarView>(R.id.brake).latch)
         a.findViewById<StalkView>(R.id.stalk).step(1); frames(2)   // ▼ 한 번 = D
-        assertEquals("D 가 들어갔다", "D", engine(a).gear); assertEquals("D → 3/10", "3 / 10", step.text.toString()); assertTrue("✓ 팝업: ${panel.data.msg}", panel.data.msg == "✓ D")   // 완료 이름은 짧게(비상등 · D · 자리 잡기 …, 2026-10-27)
+        assertEquals("D 가 들어갔다", "D", engine(a).gear); assertEquals("D → 3/13", "3 / 13", step.text.toString()); assertTrue("✓ 팝업: ${panel.data.msg}", panel.data.msg == "✓ D")   // 완료 이름은 짧게(비상등 · D · 자리 잡기 …, 2026-10-27)
         assertNotNull("공식 자리 단계엔 '여기서 멈춤' 점선", top.stopMark); run { val e = engine(a); val bp = e.model.bumper(e.pose, false); assertEquals("정지선은 뒷바퀴가 아니라 앞범퍼가 닿을 자리", e.scenario.formulaX - 0.15 + kotlin.math.hypot(bp.x - e.pose.x, bp.y - e.pose.y), top.stopMark!!.x, 0.05) }
         shot(a, "pleos-3-guide-3of7")
         // 브레이크를 떼면 크리핑 → 공식 자리에 오면 "지금 멈춰요" → 서면 다음 단계로
         val hint = a.findViewById<TextView>(R.id.hintTxt); brakeOff(a); var i = 0; while (i < 1200 && hint.text.toString() != "지금 멈춰요") { frames(1); i++ }
         assertEquals("공식 자리에서 멈추라고 한다", "지금 멈춰요", hint.text.toString()); a.findViewById<BrakeBarView>(R.id.brake).let { b -> click(b, b.width - 4f, b.height / 2f) }; frames(10)
-        assertEquals("공식 자리 도달 → 5/10 (프레임 $i)", "5 / 10", step.text.toString()); assertNull("점선은 그 단계에서만", top.stopMark)
+        assertEquals("공식 자리 도달 → 5/13 (프레임 $i)", "5 / 13", step.text.toString()); assertNull("점선은 그 단계에서만", top.stopMark)
     }
 
     /** ④ 팁 › 타기 전 준비: 의자·핸들 끌기, 룸미러 탭에서 거울 끌기, 사이드미러 탭 = 거울 맞추기 */

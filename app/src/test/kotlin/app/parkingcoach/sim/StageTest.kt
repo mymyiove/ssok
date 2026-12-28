@@ -36,19 +36,19 @@ class StageTest {
     @Test fun matchesJsReference() {
         data class Ref(val no: Int, val sx: Double, val sy: Double, val slotCx: Double, val slotCy: Double, val slotH: Double, val slotHx: Double, val slotHy: Double, val obs: Int, val marks: Int, val bx: Double, val by: Double, val bhx: Double, val bhy: Double, val coach: Int, val fwd: Boolean)
         val av = listOf(
-            Ref(1, -3.0226, 4.7000, 0.0000, -2.7500, 1.5708, 2.750, 1.500, 2, 4, 0.146, 1.175, 8.046, 8.625, 6, false),
+            Ref(1, -7.9274, 1.7275, 0.0000, -2.7500, 1.5708, 2.750, 1.500, 2, 4, -0.739, 1.175, 8.639, 8.625, 9, false),
             Ref(3, -10.9274, 4.7000, 0.0000, -2.7500, 1.5708, 2.750, 1.500, 2, 4, -2.239, 1.175, 10.139, 8.625, 5, true),
             Ref(4, -3.1175, 1.1506, 0.0000, -1.1500, 0.0000, 3.882, 1.150, 1, 0, 1.715, -0.111, 6.283, 2.789, 7, false),
             Ref(5, -15.0820, 3.4500, 0.0000, -3.0052, -0.7854, 2.750, 1.500, 2, 4, -2.321, -0.330, 14.211, 7.630, 5, true),
             Ref(7, -8.4274, 4.6500, 0.0000, -2.6500, 1.5708, 2.650, 1.350, 4, 4, -1.364, 0.775, 8.514, 7.525, 10, true),
             Ref(9, -3.4175, 1.1506, 0.0000, -1.1500, 0.0000, 3.582, 1.150, 3, 0, 0.000, -0.111, 9.133, 2.789, 7, false),
             Ref(10, -14.4052, 2.9500, 0.0000, -2.8284, -0.7854, 2.650, 1.350, 4, 4, -2.495, -0.403, 13.360, 6.703, 5, true),
-            Ref(11, -3.0226, -3.2000, 0.0000, 2.5000, -1.5708, 2.500, 1.250, 4, 4, 0.771, -0.225, 7.421, 6.575, 6, false),
+            Ref(11, -7.9062, -1.7275, 0.0000, 2.5000, -1.5708, 2.500, 1.250, 4, 4, -1.353, -0.225, 8.003, 6.575, 9, false),
             Ref(13, -8.4274, 4.1500, 0.0000, -2.5000, 1.5708, 2.500, 1.250, 5, 4, -1.614, 0.475, 8.264, 6.825, 10, true),
-            Ref(15, -3.0226, -2.9500, 0.0000, 2.5000, -1.5708, 2.500, 1.150, 5, 4, 1.021, 0.025, 7.171, 6.325, 6, false),
+            Ref(15, -7.2358, -1.7275, 0.0000, 2.5000, -1.5708, 2.500, 1.150, 5, 4, -0.768, 0.025, 7.918, 6.325, 9, false),
         )
         val gr = listOf(
-            Ref(2, -2.8155, 4.7000, 0.0000, -2.7500, 1.5708, 2.750, 1.500, 4, 4, 0.342, 1.175, 8.242, 8.625, 6, false),
+            Ref(2, -8.1345, 1.7400, 0.0000, -2.7500, 1.5708, 2.750, 1.500, 4, 4, -0.892, 1.175, 8.792, 8.625, 9, false),
             Ref(4, -2.9750, 1.2719, 0.0000, -1.1500, 0.0000, 4.025, 1.150, 1, 0, 1.900, -0.044, 6.425, 2.856, 7, false),
             Ref(13, -8.6345, 4.1500, 0.0000, -2.5000, 1.5708, 2.500, 1.250, 5, 4, -1.767, 0.475, 8.417, 6.825, 10, true),
             Ref(14, -3.5750, 1.2719, 0.0000, -1.1500, 0.0000, 3.425, 1.150, 3, 0, 0.000, -0.044, 8.975, 2.856, 7, false),
@@ -75,8 +75,8 @@ class StageTest {
             val hd = sc.headingDiff(eng.pose.heading); val trav = eng.travelled - trav0
             var steer = 0.0; var signal = Signal.OFF
             when (opt.kind) {
-                Kind.PERP_REV -> { signal = Signal.LEFT
-                    if (phase == 0 && trav >= T.offset) phase = 1
+                Kind.PERP_REV -> { signal = Signal.LEFT   // 칸 반대쪽으로 비스듬히 나갔다가 칸 쪽으로 꺾어 후진
+                    if (phase == 0) { if (eng.turnErr() >= 0) phase = 1 else { steer = -540 * side; signal = Signal.RIGHT } }
                     if (phase == 1) { steer = 540 * side; if (hd < Math.toRadians(0.7)) phase = 2 }
                 }
                 Kind.ANGLED -> { signal = Signal.RIGHT
@@ -139,11 +139,11 @@ class StageTest {
             assertEquals("$m cars", cars.size, got.size)
             cars.forEachIndexed { i, c -> assertEquals("$m car$i x", c.x, got[i].box.c.x, 1e-4); assertEquals("$m car$i y", c.y, got[i].box.c.y, 1e-4); assertEquals("$m car$i color", c.color, got[i].color); assertEquals("$m car$i model", c.model, got[i].model) }
         }
-        check(6, 12345, "underground", -2.56867, 3.99911, -0.00807, 6, listOf(Car(-2.72428, -2.62929, 0xFF4A5D4F.toInt(), "AVANTE"), Car(2.69130, -2.65197, 0xFF3D5A99.toInt(), "TUCSON"), Car(-5.48385, -2.53298, 0xFFE8E8EA.toInt(), "TUCSON"), Car(5.31729, -2.69969, 0xFF6B6F78.toInt(), "TUCSON")))
+        check(6, 12345, "underground", -8.18765, 1.78911, -0.00269, 6, listOf(Car(-2.72428, -2.62929, 0xFF4A5D4F.toInt(), "AVANTE"), Car(2.69130, -2.65197, 0xFF3D5A99.toInt(), "TUCSON"), Car(-5.48385, -2.53298, 0xFFE8E8EA.toInt(), "TUCSON"), Car(5.31729, -2.69969, 0xFF6B6F78.toInt(), "TUCSON")))
         check(10, 777, "outdoor", -14.49127, 3.05791, -0.03444, 6, listOf(Car(-3.78138, -2.88335, 0xFFC9CCD2.toInt(), "GRANDEUR"), Car(3.73559, -2.74796, 0xFFD8D2C2.toInt(), "AVANTE"), Car(-7.57361, -2.85721, 0xFF6B6F78.toInt(), "GRANDEUR"), Car(7.65947, -2.94728, 0xFF6B6F78.toInt(), "TUCSON")))
         check(14, 4242, "underground", -3.57426, 1.35624, -0.00214, 3, listOf(Car(6.05000, -1.11557, 0xFF3D5A99.toInt(), "GRANDEUR"), Car(-5.90750, -1.06704, 0xFF6B6F78.toInt(), "AVANTE")))
-        check(11, 6, "night", -2.67841, -3.36747, 0.01093, 6, listOf(Car(-2.57019, 2.44250, 0xFF6B6F78.toInt(), "AVANTE"), Car(2.56535, 2.38000, 0xFF3D5A99.toInt(), "TUCSON"), Car(-4.99550, 2.50000, 0xFF3D5A99.toInt(), "GRANDEUR"), Car(5.01748, 2.43920, 0xFFC9CCD2.toInt(), "TUCSON")))
-        check(11, 30, "rain", -3.00954, -3.17063, -0.00102, 6, listOf(Car(-2.55010, 2.55750, 0xFF6B6F78.toInt(), "AVANTE"), Car(2.56757, 2.55750, 0xFFD8D2C2.toInt(), "AVANTE"), Car(-5.07554, 2.60467, 0xFF6B6F78.toInt(), "TUCSON"), Car(4.95182, 2.55750, 0xFF2B2D33.toInt(), "AVANTE")))
+        check(11, 6, "night", -7.55838, -1.90747, 0.00273, 6, listOf(Car(-2.57019, 2.44250, 0xFF6B6F78.toInt(), "AVANTE"), Car(2.56535, 2.38000, 0xFF3D5A99.toInt(), "TUCSON"), Car(-4.99550, 2.50000, 0xFF3D5A99.toInt(), "GRANDEUR"), Car(5.01748, 2.43920, 0xFFC9CCD2.toInt(), "TUCSON")))
+        check(11, 30, "rain", -7.88951, -1.71063, -0.00025, 6, listOf(Car(-2.55010, 2.55750, 0xFF6B6F78.toInt(), "AVANTE"), Car(2.56757, 2.55750, 0xFFD8D2C2.toInt(), "AVANTE"), Car(-5.07554, 2.60467, 0xFF6B6F78.toInt(), "TUCSON"), Car(4.95182, 2.55750, 0xFF2B2D33.toInt(), "AVANTE")))
     }
 
     @Test fun randomSituationsStartValid() {
@@ -188,6 +188,7 @@ class StageTest {
         val e2 = GameEngine(spec, seed = 1L); e2.load(sc)
         e2.tick(VehicleState(signal = Signal.RIGHT, brake = true, hazardLights = true, sourceName = "sim"), dt)
         while (e2.pose.x < sc.formulaX) e2.tick(VehicleState(signal = Signal.RIGHT, brake = false, hazardLights = true, sourceName = "sim"), dt)
+        while (e2.turnErr() < 0) e2.tick(VehicleState(steeringDeg = -540f, signal = Signal.RIGHT, brake = false, hazardLights = true, sourceName = "sim"), dt)
         e2.tick(VehicleState(steeringDeg = 540f, signal = Signal.LEFT, brake = true, hazardLights = true, sourceName = "sim"), dt); var ph = 1; var n = 0
         while (!e2.inSlot && n++ < 3000) { if (ph == 1 && sc.headingDiff(e2.pose.heading) < Math.toRadians(0.7)) ph = 2; e2.tick(VehicleState(steeringDeg = if (ph == 1) 540f else 0f, signal = Signal.LEFT, brake = false, hazardLights = true, sourceName = "sim"), dt) }
         assertTrue("칸에 들어왔는데 N 없이 끝남", e2.inSlot && e2.phase != Phase.PARKED)
@@ -205,15 +206,25 @@ class StageTest {
     }
     /** 비스듬히 시작해도 멈출 자리가 따라간다 (sim.js 와 같은 값) */
     @Test fun aimFollowsStartPose() {
-        val js = listOf(4.0103 to 0.7854, 3.9842 to 0.7854, -3.8945 to 0.7854, 3.8514 to 0.7754, -7.9779 to 0.7854, 3.9876 to 0.7854, -1.4172 to 0.7854, 3.9876 to 0.7854, 3.3992 to 0.7396, -7.3344 to 0.7854, 3.9910 to 0.7854, 3.9910 to 0.7854, -1.4138 to 0.7854, 3.0569 to 0.7324, 3.9910 to 0.7854)
+        val js = listOf(-0.9439 to 0.6663, -0.9308 to 0.6663, -3.8945 to 0.7854, 3.8514 to 0.7754, -7.9779 to 0.7854, -1.2308 to 0.7159, -1.4172 to 0.7854, -1.2308 to 0.7159, 3.3992 to 0.7396, -7.3344 to 0.7854, -0.9096 to 0.6628, -0.9126 to 0.6633, -1.4138 to 0.7854, 3.0569 to 0.7324, -0.2392 to 0.5586)
         for ((i, st) in Stages.ALL.withIndex()) { val sc = Scenario.build(CarSpec.AVANTE, st, 21L); assertEquals("${st.no}번 멈출 자리", js[i].first, sc.formulaX, 1e-3); assertEquals("${st.no}번 도는 각", js[i].second, sc.swing, 1e-3) }
+    }
+
+    /** 후면(PM 2026-12-28): 섰을 때 뒷바퀴가 칸 선에 오고(고급은 조금 지난다), 핸들을 30 cm 일찍 · 늦게 꺾어도 초록 선에서 서면 칸 가운데로 */
+    @Test fun reverseEntryStopsAtTheLine() {
+        for (spec in CarSpec.MODELS) for (st0 in Stages.ALL.filter { it.kind == Kind.PERP_REV }) for (side in Side.values()) for (off in listOf(-0.3, 0.0, 0.3)) {
+            val sc = Scenario.build(spec, st0.copy(side = side, hazards = 0)); val m = CarModel(spec); val sd = if (side == Side.L) -1.0 else 1.0; val w = "${spec.key} ${st0.no} $side $off"
+            var q = Pose(sc.formulaX + off, sc.start.y, sc.start.heading); val t = Scenario.turnStop(spec, sc.slot, q); while (Scenario.turnErr(spec, sc.slot, q) < 0) q = m.step(q, -540 * sd, 1.0, 0.01)
+            assertEquals("$w 초록 선과 설 자리", 0.0, kotlin.math.hypot(q.x - t.x, q.y - t.y), 0.03)
+            if (off == 0.0) assertTrue("$w 뒷바퀴가 칸 선에서 ${t.x - sc.slot.hy}", t.x - sc.slot.hy in -0.1..(if (st0.tier == Tier.ADVANCED) 1.05 else 0.1))
+            while (sc.headingDiff(q.heading) > Math.toRadians(0.7)) q = m.step(q, 540 * sd, -1.0, 0.01); assertEquals("$w 칸 가운데", 0.0, q.x, 0.05) }
     }
 
     @Test fun mirroredStageIsLeftHanded() {
         val r = Scenario.build(CarSpec.AVANTE, StageOpt(Kind.PERP_REV, Tier.MIDDLE, Neigh.CARS, Side.R))
         val l = Scenario.build(CarSpec.AVANTE, StageOpt(Kind.PERP_REV, Tier.MIDDLE, Neigh.CARS, Side.L))
         assertEquals(r.slot.c.y, -l.slot.c.y, 1e-9); assertEquals(r.start.y, -l.start.y, 1e-9)
-        assertEquals('<', l.coach[2].cond); assertTrue(l.coach[2].text.contains("왼쪽 끝까지"))
-        assertTrue("기어 말(D/R)은 뒤집지 않는다", l.coach[1].text.contains("R에 넣어요"))
+        assertEquals('>', l.coach[1].cond); assertTrue(l.coach[1].text.contains("오른쪽 끝까지")); assertEquals('<', l.coach[5].cond); assertTrue(l.coach[5].text.contains("왼쪽 끝까지"))
+        assertTrue("기어 말(D/R)은 뒤집지 않는다", l.coach[4].text.contains("R에 넣어요"))
     }
 }
