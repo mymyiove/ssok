@@ -12,6 +12,7 @@ import android.util.AttributeSet
 import android.view.View
 import app.parkingcoach.game.GameEngine
 import app.parkingcoach.game.GameSnapshot
+import app.parkingcoach.game.Phase
 import app.parkingcoach.sim.Vec
 import kotlin.math.abs
 import kotlin.math.cos
@@ -21,7 +22,7 @@ import kotlin.math.sin
 
 /**
  * 사이드미러(view.js drawMirror). side = -1 왼쪽 · +1 오른쪽. A필러 옆에서 뒤를 보며 바깥쪽 18°, 볼록 거울, 거울상, R 이면 15° 하향(R 연동 미러).
- * 플레오스 심플 꼴(시안 .view.mir, PM 2026-10-26 '미러·핸들·계기판 상하 높이 맞게'): 거울 유리가 뷰를 꽉 채운다(둥근 카드 18dp) — 위는 클러스터 패널, 아래는 페달과 한 선. 라벨은 레이아웃의 알약(카메라와 같은 꼴). 후측방 경고(BCW): 그쪽 옆·뒤에 차·사람이 있으면 주황 아이콘 점멸.
+ * 플레오스 심플 꼴(시안 .view.mir, PM 2026-10-26 '미러·핸들·계기판 상하 높이 맞게'): 거울 유리가 뷰를 꽉 채운다(둥근 카드 18dp) — 위는 클러스터 패널, 아래는 페달과 한 선. 라벨은 레이아웃의 알약(카메라와 같은 꼴). 후측방 경고(BCW): 그쪽 옆·뒤로 사람·카트가 다가오면 주황 아이콘 점멸.
  * 2026-10-27 부터 화면엔 미러가 하나(칸 쪽이 기본): 한 번 누르면 반대쪽(side 가 바뀐다), 끌면 각도, 두 번 누르면 원위치. 각도는 쪽마다 따로(MainActivity mirAdj).
  * pitchDeg/yawDeg 를 주면 그 각으로(거울 맞추기 연습).
  */
@@ -90,7 +91,7 @@ class MirrorView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
         if (sc.env == "rain") Scene.drawRain(c, W, H); if (sc.env == "night") Scene.drawNight(c, W, H)
         if (!noBcw) { val fw = doubleArrayOf(cos(h), sin(h)); val rt = doubleArrayOf(sin(h), -cos(h))
             fun inZone(q: Vec): Boolean { val dx = q.x - pose.x; val dy = q.y - pose.y; val lon = dx * fw[0] + dy * fw[1]; val la = (dx * rt[0] + dy * rt[1]) * side; return lon > -6 && lon < 1 && la > 0.5 && la < 3.5 }
-            val warn = sc.obstacles.any { it.isCar && inZone(it.box.c) } || (s.hazard?.let { inZone(it.pos) } ?: false)
+            val warn = s.phase != Phase.PARKED && s.phase != Phase.ENDED && s.hazard?.let { inZone(it.pos) } == true   // 다가오는 사람 · 카트만. 서 있는 옆 차에는 켜지 않는다(view.js 와 같다)
             if (warn && (System.currentTimeMillis() / 350) % 2 == 0L) { val r = min(W, H) * 0.09f; val cx = if (side > 0) W * 0.14f else W * 0.86f; val cy = H * 0.8f
                 pIcon.color = Color.rgb(255, 154, 31); c.drawCircle(cx, cy, r, pIcon)
                 pIcon.color = Color.rgb(26, 18, 0); clip.reset(); clip.moveTo(cx, cy - r * 0.55f); clip.lineTo(cx + r * 0.5f, cy + r * 0.4f); clip.lineTo(cx - r * 0.5f, cy + r * 0.4f); clip.close(); c.drawPath(clip, pIcon)

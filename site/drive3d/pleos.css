@@ -129,7 +129,7 @@ html.port .dv .dv-haz,html.port .dv .dv-haz.on,html.port .dv .dv-p{background-im
 .dv .dv-gear span{border-radius:16px;background-clip:content-box;color:rgba(255,255,255,.72)}
 .dv .dv-gear span.on{background:#F4F5F7;color:#131417}
 /* P 켜짐: 검은 테두리는 두고 안쪽만 밝게 = 기어와 같은 모양. 통째로 밝히면 밝은 바탕에 묻힌다(PM 2026-12-26) */
-.dv .dv-p.on{color:#131417;isolation:isolate}.dv:not(.wide) .dv-p.on{position:relative}.dv .dv-p.on::before{content:"";position:absolute;inset:8px;border-radius:18px;background:#F4F5F7;z-index:-1}
+.dv .dv-p.on{color:#131417;isolation:isolate}.dv:not(.wide) .dv-p.on{position:relative}.dv .dv-p.on::before{content:"";position:absolute;inset:8px;border-radius:24px;background:#F4F5F7;z-index:-1}
 .dv .dv-haz{color:rgba(255,255,255,.8)}.dv .dv-haz.on,:root[data-theme="light"] .dv .dv-haz.on{color:#FF8A00}.dv .dv-haz.on.blink,:root[data-theme="light"] .dv .dv-haz.on.blink{color:rgba(255,138,0,.4)}
 .dv .dv-pedal .cap{color:#FFF}.dv .dv-pedal .stop{background:rgba(255,255,255,.8)}
 .dv .dv-pedal .fill,:root[data-theme="light"] .dv .dv-pedal .fill{background:rgba(255,255,255,.1)}.dv .dv-pedal.on .fill,:root[data-theme="light"] .dv .dv-pedal.on .fill{background:rgba(255,255,255,.16)}
@@ -338,7 +338,7 @@ html.port .dv.demo .dv-tb#dvDemo{position:absolute;z-index:6;top:112px;right:24p
 /* 기록이 화면보다 길면 아래 끝을 흐리게(더 내릴 수 있다는 표시, 외부 평가 14차) */
 .recGrid.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 72px),transparent);mask-image:linear-gradient(#000 calc(100% - 72px),transparent)}
 /* 조작 부품 사진의 투명한 모서리로 바탕색이 비치지 않게(검은 초승달) */
-.dv .dv-gear,.dv .dv-haz,.dv .dv-haz.on,.dv .dv-p,.dv .dv-pedal{background-color:transparent}
+.dv .dv-gear,.dv .dv-haz,.dv .dv-haz.on,.dv .dv-p,.dv .dv-p.on,.dv .dv-pedal{background-color:transparent}
 /* 결과의 버튼이 하나뿐이면 전체 폭(외부 평가 17·18차: 오른쪽이 비어 보임) */
 .done .card:has(#againNew.hidden):has(#toScore.hidden):has(#next.hidden) #again,.done .card:has(#again.hidden):has(#toScore.hidden):has(#next.hidden) #againNew,.done .card:has(#again.hidden):has(#againNew.hidden):has(#next.hidden) #toScore,.done .card:has(#again.hidden):has(#againNew.hidden):has(#toScore.hidden) #next{flex:1 1 100%;margin-right:0}
 /* 외부 평가 18차: 고른 줄(회색 바탕)의 파랑은 4.5:1 이 되게 한 단계 진하게(낮) · 밝게(밤) */

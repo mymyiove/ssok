@@ -292,10 +292,14 @@ class MainActivity : AppCompatActivity() {
     // ---- 모드 이름(화면에는 안 보이고 읽어 주기 · 시험용): 시연 · 연습 · 점수 ----
     private fun modeChip() { v<TextView>(R.id.modeChip).text = if (demo != null) "시연" else if (mode == "guide") "연습" else "점수" }
     /** 연습하기 모드: 한 단계씩 시키고 한 것을 확인하면 다음. 앞 2단계(비상등 · D) + 공식 단계(엔진 coach) + 마지막(멈추고 P). 시안 guideSteps 와 같다 */
-    private var demoArrived = false
+    private var demoArrived = false; private var gearSc: Scenario? = null; private var litG = "P"
     private val rings = HashMap<Int, android.graphics.drawable.GradientDrawable>()
     private fun want(id: Int, on: Boolean) { val b = v<View>(id); val cur = rings[id]; if (!on) { if (cur != null) { b.overlay.remove(cur); rings.remove(id) }; return }; if (cur != null || b.width == 0) return
         val d = resources.displayMetrics.density; val r = android.graphics.drawable.GradientDrawable(); r.cornerRadius = 26 * d; r.setStroke((4 * d).toInt(), Part.RING); r.setBounds(0, 0, b.width, b.height); b.overlay.add(r); rings[id] = r }
+    /** 지금 밟거나 뗄 때면 브레이크에 파란 테두리(웹 #brake.want 와 같은 규칙) */
+    private fun wantBrake(t: String, s: GameSnapshot) { val on = brake.depth >= 0.6; val hz = s.hazard?.let { it.hitT < 0 && !it.wasStopped } == true
+        val near = s.v > 0 && "초록 선" in t && engine.scenario.formulaX - 0.14 - s.pose.x < s.v * 0.8
+        want(R.id.brake, hz || near || "부딪혔어요. 멈춰요" in t || demo == null && (s.v != 0.0 && Regex("지금 멈춰요|닿았어요|멀리 왔어요").containsMatchIn(t) || running && (if (t.startsWith("브레이크를 떼")) on else t.startsWith("브레이크를 밟은") && !on))) }
     /** 결과 조언: 가장 먼저 고칠 것 하나만(없으면 된 것 하나). 문장마다 줄을 바꾼다 */
     private fun showReview(eng: GameEngine, all: List<String>, end: Boolean) { val fix = all.firstOrNull { !eng.isGood(it) }
         setT(R.id.reviewHead, (if (end) "3번째 판: " else "") + (if (fix == null) "이번에 된 것" else "다음엔 이렇게")); v<View>(R.id.reviewHead).visibility = if (resources.configuration.screenHeightDp < 800 && !eng.phase.equals(Phase.ENDED)) View.GONE else View.VISIBLE   // 낮은 창에서는 조언 문장이 먼저
@@ -445,7 +449,7 @@ class MainActivity : AppCompatActivity() {
     private fun stepIcon(t: String) { var flip = false
         fun h(r: String) = Regex(r).containsMatchIn(t)
         val id = when { h("파란 칸|맞춰요") -> R.drawable.ic_s_para
-            h("^쏙") -> R.drawable.ic_s_park
+            h("^쏙|^시연이") -> R.drawable.ic_s_park
             h("부딪|닿았") -> R.drawable.ic_s_brake
             h("비상등") -> R.drawable.ic_s_haz
             h("!|멈춰요|멈춰서|기다려요") && !h("핸들|후진해") -> R.drawable.ic_s_brake
@@ -560,8 +564,8 @@ class MainActivity : AppCompatActivity() {
             wheel.steer = steer
             if (!sim) { brake.set(if (inp.brake) 1.0 else 0.0, inp.brake); syncHaz() }
             if (snap.gear != lastGear) { if (snap.gear == "R" && lastGear != null && mir.dip != "off") clusterSay(if (mir.dip == "both") "후진이라 미러를 내렸어요" else "후진이라 오른쪽 미러를 내렸어요", 1500); lastGear = snap.gear }
-            stalk.set(snap.gear)
-            run { val fin = snap.phase == Phase.PARKED || snap.phase == Phase.ENDED; val b = v<Button>(R.id.pBtn); if (b.isActivated != fin) { b.isActivated = fin; b.background = PartDrawable("btn_n", resources.displayMetrics.density, lit = fin); b.setTextColor(if (fin) Part.INK else Part.WHITE) } }   // P 는 눌러 끝낸 뒤 켜진 채
+            if (snap.gear != "N") gearSc = engine.scenario   // 이 판에서 P 를 한 번 벗어났다
+            run { val fin = snap.phase == Phase.PARKED || snap.phase == Phase.ENDED || gearSc !== engine.scenario; litG = if (fin) "P" else snap.gear; stalk.set(litG); val b = v<Button>(R.id.pBtn); if (b.isActivated != fin) { b.isActivated = fin; b.background = PartDrawable("btn_n", resources.displayMetrics.density, lit = fin); b.setTextColor(if (fin) Part.INK else Part.WHITE) } }   // 출발 전과 P 로 끝낸 뒤에는 P 만 켜진다: 기어는 언제나 하나(웹 litG 와 같다)
             cam.lookStep(snap.reverse, snap.hazard != null, now)
             setT(R.id.camLabel, if (snap.reverse) "후방 카메라" else "전방 카메라"); run { val want = if (live?.ready == true && !snap.reverse) View.GONE else View.VISIBLE; val l = v<View>(R.id.camLabel); if (l.visibility != want) l.visibility = want }   // 3D 의 전진 화면은 카메라가 아니라 앞유리로 본 모습
             // 돌발 · 부딪힘 경고: 위 줄을 통째로 덮는 빨간 띠 한 곳(웹 .hazBanner)
@@ -596,7 +600,7 @@ class MainActivity : AppCompatActivity() {
             val sigOn = if (sim) Signal.OFF else vs.signal   // 계기판 화살표 = 진짜 깜빡이(실차) · 비상등. 엔진의 signal 은 기어 통로라 쓰지 않는다
                         val realP = sim || vs.gear != GearState.OTHER
             // 클러스터 패널(시안 drawCluster 와 같은 값): 속도·가상 기어·깜빡이·브레이크·시간·핸들 각도
-            v<ClusterView>(R.id.panel).set(ClusterData(kmh = abs(snap.v) * 3.6, gear = if (realP && snap.gear == "N" && !engine.started) "P" else snap.gear, realP = realP,
+            v<ClusterView>(R.id.panel).set(ClusterData(kmh = abs(snap.v) * 3.6, gear = litG, realP = realP,
                 sigL = (sigOn == Signal.LEFT || hazOn) && blink, sigR = (sigOn == Signal.RIGHT || hazOn) && blink, brakeD = snap.brakeDepth.toDouble(), latch = brake.latch,
                 steer = steer, elapsed = snap.elapsed, hits = snap.hits, src = if (sim) "sim" else if (!vs.hazardFromCar) "pleos-haz" else "pleos", msg = if (now < clusterMsgUntil) clusterMsg else ""))
             // 위 메뉴: 운전 화면만 보일 때는 숨기고, 덮은 화면(홈 · 팁 · 화면 보는 법 · 기록 · 준비 · 미러 · 결과)이 있으면 보인다
@@ -605,10 +609,11 @@ class MainActivity : AppCompatActivity() {
                 val b = v<Button>(R.id.dPlay); val w = if (ov && (dn || running && snap.phase != Phase.PARKED && snap.phase != Phase.ENDED)) View.VISIBLE else View.GONE; if (b.visibility != w) b.visibility = w; setT(R.id.dPlay, if (dn) "결과 보기" else "이어 하기")
                 liveFrame(snap, steer, over) }
             val gn = guideNow
-            setT(R.id.step, if (demo != null) (if (demoMistake != null) "실수" else "시연") else if (coachMode == "off" || gn == null) "" else if (engine.rerouting && !gn.t.startsWith("P를 눌러 주차")) "" else "${if (gn.t.startsWith("P를 눌러 주차")) gn.n else gn.k + 1} / ${gn.n}")
-            run { val dd = demo; val t = if (dd != null) demoCap else if (snap.hazard == null) coachTxt(snap, hazOn) else lastText[R.id.hintTxt]?.toString() ?: ""; setT(R.id.hintTxt, t); stepIcon(t)
+            setT(R.id.step, if (demo != null) (if (demoDone) "" else if (demoMistake != null) "실수" else "시연") else if (coachMode == "off" || gn == null) "" else if (engine.rerouting && !gn.t.startsWith("P를 눌러 주차")) "" else "${if (gn.t.startsWith("P를 눌러 주차")) gn.n else gn.k + 1} / ${gn.n}")
+            run { val dd = demo; val t = if (dd != null) (if (demoDone) "시연이 끝났어요" else demoCap) else if (snap.hazard == null) coachTxt(snap, hazOn) else lastText[R.id.hintTxt]?.toString() ?: ""; setT(R.id.hintTxt, t); stepIcon(t)
                 run { val st = v<View>(R.id.step); val w = if (lastText[R.id.step].isNullOrEmpty()) View.GONE else View.VISIBLE; if (st.visibility != w) st.visibility = w }
-                setT(R.id.demoBtn, if (dd != null) "직접 하기" else "시연 보기"); steerPill(if (dd == null && gn != null && snap.hazard == null) t else "", steer) }
+                setT(R.id.demoBtn, if (dd != null) "직접 하기" else "시연 보기"); run { val b = v<View>(R.id.demoBtn); val w = if (dd != null && demoDone) View.INVISIBLE else View.VISIBLE; if (b.visibility != w) b.visibility = w }   // 다음 할 일은 가운데 창이 말한다
+                wantBrake(t, snap); steerPill(if (dd == null && gn != null && snap.hazard == null) t else "", steer) }
             run { val block = !sim && (vs.gear == GearState.OTHER || vs.driving); v<View>(R.id.gate).visibility = if (block) View.VISIBLE else View.GONE
                 if (vs.driving != wasDriving) { wasDriving = vs.driving; if (vs.driving) { v<TextView>(R.id.gate).text = "주행 중에는 쓸 수 없어요.\n차를 세우고 P에 두면 이어서 할 수 있어요."; if (music.playing) music.toggle(); sfx.engine(false, 0.0); coach.stop(); if (sound) coach.sayRecorded("주행 중에는 쓸 수 없어요. 차를 세우고 P에 두면 이어서 할 수 있어요.") } else v<TextView>(R.id.gate).text = GATE_P } }
             if (toastUntil > 0 && now > toastUntil) { v<View>(R.id.toast).visibility = View.GONE; toastUntil = 0 }
@@ -644,7 +649,7 @@ class MainActivity : AppCompatActivity() {
         wheel.onTouchStart = { userInput() }; wheel.onChange = { simSteer = it }; wheel.onLock = { sfx.lock() }
         brake.onTouchStart = { userInput() }; brake.onChange = { simBrakeD = it }
         // 컬럼 레버: 끌거나 눌러 D/N/R. 실차도 화면 레버(PM 2026-11-03: 깜빡이를 기어로 쓰면 사각지대 영상이 뜨고, 현대·기아는 비상등을 켜면 깜빡이가 듣지 않는다)
-        stalk.onGear = { g -> userInput(); setSignal(GameEngine.sigOfGear(g)) }
+        stalk.onGear = { g -> userInput(); if (g == "N") gearSc = engine.scenario; setSignal(GameEngine.sigOfGear(g)) }
         for (id in listOf(R.id.pBtn, R.id.hazBtn)) { val b = v<Button>(id); Sprites.attach(b); b.background = PartDrawable("btn_n", resources.displayMetrics.density) }   // 조종칸 = 실제 부품 사진
         // P = 주차 끝(PM 2026-10-27): 멈춘 뒤 누르면 결과(칸 안이면 쏙, 아니면 '아직'), 움직이는 중이면 패널 안내
         v<View>(R.id.pBtn).setOnClickListener { if (demo != null) load(true); when (engine.finish()) { GameEngine.Finish.MOVING -> clusterSay("멈춘 뒤 P를 눌러요"); GameEngine.Finish.IDLE -> if (!engine.started) clusterSay("브레이크를 밟고 시작해요") else if (engine.phase == Phase.DRIVING || engine.phase == Phase.READY) clusterSay("아직 출발하지 않았어요"); GameEngine.Finish.OK -> { sfx.pclick(); sfx.vibrate(longArrayOf(30, 40, 30)) } } }

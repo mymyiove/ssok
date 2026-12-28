@@ -371,7 +371,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
                 if (gear != need && (gear != "N" || travelled > 0) && k != (if (need == "D") 'R' else 'F')) return gearTxt(need)
                 if (v == 0.0 && gear == need && travelled > 0 && (k in "XTBD" || last && abs(st) < 60 || (k == 'Z' || last && par) && hd > Math.toRadians(5.0) && (k != 'Z' || abs(st) > 300))) return goTxt(need)   // 서 있는데 움직이며 볼 일이 남았으면 먼저 출발
                 if (v == 0.0 && k == 'Z' && gear == need && travelled > 0) return "핸들을 가운데로 돌려요"
-                if (k == 'Z' && v != 0.0 && (cue == coachStep || abs(st) > 300 && hd < abs(v) * kotlin.math.tan(Math.toRadians(model.spec.maxWheelDeg)) / model.spec.wheelbase * 1.2)) { cue = coachStep; return "지금 핸들을 가운데로 돌려요" }   // 알아듣고 푸는 동안 더 도는 만큼 먼저 말한다
+                if (k == 'Z' && v != 0.0 && (cue == coachStep || abs(st) >= 60 && hd < abs(v) * kotlin.math.tan(Math.toRadians(model.spec.maxWheelDeg * kotlin.math.min(1.0, abs(st) / model.spec.maxSteeringDeg))) / model.spec.wheelbase * 1.2)) { cue = coachStep; return "지금 핸들을 가운데로 돌려요" }   // 알아듣고 푸는 동안 더 도는 만큼 먼저 말한다
                 if (k == 'X' && v != 0.0 && abs(st) > 180) return "핸들을 가운데로 돌려요"   // 자리 잡기는 곧게 간다
                 return c[coachStep].text
             }

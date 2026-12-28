@@ -62,4 +62,5 @@ html.real .dv-foot{grid-template-columns:112px 100px 100px minmax(0,1fr) 280px m
 .overlay.rotate{padding:32px 24px;text-align:center}
 .overlay.rotate h3{font-size:30px;line-height:36px;margin:16px 0 8px}
 .overlay.rotate p{font-size:24px;line-height:26px;max-width:320px}
+.overlay.rotate .acts{display:flex;gap:16px;justify-content:center}
 .overlay.rotate .acts button{min-height:56px;padding:0 24px;font-size:24px;border-radius:16px}

@@ -113,7 +113,7 @@ object TopDraw {
                 hit[i] = t; kind[i] = k }
             fun at(deg: Double, t: Double, first: Boolean) { val a = Math.toRadians(deg); val px = m.X(p.x + cos(a) * t); val py = m.Y(p.y + sin(a) * t); if (first) path.moveTo(px, py) else path.lineTo(px, py) }
             for (k in 0..1) for (n in 0 until 14) { path.reset(); for (i in 0..190) if (kind[i] == k) { val d = a0 + i - 95.0; val t = hit[i] - 0.1 + n * 0.34; at(d - 0.8, t, true); at(d + 0.8, t, false); at(d + 0.8, t + far, false); at(d - 0.8, t + far, false); path.close() }
-                if (path.isEmpty) continue; val f = 1 - Math.pow(1 - n / 13.0, 1.6); val A = if (k == 1) intArrayOf(142, 146, 150) else intArrayOf(169, 171, 166); val B = if (k == 1) intArrayOf(40, 42, 46) else intArrayOf(42, 44, 48); fun mix(j: Int) = (A[j] + (B[j] - A[j]) * f).toInt()
+                if (path.isEmpty) continue; val f = 1 - Math.pow(1 - n / 13.0, 1.6); val A = if (k == 1) intArrayOf(142, 146, 150) else intArrayOf(169, 171, 166); val B = if (k == 1) intArrayOf(104, 107, 112) else intArrayOf(122, 124, 121); fun mix(j: Int) = (A[j] + (B[j] - A[j]) * f).toInt()
                 pFill.shader = null; pFill.color = Color.rgb(mix(0), mix(1), mix(2)); c.drawPath(path, pFill) }
             val cut = android.graphics.Path(); cut.moveTo(m.X(p.x), m.Y(p.y)); for (i in 0..190) { val a = Math.toRadians(a0 + i - 95.0); cut.lineTo(m.X(p.x + cos(a) * hit[i]), m.Y(p.y + sin(a) * hit[i])) }; cut.close(); cuts += cut }
         for (q in cuts) c.drawPath(q, pCut); c.restore() }

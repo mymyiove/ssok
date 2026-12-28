@@ -38,7 +38,7 @@ class DemoDriver(private val sc: Scenario, private val opt: StageOpt, val mistak
     private fun act(eng: GameEngine, dt: Double): VehicleState {
         val hd = sc.headingDiff(eng.pose.heading); val trav = eng.travelled
         fun say(i: Int) = sc.coach[i].text   // 시연 자막 = 코치 문장(한 동작 = 한 문장)
-        val lk = abs(steer) > 400; val slow = trav - tA < 0.8
+        val lk = abs(steer) > 400; val lk0 = abs(steer) > 60; val slow = trav - tA < 0.8
         var target = 0.0; var signal = Signal.OFF; var cap = caption
         if (eng.phase == Phase.PARKED) { done = true; caption = "쏙! 이제 직접 해 보세요"; return VehicleState(steeringDeg = 0f, signal = Signal.OFF, brake = true, gear = GearState.PARK, sourceName = "demo") }
         // 실수 보기(오류 훈련, 리서치 2026-10-27): 핸들을 25° 남기고 일찍 풀어 비뚤게 들어가는 모습을 한 번
@@ -74,23 +74,23 @@ class DemoDriver(private val sc: Scenario, private val opt: StageOpt, val mistak
             Kind.PERP_REV -> { signal = GameEngine.sigOfGear("R")
                 if (phase == 0) phase = 1
                 if (phase == 1) { target = 540 * side; cap = say(if (eng.gear != "R") 1 else if (!lk) 2 else if (slow || mistake == "early") 3 else 4); if (hd < Math.toRadians(if (mistake == "early") 25.0 else 0.7)) { phase = 2; if (mistake == "early") mT = trav } }
-                if (phase == 2) { target = 0.0; cap = if (mistake == "early") "아직 비스듬한데 풀었어요" else say(5) }
+                if (phase == 2) { target = 0.0; cap = if (mistake == "early") "아직 비스듬한데 풀었어요" else if (lk0) "핸들을 가운데로 돌려요" else say(5) }
             }
             Kind.ANGLED -> { signal = GameEngine.sigOfGear("D")
                 if (phase == 0) phase = 1
                 if (phase == 1) { target = 540 * side; cap = say(if (!lk) 1 else if (slow) 2 else 3); if (hd < Math.toRadians(0.7)) phase = 2 }
-                if (phase == 2) { target = 0.0; cap = say(4) }
+                if (phase == 2) { target = 0.0; cap = if (lk0) "핸들을 가운데로 돌려요" else say(4) }
             }
             Kind.PERP_FWD -> if (opt.neighbors == Neigh.NONE) { signal = GameEngine.sigOfGear("D")
                 if (phase == 0) phase = 1
                 if (phase == 1) { target = 540 * side; cap = say(if (!lk) 1 else if (slow) 2 else 3); if (hd < Math.toRadians(0.7)) phase = 2 }
-                if (phase == 2) { target = 0.0; cap = say(4) }
+                if (phase == 2) { target = 0.0; cap = if (lk0) "핸들을 가운데로 돌려요" else say(4) }
             } else { signal = GameEngine.sigOfGear("D"); val h = -eng.pose.heading * side
                 if (phase == 0) phase = 1
                 if (phase == 1) { target = 540 * side; cap = say(if (lk) 2 else 1); if (h >= Math.toRadians((if (eng.model.spec.length > 4.9) 36.0 else 35.0))) { phase = 2; t0 = trav } }
                 if (phase == 2) { target = -540 * side; signal = GameEngine.sigOfGear("R"); cap = say(if (eng.gear != "R") 3 else if (steer * side > -400) 4 else 5); if (trav - t0 >= (if (eng.model.spec.length > 4.9) 2.06 else 2.0)) phase = 3 }
                 if (phase == 3) { target = 540 * side; cap = say(if (eng.gear != "D") 6 else if (steer * side < 400) 7 else 8); if (hd < Math.toRadians(0.7)) phase = 4 }
-                if (phase == 4) { target = 0.0; cap = say(9) }
+                if (phase == 4) { target = 0.0; cap = if (lk0) "핸들을 가운데로 돌려요" else say(9) }
             }
             Kind.PARALLEL -> { signal = GameEngine.sigOfGear("R")
                 if (phase == 0) phase = 1

@@ -3,8 +3,8 @@
 import { readFileSync } from "node:fs";
 const m = { exports: {} }; new Function("module", "exports", readFileSync(new URL("../site/preview/sim.js", import.meta.url), "utf8"))(m, m.exports); const K = m.exports;
 let n = 0, bad = 0;
-/** 문장만 보고 운전: react 반응(초) · turn 핸들을 한 번에 돌리는 각 · loose 나란하다고 보는 각(도). 문장이 안 바뀌면 끝까지 마저 돌린다 */
-function drive(sp, sc, { react, turn = 540, loose = 3, seed = 1 }) {
+/** 문장만 보고 운전: react 반응(초) · turn 핸들을 한 번에 돌리는 각 · loose 를 주면 "지금 핸들을 가운데로"를 듣고도 그 각(도)이 될 때까지 기다린다(주지 않으면 듣는 대로). 문장이 안 바뀌면 끝까지 마저 돌린다 */
+function drive(sp, sc, { react, turn = 540, loose, seed = 1 }) {
   const e = new K.Engine(sp, sc, seed); e.autoPark = false;
   let blamed = 0, gear = "N", steer = 0, want = 0, brake = 1, seen = "", at = 0, cur = "", s = { hint: K.START_HINT };
   for (let t = 0; t < 240; t += 0.02) {
@@ -14,7 +14,7 @@ function drive(sp, sc, { react, turn = 540, loose = 3, seed = 1 }) {
     else if (/R에/.test(cur)) { brake = 1; gear = "R"; } else if (/D에/.test(cur)) { brake = 1; gear = "D"; }
     else if (/끝까지 돌려요/.test(cur)) { brake = 1; const w = /오른쪽/.test(cur) ? 1 : -1; if (Math.sign(want) !== w) want = w * turn; else if (Math.abs(steer - want) < 1 && t - at > react + 1.5) want = w * 540; }
     else if (/^핸들을 가운데로/.test(cur)) { brake = 1; want = 0; }
-    else if (/가운데로/.test(cur)) { brake = 0; if (K.headingDiff(sc, e.pose.h) < loose * Math.PI / 180) want = 0; }
+    else if (/가운데로/.test(cur)) { brake = 0; if (loose === undefined || K.headingDiff(sc, e.pose.h) < loose * Math.PI / 180) want = 0; }
     else if (/P를/.test(cur)) { brake = 1; if (e.finish() === "ok") break; }
     else brake = 0;
     steer += Math.max(-10, Math.min(10, want - steer));

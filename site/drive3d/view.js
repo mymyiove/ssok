@@ -393,10 +393,10 @@
     const cam = new Camera(S, [px, py], yaw, P, W, H);
     scene3(cam, g, W, H, S, spec, snap, sc, { ownBody: true, ownSide: side, blink: opts && opts.blink });
     if (sc.env === "rain") drawRain(g, W, H); if (sc.env === "night") drawNight(g, W, H);
-    // 후측방 경고(BCW): 그쪽 옆·뒤(옆 0.5~3.5 m · 뒷차축 기준 −6~+1 m)에 차·사람이 있으면 거울 안쪽 주황 아이콘 점멸
+    // 후측방 경고(BCW): 그쪽 옆·뒤(옆 0.5~3.5 m · 뒷차축 기준 −6~+1 m)로 사람·카트가 다가오면 거울 안쪽 주황 아이콘 점멸. 서 있는 옆 차에는 켜지 않는다
     if (!(opts && opts.noBcw)) { const fw = [Math.cos(h), Math.sin(h)], rt = [Math.sin(h), -Math.cos(h)];
       const inZone = q => { const dx = q[0] - pose.x, dy = q[1] - pose.y, lon = dx * fw[0] + dy * fw[1], lat = (dx * rt[0] + dy * rt[1]) * side; return lon > -6 && lon < 1 && lat > 0.5 && lat < 3.5; };
-      const warn = sc.obs.some(o => o.car && inZone(o.b.c)) || (snap.hazard && inZone(snap.hazard.pos));
+      const warn = snap.hazard && snap.phase !== "PARKED" && snap.phase !== "ENDED" && inZone(snap.hazard.pos);
       if (warn && Math.floor(Date.now() / 350) % 2 === 0) { const r = Math.min(W, H) * 0.09, cx = side > 0 ? W * 0.14 : W * 0.86, cy = H * 0.8;   // 이름표 · 전환 단추가 없는 아래쪽
         g.fillStyle = "#ff9a1f"; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); g.fillStyle = "#1a1200"; g.beginPath(); g.moveTo(cx, cy - r * 0.55); g.lineTo(cx + r * 0.5, cy + r * 0.4); g.lineTo(cx - r * 0.5, cy + r * 0.4); g.closePath(); g.fill();
         g.fillStyle = "#ff9a1f"; g.fillRect(cx - r * 0.07, cy - r * 0.2, r * 0.14, r * 0.38); g.fillRect(cx - r * 0.07, cy + r * 0.24, r * 0.14, r * 0.1); } }
@@ -475,7 +475,7 @@
   const UPX = 7.2, UPY = 7.3;
   /** 실제 어라운드뷰는 앞 · 뒤 범퍼와 양쪽 미러의 카메라 넷을 바닥에 펴서 붙인 그림이라 벽 너머 · 옆 차 뒤는 보이지 않는다(PM 2026-12-28). 카메라마다 바닥을 훑어 막히는 곳까지만 남기고,
    *  그 너머는 막은 것(옆 차 · 벽)의 색이 바깥으로 늘어진 모습으로 덮는다. 앞이 위로 돌린 장면(b.h = 90도)에서 쓴다. ParkDraw.kt AVM 과 같다 */
-  const AVM = { IN: 0.3, FAR: 12, N: 14, STEP: 0.34, SM: 4, car: [[142, 146, 150], [40, 42, 46]], wall: [[169, 171, 166], [42, 44, 48]] };
+  const AVM = { IN: 0.3, FAR: 12, N: 14, STEP: 0.34, SM: 4, car: [[142, 146, 150], [104, 107, 112]], wall: [[169, 171, 166], [122, 124, 121]] };
   function avmCams(b) { const [x, y] = b.c; return [[x, y + b.hx, PI / 2], [x, y - b.hx, -PI / 2], [x - b.hy - 0.08, y + 0.55, PI], [x + b.hy + 0.08, y + 0.55, 0]]; }
   /** 카메라 하나의 부채꼴(좌우 95도): [방향, 닿은 거리, 막은 것(-1 없음 · 0 벽 · 1 차)] */
   function avmRays(S, obs, cam) { const [x, y, a0] = cam, segs = [], out = []; for (const o of obs) { if (o.label === "연석" || Math.hypot(o.b.c[0] - x, o.b.c[1] - y) - Math.hypot(o.b.hx, o.b.hy) > AVM.FAR) continue; const cs = S.corners(o.b); cs.forEach((p, i) => { const q = cs[(i + 1) % cs.length]; if (((q[1] - p[1]) * (x - p[0]) - (q[0] - p[0]) * (y - p[1])) * ((q[1] - p[1]) * (o.b.c[0] - p[0]) - (q[0] - p[0]) * (o.b.c[1] - p[1])) > 0) return;   /* 등진 면은 뺀다 */ segs.push([p[0] - x, p[1] - y, q[0] - p[0], q[1] - p[1], o.car ? 1 : 0]); }); }
