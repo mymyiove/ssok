@@ -13,6 +13,12 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
     if (!r[0]) bad.push(`[${name}] 화면이 안 열린다(${want})`); if (r[1] < 4) bad.push(`[${name}] 그림이 비었다(${cv})`); };
   // 세로로 열고 가로로 돌려도 홈 미리보기가 늘어나지 않는다(PM 2026-12-25)
   at = "돌리기"; for (const [w, h] of [[840, 1184], [1000, 450], [1280, 912]]) { await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(600); const k = await p.evaluate(() => { const c = document.getElementById("setupPrev"), r = c.getBoundingClientRect(); return r.width / r.height / (c.width / c.height); }); if (Math.abs(k - 1) > 0.03) bad.push(`[돌리기] ${w}x${h} 미리보기가 ${k.toFixed(2)}배 늘어났다`); }
+  // 차 색(PM 2026-12-28): 누르면 색 네 개, 고르면 돌아오고 기억한다. 키보드로도 되고, 자리가 밀리지 않고, 색마다 사진이 있다
+  { at = "차 색"; const st = () => p.evaluate(() => { const q = id => document.getElementById(id), r = q("setupPrev").getBoundingClientRect(); return [q("paintPal").hidden, JSON.parse(localStorage.getItem("ssok-paint") || '"white"'), window.SSOK_VIEW.PAINT.key, Math.round(r.y)].join(); }), y = (await st()).split(",")[3];
+    const want = async (n, h, k) => { const s = await st(); if (s !== [h, k, k, y].join()) bad.push(`[차 색] ${n}: ${s}`); };
+    await p.click("#paintBtn"); await want("열기", false, "white"); for (const e of await p.$$("#paintPal button")) { const r = await e.evaluate(x => ({ width: x.offsetWidth, height: x.offsetHeight })); if (r.width < 64 || r.height < 64) bad.push(`[차 색] 누름 영역 ${r.width}×${r.height}`); }
+    await p.click('#paintPal [data-v="red"]'); await want("빨강", true, "red"); await p.click("#paintBtn"); await p.keyboard.press("ArrowLeft"); await p.keyboard.press("Enter"); await want("키보드", true, "blue"); await p.click("#paintBtn"); await p.keyboard.press("Escape"); await want("Esc", true, "blue");
+    for (const c of ["avante", "grandeur", "tucson"]) for (const v of ["hq_side", "hq_top", "pv_own"]) for (const k of ["black", "blue", "red"]) if (!fs.existsSync(path.join(ROOT, `drive3d/cars/${c}_${v}_${k}.webp`))) bad.push(`[차 색] 사진 없음 ${c}_${v}_${k}`); }
   await go("팁", "#dTips", "tips", "stepsCv"); await go("도움말", ".seg2 button[data-tab=help]", "help"); await go("팁으로", ".seg2 button[data-tab=tips]", "tips");
   await go("의자", "button[data-prep=seat]", "prep", "prepCanvas"); await go("룸미러", "#prepTabRoom", "prep", "prepCanvas"); await go("룸미러 섞기", "#prepShuffle", "prep", "prepCanvas"); await go("준비에서 기록", "#dLb", "recs");
   await go("미러", "#dMir", "mirprac"); await go("미러에서 팁", "#dTips", "tips"); await go("홈", "#dHome"); await go("연습", "#startGuide");

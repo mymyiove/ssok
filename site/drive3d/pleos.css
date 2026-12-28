@@ -371,3 +371,15 @@ html:not(.port) .dv:not(.wide) .dv-spd .tl,html:not(.port) .dv:not(.wide) .dv-sp
 .setup #setupTitle small{margin-left:14px;font-size:30px;font-weight:500;color:var(--fg2)}
 /* 기록: 오늘과 코스를 따로 묶는다 */
 .recGrid section.ex{flex-direction:row;gap:16px}.recGrid .ex > .g,html.port .recGrid:not(.none) .ex > .g{display:flex;flex-direction:column;flex:1 1 0;min-width:0;gap:12px}.recGrid .ex > .g > div{display:flex;gap:16px}.recGrid .ex.n4 > .g{display:flex}.recGrid .ex.n4 > .g > div,html.port .recGrid .ex > .g > div{flex-direction:column;gap:12px}
+
+/* 차 색(PM 2026-12-28): 색 점 하나 → 누르면 같은 자리가 색 네 개로. 자리 너비는 그대로라 아무것도 밀리지 않는다 */
+.setup .pane .carRow{gap:8px;position:relative}
+#paintBtn,#paintPal{background:var(--btn5);border-radius:24px;height:80px;flex:none}
+#paintBtn{width:80px;min-height:80px;padding:0;display:grid;place-items:center}
+#paintPal{position:absolute;inset:0;display:flex;padding:8px;box-sizing:border-box}#paintPal[hidden]{display:none}
+#paintPal button{flex:1;height:64px;min-height:64px;padding:0;background:transparent;border-radius:16px;display:grid;place-items:center}
+#paintBtn i,#paintPal i{display:block;width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 34% 28%,var(--h),var(--c) 55%,var(--l));box-shadow:0 0 0 1.5px var(--e),0 2px 6px rgba(0,0,0,.18)}
+#paintPal .on i{box-shadow:0 0 0 1.5px var(--e),0 0 0 4px var(--bg),0 0 0 7px #0064FF}
+:is(#paintBtn,#paintPal button)[data-v=white]{--c:#F4F5F6;--h:#FFFFFF;--l:#BFC4CA;--e:#80848C}:is(#paintBtn,#paintPal button)[data-v=black]{--c:#1B1D20;--h:#6A6F77;--l:#0B0C0E;--e:#80848C}:is(#paintBtn,#paintPal button)[data-v=blue]{--c:#1F4C8C;--h:#6E9BDB;--l:#12305C;--e:transparent}:is(#paintBtn,#paintPal button)[data-v=red]{--c:#A01C24;--h:#E0666D;--l:#6A0F15;--e:transparent}
+.away{visibility:hidden}
+.setup .pane h3{padding-right:432px}

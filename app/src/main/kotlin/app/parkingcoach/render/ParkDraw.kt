@@ -67,13 +67,21 @@ object ParkDraw {
         val t = if (light) "L" else "D"
         if (up(h)) { val n = hqName(model, h) + t; return "hq:$n" to { Sprites.load("hq:$n", "drive3d/cars/$n.webp") } }
         val i = cellOf(p.yaw(h, c)); val k = "clay:$model$t:$i"; return k to { Sprites.load(k, "drive3d/cars/${model.lowercase()}_pv_clay$t.webp", i, CO, RO) } }
-    private fun side(model: String) = "side:$model"
+    /** 내 차 색(PM 2026-12-28, view.js PAINT 와 같은 이름): white · black · blue · red */
+    var paint = "white"
+    val PAINTS = listOf(Triple("white", "흰색", Color.rgb(244, 245, 246)), Triple("black", "검정", Color.rgb(27, 29, 32)), Triple("blue", "파랑", Color.rgb(31, 76, 140)), Triple("red", "빨강", Color.rgb(160, 28, 36)))
+    private val tint get() = if (paint == "white") "" else "_$paint"
+    private fun side(model: String) = "side:$model$tint"
+    private val pR = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply { colorFilter = android.graphics.PorterDuffColorFilter(Color.WHITE, android.graphics.PorterDuff.Mode.SRC_IN); alpha = 46 }; private val rd = RectF()
+    /** 검은 차는 어두운 바닥에서도 보이게 둘레를 옅게 밝힌다 */
+    private fun rim(c: Canvas, im: Bitmap, src: Rect?, k: Float, light: Boolean) { if (light || paint != "black") return; val e = max(1.5f, k * 0.035f)
+        for (i in 0 until 8) { rd.set(dst); rd.offset((cos(i * PI / 4) * e).toFloat(), (sin(i * PI / 4) * e).toFloat()); c.drawBitmap(im, src, rd, pR) } }
 
     /** 필요한 그림을 부르고, 다 있는지 알려 준다 */
     fun state(p: Proj, spec: String, ownH: Double, sc: Scenario, light: Boolean, hi: Boolean): Sprites.State {
         val keys = ArrayList<String>()
-        if (hi && abs(cos(ownH)) > 0.995) { keys += side(spec); Sprites.load(side(spec), "drive3d/cars/${spec.lowercase()}_hq_side.webp") }
-        else { keys += "own:$spec"; if (Sprites.bitmap("own:$spec") == null) { Sprites.dropOwnExcept(spec); Sprites.load("own:$spec", "drive3d/cars/${spec.lowercase()}_pv_own.webp") } }
+        if (hi && abs(cos(ownH)) > 0.995) { keys += side(spec); Sprites.load(side(spec), "drive3d/cars/${spec.lowercase()}_hq_side$tint.webp") }
+        else { keys += "own:$spec$tint"; if (Sprites.bitmap("own:$spec$tint") == null) { Sprites.dropOwnExcept("$spec$tint"); Sprites.load("own:$spec$tint", "drive3d/cars/${spec.lowercase()}_pv_own$tint.webp") } }
         for (o in sc.obstacles) if (o.isCar) { val (k, get) = clay(p, o.model, o.box.heading, o.box.c, light); keys += k; get() }
         return if (keys.any { Sprites.state(it) == Sprites.State.FAILED }) Sprites.State.FAILED else if (keys.all { Sprites.state(it) == Sprites.State.READY }) Sprites.State.READY else Sprites.State.LOADING
     }
@@ -123,8 +131,8 @@ object ParkDraw {
             c.save(); c.translate(ex, ey); c.skew((ex - ax) / (ey - ay), 0f); dst.set(-w / 2, -hh - 0.02f * s0.toFloat(), w / 2, -0.02f * s0.toFloat()); c.drawBitmap(im, null, dst, pB); c.restore(); return }
         val hs = if (mine && o.hi && abs(ux) > 0.995) Sprites.bitmap(side(model)) else null
         if (hs != null) { val w = (2 * b.hx * s0).toFloat(); val hh = w * hs.height / hs.width; val dy = 0.10f * s0.toFloat()
-            c.save(); c.translate(p.x(b.c.x, b.c.y - b.hy), p.y(b.c.y - b.hy)); if (ux < 0) c.scale(-1f, 1f); dst.set(-w / 2, -hh + dy, w / 2, dy); c.drawBitmap(hs, null, dst, pB); c.restore(); return }
-        val yaw = p.yaw(h, b.c); val i0 = Math.round(yaw); val i = cellOf(yaw); val im = Sprites.bitmap(if (mine) "own:$model" else "clay:$model${if (o.light) "L" else "D"}:$i") ?: return
+            c.save(); c.translate(p.x(b.c.x, b.c.y - b.hy), p.y(b.c.y - b.hy)); if (ux < 0) c.scale(-1f, 1f); dst.set(-w / 2, -hh + dy, w / 2, dy); rim(c, hs, null, s0.toFloat(), o.light); c.drawBitmap(hs, null, dst, pB); c.restore(); return }
+        val yaw = p.yaw(h, b.c); val i0 = Math.round(yaw); val i = cellOf(yaw); val im = Sprites.bitmap(if (mine) "own:$model$tint" else "clay:$model${if (o.light) "L" else "D"}:$i") ?: return
         val fw = if (mine) im.width / CO else im.width; val fh = if (mine) im.height / RO else im.height; if (mine) src.set(i % CO * fw, i / CO * fh, (i % CO + 1) * fw, (i / CO + 1) * fh) else src.set(0, 0, fw, fh)
         val s = (s0 * FW / fw).toFloat()
         c.save(); c.translate(p.x(b.c.x, b.c.y), p.y(b.c.y)); 
@@ -132,7 +140,7 @@ object ParkDraw {
         run { val ph = i0 * 4 * PI / 180 - h; val cp = cos(ph); val sp = sin(ph); val x = b.c.x; val y = b.c.y
             val xx = (p.x(x + 0.5, y) - p.x(x - 0.5, y)) / s0; val yx = (p.x(x, y + 0.5) - p.x(x, y - 0.5)) / s0; val yy = (p.y(y + 0.5) - p.y(y - 0.5)) / s0   // 가로 방향은 높이가 그대로
             mv[0] = (xx * cp - yx * sp).toFloat(); mv[1] = (-(xx * sp + yx * cp) / sin(E)).toFloat(); mv[2] = 0f; mv[3] = (-yy * sp).toFloat(); mv[4] = (-yy * cp / sin(E)).toFloat(); mv[5] = 0f; mv[6] = 0f; mv[7] = 0f; mv[8] = 1f; mx.setValues(mv); c.concat(mx) }
-        val t = -(fh / 2f + (UP * fw / FW).toFloat()) * s; dst.set(-fw * s / 2, t, fw * s / 2, t + fh * s); c.drawBitmap(im, src, dst, pB); c.restore()
+        val t = -(fh / 2f + (UP * fw / FW).toFloat()) * s; dst.set(-fw * s / 2, t, fw * s / 2, t + fh * s); if (mine) rim(c, im, src, s0.toFloat(), o.light); c.drawBitmap(im, src, dst, pB); c.restore()
         if (mine && o.blink) for (sx in doubleArrayOf(-1.0, 1.0)) for (sy in doubleArrayOf(-1.0, 1.0)) { if (uy * sx > 0.35) continue
             val lx = b.c.x + ux * sx * b.hx * 0.96 - uy * sy * b.hy * 0.86; val ly = b.c.y + uy * sx * b.hx * 0.96 + ux * sy * b.hy * 0.86; val x = p.x(lx, ly, 0.72); val y = p.y(ly, 0.72); val r = (0.5 * p.scale).toFloat()
             pG.shader = RadialGradient(x, y, r, intArrayOf(Color.rgb(255, 170, 40), Scene.rgba(255, 138, 0, 0.75), Scene.rgba(255, 138, 0, 0.0)), floatArrayOf(0f, 0.3f, 1f), Shader.TileMode.CLAMP); c.drawCircle(x, y, r, pG); pG.shader = null }

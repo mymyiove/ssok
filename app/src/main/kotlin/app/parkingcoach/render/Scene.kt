@@ -425,7 +425,8 @@ object Scene {
         flushBuf(c)
         touch?.let { t -> pBg.shader = LinearGradient(0f, 0f, W * 0.3f, H, intArrayOf(shade(t.color, 0.7), shade(t.color, 0.45), shade(t.color, 0.3)), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP); c.drawRect(0f, 0f, W, H, pBg)
             pBg.shader = LinearGradient(0f, H * 0.2f, 0f, H * 0.5f, intArrayOf(Color.TRANSPARENT, rgba(255, 255, 255, 0.12), Color.TRANSPARENT), floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP); c.drawRect(0f, H * 0.2f, W, H * 0.5f, pBg); pBg.shader = null }
-        if (ownSide != 0) drawOwnSide(cam, c, snap.body, Color.rgb(47, 109, 246), blink, spec.key, ownSide) else if (ownBody) drawCar3D(cam, c, snap.body, Color.rgb(47, 109, 246), blink, spec.key)
+        val own = when (ParkDraw.paint) { "black" -> Color.rgb(36, 38, 42); "blue" -> Color.rgb(31, 76, 140); "red" -> Color.rgb(160, 28, 36); else -> Color.rgb(228, 227, 224) }   // view.js OWN2D
+        if (ownSide != 0) drawOwnSide(cam, c, snap.body, own, blink, spec.key, ownSide) else if (ownBody) drawCar3D(cam, c, snap.body, own, blink, spec.key)
     }
 
     private val rainRnd = Random(3)

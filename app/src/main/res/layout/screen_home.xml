@@ -10,11 +10,21 @@
     <LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginLeft="24dp">
         <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:layout_width="match_parent" android:layout_height="80dp" android:gravity="center_vertical">
             <TextView android:id="@+id/setupTitle" style="@style/T40B" android:maxLines="1" android:ellipsize="end" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="30sp" android:autoSizeMaxTextSize="40sp" android:gravity="center_vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/>
-            <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:id="@+id/carSeg" android:background="@drawable/bg_seg" android:padding="8dp" android:contentDescription="내 차" android:layout_width="wrap_content" android:layout_height="80dp" android:layout_marginLeft="16dp">
-                <Button android:text="아반떼" style="@style/Seg24" android:id="@+id/carAvante" android:layout_width="112dp" android:layout_height="match_parent"/>
-                <Button android:text="그랜저" style="@style/Seg24" android:id="@+id/carGrandeur" android:layout_width="112dp" android:layout_height="match_parent"/>
-                <Button android:text="투싼" style="@style/Seg24" android:id="@+id/carTucson" android:layout_width="112dp" android:layout_height="match_parent"/>
-            </LinearLayout>
+            <!-- 차 색: 색 점 하나. 누르면 같은 자리가 색 네 개로 바뀐다 -->
+            <FrameLayout android:layout_width="440dp" android:layout_height="80dp" android:layout_marginLeft="16dp">
+                <ImageButton android:id="@+id/paintBtn" android:layout_width="80dp" android:layout_height="80dp" android:background="@drawable/bg_seg" android:scaleType="center" android:contentDescription="차 색 고르기"/>
+                <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:id="@+id/carSeg" android:background="@drawable/bg_seg" android:padding="8dp" android:contentDescription="내 차" android:layout_width="wrap_content" android:layout_height="80dp" android:layout_marginLeft="88dp">
+                    <Button android:text="아반떼" style="@style/Seg24" android:id="@+id/carAvante" android:layout_width="112dp" android:layout_height="match_parent"/>
+                    <Button android:text="그랜저" style="@style/Seg24" android:id="@+id/carGrandeur" android:layout_width="112dp" android:layout_height="match_parent"/>
+                    <Button android:text="투싼" style="@style/Seg24" android:id="@+id/carTucson" android:layout_width="112dp" android:layout_height="match_parent"/>
+                </LinearLayout>
+                <LinearLayout android:orientation="horizontal" android:id="@+id/paintPal" android:background="@drawable/bg_seg" android:padding="8dp" android:visibility="gone" android:layout_width="match_parent" android:layout_height="80dp">
+                    <ImageButton android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:background="@android:color/transparent" android:scaleType="center" android:contentDescription="차 색"/>
+                    <ImageButton android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:background="@android:color/transparent" android:scaleType="center" android:contentDescription="차 색"/>
+                    <ImageButton android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:background="@android:color/transparent" android:scaleType="center" android:contentDescription="차 색"/>
+                    <ImageButton android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:background="@android:color/transparent" android:scaleType="center" android:contentDescription="차 색"/>
+                </LinearLayout>
+            </FrameLayout>
         </LinearLayout>
         <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:id="@+id/freeOpts" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:visibility="gone">
             <LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content">

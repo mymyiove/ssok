@@ -109,6 +109,20 @@ class PleosWindowTest {
         a.findViewById<View>(R.id.moreClose).performClick(); a.findViewById<View>(R.id.startGuide).performClick(); frames(3); shot(a, "pleos-7c-dark-play")
     }
 
+    /** 차 색: 색 점을 누르면 차 이름 자리가 색 네 개로 바뀌고, 고르면 돌아오며 기억한다 */
+    @Test fun car_paint() {
+        val P = app.parkingcoach.render.ParkDraw; val c = Robolectric.buildActivity(MainActivity::class.java).setup(); val a = c.get(); a.findViewById<View>(R.id.opening).performClick(); frames(3)
+        try { val pal = a.findViewById<android.view.ViewGroup>(R.id.paintPal); val seg = a.findViewById<View>(R.id.carSeg); val btn = a.findViewById<View>(R.id.paintBtn); assertEquals("white", P.paint); assertEquals(View.GONE, pal.visibility)
+            for ((i, k) in listOf("white", "black", "blue", "red").withIndex().reversed()) { btn.performClick(); frames(1); assertEquals(View.VISIBLE, pal.visibility); assertEquals(View.INVISIBLE, seg.visibility); if (i == 2) shot(a, "pleos-0l-paint-open")
+                pal.getChildAt(i).performClick(); frames(2); assertEquals(k, P.paint); assertEquals(View.GONE, pal.visibility); assertEquals(View.VISIBLE, seg.visibility); assertEquals(k, a.getSharedPreferences("ssok", 0).getString("paint", "")); shot(a, "pleos-0l-paint-$k") }
+            btn.performClick(); a.findViewById<android.view.ViewGroup>(R.id.homeTabs).getChildAt(2).performClick(); assertEquals("다른 곳을 누르면 닫힌다", View.GONE, pal.visibility)
+        } finally { P.paint = "white"; a.getSharedPreferences("ssok", 0).edit().remove("paint").commit() }
+    }
+    @Test @Config(qualifiers = "w1280dp-h912dp-land-night-mdpi") fun car_paint_dark() {
+        val P = app.parkingcoach.render.ParkDraw; org.robolectric.RuntimeEnvironment.getApplication().getSharedPreferences("ssok", 0).edit().putString("look", "auto").putString("paint", "black").commit()
+        try { val a = Robolectric.buildActivity(MainActivity::class.java).setup().get(); a.findViewById<View>(R.id.opening).performClick(); frames(3); assertEquals("고른 색을 기억한다", "black", P.paint); shot(a, "pleos-0l-paint-dark") } finally { P.paint = "white" }
+    }
+
     /** 확인창 · 점수 결과 · 못 들어간 결과 · 기록 · 자유 연습: 잃을 것이 있을 때만 묻고, 덮은 화면을 봐도 하던 것이 남는다 */
     @Test fun ask_records_result() {
         val (_, a) = open(R.id.startBtn); layout(a); val ask = a.findViewById<View>(R.id.ask); fun tapId(id: Int) { a.findViewById<View>(id).performClick(); frames(2) }; fun vis(id: Int) = a.findViewById<View>(id).visibility == View.VISIBLE

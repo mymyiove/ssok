@@ -185,7 +185,7 @@
     <div class="pane">
       <h3 id="setupTitle"></h3>
       <div class="note" id="setupNote"></div>
-      <div class="opts"><label class="carRow" title="내 차"><svg class="carIco" viewBox="0 0 26 18" aria-hidden="true"><path d="M3 11l2.2-5.2A2 2 0 0 1 7 4.5h12a2 2 0 0 1 1.8 1.3L23 11v4H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7.5" cy="15" r="2" fill="currentColor"/><circle cx="18.5" cy="15" r="2" fill="currentColor"/></svg><div class="seg" id="carSeg"><button data-v="AVANTE" class="on">아반떼</button><button data-v="GRANDEUR">그랜저</button><button data-v="TUCSON">투싼</button></div></label></div>
+      <div class="opts"><div class="carRow"><svg class="carIco" viewBox="0 0 26 18" aria-hidden="true"><path d="M3 11l2.2-5.2A2 2 0 0 1 7 4.5h12a2 2 0 0 1 1.8 1.3L23 11v4H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7.5" cy="15" r="2" fill="currentColor"/><circle cx="18.5" cy="15" r="2" fill="currentColor"/></svg><button id="paintBtn" aria-label="차 색 고르기" title="차 색 고르기" aria-expanded="false"><i></i></button><div id="paintPal" role="radiogroup" aria-label="차 색" hidden><button data-v="white" role="radio" aria-label="흰색" title="흰색"><i></i></button><button data-v="black" role="radio" aria-label="검정" title="검정"><i></i></button><button data-v="blue" role="radio" aria-label="파랑" title="파랑"><i></i></button><button data-v="red" role="radio" aria-label="빨강" title="빨강"><i></i></button></div><div class="seg" id="carSeg"><button data-v="AVANTE" class="on">아반떼</button><button data-v="GRANDEUR">그랜저</button><button data-v="TUCSON">투싼</button></div></div></div>
       <canvas id="setupPrev"></canvas>
       <div class="opts" id="freeOpts" style="display:none">
         <label>유형<select id="fKind"></select></label>
@@ -268,11 +268,11 @@
   </div>
 </div>
 
-<script src="sim.js?v=57"></script>
+<script src="sim.js?v=58"></script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-<script type="module" src="view3d.js?v=57"></script>
+<script type="module" src="view3d.js?v=58"></script>
 <script src="prep.js"></script>
-<script src="../drive3d/view.js?v=57"></script>
+<script src="../drive3d/view.js?v=58"></script>
 <script>
 (() => {
 const SSOK = window.SSOK, V = window.SSOK_VIEW, $ = id => document.getElementById(id);
@@ -425,6 +425,13 @@ function renderSetupPane() {
   const pv = $("setupPrev"), [pw, ph] = fit(pv); if (pw > 0 && ph > 0) V.drawPreview(pv.getContext("2d"), pw, ph, SSOK, S.spec, SSOK.build(S.spec, opt, S.seed), !isDark()); else requestAnimationFrame(() => { if ($("setup").classList.contains("show")) renderSetupPane(); });
   renderLb();
 }
+// 차 색(PM 2026-12-28): 평소엔 색 점 하나, 누르면 차 이름 자리가 색 네 개로 바뀌고 고르면 돌아온다. 고른 색은 기억한다
+{ const dots = [...$("paintPal").children], show = on => { $("paintPal").hidden = !on; $("carSeg").classList.toggle("away", on); $("paintBtn").classList.toggle("away", on); $("paintBtn").setAttribute("aria-expanded", on); if (on) (dots.find(b => b.classList.contains("on")) || dots[0]).focus({ preventScroll: true }); };
+  const dye = k => { V.PAINT.key = k; $("paintBtn").dataset.v = k; dots.forEach(b => { const on = b.dataset.v === k; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; }); };
+  const k0 = store.get("ssok-paint", "white"); dye(dots.some(b => b.dataset.v === k0) ? k0 : "white");
+  $("paintBtn").onclick = () => show(true); dots.forEach(b => b.onclick = () => { dye(b.dataset.v); store.set("ssok-paint", b.dataset.v); show(false); $("paintBtn").focus({ preventScroll: true }); renderSetupPane(); });
+  $("paintPal").onkeydown = e => { const i = dots.indexOf(document.activeElement), d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) dots[(i + d + dots.length) % dots.length].focus(); else if (e.key === "Escape") { show(false); $("paintBtn").focus(); } else return; e.preventDefault(); e.stopPropagation(); };
+  addEventListener("pointerdown", e => { if (!$("paintPal").hidden && !$("paintPal").contains(e.target)) show(false); }, true); }
 for (const e of ["ssokcars", "ssok3d"]) addEventListener(e, () => { if ($("setup").classList.contains("show")) renderSetupPane(); });   // 차 그림이 늦게 와도 홈 미리보기를 다시 그린다
 /* 한 번만 그리는 그림(홈 미리보기 · 도움말 카메라)은 크기가 바뀌면 다시 그린다: 세로로 열고 가로로 돌리면 늘어나 보였다(PM 2026-12-25) */
 { let q = 0; const redraw = () => { cancelAnimationFrame(q); q = requestAnimationFrame(() => { if ($("setup").classList.contains("show")) renderSetupPane(); if ($("help").classList.contains("show")) drawHelpCam(); }); };
@@ -679,7 +686,7 @@ window.addEventListener("keydown", e => { if (e.target.tagName === "SELECT") ret
   if (e.key === "Escape") { if ($("dvMenu").classList.contains("open")) $("dvMenu").classList.remove("open"); else guard(goHome)(); }   // 뒤로 버튼처럼 잃을 것이 있으면 묻는다
   if (e.key === "ArrowLeft" || e.key === "ArrowRight") e.preventDefault(); });
 window.addEventListener("keyup", e => { keys[e.key] = false; if ((e.key === " " || e.key === "v" || e.key === "V") && !S.brakeLatch) setBrakeD(0); });
-document.addEventListener("click", e => { if (e.target.closest("button") && document.activeElement && document.activeElement.tagName === "BUTTON") document.activeElement.blur(); });
+document.addEventListener("click", e => { if (e.target.closest("button") && document.activeElement && document.activeElement.tagName === "BUTTON" && !document.activeElement.closest("#paintPal,#paintBtn")) document.activeElement.blur(); });
 const opClose = () => { const o = $("opening"); if (!o.classList.contains("show") || o.classList.contains("leave")) return; o.classList.add("leave"); setTimeout(() => o.classList.remove("show", "leave"), 330);
   sayRec("안녕하세요. 쏙입니다.", false, true); sayRec("오늘은 어떤 주차를 연습할까요?", false, true); };   // 홈이 뜨면 인사 한 번(녹음이 있을 때, 브라우저가 첫 누름 전 재생을 막으면 조용히)   // 누르면 바로, 아니면 2.7초 뒤
 $("opening").onclick = () => { opClose(); au(); };

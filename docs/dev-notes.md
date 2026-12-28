@@ -330,3 +330,8 @@ tests/ui-copy-lint.mjs   `node tests/ui-copy-lint.mjs` — **앱 화면 글자 �
 - 웹앱, 앱, 홈페이지. 제목은 "후면 주차"를 크게, "양옆 차"를 작고 연하게(`#setupTitle small`, `bigSmall()`). 기록은 "오늘"과 "코스"를 따로 묶었다. 결과는 "실수 없이 들어갔어요. 46.2초 걸렸어요."
 - `ui-copy-lint` 가 웹 · 앱 · 홈페이지 글을 훑어 막는다(R20). 예전 웹앱(`classic.html`)과 발표 자료(`site/pt`), 녹음 목록의 옛 화면 안내 문장은 손대지 않았다.
 - 홈페이지 화면 사진 여섯 장과 카메라 한 장을 지금 화면으로 바꿨다(예전 어두운 디자인이었다).
+
+## 1.6.5: 차 색 고르기 (2026-12-28, R21)
+- 색 이름은 웹 `SSOK_VIEW.PAINT.key`, 앱 `ParkDraw.paint` 하나(white, black, blue, red). 저장은 웹 `ssok-paint`, 앱 prefs `paint`.
+- 사진은 색마다 따로 있다: `python3 tools/drive3d/paint_cars.py` 가 흰 차 사진에서 굽는다(차 사진을 바꾸면 다시 돌린다). 3D 차는 `view3d.js OWNS` 색으로 차체 재질만 바꾼다. 검은 차는 어두운 바닥에서 둘레를 옅게 밝힌다.
+- 앱 홈 미리보기는 차 사진이 늦게 읽히면 첫 장이 사진 없이 나올 수 있었다. `live.html` 이 "cars" 를 알리면 다시 청한다.

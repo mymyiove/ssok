@@ -27,6 +27,7 @@
   // 3D(preview/view3d.js): 준비되면 장면은 3D, 가이드선·글자는 같은 카메라 값(핀홀)으로 그 위에
   const G3 = () => (typeof self !== "undefined" && self.SSOK_3D && self.SSOK_3D.ready) ? self.SSOK_3D : null;
   const flat3 = (P, hfovDeg, pitchDeg) => Object.assign({}, P, { fish: 0, hfov: hfovDeg * PI / 180 }, pitchDeg ? { pitch: pitchDeg * PI / 180 } : null);
+  const PAINT = { key: "white" }, OWN2D = { white: "#e4e3e0", black: "#24262a", blue: "#1f4c8c", red: "#a01c24" };
   const DRIVER = { h: 1.4, pitch: 9 * PI / 180, hfov: 96 * PI / 180, near: 0.15, fish: 0, mirror: false, driver: true };   // 전진 = 보닛 위 눈(왼쪽 운전석 쪽): 화면 아래에 보닛 앞머리가 늘 보인다(PM 2026-12-03 · 12-25), 가이드선 없음
   const front3 = (W, H, spec) => { const hv = Math.min(26 * PI / 180, Math.atan(Math.tan(48 * PI / 180) * H / W)); return Object.assign({}, DRIVER, { h: spec.key === "TUCSON" ? 1.6 : DRIVER.h, hfov: 2 * Math.atan(Math.tan(hv) * W / H), pitch: 28 * PI / 180 - 0.76 * hv }); };   // 세로로 높은 칸은 화각을 좁힌다: 보닛 안쪽과 하늘이 커지지 않게. 투싼은 보닛이 높아 눈도 높인다
   const eye = (spec, p) => [p.x + Math.cos(p.h) * (spec.wheelbase * 0.82 + (spec.key === "TUCSON" ? 0.22 : 0)) - Math.sin(p.h) * 0.3, p.y + Math.sin(p.h) * (spec.wheelbase * 0.82 + (spec.key === "TUCSON" ? 0.22 : 0)) + Math.cos(p.h) * 0.3];
@@ -301,7 +302,7 @@
     if (snap.hazard) drawHazard3D(cam, g, snap.hazard, snap.pose, S);
     flushBuf(g); if (touch) { const hex = touch.color || "#8a8d94", tg = g.createLinearGradient(0, 0, W * 0.3, H); tg.addColorStop(0, shade(hex, 0.7)); tg.addColorStop(0.55, shade(hex, 0.45)); tg.addColorStop(1, shade(hex, 0.3)); g.fillStyle = tg; g.fillRect(0, 0, W, H);
       const hl = g.createLinearGradient(0, H * 0.2, 0, H * 0.5); hl.addColorStop(0, "rgba(255,255,255,0)"); hl.addColorStop(0.5, "rgba(255,255,255,.12)"); hl.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = hl; g.fillRect(0, H * 0.2, W, H * 0.3); }
-    if (opts.ownSide) drawOwnSide(cam, g, snap.body, "#e4e3e0", S, opts.blink, spec.key, opts.ownSide); else if (opts.ownBody) drawCar3D(cam, g, snap.body, "#e4e3e0", S, opts.blink, spec.key);
+    if (opts.ownSide) drawOwnSide(cam, g, snap.body, OWN2D[PAINT.key], S, opts.blink, spec.key, opts.ownSide); else if (opts.ownBody) drawCar3D(cam, g, snap.body, OWN2D[PAINT.key], S, opts.blink, spec.key);
   }
 
   /** 비: 렌즈에 맺힌 빗줄기(프레임마다 다른 자리 → 움직이는 느낌) + 흐림 */
@@ -454,12 +455,16 @@
   /** 오토파킹뷰(PM 2026-12-24): 플레오스 순정 자동주차 화면처럼 비스듬히 내려다본다. 주차장은 고정, 차만 움직인다.
    *  차 = 공식 외관 사진을 입힌 3D 차를 4도 간격 90각도로 구운 그림(cars/<차종>_pv_<재질>.webp, 10칸 x 9줄, 칸 5.6 x 4.9 m, 내려다보는 각도 40도). 3D 엔진이 필요 없어 앱에서도 같은 수식으로 그린다 */
   const PV = { E: 40 * PI / 180, D: 34, FW: 5.6, FH: 4.9, UP: 0.35, N: 90, CO: 10 }, PVI = {}, PVB = typeof document !== "undefined" && document.currentScript ? (document.currentScript.src || "").replace(/[^/]*$/, "") : "";
-  function pvImg(model, kind) { const k = (model || "AVANTE").toLowerCase() + "_pv_" + kind; let im = PVI[k];
+  function pvImg(model, kind) { const k = (model || "AVANTE").toLowerCase() + "_pv_" + kind + (kind === "own" ? tint() : ""); let im = PVI[k];
     if (!im && typeof Image !== "undefined") { im = PVI[k] = new Image(); im.onload = () => { im.ok = true; dispatchEvent(new Event("ssokcars")); }; im.src = PVB + "cars/" + k + ".webp"; }
     return im && im.ok ? im : null; }
   /** 정면·옆면처럼 자주 보이는 각도는 큰 그림(cars/*_hq_*.webp)으로. 옆에 선 차(앞·뒤)와 홈 미리보기의 내 차(옆)만 쓴다. bw = 거울을 뺀 차체 폭 비율 */
   const HQ = { sedan_hq_front: 0.90, suv_hq_front: 0.89, sedan_hq_back: 0.966, suv_hq_back: 0.977 };
   const HQT = { AVANTE: 0.902, GRANDEUR: 0.909, TUCSON: 0.888 };   // 위에서 본 사진(*_hq_top.webp): 거울을 뺀 차체 폭 비율
+  /** 내 차 색(PM 2026-12-28): key = white · black · blue · red. 사진은 색마다 한 장, 3D 차는 view3d.js 가 같은 key 로 칠한다. 앱은 ParkDraw.paint · LiveScene */
+  const tint = () => PAINT.key === "white" ? "" : "_" + PAINT.key, ownImg = (spec, v) => hqImg((spec.key || "AVANTE").toLowerCase() + "_hq_" + v + tint());
+  /** 검은 차는 어두운 바닥에서도 보이게 둘레를 옅게 밝힌다 */
+  const rim = (g, k) => { if (PAINT.key === "black") { g.shadowColor = "rgba(255,255,255,.75)"; g.shadowBlur = Math.max(3, k * 0.14); } };
   function hqImg(name) { let im = PVI[name]; if (!im && typeof Image !== "undefined") { im = PVI[name] = new Image(); im.onload = () => { im.ok = true; dispatchEvent(new Event("ssokcars")); }; im.src = PVB + "cars/" + name + ".webp"; } return im && im.ok ? im : null; }
   function pvReady(spec, sc, light) { if (G3() && G3().overview) return true; let ok = !!pvImg(spec.key, "own"); for (const o of sc.obs) if (o.car && !pvImg(o.model, light ? "clayL" : "clayD")) ok = false; return ok; }
   let inkCv = null;
@@ -497,20 +502,20 @@
       for (let k = 1; k <= 3; k++) { const r = base + 0.1 + k * 0.24, pts = []; for (let i = -5; i <= 5; i++) pts.push([b.c[0] + Math.cos(ang + i * 0.032) * r, b.c[1] + Math.sin(ang + i * 0.032) * r]); line(pts, 4 - k <= lv ? (k === 1 ? "#FF5A5A" : k === 2 ? "#FFA23A" : "#FFD27A") : C.off, Math.max(2, 0.13 * scale)); } } }
     const ownPhoto = im => { const b = snap.body, u = [Math.cos(b.h), Math.sin(b.h)], v = [-u[1], u[0]]; g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
       for (const [e, a] of [[0.34, 0.08], [0.24, 0.10], [0.14, 0.13], [0.05, 0.17], [-0.05, 0.22]]) { const pts = []; for (let i = 0; i < 28; i++) { const t = i / 28 * 2 * PI, c = Math.cos(t), s = Math.sin(t), q = 1 / Math.pow(Math.pow(Math.abs(c), 5) + Math.pow(Math.abs(s), 5), 0.2), x = c * q * (b.hx + e), y = s * q * (b.hy + e); pts.push([b.c[0] + u[0] * x + v[0] * y, b.c[1] + u[1] * x + v[1] * y]); } fill(pts, `rgba(0,0,0,${a})`); }   // 바닥 그림자
-      if (up) { const z = b.c[1], e = P(b.c[0], z - b.hx, 0.22), a = P(b.c[0], z + b.hx, 0.62), l = P(b.c[0] - b.hy, z, 0.75), r = P(b.c[0] + b.hy, z, 0.75), w = (r[0] - l[0]) / HQT[(spec.key || "AVANTE")]; g.drawImage(im, e[0] - w / 2, a[1], w, e[1] - a[1]); }
+      rim(g, scale); if (up) { const z = b.c[1], e = P(b.c[0], z - b.hx, 0.22), a = P(b.c[0], z + b.hx, 0.62), l = P(b.c[0] - b.hy, z, 0.75), r = P(b.c[0] + b.hy, z, 0.75), w = (r[0] - l[0]) / HQT[(spec.key || "AVANTE")]; g.drawImage(im, e[0] - w / 2, a[1], w, e[1] - a[1]); }
       else { const e = P(b.c[0], b.c[1] - b.hy), s0 = sAt(b.c[0], b.c[1]), w = 2 * b.hx * s0, hh = w * im.height / im.width; g.drawImage(im, e[0] - w / 2, e[1] - hh + 0.10 * s0, w, hh); }
       g.restore(); };
     if (D3) { const hz = snap.hazard; if (hz) { const ring = []; for (let i = 0; i < 24; i++) ring.push([hz.pos[0] + Math.cos(i / 24 * 2 * PI) * (hz.r + 0.45), hz.pos[1] + Math.sin(i / 24 * 2 * PI) * (hz.r + 0.45)]); fill(ring, "rgba(255,70,70,.45)"); line(ring, "#FF4646", Math.max(2, 0.06 * scale), null, true); }
-      const own = up ? hqImg((spec.key || "AVANTE").toLowerCase() + "_hq_top") : opts.hi && Math.cos(snap.pose.h) > 0.995 ? hqImg((spec.key || "AVANTE").toLowerCase() + "_hq_side") : null;   // 내 차는 순정 어라운드뷰처럼 사진 한 장(PM 2026-12-27 "우리차만 멋지게"). 늘 같은 각도로 보이는 화면에서만
+      const own = up ? ownImg(spec, "top") : opts.hi && Math.cos(snap.pose.h) > 0.995 ? ownImg(spec, "side") : null;   // 내 차는 순정 어라운드뷰처럼 사진 한 장(PM 2026-12-27 "우리차만 멋지게"). 늘 같은 각도로 보이는 화면에서만
       if (G.overview(out, W, H, { noOwn: !!own, T: up ? [T[0] * tc + T[1] * ts, T[1] * tc - T[0] * ts] : T, h: up ? snap0.pose.h : PI / 2, D: PV.D, E, f, cx, cy }, inkCv, S, spec, snap0, sc0)) { if (own) { g = out; ownPhoto(own); } if (opts.blink) glow(out, snap.body, snap.pose.h); return { P, scale, X: x => P(x, T[1])[0], Y: y => P(T[0], y)[1] }; }
       return drawTopView(out, W, H, S, spec, snap0, sc0, steer, opts); }   // 도중에 꺼지면 종전 그림
     // 서 있는 것: 먼 것부터
     const car = (b, h, model, kind, mine) => { const u = [Math.cos(h), Math.sin(h)], v = [-u[1], u[0]];
       for (const [e, a] of [[0.26, 0.07], [0.16, 0.10], [0.06, 0.16], [-0.04, 0.24]]) { const pts = []; for (let i = 0; i < 24; i++) { const t = i / 24 * 2 * PI, c = Math.cos(t), s = Math.sin(t), q = 1 / Math.pow(Math.pow(Math.abs(c), 5) + Math.pow(Math.abs(s), 5), 0.2); const x = c * q * (b.hx + e), y = s * q * (b.hy + e); pts.push([b.c[0] + u[0] * x + v[0] * y, b.c[1] + u[1] * x + v[1] * y]); } fill(pts, `rgba(0,0,0,${light ? a * 0.32 : a})`); }
-      const along = Math.abs(u[1]) > 0.995 && !up, flat = Math.abs(u[0]) > 0.995, nm = !mine && along ? `${model === "TUCSON" ? "suv" : "sedan"}_hq_${u[1] < 0 ? "front" : "back"}` : null, hq = nm ? hqImg(nm + (light ? "L" : "D")) : mine && opts.hi && flat ? hqImg((model || "AVANTE").toLowerCase() + "_hq_side") : null;
+      const along = Math.abs(u[1]) > 0.995 && !up, flat = Math.abs(u[0]) > 0.995, nm = !mine && along ? `${model === "TUCSON" ? "suv" : "sedan"}_hq_${u[1] < 0 ? "front" : "back"}` : null, hq = nm ? hqImg(nm + (light ? "L" : "D")) : mine && opts.hi && flat ? ownImg(spec, "side") : null;
       if (hq) { g.save(); g.imageSmoothingQuality = "high"; const s0 = sAt(b.c[0], b.c[1]);
         if (nm) { const a = P(b.c[0], b.c[1] + b.hx), e = P(b.c[0], b.c[1] - b.hx), w = 2 * b.hy / HQ[nm] * s0, hh = w * hq.height / hq.width * 1.16; g.transform(1, 0, (e[0] - a[0]) / (e[1] - a[1]), 1, e[0], e[1]); g.drawImage(hq, -w / 2, -hh - 0.02 * s0, w, hh); }
-        else { const e = P(b.c[0], b.c[1] - b.hy), w = 2 * b.hx * s0, hh = w * hq.height / hq.width; g.translate(e[0], e[1]); if (u[0] < 0) g.scale(-1, 1); g.drawImage(hq, -w / 2, -hh + 0.10 * s0, w, hh); }
+        else { const e = P(b.c[0], b.c[1] - b.hy), w = 2 * b.hx * s0, hh = w * hq.height / hq.width; g.translate(e[0], e[1]); if (u[0] < 0) g.scale(-1, 1); if (!light) rim(g, scale); g.drawImage(hq, -w / 2, -hh + 0.10 * s0, w, hh); }
         g.restore(); return; }
       const im = pvImg(model, kind), fw = im.width / PV.CO, fh = im.height / (PV.N / PV.CO), ppm = fw / PV.FW, k = sAt(b.c[0], b.c[1]) / ppm, yaw = (h + Math.atan2(b.c[0] - T[0], b.c[1] - T[1] + PV.D * cE)) * 180 / PI / 4, i0 = Math.round(yaw), i = ((i0 % PV.N) + PV.N) % PV.N, q = P(b.c[0], b.c[1]);
       g.save(); g.imageSmoothingQuality = "high"; const ph = i0 * 4 * PI / 180 - h, cp = Math.cos(ph), sp = Math.sin(ph), s0 = sAt(b.c[0], b.c[1]), jx = P(b.c[0] + 0.5, b.c[1]), jx0 = P(b.c[0] - 0.5, b.c[1]), jy = P(b.c[0], b.c[1] + 0.5), jy0 = P(b.c[0], b.c[1] - 0.5), X = [(jx[0] - jx0[0]) / s0, (jx[1] - jx0[1]) / s0], Y = [(jy[0] - jy0[0]) / s0, (jy[1] - jy0[1]) / s0];   // 카메라가 차 쪽으로 돈 만큼 사진이 기울어 보이던 것(PM 2026-12-24): 바닥의 가로 · 세로 방향을 화면 원근에 맞춘다
@@ -666,5 +671,5 @@
 
   function drawPreview(g, W, H, S, spec, sc, light) { const snap = { pose: sc.start, body: S.body(spec, sc.start), reverse: !sc.forward, phase: "READY", hazard: null }; const y1 = Math.max(sc.start.y + 3.6, sc.slot.c[1] + 4.4), x = sc.slot.c[0], sx = sc.start.x, fr = [Math.min(x - 5.4, sx - 1.9), Math.max(x + 5.4, sx + spec.length - 0.3), Math.min(sc.start.y - 2.2, sc.slot.c[1] - (Math.abs(Math.cos(sc.slot.h)) > 0.7 ? 1.9 : 3.3)), y1]; for (const q of S.corners(sc.slot)) { fr[0] = Math.min(fr[0], q[0] - 0.4); fr[1] = Math.max(fr[1], q[0] + 0.4); fr[2] = Math.min(fr[2], q[1] - 0.4); fr[3] = Math.max(fr[3], q[1] + 0.4); }   /* 파란 칸은 늘 다 보인다(사선 칸 아래 모서리가 잘리던 것, 외부 평가 16차) */ drawTopView(g, W, H, S, spec, snap, sc, 0, { guide: false, light, hi: true, frame: fr }); }   // 홈 미리보기에도 목표 자리 점선(고르기 전에 전진·후진이 보이게)
 
-  return { STATS, drawCamera, drawMirror, mirrorSees, drawTopView, pvReady, drawPreview, drawWheel, drawCluster, drawReplay, drawReplayTop, UPX, sensors, pdwLevel, REAR, FRONT, SIDE };
+  return { STATS, PAINT, drawCamera, drawMirror, mirrorSees, drawTopView, pvReady, drawPreview, drawWheel, drawCluster, drawReplay, drawReplayTop, UPX, sensors, pdwLevel, REAR, FRONT, SIDE };
 });

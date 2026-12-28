@@ -236,6 +236,7 @@ class MainActivity : AppCompatActivity() {
     private fun neighOpts() { val k = Kind.values()[max(0, v<Spinner>(R.id.fKind).selectedItemPosition)]; val sp = v<Spinner>(R.id.fNeigh); val o = if (k == Kind.PERP_REV || k == Kind.PERP_FWD) listOf("없음", "있음", "기둥 옆") else listOf("없음", "있음"); setT(R.id.fNeighT, if (k == Kind.PARALLEL) "앞뒤 차" else "옆 차")
         if (o.size != neighN) { neighN = o.size; val p = sp.selectedItemPosition; sp.adapter = ArrayAdapter(this, R.layout.spin_item, android.R.id.text1, o).apply { setDropDownViewResource(R.layout.spin_drop) }; sp.setSelection(if (p in o.indices) p else 1) } }
     private fun renderSetupPane() {
+        paintShow(false)
         val opt = currentOpt(); v<View>(R.id.freeOpts).visibility = if (stageIdx == FREE) View.VISIBLE else View.GONE; v<View>(R.id.startMistake).visibility = if (opt.kind == Kind.PERP_REV) View.VISIBLE else View.GONE
         setT(R.id.setupTitle, when (stageIdx) { FREE -> "자유 연습"; COURSE -> "3개 연속"; DAILY3 -> "오늘 3개"; else -> bigSmall(stripNo(opt.title).substringBefore(", "), subOf(opt)) })
         // 상황 번호는 화면 어디에도 안 보인다(PM 2026-10-27): seed 는 같은 상황 다시 · 기록에만
@@ -243,6 +244,21 @@ class MainActivity : AppCompatActivity() {
         renderLb(); val pv = v<TopView>(R.id.preview); val sc = Scenario.build(spec, opt, seed); val pe = GameEngine(spec, seed = seed); pe.load(sc)
         pv.engine = pe; pv.snap = pe.tick(VehicleState(brake = true, gear = GearState.PARK, sourceName = "sim"), 0.0); pv.guide = false; pv.pdw = false; pv.ghost = true; pv.preview = true; pv.invalidate(); livePreview()   // 홈 미리보기에도 목표 자리 점선
     }
+
+    // ---- 차 색(PM 2026-12-28) ---- 평소엔 색 점 하나, 누르면 차 이름 자리가 색 네 개로 바뀌고 고르면 돌아온다
+    /** 도장 색 구슬(pleos.css #paintBtn i 와 같은 색): 흰색이 빈 동그라미로 보이지 않게 옅은 입체감 */
+    private fun paintDot(k: String, c: Int, on: Boolean): android.graphics.drawable.Drawable { val d = resources.displayMetrics.density; fun oval() = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL }
+        val (hi, lo) = when (k) { "white" -> 0xFFFFFFFF.toInt() to 0xFFBFC4CA.toInt(); "black" -> 0xFF6A6F77.toInt() to 0xFF0B0C0E.toInt(); "blue" -> 0xFF6E9BDB.toInt() to 0xFF12305C.toInt(); else -> 0xFFE0666D.toInt() to 0xFF6A0F15.toInt() }
+        val dot = oval().apply { gradientType = android.graphics.drawable.GradientDrawable.RADIAL_GRADIENT; setGradientCenter(0.34f, 0.28f); gradientRadius = 31 * d; colors = intArrayOf(hi, c, lo); if (k == "white" || k == "black") setStroke((1.5f * d).toInt(), 0xFF80848C.toInt()) }
+        val ring = oval().apply { setColor(0); setStroke((3 * d).toInt(), if (on) col(R.color.accent) else 0) }
+        return android.graphics.drawable.LayerDrawable(arrayOf(ring, dot)).apply { val n = (46 * d).toInt(); val q = (7 * d).toInt(); setLayerSize(0, n, n); setLayerInset(1, q, q, q, q) } }
+    private fun paintShow(open: Boolean) { v<View>(R.id.paintPal).visibility = if (open) View.VISIBLE else View.GONE; for (id in intArrayOf(R.id.paintBtn, R.id.carSeg)) v<View>(id).visibility = if (open) View.INVISIBLE else View.VISIBLE }
+    private fun paintDraw() { val P = app.parkingcoach.render.ParkDraw; val pal = v<LinearLayout>(R.id.paintPal)
+        P.PAINTS.forEachIndexed { i, (k, name, c) -> (pal.getChildAt(i) as android.widget.ImageButton).let { b -> b.setImageDrawable(paintDot(k, c, P.paint == k)); b.contentDescription = name; b.isSelected = P.paint == k } }
+        v<android.widget.ImageButton>(R.id.paintBtn).setImageDrawable(P.PAINTS.first { it.first == P.paint }.let { paintDot(it.first, it.third, false) }) }
+    private fun paintInit() { val P = app.parkingcoach.render.ParkDraw; val k0 = prefs.getString("paint", "white"); P.paint = P.PAINTS.firstOrNull { it.first == k0 }?.first ?: "white"; paintDraw()
+        v<View>(R.id.paintBtn).setOnClickListener { paintShow(true) }; val pal = v<LinearLayout>(R.id.paintPal)
+        P.PAINTS.forEachIndexed { i, (k, _, _) -> pal.getChildAt(i).setOnClickListener { P.paint = k; prefs.edit().putString("paint", k).apply(); paintDraw(); paintShow(false); renderSetupPane() } } }
 
     // ---- 로드 / 시작 / 홈 ----
     private var demoMistake: String? = null
@@ -653,8 +669,9 @@ class MainActivity : AppCompatActivity() {
         v<View>(R.id.soundBtn).setOnClickListener { v<View>(R.id.dSound).performClick() }; syncSound()
         v<View>(R.id.resetBtn).setOnClickListener { if (demo != null) load(true, true, demoMistake) else guard("again") { load(true) } }
         // 카메라 화면을 끌어도 핸들(시뮬)
-        if (use3d) live = LiveScene(this, v<View>(R.id.drive).parent as android.view.ViewGroup) { if (live?.ready != true) liveMode(0); livePreview() }.also { it.start() }
+        if (use3d) live = LiveScene(this, v<View>(R.id.drive).parent as android.view.ViewGroup, { if (v<View>(R.id.setup).visibility == View.VISIBLE) livePreview() }) { if (live?.ready != true) liveMode(0); livePreview() }.also { it.start() }
         // 홈
+        paintInit()
         for ((id, k) in listOf(R.id.carAvante to CarSpec.AVANTE, R.id.carGrandeur to CarSpec.GRANDEUR, R.id.carTucson to CarSpec.TUCSON)) v<Button>(id).setOnClickListener { spec = k; prefs.edit().putString("car", spec.key).apply(); renderList(); renderSetupPane() }
         v<View>(R.id.startBtn).setOnClickListener { prefs.edit().putInt("stage", min(stageIdx, Stages.ALL.size)).apply(); mode = "score"; load(true); start() }   // 미리보기에서 본 그 상황으로
         v<View>(R.id.startGuide).setOnClickListener { prefs.edit().putInt("stage", min(stageIdx, Stages.ALL.size)).apply(); mode = "guide"; load(true); start() }

@@ -155,7 +155,7 @@ button.on{background:var(--ink);color:var(--ink-fg)}
 .setup .pane .opts{order:2}.setup .pane .lb{order:3}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .opts label{display:flex;flex-direction:column;gap:4px;font-size:24px;color:var(--fg2)}
-.opts label.carRow{flex-direction:row;align-items:center;gap:14px}.opts .carIco{width:44px;height:30px;flex:none;color:var(--fg2)}
+.opts .carRow{flex-direction:row;align-items:center;gap:14px}.opts .carIco{width:44px;height:30px;flex:none;color:var(--fg2)}
 .seg{display:flex;gap:4px;padding:4px;border-radius:var(--r-ctl);background:var(--s1)}
 .seg button{background:transparent;border-radius:12px;font-size:24px;color:var(--fg2);min-width:112px}
 .seg button.on{background:var(--ink);color:var(--ink-fg)}

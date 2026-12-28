@@ -36,7 +36,7 @@ function prep(gltf, wx, wr, drop = 0) {
 /** 외관 사진을 입힌 재질. 흰 차 사진이라 도장 부분에만 색을 곱해 다른 색 차를 만든다(유리 · 타이어는 그대로).
  *  사진 색과 높이로 유리(위쪽의 검은 면) · 도장(밝은 면) · 고무와 플라스틱(아래쪽의 검은 면)을 갈라 비치는 정도를 다르게 한다. belt = 유리가 시작되는 높이(차 길이 1 기준), 0 이면 휠 */
 function paint(M, hex, belt = 0) { const key = M.map.uuid + hex + belt; if (!paintCache.has(key)) { const col = new THREE.Color(hex), hsl = col.getHSL({}), m = new THREE.MeshStandardMaterial({ map: M.map, roughness: 0.5, metalness: 0, envMap: carEnv, envMapIntensity: 1 }), u = { value: col }, ub = { value: belt || 99 }, um = { value: hsl.l > 0.8 ? 0 : 0.25 };
-    m.userData.u = u; m.onBeforeCompile = s => { s.uniforms.uPaint = u; s.uniforms.uBelt = ub; s.uniforms.uMet = um; s.uniforms.uOwn = { value: hex === OWN ? 1 : 0 }; s.vertexShader = "varying float vCy; varying vec3 vCp;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvCy = position.y; vCp = position;");
+    m.userData.u = u; m.onBeforeCompile = s => { s.uniforms.uPaint = u; s.uniforms.uBelt = ub; s.uniforms.uMet = um; s.uniforms.uOwn = { value: Object.values(OWNS).includes(hex) ? 1 : 0 }; s.vertexShader = "varying float vCy; varying vec3 vCp;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvCy = position.y; vCp = position;");
       s.fragmentShader = "uniform vec3 uPaint; uniform float uBelt, uMet, uOwn; varying float vCy; varying vec3 vCp; uniform mat3 normalMatrix;\n" + s.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
         float cHi = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)), cLo = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)), cSat = smoothstep(0.35, 0.6, (cHi - cLo) / max(cHi, 0.02));
         vec3 cBlur = textureLod(map, vMapUv, 5.0).rgb; float cBody = uBelt > 50.0 ? 0.0 : smoothstep(0.16, 0.42, cHi) * (1.0 - cSat), cGlass = smoothstep(uBelt - 0.004, uBelt + 0.006, vCy) * (1.0 - smoothstep(0.05, 0.16, cHi));
@@ -97,7 +97,7 @@ function small(gltf, drop = 0) { let m; gltf.scene.updateMatrixWorld(true); gltf
 function crowd(scene, list, cx, cy) { const by = {}; for (const q of list) { const k = q[0] + (q[1].c[0] > cx) + (q[1].c[1] > cy); (by[k] = by[k] || []).push(q); }   // 네 구석으로 나눠 안 보이는 쪽은 건너뛴다
   for (const L of Object.values(by)) { const M = FAR[L[0][0]];
     const im = new THREE.InstancedMesh(M.geo, clay(M), L.length), o = new THREE.Object3D(); L.forEach((q, i) => { const b = q[1], l = b.hx * 2; o.scale.set(l, l, l * (b.hy * 2) / (M.width * l)); o.position.set(b.c[0], 0, -b.c[1]); o.rotation.y = b.h; o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.receiveShadow = true; im.computeBoundingSphere(); scene.add(im); } }
-const OWN = "#d2d4d5";   // 내 차: 흰색. 옆 차는 모두 회색 모형이라 한눈에 찾는다(PM 2026-12-27)
+const OWN = "#d2d4d5", OWNS = { white: OWN, black: "#17191c", blue: "#1a4487", red: "#981820" };   // 내 차: 흰색(고르면 검정 · 파랑 · 빨강, view.js PAINT). 옆 차는 모두 회색 모형이라 한눈에 찾는다(PM 2026-12-27)
 function placeCar(grp, b) { const M = grp.userData.M, L = b.hx * 2, sW = (b.hy * 2) / (M.width * L); grp.scale.set(L, L, L * sW); grp.position.set(b.c[0], 0, -b.c[1]); grp.rotation.y = b.h; }
 
 const BLOB = () => tex(128, 128, (g, w, h) => { const r = g.createRadialGradient(w / 2, h / 2, 6, w / 2, h / 2, w / 2); r.addColorStop(0, "rgba(0,0,0,.7)"); r.addColorStop(0.65, "rgba(0,0,0,.42)"); r.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = r; g.fillRect(0, 0, w, h); });
@@ -245,6 +245,8 @@ function build(S, spec, sc) {
   return { sc, env, scene, floor, cut, hide, roof, mark: markMesh, shiny: !!floorM.userData.shiny, own, hz, hzType: null, doneMesh, sun };
 }
 
+/** 내 차 색 맞추기: 차체 재질만 바꾼다(번호판 · 바퀴는 그대로) */
+function dress(own) { const M = own.userData.M, m = paint(M, OWNS[self.SSOK_VIEW && self.SSOK_VIEW.PAINT.key] || OWN, M.height * 0.655); if (own.children[0].material !== m) own.children[0].material = m; }
 /** 돌발(보행자 · 아이 · 카트 미는 사람): 동작 사진 10칸(5×2) = 걷기 6 · 서기 · 인사 · 놀람 2. 카메라 쪽을 보게 세우고 칸을 넘겨 움직인다.
  *  크기와 칸 고르기는 sim.js hazPic · hazFrame(앱 Hazard.frame 과 같다) */
 function buildHazard(grp, h, S) { grp.clear(); const I = S.hazPic(h.type), k = I.k, t = TX["h_" + k], w = t.image.width / 5 / I.px, H = t.image.height / I.rows / I.px;
@@ -274,13 +276,13 @@ API.overview = function (g, W, H, C, ink, S, spec, snap, sc) {
     if (!INK.m) { INK.m = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.ShaderMaterial({ uniforms: { t: { value: null }, q: { value: new THREE.Vector2() } }, vertexShader: "void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", fragmentShader: "uniform sampler2D t; uniform vec2 q; void main(){ gl_FragColor = texture2D(t, gl_FragCoord.xy / q); }", transparent: true, depthWrite: false, premultipliedAlpha: true })); INK.m.rotation.x = -Math.PI / 2; INK.m.renderOrder = 9; }
     if (!INK.t || INK.t.image !== ink || INK.w !== W || INK.h !== H) { if (INK.t) INK.t.dispose(); INK.t = new THREE.CanvasTexture(ink); INK.t.premultiplyAlpha = true; INK.t.generateMipmaps = false; INK.t.minFilter = THREE.LinearFilter; INK.w = W; INK.h = H; }
     INK.t.needsUpdate = true; INK.m.material.uniforms.t.value = INK.t; INK.m.material.uniforms.q.value.set(W, H); INK.m.position.set(C.T[0], 0.014, -C.T[1]); c.scene.add(INK.m);
-    c.own.visible = !C.noOwn; placeCar(c.own, snap.body); c.doneMesh.visible = false; c.mark.visible = false; for (const m of c.hide) m.visible = false; if (c.roof) c.roof.visible = false; fog.near = 500; fog.far = 900;
+    c.own.visible = !C.noOwn; dress(c.own); placeCar(c.own, snap.body); c.doneMesh.visible = false; c.mark.visible = false; for (const m of c.hide) m.visible = false; if (c.roof) c.roof.visible = false; fog.near = 500; fog.far = 900;
     for (const q of c.cut) { q.m.visible = q.h > 0; if (q.h > 0) { q.m.scale.y = q.h / q.z; q.m.position.y = q.h / 2; } }
     const back = C.D * Math.cos(C.E), eye = [C.T[0] - back * Math.cos(C.h), C.T[1] - back * Math.sin(C.h)]; putHazard(S, snap.hazard, { pos: eye, yaw: C.h });   // h = 화면 위쪽이 되는 방향
     const cv = R.domElement; if (cv.width < W || cv.height < H) R.setSize(Math.max(cv.width, W), Math.max(cv.height, H), false);
     const n = 6, k = n / C.f; oc.position.set(eye[0], C.D * Math.sin(C.E), -eye[1]); oc.up.set(0, 1, 0); oc.lookAt(C.T[0], 0, -C.T[1]); oc.near = n; oc.far = 160;
     oc.projectionMatrix.makePerspective(-C.cx * k, (W - C.cx) * k, C.cy * k, -(H - C.cy) * k, n, 160); oc.projectionMatrixInverse.copy(oc.projectionMatrix).invert();
-    const sh = shade("t", snap, C.h), lk = LIT.k.value, rk = REFL.k.value, fc = c.floor.material.color, f0 = fc.getHex(); REFL.k.value = LIT.k.value = 0; const ou = paint(c.own.userData.M, OWN, c.own.userData.M.height * 0.655).userData.u.value, o0 = ou.clone(); ou.multiplyScalar(c.env === "underground" ? 1.35 : 1);   // 위에서 봐도 내 차는 희게
+    const sh = shade("t", snap, C.h), lk = LIT.k.value, rk = REFL.k.value, fc = c.floor.material.color, f0 = fc.getHex(); REFL.k.value = LIT.k.value = 0; const ou = c.own.children[0].material.userData.u.value, o0 = ou.clone(); ou.multiplyScalar(c.env === "underground" ? 1.35 : 1);   // 위에서 봐도 내 차는 희게
     if (c.env === "rain") fc.setHex(0xb4bcc6); else if (c.env === "underground") fc.setHex(0xb9beb9);   // 비침을 끈 만큼 바닥 색을 맞춘다
      R.setViewport(0, 0, W, H); R.setScissor(0, 0, W, H); R.setScissorTest(true); R.render(c.scene, oc); sh.map = c.sun.shadow.map; REFL.k.value = rk; LIT.k.value = lk; ou.copy(o0); fc.setHex(f0);
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(cv, 0, cv.height - H, W, H, 0, 0, W, H); g.restore();
@@ -296,7 +298,7 @@ API.render = function (g, W, H, C, S, spec, snap, sc, opts) {
   const t0 = performance.now();
   try {
     pick(S, spec, sc);
-    const own = opts && (opts.ownSide || opts.ownBody); cur.own.visible = !!own; if (own) placeCar(cur.own, snap.body);
+    const own = opts && (opts.ownSide || opts.ownBody); cur.own.visible = !!own; if (own) dress(cur.own); if (own) placeCar(cur.own, snap.body);
     // 내 차 바퀴: 간 거리만큼 굴린다(사이드미러에서 뒷바퀴가 도는 것이 보인다)
     { const ps = snap.pose, lp = cur.lastPose; if (lp && (lp.x !== ps.x || lp.y !== ps.y)) cur.travel = (cur.travel || 0) + (ps.x - lp.x) * Math.cos(ps.h) + (ps.y - lp.y) * Math.sin(ps.h); cur.lastPose = { x: ps.x, y: ps.y };
       const L = snap.body.hx * 2;
