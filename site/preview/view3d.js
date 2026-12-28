@@ -180,7 +180,7 @@ function build(S, spec, sc) {
   // 장애물: 차 · 기둥 · 벽 · 연석
   const conc = o => lit(new THREE.MeshStandardMaterial(Object.assign({ map: TX.t_wall2, normalMap: TX.n_wall2, normalScale: new THREE.Vector2(1.3, 1.3), color: under ? 0xffffff : 0xf4f4f0, roughness: 0.86, emissive: 0xffffff, emissiveMap: TX.t_wall2, emissiveIntensity: under ? 0.10 : night ? 0.02 : 0.12 }, o)));
   const pillarM = conc(), wallM = conc(), stripeM = lit(new THREE.MeshStandardMaterial({ map: stripeTex, roughness: 0.62 })), curbM = lit(new THREE.MeshStandardMaterial({ map: TX.t_ceil2, color: 0xc4c5c6, roughness: 0.95 })), capM = new THREE.MeshStandardMaterial({ map: TX.t_ceil2, color: 0xdadbd8, roughness: 0.9 });
-  const parked = []; carNo = 0;   // 서 있는 차(차 밑 그늘)
+  const parked = [], posts = []; carNo = 0;   // 서 있는 차(차 밑 그늘)
   let k = 0; const hide = [], cut = [], tall = (m, z, h) => { cut.push({ m, z, h }); return m; }, roof = under ? new THREE.Group() : null; if (roof) scene.add(roof);   // cut = 위에서 볼 때 낮게 자르는 것(h = 자른 높이, 0 이면 숨김)
   const hideTop = m => { hide.push(m); return m; };
   // 기둥: 콘크리트 + 모서리 보호대 + 구역 번호판
@@ -220,7 +220,7 @@ function build(S, spec, sc) {
     // 연습 구역 바깥: 사방 벽 · 기둥 · 서 있는 차(보이기만 한다). 멀리가 검게 비지 않게
     const far = [], put = (x, y, h, hx, hy) => S.obb([x, y], h, hx, hy); for (const b of [put(cx, cy + ey, 0, ex, 0.15), put(cx, cy - ey, 0, ex, 0.15), put(cx - ex, cy, 0, 0.15, ey), put(cx + ex, cy, 0, 0.15, ey)]) { scene.add(wallUV(boxAt(b, 0, 2.75, wallM))); dress(b, 13); }
     const clear = (x, y, r) => Math.abs(x - cx) > B.hx + r || Math.abs(y - cy) > B.hy + r, free = (x, y, r) => clear(x, y, r) && !sc.obs.some(o => S.distPoint(o.b, [x, y]) < r);
-    for (let x = cx - ex + 4; x < cx + ex; x += 7.8) for (let y = cy - ey + 5.6; y < cy + ey; y += 8) if (free(x, y, 1)) far.push(put(x, y, 0, 0.35, 0.35)); for (const b of far) pillar(b, 2.75); scene.add(contact(S, far, 0.5, 0.4));
+    for (let x = cx - ex + 4; x < cx + ex; x += 7.8) for (let y = cy - ey + 5.6; y < cy + ey; y += 8) if (free(x, y, 1)) far.push(put(x, y, 0, 0.35, 0.35)); posts.push(...far); for (const b of far) pillar(b, 2.75); scene.add(contact(S, far, 0.5, 0.4));
     let n = 0; for (const y of [cy + ey - 3.2, cy - ey + 3.2]) for (let x = cx - ex + 6; x < cx + ex - 3; x += 2.6) { if ((n++ * 7) % 5 < 2 || !free(x, y, 3.2)) continue; const kd = ["avante", "tucson", "grandeur"][n % 3], L = [4.765, 4.64, 5.05][n % 3], c = mock(kd); const b = S.obb([x, y], y > cy ? -Math.PI / 2 : Math.PI / 2, L / 2, 0.93); placeCar(c, b); parked.push(b); scene.add(c); }
     for (const x of [cx + ex - 3.2, cx - ex + 3.2]) for (let y = cy - ey + 7.5; y < cy + ey - 7; y += 2.6) { if ((n++ * 3) % 5 < 2 || !free(x, y, 3.2)) continue; const c = mock(["avante", "tucson", "grandeur"][n % 3]); const b = S.obb([x, y], x > cx ? Math.PI : 0, [2.38, 2.32, 2.52][n % 3], 0.93); placeCar(c, b); parked.push(b); scene.add(c); }
   }
@@ -242,7 +242,7 @@ function build(S, spec, sc) {
   // 내 차(사이드미러에서만 보인다) · 돌발(사람·아이·카트)
   const own = makeCar((spec.key || "AVANTE").toLowerCase(), OWN); own.visible = false; scene.add(own);
   const hz = new THREE.Group(); hz.visible = false; scene.add(hz);
-  return { sc, env, scene, floor, cut, hide, roof, mark: markMesh, shiny: !!floorM.userData.shiny, own, hz, hzType: null, doneMesh, sun };
+  return { sc, env, scene, floor, cut, hide, roof, mark: markMesh, extra: [...parked.filter(b => !sc.obs.some(o => o.b === b)).map(b => ({ b, car: true })), ...posts.map(b => ({ b, label: "기둥" }))], shiny: !!floorM.userData.shiny, own, hz, hzType: null, doneMesh, sun };
 }
 
 /** 내 차 색 맞추기: 차체 재질만 바꾼다(번호판 · 바퀴는 그대로) */
@@ -268,14 +268,16 @@ function shade(kind, snap, yaw) { const c = cur, m = c.shadows = c.shadows || {}
 const GATE = {}; API.gate = function (name, every, key, tail = 0) { const n = performance.now(), q = GATE[name] = GATE[name] || { at: -1e9, ch: 0, key: null }; if (q.key !== key) { q.ch = n; q.pend = true; q.key = key; } if (n - q.at < every - 3 || !q.pend && n - q.ch > tail && n - q.at < 1000) return false; q.at = n; q.pend = false; return true; };
 /** 위에서 비스듬히 본 주차장(홈 미리보기 · 어라운드뷰 · 주차 순서 · 결과). C = { T:[x,y] 바라보는 곳, D 거리, E 각도, f, cx, cy } = view.js drawParkView 의 투영과 같은 값.
  *  ink = 바닥에 붙일 표시(들어갈 칸 · 노란 선)를 화면 좌표로 그린 캔버스: 바닥 바로 위 판에 입혀 차가 자연스럽게 가린다. 천장은 걷고 벽 · 기둥은 낮게 자른다 */
+/** 연습 칸 밖에 세워 둔 차 · 기둥(어라운드뷰에서 시선을 막는 것) */
+API.extra = sc => { const c = held.find(q => q.sc === sc); return c ? c.extra : []; };
 const oc = new THREE.PerspectiveCamera(), INK = { m: null, t: null };
 API.overview = function (g, W, H, C, ink, S, spec, snap, sc) {
   if (!API.ready || R.getContext().isContextLost()) return false;
   try {
     pick(S, spec, sc); const c = cur, fog = c.scene.fog, fn = fog.near, ff = fog.far;
     if (!INK.m) { INK.m = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.ShaderMaterial({ uniforms: { t: { value: null }, q: { value: new THREE.Vector2() } }, vertexShader: "void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", fragmentShader: "uniform sampler2D t; uniform vec2 q; void main(){ gl_FragColor = texture2D(t, gl_FragCoord.xy / q); }", transparent: true, depthWrite: false, premultipliedAlpha: true })); INK.m.rotation.x = -Math.PI / 2; INK.m.renderOrder = 9; }
-    if (!INK.t || INK.t.image !== ink || INK.w !== W || INK.h !== H) { if (INK.t) INK.t.dispose(); INK.t = new THREE.CanvasTexture(ink); INK.t.premultiplyAlpha = true; INK.t.generateMipmaps = false; INK.t.minFilter = THREE.LinearFilter; INK.w = W; INK.h = H; }
-    INK.t.needsUpdate = true; INK.m.material.uniforms.t.value = INK.t; INK.m.material.uniforms.q.value.set(W, H); INK.m.position.set(C.T[0], 0.014, -C.T[1]); c.scene.add(INK.m);
+    if (ink) { if (!INK.t || INK.t.image !== ink || INK.w !== W || INK.h !== H) { if (INK.t) INK.t.dispose(); INK.t = new THREE.CanvasTexture(ink); INK.t.premultiplyAlpha = true; INK.t.generateMipmaps = false; INK.t.minFilter = THREE.LinearFilter; INK.w = W; INK.h = H; }
+    INK.t.needsUpdate = true; INK.m.material.uniforms.t.value = INK.t; INK.m.material.uniforms.q.value.set(W, H); INK.m.position.set(C.T[0], 0.014, -C.T[1]); c.scene.add(INK.m); }
     c.own.visible = !C.noOwn; dress(c.own); placeCar(c.own, snap.body); c.doneMesh.visible = false; c.mark.visible = false; for (const m of c.hide) m.visible = false; if (c.roof) c.roof.visible = false; fog.near = 500; fog.far = 900;
     for (const q of c.cut) { q.m.visible = q.h > 0; if (q.h > 0) { q.m.scale.y = q.h / q.z; q.m.position.y = q.h / 2; } }
     const back = C.D * Math.cos(C.E), eye = [C.T[0] - back * Math.cos(C.h), C.T[1] - back * Math.sin(C.h)]; putHazard(S, snap.hazard, { pos: eye, yaw: C.h });   // h = 화면 위쪽이 되는 방향

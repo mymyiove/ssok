@@ -30,6 +30,7 @@
   const PAINT = { key: "white" }, OWN2D = { white: "#e4e3e0", black: "#24262a", blue: "#1f4c8c", red: "#a01c24" };
   const DRIVER = { h: 1.4, pitch: 9 * PI / 180, hfov: 96 * PI / 180, near: 0.15, fish: 0, mirror: false, driver: true };   // 전진 = 보닛 위 눈(왼쪽 운전석 쪽): 화면 아래에 보닛 앞머리가 늘 보인다(PM 2026-12-03 · 12-25), 가이드선 없음
   const front3 = (W, H, spec) => { const hv = Math.min(26 * PI / 180, Math.atan(Math.tan(48 * PI / 180) * H / W)); return Object.assign({}, DRIVER, { h: spec.key === "TUCSON" ? 1.6 : DRIVER.h, hfov: 2 * Math.atan(Math.tan(hv) * W / H), pitch: 28 * PI / 180 - 0.76 * hv }); };   // 세로로 높은 칸은 화각을 좁힌다: 보닛 안쪽과 하늘이 커지지 않게. 투싼은 보닛이 높아 눈도 높인다
+  const STOP_Z = { AVANTE: 0.69, GRANDEUR: 0.82, TUCSON: 1.03 };   // 멈출 선이 보닛 끝에 닿아 보이는 높이(m)
   const eye = (spec, p) => [p.x + Math.cos(p.h) * (spec.wheelbase * 0.82 + (spec.key === "TUCSON" ? 0.22 : 0)) - Math.sin(p.h) * 0.3, p.y + Math.sin(p.h) * (spec.wheelbase * 0.82 + (spec.key === "TUCSON" ? 0.22 : 0)) + Math.cos(p.h) * 0.3];
   function dash(g, W, H) { const y0 = H * 0.86, y1 = H * 0.8; g.beginPath(); g.moveTo(0, y0); g.bezierCurveTo(W * 0.2, y1, W * 0.55, y1 - H * 0.01, W, y0 - H * 0.03); g.lineTo(W, H); g.lineTo(0, H); g.closePath();
     const bg = g.createLinearGradient(0, y1, 0, H); bg.addColorStop(0, "#23262c"); bg.addColorStop(0.3, "#16181c"); bg.addColorStop(1, "#0b0c0f"); g.fillStyle = bg; g.fill(); }
@@ -345,11 +346,12 @@
     const blocked = p => sc.obs.some(o => o.label !== "연석" && (S.distPoint(o.b, p) < 0.01 || sight(o.b, p)));   // 낮은 연석은 바닥선을 가리지 않는다
     const hitOn = (p, q) => { const n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 0.05)); for (let i = 1; i <= n; i++) { const t = i / n, r = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; if (blocked(r)) return r; } return null; };
     const cut = pts => { for (let k = 1; k < pts.length; k++) { const h = hitOn(pts[k - 1], pts[k]); if (h) return [...pts.slice(0, k), h]; } return pts; };
-    const pr = (st, range, n, col, lw, dash) => { const [L, R] = S.path(spec, pose, st, rev, range, n); strokeSegs(g, cam.path(cut(L), 0.01), col, lw, dash); strokeSegs(g, cam.path(cut(R), 0.01), col, lw, dash); };
+    const pr = (st, range, n, col, lw, dash) => { const [L, R] = S.path(spec, pose, st, rev, range, n); const a = cam.path(cut(L), 0.01), b = cam.path(cut(R), 0.01); for (const q of [a, b]) strokeSegs(g, q, "rgba(10,12,16,.6)", lw + W / 320); for (const q of [a, b]) strokeSegs(g, q, col, lw, dash); };   /* 밝은 바닥에서도 보이게 어두운 테 */
     const camPx = small => { const cw = g.canvas.clientWidth || W; return Math.round((cw >= 1000 ? 40 : small) * W / cw); };   // 카메라 위 글자도 24 · 30 · 40 만(R15)
-    if (opts.stopMark) { const m = opts.stopMark, segs = cam.path([[m.x, m.y - 2.6], [m.x, m.y + 2.6]], 0.01);
-      // 멈출 자리가 보닛에 가려지는 거리(범퍼 앞 1.6 m 안)부터는 비쳐 보이게 옅게 그린다
-      const ahead = P.driver ? (m.x - S.bumper(spec, pose, false)[0]) * Math.cos(pose.h) : 9; g.globalAlpha = Math.max(0.5, Math.min(1, 0.5 + (ahead - 1.2) / 1.2)); strokeSegs(g, segs, "#00E074", W / 70); g.globalAlpha = 1;
+    if (opts.stopMark) { const m = opts.stopMark, ahead = P.driver ? (m.x - S.bumper(spec, pose, false)[0]) * Math.cos(pose.h) : 9;
+      // 운전석에서는 범퍼 앞 바닥이 보닛에 가려, 바닥에 그은 선은 1.3~2 m 남았는데도 보닛에 닿아 보였다(PM 2026-12-28 "실제로는 훨씬 더 가야 한다").
+      // 4 m 안에서는 선을 서서히 올려, 범퍼가 닿는 순간 화면에서도 보닛 끝에 닿게 한다. 높이는 차마다 보닛 끝이 보이는 자리를 재어 정했다
+      const z = P.driver ? STOP_Z[spec.key] * Math.max(0, Math.min(1, 1 - ahead / 4)) : 0.01, segs = cam.path([[m.x, m.y - 2.6], [m.x, m.y + 2.6]], Math.max(0.01, z)); strokeSegs(g, segs, "rgba(10,12,16,.7)", W / 50); strokeSegs(g, segs, "#00E074", W / 70);
       if (segs.length) { let x0 = 1e9, x1 = -1e9, y = 0, n = 0; for (const sg of segs) for (const p of sg) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y += p[1]; n++; } const cx = Math.max(W * 0.2, Math.min(W * 0.6, (x0 + x1) / 2)), cy = y / n - W / 60; if (y / n < H && x1 > 0 && x0 < W) { g.font   /* 선이 화면에 보일 때만 글자를 쓴다: 반쯤 잘리거나 선 없이 글자만 남지 않게 */  = `700 ${camPx(30)}px 'Asta Sans', system-ui, sans-serif`; g.textAlign = "center"; g.lineJoin = "round"; g.lineWidth = Math.max(4, W / 200); g.strokeStyle = "rgba(10,12,16,.8)"; g.strokeText("여기서 멈춰요", cx, cy); g.fillStyle = "#00E074"; g.fillText("여기서 멈춰요", cx, cy); g.textAlign = "left"; } } }
     if (opts.guide !== false && rev) {
       pr(0, 3.0, 2, "rgba(80,170,255,.95)", W / 320, [W / 90, W / 140]); pr(steer, 2.5, 30, "#ffd228", W / 120); pr(steer, 0.5, 6, "#ff4d4d", W / 120);
@@ -358,7 +360,7 @@
       // 거리 글자는 가로선 바깥 끝에 둔다: 가운데에 두면 휘는 노란 선과 겹친다(외부 평가 10차). 세 글자는 같은 쪽, 노란 선이 지나는 쪽은 피한다
       const px = camPx(24), yel = []; for (const s of S.path(spec, pose, steer, rev, 2.5, 60)) for (const sg of cam.path(cut(s), 0.01)) for (const p of sg) yel.push(p); const rows = [];
       for (const d of [0.5, 1.0, 2.3]) { const bk = [Math.cos(pose.h) * d * dir, Math.sin(pose.h) * d * dir]; { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (hitOn(m, [m[0] + bk[0], m[1] + bk[1]])) continue; } const segs = cam.path([[a[0] + bk[0], a[1] + bk[1]], [b[0] + bk[0], b[1] + bk[1]]], 0.01);
-        strokeSegs(g, segs, "rgba(255,255,255,.9)", W / 480); if (!segs.length || opts.noDist) continue; const p = segs[0][0], e = segs[0][segs[0].length - 1], [l, r] = p[0] < e[0] ? [p, e] : [e, p], w = g.measureText(d + " m").width; rows.push({ t: d + " m", w, at: [[l[0] - px * 0.9 - w, l[1]], [r[0] + px * 0.9, r[1]]] }); }
+        strokeSegs(g, segs, "rgba(10,12,16,.6)", W / 480 + W / 320); strokeSegs(g, segs, "rgba(255,255,255,.95)", W / 480); if (!segs.length || opts.noDist) continue; const p = segs[0][0], e = segs[0][segs[0].length - 1], [l, r] = p[0] < e[0] ? [p, e] : [e, p], w = g.measureText(d + " m").width; rows.push({ t: d + " m", w, at: [[l[0] - px * 0.9 - w, l[1]], [r[0] + px * 0.9, r[1]]] }); }
       const clear = (q, w) => q[0] >= 8 && q[0] + w <= W - 8 && q[1] <= H - 6 && !yel.some(p => p[0] > q[0] - W / 90 && p[0] < q[0] + w + W / 90 && p[1] > q[1] - px * 0.85 - W / 90 && p[1] < q[1] + W / 90);
       const sd = rows.filter(o => clear(o.at[0], o.w)).length >= rows.filter(o => clear(o.at[1], o.w)).length ? 0 : 1; g.lineJoin = "round"; g.lineWidth = Math.max(3, W / 260); g.strokeStyle = "rgba(10,12,16,.75)";
       for (const o of rows) { const q = [o.at[sd], o.at[1 - sd]].find(x => clear(x, o.w)); if (q) { g.strokeText(o.t, q[0], q[1]); g.fillText(o.t, q[0], q[1]); } }   // 글자 테두리: 흰 주차선 위에서도 읽히게
@@ -470,15 +472,34 @@
   let inkCv = null;
   /** 어라운드뷰(opts.up)는 순정 탑뷰처럼 내 차가 늘 가운데에서 위를 보고 주차장이 돈다(PM 2026-12-26 "정확히 맞춰라"). 그래야 앞 · 뒤 화면의 왼쪽 · 오른쪽이 여기서도 늘 왼쪽 · 오른쪽이다.
    *  장면을 돌린 사본으로 그려서 그리는 식은 같다. 보이는 범위 = 차에서 옆 UPX · 앞뒤 UPY(m). TopView.kt drawUp 과 같다 */
-  const UPX = 9.3, UPY = 7.8;
+  const UPX = 7.2, UPY = 7.3;
+  /** 실제 어라운드뷰는 앞 · 뒤 범퍼와 양쪽 미러의 카메라 넷을 바닥에 펴서 붙인 그림이라 벽 너머 · 옆 차 뒤는 보이지 않는다(PM 2026-12-28). 카메라마다 바닥을 훑어 막히는 곳까지만 남기고,
+   *  그 너머는 막은 것(옆 차 · 벽)의 색이 바깥으로 늘어진 모습으로 덮는다. 앞이 위로 돌린 장면(b.h = 90도)에서 쓴다. ParkDraw.kt AVM 과 같다 */
+  const AVM = { IN: 0.3, FAR: 12, N: 14, STEP: 0.34, SM: 4, car: [[142, 146, 150], [40, 42, 46]], wall: [[169, 171, 166], [42, 44, 48]] };
+  function avmCams(b) { const [x, y] = b.c; return [[x, y + b.hx, PI / 2], [x, y - b.hx, -PI / 2], [x - b.hy - 0.08, y + 0.55, PI], [x + b.hy + 0.08, y + 0.55, 0]]; }
+  /** 카메라 하나의 부채꼴(좌우 95도): [방향, 닿은 거리, 막은 것(-1 없음 · 0 벽 · 1 차)] */
+  function avmRays(S, obs, cam) { const [x, y, a0] = cam, segs = [], out = []; for (const o of obs) { if (o.label === "연석" || Math.hypot(o.b.c[0] - x, o.b.c[1] - y) - Math.hypot(o.b.hx, o.b.hy) > AVM.FAR) continue; const cs = S.corners(o.b); cs.forEach((p, i) => { const q = cs[(i + 1) % cs.length]; if (((q[1] - p[1]) * (x - p[0]) - (q[0] - p[0]) * (y - p[1])) * ((q[1] - p[1]) * (o.b.c[0] - p[0]) - (q[0] - p[0]) * (o.b.c[1] - p[1])) > 0) return;   /* 등진 면은 뺀다 */ segs.push([p[0] - x, p[1] - y, q[0] - p[0], q[1] - p[1], o.car ? 1 : 0]); }); }
+    for (let i = -190; i <= 190; i++) { const a = a0 + i * PI / 360, dx = Math.cos(a), dy = Math.sin(a); let t = AVM.FAR, k = -1; for (const s of segs) { const d = dx * s[3] - dy * s[2]; if (Math.abs(d) < 1e-9) continue; const u = (s[0] * dy - s[1] * dx) / d; if (u < 0 || u > 1) continue; const q = (s[0] * s[3] - s[1] * s[2]) / d + AVM.IN; if (q > AVM.IN && q < t) { t = q; k = s[4]; } } out.push([a, t, k]); }
+    return out; }
+  /** 칸의 가운데 선에서 화면에 보이는 토막의 가운데(칸 가운데에서 u 방향으로 몇 m) */
+  function slotMid(b, fr, u) { let lo = 9, hi = -9; for (let a = -b.hx; a <= b.hx; a += 0.1) { const x = b.c[0] + u[0] * a, y = b.c[1] + u[1] * a; if (x > fr[0] && x < fr[1] && y > fr[2] && y < fr[3]) { lo = Math.min(lo, a); hi = Math.max(hi, a); } } return hi - lo < 1.4 ? 0 : Math.max(-b.hx + 0.9, Math.min(b.hx - 0.9, (lo + hi) / 2)) - (hi - lo > 2 * b.hx - 0.3 ? 0 : 0.27); }
+  let avmCv = null, avmSm = null, avmKey = "", avmSc = null;
+  function avmMask(out, W, H, P, S, b, sc, sc0, pose) { const key = [W, H, pose.x.toFixed(3), pose.y.toFixed(3), pose.h.toFixed(4), b.hx].join();
+    if (key !== avmKey || avmSc !== sc0) { avmKey = key; avmSc = sc0; const m = avmCv = avmCv || document.createElement("canvas"); const mw = Math.ceil(W / 2), mh = Math.ceil(H / 2); if (m.width !== mw) m.width = mw; if (m.height !== mh) m.height = mh;   /* 반 크기로 그려 키운다: 가장자리가 저절로 부드럽고, 흐림 효과(느리고 사파리엔 없다)가 필요 없다 */ const q = m.getContext("2d"), cams = avmCams(b), rays = cams.map(c => avmRays(S, sc.obs, c)), dim = sc.env === "underground" ? 0.86 : sc.env === "night" ? 0.7 : 1;
+      q.setTransform(0.5, 0, 0, 0.5, 0, 0); q.globalCompositeOperation = "source-over"; q.clearRect(0, 0, W + 2, H + 2); const sm = avmSm = avmSm || document.createElement("canvas"), sw = Math.ceil(W / AVM.SM), sh = Math.ceil(H / AVM.SM); if (sm.width !== sw) sm.width = sw; if (sm.height !== sh) sm.height = sh; const e = sm.getContext("2d"); e.setTransform(1, 0, 0, 1, 0, 0); e.clearRect(0, 0, sw, sh); e.setTransform(1 / AVM.SM, 0, 0, 1 / AVM.SM, 0, 0);   /* 늘어진 색은 작게 그려 키운다: 부드럽고 가볍다 */ const w = 0.8 * PI / 180, at = (c, a, t) => P(c[0] + Math.cos(a) * t, c[1] + Math.sin(a) * t);
+      cams.forEach((c, n) => { for (const k of [0, 1]) for (let i = 0; i < AVM.N; i++) { const [A, B] = k ? AVM.car : AVM.wall, f = 1 - Math.pow(1 - i / (AVM.N - 1), 1.6); e.beginPath(); let any = false; for (let j0 = 0; j0 < rays[n].length; j0 += 2) { const [a, t, kk] = rays[n][j0]; if (kk !== k) continue; any = true; const t0 = t - 0.1 + i * AVM.STEP; [at(c, a - w, t0), at(c, a + w, t0), at(c, a + w, t0 + AVM.FAR), at(c, a - w, t0 + AVM.FAR)].forEach((p, j) => j ? e.lineTo(p[0], p[1]) : e.moveTo(p[0], p[1])); e.closePath(); }
+        if (any) { e.fillStyle = `rgb(${A.map((v, j) => Math.round((v + (B[j] - v) * f) * dim)).join()})`; e.fill(); } } });
+      q.imageSmoothingEnabled = true; q.imageSmoothingQuality = "high"; q.drawImage(sm, 0, 0, sw * AVM.SM, sh * AVM.SM);
+      q.globalCompositeOperation = "destination-out"; q.fillStyle = "#000"; cams.forEach((c, n) => { q.beginPath(); { const p = P(c[0], c[1]); q.moveTo(p[0], p[1]); } for (const [a, t] of rays[n]) { const p = at(c, a, t); q.lineTo(p[0], p[1]); } q.closePath(); q.fill(); }); }
+    out.save(); out.setTransform(1, 0, 0, 1, 0, 0); out.imageSmoothingEnabled = true; out.imageSmoothingQuality = "high"; out.drawImage(avmCv, 0, 0, avmCv.width * 2, avmCv.height * 2); out.restore(); }
   function drawParkView(g, W, H, S, spec, snap, sc, steer, opts) {
     const G = G3(), D3 = !!(G && G.overview), out = g; W = Math.round(W); H = Math.round(H);   // 3D 가 준비되면 카메라와 같은 주차장을 위에서 보고(PM 2026-12-24), 바닥 표시만 여기서 그려 바닥에 입힌다
     if (D3) { inkCv = inkCv || document.createElement("canvas"); if (inkCv.width !== W || inkCv.height !== H) { inkCv.width = W; inkCv.height = H; } g = inkCv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); }
     const snap0 = snap, sc0 = sc, up = !!opts.up, ta = up ? PI / 2 - snap.pose.h : 0, tc = Math.cos(ta), ts = Math.sin(ta), upV = p => [p[0] * tc - p[1] * ts, p[0] * ts + p[1] * tc], upB = b => ({ ...b, c: upV(b.c), h: b.h + ta });
     if (up) { sc = { ...sc, slot: upB(sc.slot), marks: sc.marks.map(upB), obs: sc.obs.map(o => ({ ...o, b: upB(o.b) })) }; const q = upV([snap.pose.x, snap.pose.y]), hz = snap.hazard;
       snap = { ...snap, pose: { ...snap.pose, x: q[0], y: q[1], h: PI / 2 }, body: upB(snap.body), hazard: hz ? { ...hz, pos: upV(hz.pos), vel: hz.vel ? upV(hz.vel) : hz.vel } : hz }; }
-    const light = !!opts.light, E = D3 && up ? 62 * PI / 180 : PV.E, sE = Math.sin(E), cE = Math.cos(E),   /* 차 앞이 위인 그림은 옆 차가 칸을 가리지 않게 더 위에서 본다. 구운 차 그림(3D 가 없을 때)은 40도뿐 */
-      vb = sc0._vb, bc = snap.body.c, fr = up ? [bc[0] - UPX, bc[0] + UPX, bc[1] - UPY, bc[1] + UPY] : opts.frame || [vb.c[0] - vb.hx, vb.c[0] + vb.hx, vb.c[1] - vb.hy, vb.c[1] + vb.hy];
+    const light = !!opts.light, E = D3 && up ? 80 * PI / 180 : PV.E, sE = Math.sin(E), cE = Math.cos(E),   /* 차 앞이 위인 그림은 옆 차가 칸을 가리지 않게 더 위에서 본다. 구운 차 그림(3D 가 없을 때)은 40도뿐 */
+      vb = sc0._vb, bc = snap.body.c, ahead = snap.reverse ? -1.3 : 0.9, fr = up ? [bc[0] - UPX, bc[0] + UPX, bc[1] - UPY + ahead, bc[1] + UPY + ahead]   /* 순정 전방 · 후방 탑 뷰처럼 가는 쪽을 더 보여 준다: 후진하면 칸과 양옆 차가 다 들어온다 */ : opts.frame || [vb.c[0] - vb.hx, vb.c[0] + vb.hx, vb.c[1] - vb.hy, vb.c[1] + vb.hy];
     const T = [(fr[0] + fr[1]) / 2, (fr[2] + fr[3]) / 2], raw = (x, y, z) => { const d = PV.D + (y - T[1]) * cE - z * sE; return [(x - T[0]) / d, -((y - T[1]) * sE + z * cE) / d, d]; };
     // 보일 범위의 네 모서리(뒤쪽은 차 높이까지)가 다 들어오게 배율과 가운데를 정한다
     let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (const x of [fr[0], fr[1]]) for (const [y, z] of [[fr[2], 0], [fr[3], 0]]) { const q = raw(x, y, z); a0 = Math.min(a0, q[0]); a1 = Math.max(a1, q[0]); b0 = Math.min(b0, q[1]); b1 = Math.max(b1, q[1]); }
@@ -490,10 +511,11 @@
     const mk = Math.max(1.5, 0.11 * scale);
     if (!D3) { g.fillStyle = C.floor; g.fillRect(0, 0, W, H); } opts.floorOut = C.floor;
     if (!D3) for (const m of sc.marks) { const cs = S.corners(m); if (sc.kind !== "angled") line(cs, C.mark, mk, null, true); else for (const i of [1, 3]) line([cs[i], cs[(i + 1) % 4]], C.mark, mk); }
-    fill(S.corners(sc.slot), C.fill); line(S.corners(sc.slot), C.slot, mk * 1.2, null, true);
-    if (opts.ghost !== false && snap.phase !== "PARKED") { const gh = sc.kind === "perp_fwd" ? sc.slot.h + PI : sc.slot.h, u = [Math.cos(gh), Math.sin(gh)], v = [-u[1], u[0]], at = (a, b) => [sc.slot.c[0] + u[0] * a + v[0] * b, sc.slot.c[1] + u[1] * a + v[1] * b];   // 앞코 방향
+    fill(S.corners(sc.slot), C.fill); if (up && D3) line(S.corners(sc.slot), "rgba(255,255,255,.95)", mk * 2.4, null, true);   /* 파랑만으로는 아스팔트와 밝기가 같다(외부 평가 1.07:1): 흰 테 */ line(S.corners(sc.slot), C.slot, mk * 1.2, null, true);
+    if (opts.ghost !== false && snap.phase !== "PARKED") { const gh = sc.kind === "perp_fwd" ? sc.slot.h + PI : sc.slot.h, u = [Math.cos(gh), Math.sin(gh)], v = [-u[1], u[0]], mid = up ? slotMid(sc.slot, fr, u) : 0, at = (a, b) => [sc.slot.c[0] + u[0] * (a + mid) + v[0] * b, sc.slot.c[1] + u[1] * (a + mid) + v[1] * b];   // 앞코 방향. 어라운드뷰에서는 칸이 잘려도 화살표는 보이는 부분 가운데에
       for (const k of [0, 1]) { const a = 1.1 - k * 0.75; line([at(a - 0.45, 0.55), at(a, 0), at(a - 0.45, -0.55)], C.chev || C.slot, mk * 1.5); } }
-    if (opts.stopMark) line([[opts.stopMark.x, opts.stopMark.y + 2.4], [opts.stopMark.x, opts.stopMark.y - 2.4]].map(p => up ? upV(p) : p), opts.markCol || "#00E074", Math.max(2, 0.08 * scale), [7, 6]);
+    if (opts.stopMark) { const sm = [[opts.stopMark.x, opts.stopMark.y + 2.4], [opts.stopMark.x, opts.stopMark.y - 2.4]].map(p => up ? upV(p) : p); if (up && D3) { line(sm, "rgba(10,12,16,.75)", 0.3 * scale); line(sm, opts.markCol || "#00E074", 0.17 * scale); }   /* 앞 화면의 선과 같은 모양: 초록 바닥에서도 보이게 어두운 테 */
+      else line(sm, opts.markCol || "#00E074", Math.max(2, 0.08 * scale), [7, 6]); }
     if (opts.guide !== false) { const [L, R] = S.path(spec, snap.pose, steer, snap.reverse, 4, 40), a = P(...L[0]), b = P(...L[L.length - 1]), gr = g.createLinearGradient(a[0], a[1], b[0], b[1]);   // 갈 길: 띠
       gr.addColorStop(0, D3 ? "rgba(255,214,40,.72)" : light ? "rgba(245,180,0,.42)" : "rgba(255,210,40,.40)"); gr.addColorStop(1, D3 ? "rgba(255,214,40,.22)" : "rgba(255,210,40,.04)"); fill([...L, ...R.slice().reverse()], gr); for (const q of [L, R]) line(q, light && !D3 ? "#E0A400" : "#FFD228", Math.max(2, (D3 ? 0.13 : 0.06) * scale)); }
     const glow = (g, b, h) => { const u = [Math.cos(h), Math.sin(h)], v = [-u[1], u[0]]; for (const sx of [-1, 1]) for (const sy of [-1, 1]) { const nx = u[0] * sx, ny = u[1] * sx; if (ny > 0.35) continue; const p = P(b.c[0] + u[0] * sx * b.hx * 0.96 + v[0] * sy * b.hy * 0.86, b.c[1] + u[1] * sx * b.hx * 0.96 + v[1] * sy * b.hy * 0.86, 0.72), r = 0.5 * scale, gl = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); gl.addColorStop(0, "rgba(255,170,40,1)"); gl.addColorStop(0.3, "rgba(255,138,0,.75)"); gl.addColorStop(1, "rgba(255,138,0,0)"); g.fillStyle = gl; g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.fill(); }};
@@ -505,9 +527,9 @@
       rim(g, scale); if (up) { const z = b.c[1], e = P(b.c[0], z - b.hx, 0.22), a = P(b.c[0], z + b.hx, 0.62), l = P(b.c[0] - b.hy, z, 0.75), r = P(b.c[0] + b.hy, z, 0.75), w = (r[0] - l[0]) / HQT[(spec.key || "AVANTE")]; g.drawImage(im, e[0] - w / 2, a[1], w, e[1] - a[1]); }
       else { const e = P(b.c[0], b.c[1] - b.hy), s0 = sAt(b.c[0], b.c[1]), w = 2 * b.hx * s0, hh = w * im.height / im.width; g.drawImage(im, e[0] - w / 2, e[1] - hh + 0.10 * s0, w, hh); }
       g.restore(); };
-    if (D3) { const hz = snap.hazard; if (hz) { const ring = []; for (let i = 0; i < 24; i++) ring.push([hz.pos[0] + Math.cos(i / 24 * 2 * PI) * (hz.r + 0.45), hz.pos[1] + Math.sin(i / 24 * 2 * PI) * (hz.r + 0.45)]); fill(ring, "rgba(255,70,70,.45)"); line(ring, "#FF4646", Math.max(2, 0.06 * scale), null, true); }
+    if (D3) { const hz = snap.hazard; if (hz) { const ring = []; for (let i = 0; i < 24; i++) ring.push([hz.pos[0] + Math.cos(i / 24 * 2 * PI) * (hz.r + 0.45), hz.pos[1] + Math.sin(i / 24 * 2 * PI) * (hz.r + 0.45)]); if (!up) fill(ring, "rgba(255,70,70,.45)"); line(ring, "#FF4646", Math.max(2, (up ? 0.1 : 0.06) * scale), null, true); }   /* 어라운드뷰에서는 표시가 영상 위라 사람을 덮지 않게 테두리만 */
       const own = up ? ownImg(spec, "top") : opts.hi && Math.cos(snap.pose.h) > 0.995 ? ownImg(spec, "side") : null;   // 내 차는 순정 어라운드뷰처럼 사진 한 장(PM 2026-12-27 "우리차만 멋지게"). 늘 같은 각도로 보이는 화면에서만
-      if (G.overview(out, W, H, { noOwn: !!own, T: up ? [T[0] * tc + T[1] * ts, T[1] * tc - T[0] * ts] : T, h: up ? snap0.pose.h : PI / 2, D: PV.D, E, f, cx, cy }, inkCv, S, spec, snap0, sc0)) { if (own) { g = out; ownPhoto(own); } if (opts.blink) glow(out, snap.body, snap.pose.h); return { P, scale, X: x => P(x, T[1])[0], Y: y => P(T[0], y)[1] }; }
+      if (G.overview(out, W, H, { noOwn: !!own, T: up ? [T[0] * tc + T[1] * ts, T[1] * tc - T[0] * ts] : T, h: up ? snap0.pose.h : PI / 2, D: PV.D, E, f, cx, cy }, up ? null : inkCv, S, spec, snap0, sc0)) { if (up) { avmMask(out, W, H, P, S, snap.body, { env: sc.env, obs: [...sc.obs, ...G.extra(sc0).map(o => ({ ...o, b: upB(o.b) }))] }, sc0, snap0.pose); out.save(); out.setTransform(1, 0, 0, 1, 0, 0); out.drawImage(inkCv, 0, 0); out.restore(); }   /* 칸 · 갈 길은 순정처럼 영상 위에 얹는다 */ if (own) { g = out; ownPhoto(own); } if (opts.blink) glow(out, snap.body, snap.pose.h); return { P, scale, X: x => P(x, T[1])[0], Y: y => P(T[0], y)[1] }; }
       return drawTopView(out, W, H, S, spec, snap0, sc0, steer, opts); }   // 도중에 꺼지면 종전 그림
     // 서 있는 것: 먼 것부터
     const car = (b, h, model, kind, mine) => { const u = [Math.cos(h), Math.sin(h)], v = [-u[1], u[0]];
@@ -523,10 +545,10 @@
       if (mine && opts.blink) glow(g, b, h); };
     const block = (b, z) => { const cs = S.corners(b), n = cs.length; for (let i = 0; i < n; i++) { const p = cs[i], q = cs[(i + 1) % n], nx = q[1] - p[1], ny = -(q[0] - p[0]), mx = (p[0] + q[0]) / 2 - b.c[0], my = (p[1] + q[1]) / 2 - b.c[1], out = nx * mx + ny * my > 0 ? ny : -ny; if (out < 0) fill([[...p, 0], [...q, 0], [...q, z], [...p, z]], C.side); } fill(cs.map(p => [...p, z]), C.top); };
     const st = sc.obs.map(o => [o.b.c[1], () => o.car ? car(o.b, o.b.h, o.model, light ? "clayL" : "clayD") : block(o.b, o.label === "기둥" ? 0.9 : 0.35)]);
-    st.push([snap.body.c[1], () => car(snap.body, snap.pose.h, spec.key, "own", true)]);
+    const mine = () => car(snap.body, snap.pose.h, spec.key, "own", true); if (!up) st.push([snap.body.c[1], mine]);
     if (snap.hazard) { const hz = snap.hazard, x = hz.pos[0], y = hz.pos[1]; st.push([y, () => { const ring = []; for (let i = 0; i < 24; i++) ring.push([x + Math.cos(i / 24 * 2 * PI) * (hz.r + 0.45), y + Math.sin(i / 24 * 2 * PI) * (hz.r + 0.45)]); fill(ring, "rgba(255,70,70,.30)"); line(ring, "#FF4646", Math.max(2, 0.06 * scale), null, true);
       const a = P(x, y, 0); hazSprite(g, hz, S, a[0], a[1], sAt(x, y) * 1.25, hz.vel[0] < 0); }]); }   // 작은 그림이라 1.25배
-    st.sort((a, b) => b[0] - a[0]).forEach(q => q[1]());
+    st.sort((a, b) => b[0] - a[0]).forEach(q => q[1]()); if (up) { /* 구운 차 그림은 비스듬히 서 있어 자르면 깨진다: 벽 너머만 가린다 */ avmMask(g, W, H, P, S, snap.body, { env: sc.env, obs: sc.obs.filter(o => !o.car) }, sc0, snap0.pose); line(S.corners(sc.slot), C.slot, mk * 1.2, null, true); mine(); }
     { const fg = g.createLinearGradient(0, 0, 0, H * 0.09); fg.addColorStop(0, C.floor); fg.addColorStop(1, light ? "rgba(247,248,250,0)" : "rgba(29,30,33,0)"); g.fillStyle = fg; g.fillRect(0, 0, W, H * 0.09); }   // 먼 쪽은 옅게
     return { P, scale, X: x => P(x, T[1])[0], Y: y => P(T[0], y)[1] };
   }

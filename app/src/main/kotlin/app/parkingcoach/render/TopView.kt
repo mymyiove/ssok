@@ -90,15 +90,33 @@ object TopDraw {
 
     /** 어라운드뷰는 순정 탑뷰처럼 내 차가 늘 가운데에서 위를 보고 주차장이 돈다(PM 2026-12-26). view.js drawParkView 의 up 과 같은 범위(UPX · UPY).
      *  3D 를 못 쓸 때만 쓴다. 구운 옆 차 그림은 각도마다 새로 풀어야 해서 바로 위에서 본 그림으로 그린다 */
-    private const val UPX = 9.3; private const val UPY = 7.8
+    private const val UPX = 7.2; private const val UPY = 7.3
     fun drawUp(c: Canvas, W: Float, H: Float, model: CarModel, snap: GameSnapshot, sc: Scenario, steer: Double, guide: Boolean, blink: Boolean, pdw: Boolean, light: Boolean, stopMark: Vec?, ghost: Boolean, ghostCar: Pose?, minText: Float) {
         val a = Math.PI / 2 - snap.pose.heading
         fun p(q: Pose): Pose { val v = Vec(q.x, q.y).rot(a); return Pose(v.x, v.y, q.heading + a) }
         fun b(o: OBB): OBB { return OBB(o.c.rot(a), o.heading + a, o.hx, o.hy) }
         val body = b(snap.body)
         val sc2 = sc.copy(slot = b(sc.slot), marks = sc.marks.map { b(it) }, obstacles = sc.obstacles.map { it.copy(box = b(it.box)) }, start = p(sc.start))
-        drawTopView(c, W, H, model, snap.copy(pose = p(snap.pose), body = body), sc2, steer, guide, blink, pdw, light, null, ghost, ghostCar?.let { p(it) }, minText, view = OBB(body.c, 0.0, UPX, UPY), hazAt = snap.hazard?.pos?.rot(a),
+        drawTopView(c, W, H, model, snap.copy(pose = p(snap.pose), body = body), sc2, steer, guide, blink, pdw, light, null, ghost, ghostCar?.let { p(it) }, minText, view = OBB(Vec(body.c.x, body.c.y + (if (snap.reverse) -1.3 else 0.9)), 0.0, UPX, UPY), hazAt = snap.hazard?.pos?.rot(a),
             stopLine = stopMark?.let { Vec(it.x, it.y + 2.4).rot(a) to Vec(it.x, it.y - 2.4).rot(a) }) }
+
+    private val pCut = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.CLEAR) }
+    /** 실제 어라운드뷰처럼 앞 · 뒤 범퍼와 양쪽 미러의 카메라 넷이 볼 수 있는 바닥만 남긴다. 그 너머는 막은 것의 색이 바깥으로 늘어진다(PM 2026-12-28, view.js AVM 과 같은 값) */
+    private fun avm(c: Canvas, W: Float, H: Float, m: Map, b: OBB, sc: Scenario) {
+        val x = b.c.x; val y = b.c.y; val cams = listOf(Vec(x, y + b.hx) to 90, Vec(x, y - b.hx) to -90, Vec(x - b.hy - 0.08, y + 0.55) to 180, Vec(x + b.hy + 0.08, y + 0.55) to 0); val far = 12.0
+        c.saveLayer(0f, 0f, W, H, null); val path = android.graphics.Path(); val cuts = ArrayList<android.graphics.Path>()
+        for ((p, a0) in cams) { val hit = DoubleArray(191); val kind = IntArray(191)
+            val obs = sc.obstacles.filter { it.label != "연석" }.map { it.box.corners() to (if (it.isCar) 1 else 0) }
+            for (i in 0..190) { val a = Math.toRadians(a0 + i - 95.0); val dx = cos(a); val dy = sin(a); var t = far; var k = -1
+                for ((cs, kk) in obs) for (j in cs.indices) { val q = cs[j]; val r = cs[(j + 1) % cs.size]; val sx = q.x - p.x; val sy = q.y - p.y; val ex = r.x - q.x; val ey = r.y - q.y; val d = dx * ey - dy * ex; if (kotlin.math.abs(d) < 1e-9) continue
+                    val u = (sx * dy - sy * dx) / d; if (u < 0 || u > 1) continue; val s = (sx * ey - sy * ex) / d + 0.3; if (s > 0.3 && s < t) { t = s; k = kk } }
+                hit[i] = t; kind[i] = k }
+            fun at(deg: Double, t: Double, first: Boolean) { val a = Math.toRadians(deg); val px = m.X(p.x + cos(a) * t); val py = m.Y(p.y + sin(a) * t); if (first) path.moveTo(px, py) else path.lineTo(px, py) }
+            for (k in 0..1) for (n in 0 until 14) { path.reset(); for (i in 0..190) if (kind[i] == k) { val d = a0 + i - 95.0; val t = hit[i] - 0.1 + n * 0.34; at(d - 0.8, t, true); at(d + 0.8, t, false); at(d + 0.8, t + far, false); at(d - 0.8, t + far, false); path.close() }
+                if (path.isEmpty) continue; val f = 1 - Math.pow(1 - n / 13.0, 1.6); val A = if (k == 1) intArrayOf(142, 146, 150) else intArrayOf(169, 171, 166); val B = if (k == 1) intArrayOf(40, 42, 46) else intArrayOf(42, 44, 48); fun mix(j: Int) = (A[j] + (B[j] - A[j]) * f).toInt()
+                pFill.shader = null; pFill.color = Color.rgb(mix(0), mix(1), mix(2)); c.drawPath(path, pFill) }
+            val cut = android.graphics.Path(); cut.moveTo(m.X(p.x), m.Y(p.y)); for (i in 0..190) { val a = Math.toRadians(a0 + i - 95.0); cut.lineTo(m.X(p.x + cos(a) * hit[i]), m.Y(p.y + sin(a) * hit[i])) }; cut.close(); cuts += cut }
+        for (q in cuts) c.drawPath(q, pCut); c.restore() }
 
     fun drawTopView(c: Canvas, W: Float, H: Float, model: CarModel, snap: GameSnapshot, sc: Scenario, steer: Double, guide: Boolean, blink: Boolean, pdw: Boolean, light: Boolean = false, stopMark: Vec? = null, ghost: Boolean = true, ghostCar: Pose? = null, minText: Float = 11f, frame: DoubleArray? = null, hi: Boolean = false, view: OBB? = null, hazAt: Vec? = null, stopLine: Pair<Vec, Vec>? = stopMark?.let { Vec(it.x, it.y + 2.4) to Vec(it.x, it.y - 2.4) }): Map {
         val spec = model.spec
@@ -126,6 +144,7 @@ object TopDraw {
             poly(c, m, o.box.corners(), if (o.label == "연석") Color.rgb(139, 141, 147) else Color.rgb(111, 110, 106), null)
             if (o.label != "연석") { val cs = o.box.corners(); line(c, m, listOf(cs[0], cs[1]), Scene.rgba(232, 185, 42, 0.9), 2f) }
         }
+        if (view != null) { avm(c, W, H, m, snap.body, sc); poly(c, m, sc.slot.corners(), Color.TRANSPARENT, slotCol, max(2f, 0.12f * scale)) }
         if (guide) { fun pr(st: Double, range: Double, n: Int, col: Int, lw: Float, dash: FloatArray? = null) { val (L, R) = model.predictedPath(snap.pose, st, snap.reverse, range, n); line(c, m, L, col, lw, dash); line(c, m, R, col, lw, dash) }
             pr(0.0, 3.0, 2, Scene.rgba(80, 170, 255, 0.9), 2f, floatArrayOf(8f, 6f)); pr(steer, 4.0, 40, Color.rgb(255, 210, 40), 3.5f); pr(steer, 0.5, 6, Color.rgb(255, 77, 77), 4f)
             // 차량 중앙 연장선(조향 연동, 흰 점선) + 범퍼에서 2 m 눈금 — 현대 GEN5 후방 탑 뷰 규약(리서치 2026-10-27), view.js 와 같다

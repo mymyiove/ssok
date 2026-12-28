@@ -142,17 +142,16 @@ class PleosWindowTest {
     @Test fun layout_bottomRow_fits_and_noOverlap() {
         val (_, a) = open(); val root = layout(a)
         val bottom = rectOf(root, a.findViewById(R.id.bottom))
-        // 새 배치(2026-12-03): 아래 띠 280 = 핸들 280 · 기어 112 · 계기판 칸 216(계기판 164 + P·비상등 100) · 어라운드뷰(남는 폭) · 미러 196 · 세로 브레이크 112(2026-12-28)
+        // 새 배치(2026-12-03): 아래 띠 280 = 핸들 280 · 기어 112 · 비상등과 P 100(132 씩) · 어라운드뷰와 미러(남는 폭을 반씩) · 세로 브레이크 112. 계기판은 핸들 뒤(2026-12-28)
         val ids = listOf(R.id.wheelBox, R.id.stalkCol, R.id.ctl, R.id.topView, R.id.mirBox)
         val rs = ids.map { rectOf(root, a.findViewById(it)) }
         assertEquals("띠 높이", 280, bottom.height())
         for ((i, r) in rs.withIndex()) { assertTrue("${ids[i]} 가 아래 띠 밖: $r / $bottom", bottom.contains(r)); assertTrue("${ids[i]} 크기 0", r.width() > 40 && r.height() > 40) }
         for (i in 0 until rs.size - 1) assertTrue("${ids[i]} 와 ${ids[i + 1]} 가 겹침: ${rs[i]} ${rs[i + 1]}", rs[i].right + 16 <= rs[i + 1].left)
-        val ctl = rs[2]; val panel = rectOf(root, a.findViewById(R.id.panel)); val rowTop = rectOf(root, a.findViewById(R.id.rowTop)); val brake = rectOf(root, a.findViewById(R.id.brake)); val mir = rs[4]
-        for ((n, r) in listOf("계기판" to panel, "P·비상등" to rowTop)) assertTrue("$n 이 계기판 칸 밖: $r / $ctl", ctl.contains(r))
-        assertTrue("계기판 164 · 버튼 줄 100", panel.height() == 164 && rowTop.height() == 100)
-        assertTrue("윗선 한 줄(핸들 · 기어 · 계기판 · 어라운드뷰 · 미러)", rs.all { it.top == bottom.top })
-        assertTrue("미러 196 × 280, 그 오른쪽에 세로 브레이크 112 × 280(띠 끝까지)", mir.width() == 196 && mir.height() == 280 && brake.width() == 112 && brake.height() == 280 && brake.left == mir.right + 16 && brake.right == bottom.right)
+        val ctl = rs[2]; val panel = rectOf(root, a.findViewById(R.id.panel)); val haz = rectOf(root, a.findViewById(R.id.hazBtn)); val pb = rectOf(root, a.findViewById(R.id.pBtn)); val brake = rectOf(root, a.findViewById(R.id.brake)); val mir = rs[4]
+        assertEquals("계기판은 핸들 칸과 같은 자리", rs[0], panel); assertTrue("비상등 위 · P 아래, 132 씩, 윗선 · 아랫선이 띠와 맞는다: $haz $pb $ctl", haz.height() == 132 && pb.height() == 132 && haz.top == bottom.top && pb.top == haz.bottom + 16 && pb.bottom == bottom.bottom)
+        assertTrue("윗선 한 줄(핸들 · 기어 · 비상등 · 어라운드뷰 · 미러)", rs.all { it.top == bottom.top })
+        assertTrue("어라운드뷰와 미러는 같은 폭, 그 오른쪽에 세로 브레이크 112 × 280(띠 끝까지)", kotlin.math.abs(mir.width() - rs[3].width()) <= 1 && mir.height() == 280 && brake.width() == 112 && brake.height() == 280 && brake.left == mir.right + 16 && brake.right == bottom.right)
         assertEquals("운전 중에는 독이 없다", View.GONE, a.findViewById<View>(R.id.dock).visibility)
         println("PLEOS bottom=$bottom wheel=${rs[0]} stalk=${rs[1]} ctl=${rs[2]} top=${rs[3]} mir=${rs[4]} panel=$panel brake=$brake")
         shot(a, "pleos-1-play-guide")
@@ -202,7 +201,7 @@ class PleosWindowTest {
         a.findViewById<View>(R.id.hazBtn).performClick(); frames(2)
         assertEquals("비상등 → 2/10", "2 / 10", step.text.toString()); assertTrue("✓ 팝업: ${panel.data.msg}", panel.data.msg.startsWith("✓ 비상등"))
         assertTrue("브레이크는 시작 때 밟힌 채(고정)", a.findViewById<BrakeBarView>(R.id.brake).latch)
-        a.findViewById<StalkView>(R.id.stalk).step(1); frames(2)   // ▲ 한 번 = D
+        a.findViewById<StalkView>(R.id.stalk).step(1); frames(2)   // ▼ 한 번 = D
         assertEquals("D 가 들어갔다", "D", engine(a).gear); assertEquals("D → 3/10", "3 / 10", step.text.toString()); assertTrue("✓ 팝업: ${panel.data.msg}", panel.data.msg == "✓ D")   // 완료 이름은 짧게(비상등 · D · 자리 잡기 …, 2026-10-27)
         assertNotNull("공식 자리 단계엔 '여기서 멈춤' 점선", top.stopMark); run { val e = engine(a); val bp = e.model.bumper(e.pose, false); assertEquals("정지선은 뒷바퀴가 아니라 앞범퍼가 닿을 자리", e.scenario.formulaX - 0.15 + kotlin.math.hypot(bp.x - e.pose.x, bp.y - e.pose.y), top.stopMark!!.x, 0.05) }
         shot(a, "pleos-3-guide-3of7")

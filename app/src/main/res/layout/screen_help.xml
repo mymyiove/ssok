@@ -27,7 +27,7 @@
                     <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:gravity="center_vertical" android:layout_marginLeft="8dp" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
                         <ImageView android:src="@drawable/ln_blue" android:layout_width="42dp" android:layout_height="20dp" android:padding="7dp" android:background="@drawable/bg_ink6" android:paddingTop="6dp" android:paddingBottom="6dp" android:scaleType="fitXY"/>
                         <TextView android:text="파란 점선" style="@style/T30B" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="20dp"/>
-                        <TextView android:text="핸들을 풀면 갈 길" style="@style/T30" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/fg2" android:layout_marginLeft="12dp"/>
+                        <TextView android:text="똑바로 갈 때의 길" style="@style/T30" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/fg2" android:layout_marginLeft="12dp"/>
                     </LinearLayout>
                 </LinearLayout>
                 <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:minHeight="72dp">

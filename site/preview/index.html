@@ -64,13 +64,12 @@
       </div>
     </div>
     <footer class="dv-foot">
-      <div class="dv-wheelWrap"><b class="dv-turn" id="dvSteerTxt"></b><i data-take="#wheelBox" data-cls="dv-wheel"></i></div>
+      <div class="dv-wheelWrap"><span class="dv-clu" id="dvSpd"><i class="tl"></i><span><b id="dvKmh">0</b><span>km/h</span></span><i class="tr"></i></span><b class="dv-turn" id="dvSteerTxt"></b><i data-take="#wheelBox" data-cls="dv-wheel"></i></div>
       <i data-take="#hazBtn" data-cls="dv-haz"></i>
       <i data-take="#pBtn" data-cls="dv-p"></i>
       <i data-take="#gblock" data-cls="dv-gear"></i>
       <i data-take="#brake" data-cls="dv-pedal"></i>
       <span class="dv-lamp" id="dvBrake"><i></i><span>브레이크</span><b>밟음</b></span>
-      <span class="dv-spd" id="dvSpd"><i class="tl"></i><i class="tr"></i><span><b id="dvKmh">0</b><span>km/h</span></span><i class="bar"><i id="dvBar"></i></i><span><b id="dvSec">0.0</b><span>초</span></span></span>
       <div hidden><i id="dvZone"></i><i id="dvDot"></i></div>
     </footer>
     <div class="dv-ssok" id="dvSsok"><div class="in"><b id="dvEndT">쏙!</b><p>이제 직접 해 보세요</p><button id="dvSsokGo">직접 하기</button></div></div>
@@ -119,7 +118,7 @@
       <div class="row2">
       <section class="cluster">
         <div class="wheelCol"><div class="wheelBox" id="wheelBox" title="돌려서 조향, 두 번 누르면 가운데"><canvas id="wheelIcon" width="560" height="560"></canvas><svg class="arc" id="arc" viewBox="0 0 240 150" aria-hidden="true"><path class="trk" d="M24 126A96 96 0 0 1 216 126"/><path class="mid" d="M120 22v16"/><g id="arcN"><path class="ndl" d="M120 12V50"/></g><text id="arcT" x="120" y="122" text-anchor="middle">0°</text></svg></div></div><audio id="bgm" preload="none"></audio>
-        <div class="stalkCol"><div class="stalk" title="기어: ▲ 한 번 = D 쪽 한 단, ▼ = R 쪽 한 단, 블록을 끌어도 됨 (브레이크를 밟은 채)"><button id="gUp" title="위로(D 쪽)">▲</button><div class="gblock" id="gblock"><span data-g="D">D</span><span data-g="N" class="on">N</span><span data-g="R">R</span></div><button id="gDn" title="아래로(R 쪽)">▼</button></div></div>
+        <div class="stalkCol"><div class="stalk" title="기어: ▲ = R, 가운데 = N, ▼ = D, 위아래로 끌어도 됨 (브레이크를 밟은 채)"><button id="gUp" title="위로(R 쪽)">▲</button><div class="gblock" id="gblock"><i class="ga" data-g="R" aria-hidden="true"><svg viewBox="0 0 38 24"><path d="M19 2.5 35 20a1.6 1.6 0 0 1-1.2 2.7H4.2A1.6 1.6 0 0 1 3 20z"/></svg></i><span data-g="R">R</span><span data-g="N" class="on">N</span><span data-g="D">D</span><i class="ga dn" data-g="D" aria-hidden="true"><svg viewBox="0 0 38 24"><path d="M19 2.5 35 20a1.6 1.6 0 0 1-1.2 2.7H4.2A1.6 1.6 0 0 1 3 20z"/></svg></i></div><button id="gDn" title="아래로(D 쪽)">▼</button></div></div>
         <div class="ctl">
         <canvas class="panel" id="panel" title="클러스터: 핸들 각도, 속도, 시간, 깜빡이"></canvas>
         <div class="gauge"><div class="g"><small>속도</small><b id="rdKmh">0</b><i>km/h</i></div><div class="g"><small>핸들</small><b id="rdSteer">0°</b></div><div class="g gt"><small>시간</small><b id="rdTime">0.0</b><i>초</i></div><div class="gmsg" id="rdMsg"></div></div>
@@ -144,7 +143,7 @@
         <div>
           <h4>핸들 슬라이더 (실차에서는 내 차 핸들이 이 값을 보냅니다), 브레이크는 가로 페달: 누른 자리가 강도(왼쪽 약하게, 오른쪽 세게), 정지선 아래는 누르는 동안만, 정지선을 넘겨 밟고 떼면 멈춘 채 고정 = 오토홀드, 톡 치면 풀림(실차 SDK 는 밟음/뗌만 주므로 실차는 꽉/뗌)</h4>
           <input type="range" id="steer" min="-540" max="540" value="0" step="1" aria-label="핸들 각도">
-          <div class="keys"><kbd>←</kbd><kbd>→</kbd> 핸들, <kbd>0</kbd> 가운데, <kbd>↑</kbd> D, <kbd>↓</kbd> R, <kbd>Space</kbd> 브레이크 꽉(누르는 동안), <kbd>V</kbd> 살살(30%), <kbd>B</kbd> 정지 고정/풀기, <kbd>E</kbd> 비상등, <kbd>N</kbd> 다음, <kbd>R</kbd> 다시, <kbd>H</kbd> 힌트, <kbd>Esc</kbd> 홈</div>
+          <div class="keys"><kbd>←</kbd><kbd>→</kbd> 핸들, <kbd>0</kbd> 가운데, <kbd>↑</kbd> R, <kbd>↓</kbd> D, <kbd>Space</kbd> 브레이크 꽉(누르는 동안), <kbd>V</kbd> 살살(30%), <kbd>B</kbd> 정지 고정/풀기, <kbd>E</kbd> 비상등, <kbd>N</kbd> 다음, <kbd>R</kbd> 다시, <kbd>H</kbd> 힌트, <kbd>Esc</kbd> 홈</div>
         </div>
         <div>
           <h4>차종, 상황</h4>
@@ -206,7 +205,7 @@
     <button class="close" id="helpClose">닫기</button>
     <div class="wrap">
       <h2>초보 팁 <span class="seg2"><button data-tab="tips">주차 요령</button><button data-tab="help" class="on">화면 보는 법</button></span></h2>
-      <div class="hp"><section class="hp-cam"><h3>카메라 선</h3><canvas id="helpCam" role="img" aria-label="후방 카메라 화면 보기"></canvas><ul><li><i style="background:#FFC224"></i><b>노란 선</b> 내 차가 갈 길</li><li><i class="dash"></i><b>파란 점선</b> 핸들을 풀면 갈 길</li><li><i style="background:#FF4339"></i><b>빨간 선</b> 차 뒤 0.5 m</li></ul></section><section><h3>조작</h3><dl><div><dt>핸들</dt><dd>끌어서 돌려요</dd></div><div><dt>브레이크</dt><dd>누를 때마다 서거나 가요</dd></div><div><dt>기어</dt><dd>브레이크를 밟고 바꿔요</dd></div><div><dt>비상등</dt><dd>주차하기 전에 켜요</dd></div><div><dt>P</dt><dd>차를 멈춘 뒤 눌러요</dd></div></dl></section><section><h3>화면과 모드</h3><dl><div><dt>카메라 화면</dt><dd>끌면 옆이 보여요</dd></div><div><dt>어라운드뷰</dt><dd>위에서 본 내 차예요</dd></div><div><dt>사이드미러</dt><dd>누르면 반대쪽이 보여요</dd></div><div><dt>시연 보기, 실수 보기</dt><dd>차가 먼저 보여 줘요</dd></div><div><dt>점수 모드</dt><dd>가운데, 나란함, 안전을 재요</dd></div></dl></section></div>
+      <div class="hp"><section class="hp-cam"><h3>카메라 선</h3><canvas id="helpCam" role="img" aria-label="후방 카메라 화면 보기"></canvas><ul><li><i style="background:#FFC224"></i><b>노란 선</b> 내 차가 갈 길</li><li><i class="dash"></i><b>파란 점선</b> 똑바로 갈 때의 길</li><li><i style="background:#FF4339"></i><b>빨간 선</b> 차 뒤 0.5 m</li></ul></section><section><h3>조작</h3><dl><div><dt>핸들</dt><dd>끌어서 돌려요</dd></div><div><dt>브레이크</dt><dd>누를 때마다 서거나 가요</dd></div><div><dt>기어</dt><dd>브레이크를 밟고 바꿔요</dd></div><div><dt>비상등</dt><dd>주차하기 전에 켜요</dd></div><div><dt>P</dt><dd>차를 멈춘 뒤 눌러요</dd></div></dl></section><section><h3>화면과 모드</h3><dl><div><dt>카메라 화면</dt><dd>끌면 옆이 보여요</dd></div><div><dt>어라운드뷰</dt><dd>위에서 본 내 차예요</dd></div><div><dt>사이드미러</dt><dd>누르면 반대쪽이 보여요</dd></div><div><dt>시연 보기, 실수 보기</dt><dd>차가 먼저 보여 줘요</dd></div><div><dt>점수 모드</dt><dd>가운데, 나란함, 안전을 재요</dd></div></dl></section></div>
     </div>
   </div>
   <div class="overlay tips recs" id="recs"><div class="wrap"><h2>기록 <small id="recsSub"></small></h2><div class="recGrid" id="recGrid"></div></div></div>
@@ -218,7 +217,7 @@
         <ol><li><b>S</b><div><strong>Signal</strong><p>비상등을 켜서 주변에 알려요</p></div></li><li><b>S</b><div><strong>Stop</strong><p>핸들을 돌릴 자리에 멈춰요</p></div></li><li><b>O</b><div><strong>Orbit</strong><p>천천히 돌아 들어가요</p></div></li><li><b>K</b><div><strong>Keep</strong><p>칸 한가운데에 서요</p></div></li></ol></section>
       <section class="tp tp-prep"><h3>타기 전 준비</h3>
         <div class="row"><div class="tip prep" data-prep="seat"><i class="ok" id="pkSeat"></i><div class="tx"><h4>의자 위치</h4><p>무릎이 살짝 굽게</p></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="seat" aria-label="의자 위치 해 보기"></button></div><div class="tip prep" data-prep="wheel"><i class="ok" id="pkWheel"></i><div class="tx"><h4>핸들 높이</h4><p>계기판이 다 보이게</p></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="wheel" aria-label="핸들 높이, 거리 해 보기"></button></div><div class="tip prep" data-prep="room"><i class="ok" id="pkRoom"></i><div class="tx"><h4>룸미러</h4><p>뒷유리가 한가운데</p></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="room" aria-label="룸미러 해 보기"></button></div><div class="tip prep" data-prep="side"><i class="ok" id="pkSide"></i><div class="tx"><h4>사이드미러</h4><p>뒷바퀴와 주차선</p></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><button data-prep="side" aria-label="사이드미러 해 보기"></button></div></div></section>
-      <section class="tp tp-order"><h3>후면 주차 순서</h3><canvas id="stepsCv" role="img" aria-label="주차 순서 다섯 장면을 위에서 본 그림"></canvas><ol><li><span>1</span><p><b>비상등</b>을 켜요</p></li><li><span>2</span><p>칸보다 <b>더 가요</b></p></li><li><span>3</span><p>핸들을 <b>끝까지</b> 돌려요</p></li><li><span>4</span><p>나란하면 <b>풀어요</b></p></li><li><span>5</span><p>멈춘 뒤 <b>P</b>를 눌러요</p></li></ol></section>
+      <section class="tp tp-order"><h3>후면 주차 순서</h3><canvas id="stepsCv" role="img" aria-label="주차 순서 다섯 장면을 위에서 본 그림"></canvas><ol><li><span>1</span><p><b>비상등</b>을 켜요</p></li><li><span>2</span><p>칸보다 <b>더 가요</b></p></li><li><span>3</span><p>핸들을 <b>끝까지</b> 돌려요</p></li><li><span>4</span><p>나란하면 <b>가운데로</b> 돌려요</p></li><li><span>5</span><p>멈춘 뒤 <b>P</b>를 눌러요</p></li></ol></section>
     </div>
   </div>
 
@@ -268,11 +267,11 @@
   </div>
 </div>
 
-<script src="sim.js?v=59"></script>
+<script src="sim.js?v=60"></script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-<script type="module" src="view3d.js?v=59"></script>
+<script type="module" src="view3d.js?v=60"></script>
 <script src="prep.js"></script>
-<script src="../drive3d/view.js?v=59"></script>
+<script src="../drive3d/view.js?v=60"></script>
 <script>
 (() => {
 const SSOK = window.SSOK, V = window.SSOK_VIEW, $ = id => document.getElementById(id);
@@ -568,15 +567,16 @@ function setBrakeD(d, latch) { S.brakeD = Math.max(0, Math.min(1, d)); S.brake =
   $("brakeCap").textContent = S.brakeD > 0 ? `브레이크\n${pct}%` : "브레이크"; }   // '· 고정' 글자 뺌(PM 2026-10-28)
 function setHaz(on) { S.hazL = on; $("hazBtn").classList.toggle("on", on); }
 function userInput() { if (S.demo) takeOver(); }   // 시연 중에 손을 대면 그대로 연습으로 넘어간다(직접 하기와 같다)
-// 컬럼 레버: 손잡이를 위로 끌면 D 쪽, 아래로 R 쪽으로 한 단씩(디텐트 26px). 탭은 위 = D · 아래 = R · 가운데 = N. 실차 모드(P 고정)는 돌아가지 않는다
+// 컬럼 레버: 신형 그랜저 · 투싼 · 아반떼의 레버처럼 위 = R, 가운데 = N, 아래 = D(PM 2026-12-28). 끌면 한 단씩(디텐트 26px), 화살표나 글자를 누르면 그 단. 실차 모드(P 고정)는 돌아가지 않는다
 const GEAR_V = { D: 1, N: 0, R: -1 }, V_GEAR = ["R", "N", "D"];
 function stalkStep(dir) { const cur = GEAR_V[S.lastGear || "N"] ?? 0; const nxt = Math.max(-1, Math.min(1, cur + dir)); if (nxt === cur) { nudge("gblock"); return; } userInput(); setSignal(sigOfGear(V_GEAR[nxt + 1])); }
-$("gUp").onclick = () => stalkStep(1); $("gDn").onclick = () => stalkStep(-1);
-// 블록 끌기 = 한 단씩(디텐트 26px) · 글자 탭 = 그 단
+$("gUp").onclick = () => stalkStep(-1); $("gDn").onclick = () => stalkStep(1);
+// 칸 사이 틈을 눌러도 가까운 단으로(가로 기어는 왼쪽부터 R N D)
 const gblock = $("gblock"); let stDrag = null;
-gblock.addEventListener("pointerdown", e => { e.preventDefault(); stDrag = { y: e.clientY, moved: 0, g: e.target.dataset.g }; gblock.setPointerCapture(e.pointerId); });
-gblock.addEventListener("pointermove", e => { if (!stDrag) return; const dy = e.clientY - stDrag.y; if (Math.abs(dy) >= 26) { stalkStep(dy < 0 ? 1 : -1); stDrag.y = e.clientY; stDrag.moved++; } });
-const stalkUp = () => { if (!stDrag) return; const d = stDrag; stDrag = null; if (d.moved || !d.g) return; userInput(); setSignal(sigOfGear(d.g)); };
+const gearAt = e => { const r = gblock.getBoundingClientRect(), row = r.width > r.height, f = row ? (e.clientX - r.x) / r.width : (e.clientY - r.y) / r.height, k = row ? 1 / 3 : 0.38; return f < k ? "R" : f > 1 - k ? "D" : "N"; };
+gblock.addEventListener("pointerdown", e => { e.preventDefault(); stDrag = { y: e.clientY, moved: 0, g: gearAt(e) }; gblock.setPointerCapture(e.pointerId); });
+gblock.addEventListener("pointermove", e => { if (!stDrag) return; const dy = e.clientY - stDrag.y; if (Math.abs(dy) >= 26) { stalkStep(dy < 0 ? -1 : 1); stDrag.y = e.clientY; stDrag.moved++; } });
+const stalkUp = () => { if (!stDrag) return; const d = stDrag; stDrag = null; if (d.moved) return; userInput(); setSignal(sigOfGear(d.g)); };
 gblock.addEventListener("pointerup", stalkUp); gblock.addEventListener("pointercancel", () => { stDrag = null; });
 // P = 주차 끝(PM 2026-10-27): 멈춘 뒤 누르면 결과(칸 안이면 쏙, 아니면 '아직'), 움직이는 중이면 패널 안내
 $("pBtn").onclick = () => { userInput(); const r = S.eng.finish(); if (r === "ok") { SFX.pclick(); vib([30, 40, 30]); } if (r === "moving") { S.clusterMsg = { t: "멈춘 뒤 P를 눌러요", until: performance.now() + 2000 }; sayRec("멈춘 뒤 P를 눌러요"); nudge("pBtn", "brake"); } else if (r === "idle" && S.eng.started && S.running && S.eng.phase !== "PARKED" && S.eng.phase !== "ENDED") { S.clusterMsg = { t: "아직 출발하지 않았어요", until: performance.now() + 2000 }; } else if (r === "idle" && !S.eng.started) { S.clusterMsg = { t: "브레이크를 밟고 시작해요", until: performance.now() + 2000 }; sayRec("브레이크를 밟고 시작해요"); nudge("pBtn", "brake"); } };
@@ -679,7 +679,7 @@ window.addEventListener("keydown", e => { if (e.target.tagName === "SELECT") ret
   if (e.target.tagName === "BUTTON" && e.key === " ") e.preventDefault();
   keys[e.key] = true;
   if (S.demo && (e.key.startsWith("Arrow") || e.key === " ")) takeOver();
-  if (e.key === "ArrowUp") { setSignal(sigOfGear("D")); e.preventDefault(); } if (e.key === "ArrowDown") { setSignal(sigOfGear("R")); e.preventDefault(); }
+  if (e.key === "ArrowUp") { setSignal(sigOfGear("R")); e.preventDefault(); } if (e.key === "ArrowDown") { setSignal(sigOfGear("D")); e.preventDefault(); }
   if (e.key === " ") { setBrakeD(1); e.preventDefault(); } if (e.key === "v" || e.key === "V") setBrakeD(0.3); if (e.key === "0") { S.steer = 0; steerEl.value = 0; }
   if (e.key === "b" || e.key === "B") setBrakeD(S.brakeLatch ? 0 : 1, !S.brakeLatch); if (e.key === "e" || e.key === "E") setHaz(!S.hazL);
   if (e.key === "m" || e.key === "M") mirFlip(); if (e.key === "n" || e.key === "N") nextStage(); if (e.key === "r" || e.key === "R") load(true); if (e.key === "h" || e.key === "H") hintKey = true;
@@ -826,10 +826,10 @@ function frame(now) { { const end = $("done").classList.contains("show"), t = en
   setParking(S.running && snap.gear !== "N" && snap.phase !== "PARKED" && snap.phase !== "ENDED");   // 주차 중엔 음악을 줄여 둔다
   engUpdate(S.running && snap.started && snap.phase !== "PARKED" && snap.phase !== "ENDED", Math.abs(snap.v) * 3.6);
   const [pw, phh] = fit(panelC); if (pw > 0) V.drawCluster(panelC.getContext("2d"), pw, phh, { kmh: Math.abs(snap.v) * 3.6, gear: S.gear === "P" ? snap.gear === "N" && !snap.started ? "P" : snap.gear : snap.gear, realP: S.gear === "P", sigL: hazOn && blink, sigR: hazOn && blink,   /* 화살표 = 깜빡이·비상등. S.signal 은 기어 통로라 쓰지 않는다(PM 2026-11-03 기어는 화면 레버) */ brakeD: S.brakeD, latch: S.brakeLatch, steer: S.steer, elapsed: snap.elapsed, hits: snap.hits, src: "sim", msg: S.clusterMsg && now < S.clusterMsg.until ? S.clusterMsg.t : "" });
-  $("timer").textContent = snap.elapsed.toFixed(1) + "초"; { const e = $("dvSec"); if (e) e.textContent = snap.elapsed.toFixed(1); }
+  $("timer").textContent = snap.elapsed.toFixed(1) + "초";
   { const k = String(snap.phase === "HIT" ? 0 : Math.round(Math.abs(snap.v) * 3.6)), t = snap.elapsed.toFixed(1), d = Math.round(S.steer) + "°", m = S.clusterMsg && now < S.clusterMsg.until ? S.clusterMsg.t : "";
     if ($("rdKmh").textContent !== k) $("rdKmh").textContent = k; if ($("rdTime").textContent !== t) $("rdTime").textContent = t; if ($("rdSteer").textContent !== d) $("rdSteer").textContent = d;
-    const e = $("rdMsg"); if (e.dataset.m !== m) { e.dataset.m = m; e.textContent = m.replace("✓ ", ""); if (m.startsWith("✓ ")) e.insertAdjacentHTML("afterbegin", CHECK); e.classList.toggle("show", !!m); } $("hazBtn").classList.toggle("blink", hazOn && blink); }
+    const e = $("rdMsg"); if (e.dataset.m !== m) { e.dataset.m = m; e.textContent = m.replace("✓ ", ""); if (m.startsWith("✓ ")) e.insertAdjacentHTML("afterbegin", CHECK); e.classList.toggle("show", !!m); } $("hazBtn").classList.toggle("blink", hazOn && !blink);   /* blink = 어두운 박자. 차 램프 · 계기판 화살표와 같은 때 켜진다 */ }
   $("coach").style.opacity = showCoachNow ? "1" : "0"; $("stageName").classList.toggle("hudHide", HUD.top && (showCoachNow || !!S.demo));
   if (hzOn) { /* 돌발 경고는 빨간 판 한 곳에서만(PM 2026-12-04). 위 줄은 하던 일을 그대로 */ }
   else if (S.guideNow) { $("step").textContent = `${S.guideNow.k + 1}/${S.guideNow.n}`; $("hintTxt").textContent = arrow(S.guideNow.t); }
@@ -921,14 +921,14 @@ PIC.back = '<path d="M12 4v15M6 13l6 6 6-6"/>';
 /** 첫 코치 문장은 할 일이 셋(비상등 · D · 자리)이라 하나씩 보인다(점수 모드 · 중급 · 고급). 앱 firstHint 와 같다 */
 function firstHint(sn, haz) { return sn.hint !== S.sc.coach[0][0] && sn.hint !== SSOK.START_HINT ? sn.hint : !haz && sn.elapsed < 0.4 ? "비상등을 켜 보세요" : sn.gear !== "D" ? "브레이크를 밟은 채 D에 넣어요" : sn.elapsed < 0.4 ? "브레이크를 떼면 천천히 움직여요" : S.sc.coach[0][0]; }
 /** 시연 자막 → 지시문 그림(후진하는데 늘 ↑ 였다) */
-const capPic = t => /파란 칸|맞춰요/.test(t) ? pic("para") : /^쏙/.test(t) ? pic("park") : /부딪|닿았/.test(t) ? pic("brake") : /비상등/.test(t) ? pic("haz") : /[!]|멈춰요|멈춰서|기다려요/.test(t) && !/핸들|후진해/.test(t) ? pic("brake") : /핸들.*왼쪽/.test(t) ? pic("turn", true) : /핸들.*오른쪽/.test(t) ? pic("turn") : /핸들.*(가운데|풀)/.test(t) ? pic("wheel") : /들어왔|^P를/.test(t) ? pic("park") : /나란/.test(t) ? pic("para") : /핸들/.test(t) ? pic("wheel") : /기어를|에 넣/.test(t) ? pic("gear") : /빼요|후진해/.test(t) ? pic("back") : /비스듬|비뚤/.test(t) ? pic("wheel") : pic(S.eng && S.eng.gear === "R" ? "back" : "fwd");
+const capPic = t => /파란 칸|맞춰요/.test(t) ? pic("para") : /^쏙/.test(t) ? pic("park") : /부딪|닿았/.test(t) ? pic("brake") : /비상등/.test(t) ? pic("haz") : /[!]|멈춰요|멈춰서|기다려요/.test(t) && !/핸들|후진해/.test(t) ? pic("brake") : /핸들.*왼쪽/.test(t) ? pic("turn", true) : /핸들.*오른쪽/.test(t) ? pic("turn") : /핸들.*(가운데|똑바로|풀)/.test(t) ? pic("wheel") : /들어왔|^P를/.test(t) ? pic("park") : /나란/.test(t) ? pic("para") : /핸들/.test(t) ? pic("wheel") : /기어를|에 넣/.test(t) ? pic("gear") : /빼요|후진해/.test(t) ? pic("back") : /비스듬|비뚤/.test(t) ? pic("wheel") : pic(S.eng && S.eng.gear === "R" ? "back" : "fwd");
 const pic = (k, flip) => `<svg viewBox="0 0 24 24"${flip ? ' style="transform:scaleX(-1)"' : ""}>${PIC[k]}</svg>`;
 let dvTarget = null, dvKey = ""; let dvX = false, dvXk = -1, dvXt = "", dvWant = "";
 function dvSteps(gs, k) { if (gs && /^P를 눌러 주차/.test(gs[k].t)) k = gs.length - 1;   /* 길을 다시 찾아 들어왔어도 P 는 마지막 단계다(9 / 14 로 남았다, 외부 평가 25차) */
   const re = !!(gs && S.eng && S.eng.rec && !/^P를 눌러 주차/.test(gs[k].t)), key = gs ? k + "/" + gs.length + gs[k].t + re : ""; if (key === dvKey) return; dvKey = key; const P = $("dvProg");
   if (!gs) { P.innerHTML = ""; $("dvCount").textContent = ""; dvTarget = null; dvWant = ""; return; }
   P.innerHTML = gs.map((x, i) => `<span class="${i < k ? "done" : i === k ? "now" : ""}"></span>`).join(""); $("dvCount").textContent = re ? "" : (k + 1) + " / " + gs.length;   // 길을 다시 찾는 동안에는 단계 숫자가 안내와 어긋나므로 숨긴다
-  const st = gs[k], c = st.cond, last = k === gs.length - 1; dvX = c === "X" && k === 3; dvXk = k; dvXt = st.t; dvWant = k === 0 ? "H" : /^P를/.test(st.t) ? "P" : /D에/.test(st.t) ? "D" : /R에/.test(st.t) ? "R" : ""; dvTarget = c === ">" ? 1 : c === "<" ? -1 : c === "Z" || /가운데로|핸들을 풀어요/.test(st.t) ? 0 : !c && /오른쪽 끝까지/.test(st.t) ? 1 : !c && /왼쪽 끝까지/.test(st.t) ? -1 : null; }
+  const st = gs[k], c = st.cond, last = k === gs.length - 1; dvX = c === "X" && k === 3; dvXk = k; dvXt = st.t; dvWant = k === 0 ? "H" : /^P를/.test(st.t) ? "P" : /D에/.test(st.t) ? "D" : /R에/.test(st.t) ? "R" : ""; dvTarget = c === ">" ? 1 : c === "<" ? -1 : c === "Z" || /가운데로/.test(st.t) ? 0 : !c && /오른쪽 끝까지/.test(st.t) ? 1 : !c && /왼쪽 끝까지/.test(st.t) ? -1 : null; }
 const snap0 = () => null; const turns = d => { const a = Math.abs(d); if (a < 15) return "가운데"; const side = d > 0 ? "오른쪽 " : "왼쪽 "; return side + (a >= 520 ? "끝까지" : a < 135 ? "조금" : a < 270 ? "반 바퀴" : a < 450 ? "한 바퀴" : "한 바퀴 반"); };
 const dvOff = document.createElement("canvas"); dvOff.width = dvOff.height = 2000;
 /* 어라운드뷰: 순정 탑뷰처럼 내 차가 늘 가운데에서 위를 보고 주차장이 돈다(PM 2026-12-26). 앞 · 뒤 화면의 왼쪽 · 오른쪽과 늘 같다 */
@@ -942,9 +942,9 @@ function dvTop(_g, _w, _h, K, spec, snap, sc, steer, opts) { const cv = $("tv"),
     const t = (S.demo ? $("demoCap").textContent : S.coach === "off" && S.running && S.eng.phase === "DRIVING" && !/부딪|닿았|멀리|기다려|지나갔|잘 멈췄|천천히 가요|5분|^P를 눌러/.test($("hintTxt").textContent) ? S.eng.inSlot && S.eng.lastV === 0 ? "P를 눌러 주차를 끝내요" : GOAL : $("hintTxt").textContent).replace(/^[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}\s]+/u, "");   /* 앞에 그림이 이미 있어 이모지는 뺀다 */ const lk = t + "|" + $("dvCount").textContent;   /* 숫자가 생기면 자리가 줄어든다 */ if (lk !== lt) { lt = lk; const el = $("dvTxt"); if (el.textContent !== t) el.textContent = t; el.classList.remove("long"); el.classList.toggle("long", el.scrollWidth > el.clientWidth + 1); $("dvPic").innerHTML = capPic(t); }
     $("dvDemo").textContent = S.demo ? "직접 하기" : "시연 보기"; $("dvStage").textContent = $("stageName").textContent.replace(/^\d+\.\s*/, ""); $("dvCamTag").textContent = $("camLabel").textContent; { const dv = $("dv"); dv.classList.toggle("rev", /후방/.test($("camLabel").textContent)); dv.classList.toggle("demo", !!S.demo); dv.classList.toggle("wide", innerWidth / innerHeight >= 2); }   /* 앞 · 뒤 화면은 늘 가로를 다 쓴다(기울기는 화면 비율에 맞춰 계산된다) */
     const d = Math.round(S.steer); if (d !== ls) { ls = d; $("dvDot").style.left = (50 + Math.max(-540, Math.min(540, d)) / 540 * 50) + "%"; } { const g = snap0(); $("gblock").querySelectorAll("span").forEach(el => el.classList.toggle("want", dvWant === el.dataset.g && !/멈춰요/.test($("dvTxt").textContent) && !el.classList.contains("on"))); $("pBtn").classList.toggle("want", dvWant === "P"); $("hazBtn").classList.toggle("want", dvWant === "H" && !$("hazBtn").classList.contains("on")); }
-    const dvTg = dvTarget === 0 && !/^(지금 )?핸들을 풀어요/.test($("dvTxt").textContent) || dvTarget && !/핸들/.test($("dvTxt").textContent) ? null : dvTarget;   /* 핸들 표시는 핸들 문장과 함께만(닿았을 때 "더"라고 하지 않는다) */ const z = $("dvZone"); z.className = "zone" + (dvTg === null ? "" : dvTg > 0 ? " r" : dvTg < 0 ? " l" : " c");
-    const hit = dvTg !== null && (dvTg === 0 ? Math.abs(d) < 60 : dvTg * d > 515); $("dvDot").classList.toggle("hit", hit); $("dvSteerTxt").textContent = dvTg === null ? turns(d) : hit ? "됐어요" : dvTg === 0 ? "더 풀어요" : dvTg > 0 ? "오른쪽으로 더" : "왼쪽으로 더"; $("dvSteerTxt").classList.toggle("ok", hit); $("dvSteerTxt").classList.toggle("show", dvTg !== null);
-    const on = $("brake").classList.contains("on"), b = $("dvBrake"); b.classList.toggle("on", on); b.lastElementChild.textContent = on ? "밟음" : "뗌"; { const k = $("rdKmh").textContent, h = $("hazBtn").classList; $("dvKmh").textContent = k; $("dvBar").style.width = Math.min(100, (parseFloat(k) || 0) * 10) + "%"; $("dvSpd").classList.toggle("hz", h.contains("on") && !h.contains("blink")); }
+    const dvTg = dvTarget === 0 && !/^(지금 )?핸들을 가운데로/.test($("dvTxt").textContent) || dvTarget && !/핸들/.test($("dvTxt").textContent) ? null : dvTarget;   /* 핸들 표시는 핸들 문장과 함께만(닿았을 때 "더"라고 하지 않는다) */ const z = $("dvZone"); z.className = "zone" + (dvTg === null ? "" : dvTg > 0 ? " r" : dvTg < 0 ? " l" : " c");
+    const hit = dvTg !== null && (dvTg === 0 ? Math.abs(d) < 60 : dvTg * d > 515); $("dvDot").classList.toggle("hit", hit); $("dvSteerTxt").textContent = dvTg === null ? turns(d) : hit ? "됐어요" : dvTg === 0 ? "가운데로 더" : dvTg > 0 ? "오른쪽으로 더" : "왼쪽으로 더"; $("dvSteerTxt").classList.toggle("ok", hit); $("dvSteerTxt").classList.toggle("show", dvTg !== null);
+    const on = $("brake").classList.contains("on"), b = $("dvBrake"); b.classList.toggle("on", on); b.lastElementChild.textContent = on ? "밟음" : "뗌"; { const k = $("rdKmh").textContent, h = $("hazBtn").classList; $("dvKmh").textContent = k; $("dvSpd").classList.toggle("hz", h.contains("on") && !h.contains("blink")); }
     requestAnimationFrame(tick); }; tick(); }
 })();
 </script>

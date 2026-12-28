@@ -451,7 +451,7 @@ class MainActivity : AppCompatActivity() {
             h("!|멈춰요|멈춰서|기다려요") && !h("핸들|후진해") -> R.drawable.ic_s_brake
             h("핸들.*왼쪽") -> { flip = true; R.drawable.ic_s_turn }
             h("핸들.*오른쪽") -> R.drawable.ic_s_turn
-            h("핸들.*(가운데|풀)") -> R.drawable.ic_s_wheel
+            h("핸들.*(가운데|똑바로|풀)") -> R.drawable.ic_s_wheel
             h("들어왔|^P를") -> R.drawable.ic_s_park
             h("나란") -> R.drawable.ic_s_para
             h("핸들") -> R.drawable.ic_s_wheel
@@ -460,8 +460,8 @@ class MainActivity : AppCompatActivity() {
             h("비스듬|비뚤") -> R.drawable.ic_s_wheel; else -> if (engine.gear == "R") R.drawable.ic_s_back else R.drawable.ic_s_fwd }
         if (id == icNow && flip == icFlip) return; icNow = id; icFlip = flip; v<android.widget.ImageView>(R.id.stepIc).let { it.setImageResource(id); it.scaleX = if (flip) -1f else 1f } }
     /** 핸들 문장이 나올 때만: 얼마나 더 돌릴지(웹 .dv-turn) */
-    private fun steerPill(t: String, steer: Double) { val tg = if ("핸들" !in t) null else if ("오른쪽 끝까지" in t) 1 else if ("왼쪽 끝까지" in t) -1 else if (Regex("^(지금 )?핸들을 풀어요").containsMatchIn(t)) 0 else null; val p = v<TextView>(R.id.steerTxt); val w = if (tg == null) View.GONE else View.VISIBLE; if (p.visibility != w) p.visibility = w; if (tg == null) return
-        val ok = if (tg == 0) abs(steer) < 60 else tg * steer > 515; setT(R.id.steerTxt, if (ok) "됐어요" else if (tg == 0) "더 풀어요" else if (tg > 0) "오른쪽으로 더" else "왼쪽으로 더"); setBg(R.id.steerTxt, if (ok) R.drawable.bg_pill_ok else R.drawable.bg_dv_plate); val c = if (ok) Color.WHITE else col(R.color.fg); if (p.currentTextColor != c) p.setTextColor(c) }
+    private fun steerPill(t: String, steer: Double) { val tg = if ("핸들" !in t) null else if ("오른쪽 끝까지" in t) 1 else if ("왼쪽 끝까지" in t) -1 else if (Regex("^(지금 )?핸들을 가운데로").containsMatchIn(t)) 0 else null; val p = v<TextView>(R.id.steerTxt); val w = if (tg == null) View.GONE else View.VISIBLE; if (p.visibility != w) p.visibility = w; if (tg == null) return
+        val ok = if (tg == 0) abs(steer) < 60 else tg * steer > 515; setT(R.id.steerTxt, if (ok) "됐어요" else if (tg == 0) "가운데로 더" else if (tg > 0) "오른쪽으로 더" else "왼쪽으로 더"); setBg(R.id.steerTxt, if (ok) R.drawable.bg_pill_ok else R.drawable.bg_dv_plate); val c = if (ok) Color.WHITE else col(R.color.fg); if (p.currentTextColor != c) p.setTextColor(c) }
     /** 화면 보는 법의 카메라 그림: R 로 핸들을 꺾어 들어가는 순간(웹 drawHelpCam) */
     private fun helpCam() { try { val sp = CarSpec.AVANTE; val opt = Stages.ALL[1]; val sc = Scenario.build(sp, opt, 1L); val e = GameEngine(sp, seed = 1L); e.load(sc); val d = DemoDriver(sc, opt); var t = 0.0; var s: GameSnapshot? = null
         while (t < 240) { t += 0.02; val sn = e.tick(d.step(e, 0.02).copy(gear = GearState.PARK, sourceName = "demo"), 0.02); if (sn.gear == "R") { val dh = abs(sn.pose.heading - sc.start.heading); s = sn; if (dh > 0.7) break }; if (sn.phase == Phase.PARKED || sn.phase == Phase.HIT) break }
@@ -561,7 +561,7 @@ class MainActivity : AppCompatActivity() {
             if (!sim) { brake.set(if (inp.brake) 1.0 else 0.0, inp.brake); syncHaz() }
             if (snap.gear != lastGear) { if (snap.gear == "R" && lastGear != null && mir.dip != "off") clusterSay(if (mir.dip == "both") "후진이라 미러를 내렸어요" else "후진이라 오른쪽 미러를 내렸어요", 1500); lastGear = snap.gear }
             stalk.set(snap.gear)
-            run { val fin = snap.phase == Phase.PARKED || snap.phase == Phase.ENDED; val b = v<Button>(R.id.pBtn); if (b.isActivated != fin) { b.isActivated = fin; b.background = PartDrawable("btn", resources.displayMetrics.density, lit = fin); b.setTextColor(if (fin) Part.INK else Part.WHITE) } }   // P 는 눌러 끝낸 뒤 켜진 채
+            run { val fin = snap.phase == Phase.PARKED || snap.phase == Phase.ENDED; val b = v<Button>(R.id.pBtn); if (b.isActivated != fin) { b.isActivated = fin; b.background = PartDrawable("btn_n", resources.displayMetrics.density, lit = fin); b.setTextColor(if (fin) Part.INK else Part.WHITE) } }   // P 는 눌러 끝낸 뒤 켜진 채
             cam.lookStep(snap.reverse, snap.hazard != null, now)
             setT(R.id.camLabel, if (snap.reverse) "후방 카메라" else "전방 카메라"); run { val want = if (live?.ready == true && !snap.reverse) View.GONE else View.VISIBLE; val l = v<View>(R.id.camLabel); if (l.visibility != want) l.visibility = want }   // 3D 의 전진 화면은 카메라가 아니라 앞유리로 본 모습
             // 돌발 · 부딪힘 경고: 위 줄을 통째로 덮는 빨간 띠 한 곳(웹 .hazBanner)
@@ -612,6 +612,8 @@ class MainActivity : AppCompatActivity() {
             run { val block = !sim && (vs.gear == GearState.OTHER || vs.driving); v<View>(R.id.gate).visibility = if (block) View.VISIBLE else View.GONE
                 if (vs.driving != wasDriving) { wasDriving = vs.driving; if (vs.driving) { v<TextView>(R.id.gate).text = "주행 중에는 쓸 수 없어요.\n차를 세우고 P에 두면 이어서 할 수 있어요."; if (music.playing) music.toggle(); sfx.engine(false, 0.0); coach.stop(); if (sound) coach.sayRecorded("주행 중에는 쓸 수 없어요. 차를 세우고 P에 두면 이어서 할 수 있어요.") } else v<TextView>(R.id.gate).text = GATE_P } }
             if (toastUntil > 0 && now > toastUntil) { v<View>(R.id.toast).visibility = View.GONE; toastUntil = 0 }
+            // 운전 중 안내 말은 카메라 위에(웹 .dv-msg): 계기판이 핸들 뒤로 가서 거기 두면 가려진다. ✓ 확인 표시는 띄우지 않는다(PM 2026-12-03)
+            if (running && clusterMsg.isNotEmpty() && !clusterMsg.startsWith("✓") && now < clusterMsgUntil) { setT(R.id.toast, clusterMsg); v<View>(R.id.toast).visibility = View.VISIBLE; toastUntil = clusterMsgUntil }
             val parkedNow = snap.phase == Phase.PARKED || snap.phase == Phase.ENDED; if (parkedNow && !wasParked && demo == null) showDone(); wasParked = parkedNow
             if (done.visibility == View.VISIBLE) v<ReplayView>(R.id.replay).invalidate()
             if (mirprac.visibility == View.VISIBLE) drawMp()
@@ -643,7 +645,7 @@ class MainActivity : AppCompatActivity() {
         brake.onTouchStart = { userInput() }; brake.onChange = { simBrakeD = it }
         // 컬럼 레버: 끌거나 눌러 D/N/R. 실차도 화면 레버(PM 2026-11-03: 깜빡이를 기어로 쓰면 사각지대 영상이 뜨고, 현대·기아는 비상등을 켜면 깜빡이가 듣지 않는다)
         stalk.onGear = { g -> userInput(); setSignal(GameEngine.sigOfGear(g)) }
-        for (id in listOf(R.id.pBtn, R.id.hazBtn)) { val b = v<Button>(id); Sprites.attach(b); b.background = PartDrawable("btn", resources.displayMetrics.density) }   // 조종칸 = 실제 부품 사진
+        for (id in listOf(R.id.pBtn, R.id.hazBtn)) { val b = v<Button>(id); Sprites.attach(b); b.background = PartDrawable("btn_n", resources.displayMetrics.density) }   // 조종칸 = 실제 부품 사진
         // P = 주차 끝(PM 2026-10-27): 멈춘 뒤 누르면 결과(칸 안이면 쏙, 아니면 '아직'), 움직이는 중이면 패널 안내
         v<View>(R.id.pBtn).setOnClickListener { if (demo != null) load(true); when (engine.finish()) { GameEngine.Finish.MOVING -> clusterSay("멈춘 뒤 P를 눌러요"); GameEngine.Finish.IDLE -> if (!engine.started) clusterSay("브레이크를 밟고 시작해요") else if (engine.phase == Phase.DRIVING || engine.phase == Phase.READY) clusterSay("아직 출발하지 않았어요"); GameEngine.Finish.OK -> { sfx.pclick(); sfx.vibrate(longArrayOf(30, 40, 30)) } } }
         // 음악(assets/music, PM SUNO 연주곡): 설정 창의 이전 · 재생 · 다음 + 더킹
@@ -696,7 +698,7 @@ class MainActivity : AppCompatActivity() {
         for ((id, k) in listOf(R.id.prepSeatBtn to "seat", R.id.prepWheelBtn to "wheel", R.id.prepRoomBtn to "room", R.id.prepSideBtn to "side", R.id.prepTabSeat to "seat", R.id.prepTabWheel to "wheel", R.id.prepTabRoom to "room")) v<View>(id).setOnClickListener { prepOpen(k) }
         v<View>(R.id.prepShuffle).setOnClickListener { val p = prepView; when (p.tab) { "room" -> { p.mx = (if (Math.random() < 0.5) -1 else 1) * (14 + Math.random() * 24); p.my = (Math.random() - 0.5) * 50 }; "wheel" -> p.wheel = listOf(0.0, 2.0).filter { it != p.wheel }.random(); else -> p.seat = listOf(0.0, 1.0, 3.0, 4.0).filter { it != p.seat }.random() }; p.invalidate(); prepUpdate() }
         prepView.onChange = { prepUpdate() }; prepBadges()
-        for ((id, w) in listOf(R.id.stp1 to "비상등", R.id.stp2 to "더 가요", R.id.stp3 to "끝까지", R.id.stp4 to "풀어요", R.id.stp5 to "P")) { val tv = v<TextView>(id); val t = tv.text.toString(); val i = keep(t.substringBefore(w)).length; val e = i + keep(w).length; tv.text = android.text.SpannableString(keep(t.substringBefore(w)) + keep(w) + (if (t.substringAfter(w).firstOrNull()?.let { it in '가'..'힣' } == true) "\u2060" else "") + keep(t.substringAfter(w))).apply { setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), i, e, 0); setSpan(android.text.style.ForegroundColorSpan(col(R.color.fg)), i, e, 0) } }   // 웹의 굵은 낱말
+        for ((id, w) in listOf(R.id.stp1 to "비상등", R.id.stp2 to "더 가요", R.id.stp3 to "끝까지", R.id.stp4 to "가운데로", R.id.stp5 to "P")) { val tv = v<TextView>(id); val t = tv.text.toString(); val i = keep(t.substringBefore(w)).length; val e = i + keep(w).length; tv.text = android.text.SpannableString(keep(t.substringBefore(w)) + keep(w) + (if (t.substringAfter(w).firstOrNull()?.let { it in '가'..'힣' } == true) "\u2060" else "") + keep(t.substringAfter(w))).apply { setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), i, e, 0); setSpan(android.text.style.ForegroundColorSpan(col(R.color.fg)), i, e, 0) } }   // 웹의 굵은 낱말
         v<View>(R.id.dSound).setOnClickListener { sound = !sound; sfx.enabled = sound; prefs.edit().putBoolean("sound", sound).apply(); syncSound()
             if (sound) { sfx.gear(); if (musicMuted) { musicMuted = false; music.toggle() } } else { coach.stop(); if (music.playing) { musicMuted = true; music.toggle() } } }   // 무음 = 음악도 멈춤, 다시 켜면 이어서(PM 2026-10-28, 시안과 같다)
         // 거울 맞추기
