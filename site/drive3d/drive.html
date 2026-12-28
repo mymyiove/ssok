@@ -135,7 +135,7 @@
         </div>
         </div>
       </section>
-      <section class="view mir" id="mirBox" title="사이드미러: 한 번 누르면 반대쪽, 끌면 각도, 두 번 누르면 원위치"><div class="glass"><canvas id="mir"></canvas></div><div class="label" id="mirLabel">오른쪽 미러</div><button class="mirSw" id="mirSw" title="반대쪽 미러로">‹ 왼쪽</button></section>
+      <section class="view mir" id="mirBox" title="사이드미러: 한 번 누르면 반대쪽, 끌면 각도, 두 번 누르면 원위치"><div class="glass"><canvas id="mir"></canvas></div><div class="label" id="mirLabel">오른쪽</div><button class="mirSw" id="mirSw" title="반대쪽 미러로">‹ 왼쪽</button></section>
       </div>
     </main>
 
@@ -268,11 +268,11 @@
   </div>
 </div>
 
-<script src="sim.js?v=58"></script>
+<script src="sim.js?v=59"></script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-<script type="module" src="view3d.js?v=58"></script>
+<script type="module" src="view3d.js?v=59"></script>
 <script src="prep.js"></script>
-<script src="../drive3d/view.js?v=58"></script>
+<script src="../drive3d/view.js?v=59"></script>
 <script>
 (() => {
 const SSOK = window.SSOK, V = window.SSOK_VIEW, $ = id => document.getElementById(id);
@@ -534,7 +534,7 @@ window.addEventListener("resize", checkRotate); window.addEventListener("orienta
 const camC = $("cam"), topC = $("top"), mirC = $("mir"), wheelC = $("wheelIcon"), panelC = $("panel");
 // 사이드 미러는 하나(PM 2026-10-27 '양쪽이 항시 보이는 건 말이 안 된다'): 칸 쪽 거울이 기본(load 가 정함), 한 번 누르거나 칩을 누르면 반대쪽(고개 돌려 보기). 끌면 각도(가로 = 바깥·안쪽, 세로 = 위·아래), 두 번 누르면 원위치
 S.mirAdj = { "-1": null, "1": null }; S.mirSide = 1;
-function mirLabel() { $("mirLabel").textContent = S.mirSide > 0 ? "오른쪽 미러" : "왼쪽 미러"; $("mirSw").textContent = S.mirSide > 0 ? "‹ 왼쪽" : "오른쪽 ›"; }
+function mirLabel() { $("mirLabel").textContent = S.mirSide > 0 ? "오른쪽" : "왼쪽"; $("mirBox").setAttribute("aria-label", S.mirSide > 0 ? "오른쪽 미러" : "왼쪽 미러"); $("mirSw").textContent = S.mirSide > 0 ? "‹ 왼쪽" : "오른쪽 ›"; }
 function mirFlip() { S.mirSide = -S.mirSide; mirLabel(); SFX.gear(); }
 $("mirSw").onclick = e => { e.stopPropagation(); mirFlip(); };
 { let md = null, lastTap = 0; const cv = mirC;
@@ -564,8 +564,8 @@ function nudge(id, need) { const a = $(id), n = need && $(need); [a, n].forEach(
 function setSignal(v) { if (S.signal !== v) SFX.gear(); S.signal = v; }
 function setBrake(on) { setBrakeD(on ? 1 : 0, on); }
 function setBrakeD(d, latch) { S.brakeD = Math.max(0, Math.min(1, d)); S.brake = S.brakeD >= 0.6; S.brakeLatch = !!latch && S.brakeD >= 0.6;
-  const b = $("brake"), pct = Math.round(S.brakeD * 100); b.classList.toggle("on", S.brakeD >= 0.6); $("brakeFill").style.width = pct + "%";
-  $("brakeCap").textContent = S.brakeD > 0 ? `브레이크 ${pct}%` : "브레이크"; }   // '· 고정' 글자 뺌(PM 2026-10-28)
+  const b = $("brake"), pct = Math.round(S.brakeD * 100); b.classList.toggle("on", S.brakeD >= 0.6); $("brakeFill").style.width = pct + "%"; b.style.setProperty("--b", pct + "%");
+  $("brakeCap").textContent = S.brakeD > 0 ? `브레이크\n${pct}%` : "브레이크"; }   // '· 고정' 글자 뺌(PM 2026-10-28)
 function setHaz(on) { S.hazL = on; $("hazBtn").classList.toggle("on", on); }
 function userInput() { if (S.demo) takeOver(); }   // 시연 중에 손을 대면 그대로 연습으로 넘어간다(직접 하기와 같다)
 // 컬럼 레버: 손잡이를 위로 끌면 D 쪽, 아래로 R 쪽으로 한 단씩(디텐트 26px). 탭은 위 = D · 아래 = R · 가운데 = N. 실차 모드(P 고정)는 돌아가지 않는다
@@ -604,9 +604,9 @@ function mFadeTo(v) { mGoal = v; clearInterval(mFadeT); mFadeT = setInterval(() 
 function setParking(on) { if (on === mParking) return; mParking = on; if (!mDucked) mFadeTo(mBase()); }
 function duck() { if (!mOnNow()) return; mDucked = true; mFadeTo(0.2); clearTimeout(duckT); duckT = setTimeout(() => { mDucked = false; mFadeTo(mBase()); }, 1500); }
 // 가로 페달: 누른 x = 강도(왼쪽 0 · 오른쪽 100%), 끌면 따라온다. 정지선(60%) 아래는 누르는 동안만(살살), 정지선을 넘겨 밟고 떼면 멈춘 채 고정(오토홀드) — 마우스 하나로도 '밟고 기어 넣기'가 된다. 고정 중에도 누른 자리가 바로 강도라 왼쪽을 톡 치면 풀린다(특별한 토글 없음).
-let bhold = false, bDown = null; const brakeAt = e => { const r = $("brake").getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left - 10) / (r.width - 20))); };
-$("brake").addEventListener("pointerdown", e => { e.preventDefault(); userInput(); bhold = true; bDown = { x: e.clientX, was: S.brakeD >= 0.6, drag: false }; if (!bDown.was) setBrakeD(1); $("brake").setPointerCapture(e.pointerId); });   // 톡 = 밟음 · 뗌이 번갈아(어디를 눌러도 같다). 끌면 그 자리가 세기
-$("brake").addEventListener("pointermove", e => { if (!bhold) return; if (Math.abs(e.clientX - bDown.x) > 16) bDown.drag = true; if (bDown.drag) setBrakeD(brakeAt(e)); });
+let bhold = false, bDown = null; const brakeV = r => r.height > r.width, brakeAt = e => { const r = $("brake").getBoundingClientRect(); return Math.max(0, Math.min(1, brakeV(r) ? (r.bottom - 10 - e.clientY) / (r.height - 20) : (e.clientX - r.left - 10) / (r.width - 20))); };   // 세로 페달은 위가 세게
+$("brake").addEventListener("pointerdown", e => { e.preventDefault(); userInput(); bhold = true; bDown = { x: e.clientX, y: e.clientY, was: S.brakeD >= 0.6, drag: false }; if (!bDown.was) setBrakeD(1); $("brake").setPointerCapture(e.pointerId); });   // 톡 = 밟음 · 뗌이 번갈아(어디를 눌러도 같다). 끌면 그 자리가 세기
+$("brake").addEventListener("pointermove", e => { if (!bhold) return; if (Math.hypot(e.clientX - bDown.x, e.clientY - bDown.y) > 16) bDown.drag = true; if (bDown.drag) setBrakeD(brakeAt(e)); });
 const brakeRelease = () => { if (!bhold) return; bhold = false; if (bDown.drag ? S.brakeD >= 0.6 : !bDown.was) setBrakeD(1, true); else setBrakeD(0); };
 $("brake").addEventListener("pointerup", brakeRelease); $("brake").addEventListener("pointercancel", brakeRelease);
 $("hazBtn").onclick = () => { userInput(); setHaz(!S.hazL); };

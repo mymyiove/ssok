@@ -48,10 +48,10 @@ import java.time.Duration
  * ④ 타기 전 준비 의자·핸들·룸미러 끌기, 사이드미러 탭 = 거울 맞추기 ⑤ 8번 보행자 등장 ⑥ onPause 중에도 프레임 루프(깜빡이 카메라 창).
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "w1280dp-h912dp-land-mdpi")   // 에뮬레이터 실제 캡처(2026-12-04 PM): 앱이 쓰는 높이는 1027 이 아니라 약 912 dp(위 상태 줄 · 아래 시스템 줄 사이)
+@Config(sdk = [34], qualifiers = "w1280dp-h921dp-land-mdpi")   // 플레오스 17인치 가로 창 = 에뮬레이터 실측 1682 × 1210 px(공식 예제 앱 캡처와 같다) ÷ 1.314
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PleosWindowTest {
-    private val W = 1280; private val H = 912
+    private val W = 1280; private val H = 921
     private val outDir = File("build/pleos-shots").apply { mkdirs() }
     @Before fun pauseChoreographer() { app.parkingcoach.render.Sprites.sync = true; MainActivity.use3d = false; ShadowChoreographer.setPaused(true); ShadowChoreographer.setFrameDelay(Duration.ofMillis(16)) }
     private fun frames(n: Int) { repeat(n) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(40)) } }
@@ -102,7 +102,7 @@ class PleosWindowTest {
     }
 
     /** 어두운 화면: 설정의 '화면 밝기'로 바꿔도 글과 바탕이 같이 바뀐다 */
-    @Test @Config(qualifiers = "w1280dp-h912dp-land-night-mdpi") fun dark_screens() {
+    @Test @Config(qualifiers = "w1280dp-h921dp-land-night-mdpi") fun dark_screens() {
         org.robolectric.RuntimeEnvironment.getApplication().getSharedPreferences("ssok", 0).edit().putString("look", "auto").commit()
         val c = Robolectric.buildActivity(MainActivity::class.java).setup(); val a = c.get(); a.findViewById<View>(R.id.opening).performClick(); frames(3); shot(a, "pleos-7a-dark-home")
         for ((id, n) in listOf(R.id.dTips to "tips", R.id.dMir to "mirror", R.id.dLb to "records", R.id.dSet to "settings")) { a.findViewById<View>(id).performClick(); frames(2); shot(a, "pleos-7b-dark-$n") }
@@ -118,7 +118,7 @@ class PleosWindowTest {
             btn.performClick(); a.findViewById<android.view.ViewGroup>(R.id.homeTabs).getChildAt(2).performClick(); assertEquals("다른 곳을 누르면 닫힌다", View.GONE, pal.visibility)
         } finally { P.paint = "white"; a.getSharedPreferences("ssok", 0).edit().remove("paint").commit() }
     }
-    @Test @Config(qualifiers = "w1280dp-h912dp-land-night-mdpi") fun car_paint_dark() {
+    @Test @Config(qualifiers = "w1280dp-h921dp-land-night-mdpi") fun car_paint_dark() {
         val P = app.parkingcoach.render.ParkDraw; org.robolectric.RuntimeEnvironment.getApplication().getSharedPreferences("ssok", 0).edit().putString("look", "auto").putString("paint", "black").commit()
         try { val a = Robolectric.buildActivity(MainActivity::class.java).setup().get(); a.findViewById<View>(R.id.opening).performClick(); frames(3); assertEquals("고른 색을 기억한다", "black", P.paint); shot(a, "pleos-0l-paint-dark") } finally { P.paint = "white" }
     }
@@ -142,7 +142,7 @@ class PleosWindowTest {
     @Test fun layout_bottomRow_fits_and_noOverlap() {
         val (_, a) = open(); val root = layout(a)
         val bottom = rectOf(root, a.findViewById(R.id.bottom))
-        // 새 배치(2026-12-03): 아래 띠 280 = 핸들 280 · 기어 112 · 계기판 칸 216(계기판 164 + P·비상등 100) · 어라운드뷰(남는 폭) · 오른쪽 열 260(미러 164 + 브레이크 100)
+        // 새 배치(2026-12-03): 아래 띠 280 = 핸들 280 · 기어 112 · 계기판 칸 216(계기판 164 + P·비상등 100) · 어라운드뷰(남는 폭) · 미러 196 · 세로 브레이크 112(2026-12-28)
         val ids = listOf(R.id.wheelBox, R.id.stalkCol, R.id.ctl, R.id.topView, R.id.mirBox)
         val rs = ids.map { rectOf(root, a.findViewById(it)) }
         assertEquals("띠 높이", 280, bottom.height())
@@ -152,7 +152,7 @@ class PleosWindowTest {
         for ((n, r) in listOf("계기판" to panel, "P·비상등" to rowTop)) assertTrue("$n 이 계기판 칸 밖: $r / $ctl", ctl.contains(r))
         assertTrue("계기판 164 · 버튼 줄 100", panel.height() == 164 && rowTop.height() == 100)
         assertTrue("윗선 한 줄(핸들 · 기어 · 계기판 · 어라운드뷰 · 미러)", rs.all { it.top == bottom.top })
-        assertTrue("미러 아래 브레이크(같은 폭 · 띠 아래 끝)", brake.left == mir.left && brake.right == mir.right && brake.bottom == bottom.bottom && brake.top >= mir.bottom + 16)
+        assertTrue("미러 196 × 280, 그 오른쪽에 세로 브레이크 112 × 280(띠 끝까지)", mir.width() == 196 && mir.height() == 280 && brake.width() == 112 && brake.height() == 280 && brake.left == mir.right + 16 && brake.right == bottom.right)
         assertEquals("운전 중에는 독이 없다", View.GONE, a.findViewById<View>(R.id.dock).visibility)
         println("PLEOS bottom=$bottom wheel=${rs[0]} stalk=${rs[1]} ctl=${rs[2]} top=${rs[3]} mir=${rs[4]} panel=$panel brake=$brake")
         shot(a, "pleos-1-play-guide")
@@ -162,13 +162,25 @@ class PleosWindowTest {
         cv.set(ClusterData(src = "pleos", brakeD = 0.0, latch = false)); shotView(cv, panel.width(), panel.height(), "pleos-1c-cluster-pleos")
     }
 
-    /** ② 미러 하나: 탭 = 반대쪽(라벨 '왼쪽 미러'/'오른쪽 미러'), 끌기 = 각도, 두 번 누름 = 그 미러 원위치(반대쪽으로 넘어가 버리지 않는다) */
+    /** 플레오스 공식 화면 규격(Display Layout 표)의 가로 창 여섯: 17 · 14.6 · 12.9인치 · 와이드 셋. 앱이 맞춘 크기(가로 1280 · 세로 720 중 작은 배율)로 재어 아래 띠가 안 잘리고 카메라가 남는지 */
+    @Test fun layout_all_pleos_windows() {
+        val (_, a) = open(); val root = a.window.decorView
+        for ((n, w0, h0) in listOf(Triple("S17", 1700, 1184), Triple("S14.6", 1360, 948), Triple("L12.9", 1274, 855), Triple("W", 1640, 810), Triple("W-ext", 1640, 1400), Triple("WF", 1256, 800))) {
+            val k = minOf(w0 / 1280f, h0 / 720f).let { if (it <= 1.05f) 1f else it }; val w = (w0 / k).toInt(); val h = (h0 / k).toInt()
+            root.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY)); root.layout(0, 0, w, h)
+            val rs = listOf(R.id.wheelBox, R.id.stalkCol, R.id.ctl, R.id.topBox, R.id.mirBox, R.id.brake).map { rectOf(root, a.findViewById(it)) }; val cam = rectOf(root, a.findViewById(R.id.camBox))
+            for (i in 0 until rs.size - 1) assertTrue("$n ${rs[i]} ${rs[i + 1]}", rs[i].right + 16 <= rs[i + 1].left)
+            assertTrue("$n 오른쪽 끝 ${rs.last()}", rs.last().right <= w - 24 && rs.last().bottom <= h - 24); assertTrue("$n 어라운드뷰 ${rs[3]}", rs[3].width() >= 200); assertTrue("$n 카메라 $cam", cam.height() >= 290)
+        }
+    }
+
+    /** ② 미러 하나: 탭 = 반대쪽(라벨 '왼쪽'/'오른쪽'), 끌기 = 각도, 두 번 누름 = 그 미러 원위치(반대쪽으로 넘어가 버리지 않는다) */
     @Test fun mirror_tap_drag_doubleTap() {
         val (_, a) = open(); layout(a)
         val mir = a.findViewById<MirrorView>(R.id.mir); val label = a.findViewById<TextView>(R.id.mirLabel); val sw = a.findViewById<View>(R.id.mirSw)
-        assertEquals("1번(오른쪽 칸)은 오른쪽 미러가 먼저", 1, mir.side); assertEquals("오른쪽 미러", label.text.toString()); assertEquals("왼쪽 미러로", sw.contentDescription.toString())
+        assertEquals("1번(오른쪽 칸)은 오른쪽 미러가 먼저", 1, mir.side); assertEquals("오른쪽", label.text.toString()); assertEquals("왼쪽 미러로", sw.contentDescription.toString())
         val cx = mir.width / 2f; val cy = mir.height / 2f
-        click(mir, cx, cy); assertEquals("한 번 누르면 반대쪽", -1, mir.side); assertEquals("왼쪽 미러", label.text.toString()); assertEquals("오른쪽 미러로", sw.contentDescription.toString())
+        click(mir, cx, cy); assertEquals("한 번 누르면 반대쪽", -1, mir.side); assertEquals("왼쪽", label.text.toString()); assertEquals("오른쪽 미러로", sw.contentDescription.toString())
         frames(10); Thread.sleep(350)   // 두 번 누름 창(300ms) 밖으로
         tap(mir, cx, cy, MotionEvent.ACTION_DOWN); tap(mir, cx - 80, cy + 60, MotionEvent.ACTION_MOVE); tap(mir, cx - 80, cy + 60, MotionEvent.ACTION_UP)
         assertEquals("끌어도 쪽은 그대로", -1, mir.side); assertNotNull("끌면 각도(yaw)", mir.yawDeg); assertNotNull("끌면 각도(pitch)", mir.pitchDeg)
@@ -176,7 +188,7 @@ class PleosWindowTest {
         frames(2); shot(a, "pleos-2-mirror-left-dragged")
         frames(10); Thread.sleep(350)
         click(mir, cx, cy); click(mir, cx, cy)   // 두 번 누름
-        assertEquals("두 번 누르면 그 미러가 원위치(반대쪽으로 안 넘어감)", -1, mir.side); assertNull(mir.yawDeg); assertNull(mir.pitchDeg); assertEquals("왼쪽 미러", label.text.toString())
+        assertEquals("두 번 누르면 그 미러가 원위치(반대쪽으로 안 넘어감)", -1, mir.side); assertNull(mir.yawDeg); assertNull(mir.pitchDeg); assertEquals("왼쪽", label.text.toString())
         frames(10); Thread.sleep(350); click(mir, cx, cy); assertEquals(1, mir.side); assertNull("끌지 않은 오른쪽은 기본 각도", mir.yawDeg)
         sw.performClick(); assertEquals("칩으로도 반대쪽", -1, mir.side)
     }

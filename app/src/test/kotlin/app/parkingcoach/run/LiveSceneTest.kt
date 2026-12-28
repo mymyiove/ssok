@@ -22,7 +22,7 @@ import java.io.File
 
 /** 3D 장면(site/drive3d/live.html)에 넘기는 값. build/live/ 에 남긴 것을 tests/live.cjs 가 진짜 페이지에 넣어 그려 본다 */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "w1280dp-h912dp-land-mdpi")
+@Config(sdk = [34], qualifiers = "w1280dp-h921dp-land-mdpi")
 class LiveSceneTest {
     @Test fun scenes_and_frames_for_the_page() {
         val ctx = org.robolectric.RuntimeEnvironment.getApplication(); val dir = File("build/live").apply { mkdirs() }; val mir = MirrorView(ctx)

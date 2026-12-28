@@ -33,7 +33,8 @@ class Coach(private val context: Context) {
     private var last = ""
     private val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private val attrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
-    private val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(attrs).build()
+    private val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(attrs)
+        .setOnAudioFocusChangeListener { f -> if (f == AudioManager.AUDIOFOCUS_LOSS || f == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) stop() }.build()   // 플레오스 음성 비서나 통화가 소리를 가져가면 바로 멈춘다(공식 오디오 규정). 지난 안내를 뒤늦게 이어 읽지 않는다
     /** 녹음: 열쇠 → 파일 */
     private val clips: Map<String, String> = try {
         val have = (context.assets.list("voice") ?: emptyArray()).toSet()
@@ -79,7 +80,8 @@ class Coach(private val context: Context) {
     fun then(text: String) { if (clipOf(text) == null) return; if (speaking()) synchronized(queue) { queue.addLast(text) } else speakNow(text, false) }
     private fun speakNow(text: String, flush: Boolean) {
         onDuck?.invoke()
-        try { am.requestAudioFocus(focus) } catch (e: Exception) {}
+        val ok = try { am.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_FAILED } catch (e: Exception) { true }
+        if (!ok) { synchronized(queue) { queue.clear() }; return }   // 소리를 못 얻으면(통화 중) 말하지 않는다
         val f = clipOf(text); lastClip = f
         if (f != null) {
             try { tts?.stop() } catch (e: Exception) {}

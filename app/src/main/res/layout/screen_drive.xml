@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 운전 화면(웹 #dv 와 같은 자리 · 크기): 위 줄 96 = 뒤로 · 단계 · 지금 할 일 · 시연 보기 · 다시 · 설정, 가운데 = 카메라(가로 가득), 아래 띠 280 = 핸들 · 기어 · 계기판과 P · 비상등 · 어라운드뷰 · 미러와 브레이크. 돌발 경고는 위 줄을 통째로 덮는다 -->
+<!-- 운전 화면(웹 #dv 와 같은 자리 · 크기): 위 줄 96 = 뒤로 · 단계 · 지금 할 일 · 시연 보기 · 다시 · 설정, 가운데 = 카메라(가로 가득), 아래 띠 280 = 핸들 · 기어 · 계기판과 P · 비상등 · 어라운드뷰 · 미러 · 세로 브레이크. 돌발 경고는 위 줄을 통째로 덮는다 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:orientation="vertical" android:id="@+id/drive" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg" android:clipChildren="false">
     <FrameLayout android:layout_width="match_parent" android:layout_height="96dp">
         <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:id="@+id/topBar" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical" android:paddingLeft="24dp" android:paddingRight="24dp">
@@ -47,13 +47,11 @@
         <FrameLayout android:id="@+id/topBox" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginLeft="16dp" android:background="@drawable/bg_view32" android:clipToOutline="true">
             <app.parkingcoach.render.TopView android:id="@+id/topView" android:contentDescription="어라운드뷰" android:layout_width="match_parent" android:layout_height="match_parent"/>
         </FrameLayout>
-        <LinearLayout android:orientation="vertical" android:layout_width="260dp" android:layout_height="match_parent" android:layout_marginLeft="16dp">
-            <FrameLayout android:id="@+id/mirBox" android:layout_width="match_parent" android:layout_height="164dp" android:background="@drawable/bg_view32" android:clipToOutline="true">
-                <app.parkingcoach.render.MirrorView android:id="@+id/mir" android:contentDescription="사이드미러" android:layout_width="match_parent" android:layout_height="match_parent"/>
-                <TextView android:id="@+id/mirLabel" style="@style/Tag" android:text="오른쪽 미러" android:layout_width="wrap_content" android:layout_height="40dp" android:layout_margin="12dp"/>
-                <ImageButton android:id="@+id/mirSw" android:src="@drawable/ic_swap2" android:contentDescription="반대쪽 미러로" android:background="@drawable/bg_mirsw" android:scaleType="center" android:layout_width="64dp" android:layout_height="64dp" android:layout_gravity="top|end"/>
-            </FrameLayout>
-            <app.parkingcoach.render.BrakeBarView android:id="@+id/brake" android:contentDescription="브레이크" android:layout_width="match_parent" android:layout_height="100dp" android:layout_marginTop="16dp"/>
-        </LinearLayout>
+        <FrameLayout android:id="@+id/mirBox" android:layout_width="196dp" android:layout_height="match_parent" android:layout_marginLeft="16dp" android:background="@drawable/bg_view32" android:clipToOutline="true">
+            <app.parkingcoach.render.MirrorView android:id="@+id/mir" android:contentDescription="사이드미러" android:layout_width="match_parent" android:layout_height="match_parent"/>
+            <TextView android:id="@+id/mirLabel" style="@style/Tag" android:text="오른쪽" android:layout_width="wrap_content" android:layout_height="40dp" android:layout_margin="12dp"/>
+            <ImageButton android:id="@+id/mirSw" android:src="@drawable/ic_swap2" android:contentDescription="반대쪽 미러로" android:background="@drawable/bg_mirsw" android:scaleType="center" android:layout_width="64dp" android:layout_height="64dp" android:layout_gravity="top|end"/>
+        </FrameLayout>
+        <app.parkingcoach.render.BrakeBarView android:id="@+id/brake" android:contentDescription="브레이크" android:layout_width="112dp" android:layout_height="match_parent" android:layout_marginLeft="16dp"/>
     </LinearLayout>
 </LinearLayout>

@@ -285,7 +285,7 @@ class MainActivity : AppCompatActivity() {
     private fun start() { running = true; menu(false); for (x in pages) x.visibility = View.GONE; setup.visibility = View.GONE; v<View>(R.id.dock).visibility = View.GONE }
     private fun goHome() { course = if (isCourse()) newCourse(stageIdx) else null; running = false; demo = null; demoCap = ""; newSeed(); mode = "guide"; coachMode = if (prefs.getString("coach", "on") == "off") "off" else "on"; syncCoachUi(); menu(false); for (x in pages) x.visibility = View.GONE; done.visibility = View.GONE; v<View>(R.id.ssokBox).visibility = View.GONE; v<View>(R.id.ssokDim).visibility = View.GONE; coach.stop(); v<View>(R.id.dock).visibility = View.VISIBLE; setup.visibility = View.VISIBLE; setDock(R.id.dHome); renderList(); renderSetupPane() }
     // ---- 미러 하나(PM 2026-10-27): 탭 = 반대쪽, 각도는 쪽마다 ----
-    private fun mirLabel() { setT(R.id.mirLabel, if (mir.side > 0) "오른쪽 미러" else "왼쪽 미러"); v<View>(R.id.mirSw).contentDescription = if (mir.side > 0) "왼쪽 미러로" else "오른쪽 미러로" }
+    private fun mirLabel() { setT(R.id.mirLabel, if (mir.side > 0) "오른쪽" else "왼쪽"); mir.contentDescription = if (mir.side > 0) "오른쪽 미러" else "왼쪽 미러"; v<View>(R.id.mirSw).contentDescription = if (mir.side > 0) "왼쪽 미러로" else "오른쪽 미러로" }
     private fun mirFlip() { mirAdj[mir.side] = mir.pitchDeg to mir.yawDeg; mir.side = -mir.side; val a = mirAdj[mir.side]; mir.pitchDeg = a?.first; mir.yawDeg = a?.second; mirLabel(); sfx.gear() }
     /** 두 번 누름 = 원위치: 첫 탭이 이미 반대쪽으로 넘겼으니 소리 없이 되돌리고, 끌어 둔 이쪽 각도를 지운다(종전엔 넘어간 쪽만 지워져 끌어 둔 각도가 남고 화면은 반대쪽에 머물렀다 — 2026-10-27) */
     private fun mirReset() { mir.side = -mir.side; mirAdj.remove(mir.side); mir.pitchDeg = null; mir.yawDeg = null; mirLabel(); toast("미러 원위치") }

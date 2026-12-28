@@ -335,3 +335,10 @@ tests/ui-copy-lint.mjs   `node tests/ui-copy-lint.mjs` — **앱 화면 글자 �
 - 색 이름은 웹 `SSOK_VIEW.PAINT.key`, 앱 `ParkDraw.paint` 하나(white, black, blue, red). 저장은 웹 `ssok-paint`, 앱 prefs `paint`.
 - 사진은 색마다 따로 있다: `python3 tools/drive3d/paint_cars.py` 가 흰 차 사진에서 굽는다(차 사진을 바꾸면 다시 돌린다). 3D 차는 `view3d.js OWNS` 색으로 차체 재질만 바꾼다. 검은 차는 어두운 바닥에서 둘레를 옅게 밝힌다.
 - 앱 홈 미리보기는 차 사진이 늦게 읽히면 첫 장이 사진 없이 나올 수 있었다. `live.html` 이 "cars" 를 알리면 다시 청한다.
+
+### 1.6.6 아래 띠와 플레오스 공식 문서 대조 (2026-12-28)
+- 아래 띠(PM "브레이크를 세로로, 어라운드뷰는 짧게, 미러는 세로로 늘려"): 핸들 280, 기어 112, 계기판 칸 216, 어라운드뷰(남는 폭), 미러 196 × 280, 세로 브레이크 112 × 280. 페달은 위로 끌수록 세다. 휴대폰 가로(.wide)만 가로 페달 그대로.
+- 창 크기(공식 Display Layout 표, dp): 17인치 전체 2560×1440, 가로 창 1700×1184, 세로 창 840×1184. 14.6인치 1360×948, 12.9인치 1274×855, 와이드 1640×810 · 1640×1400 · 1256×800. 에뮬레이터 2.1.0 실측은 1682×1210 px 이고 공식 예제 앱 캡처도 같다. 종전 기록의 912 dp 는 921 로 고친다(1682 ÷ 1.314 = 1280, 1210 ÷ 1.314 = 921). `layout_all_pleos_windows` 가 여섯 크기를 다 잰다.
+- 왼쪽 Driving view 는 "cannot be hidden or terminated by an app"(App Structure and Behavior Model). 앱 창은 오른쪽 두 칸까지가 최대다.
+- 코치 음성이 오디오 포커스를 잃으면 바로 멈춘다(Audio Focus 문서). 음악은 이미 그랬다.
+- 아직 안 한 것: 음성 앞 무음 150~200 ms(지금 녹음은 약 25 ms, 새 녹음 때 넣는다), 주차 중 CPU 25% · RAM 400 MB 실측.
