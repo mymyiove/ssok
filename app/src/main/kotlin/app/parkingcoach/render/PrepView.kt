@@ -57,7 +57,7 @@ class PrepView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = nu
         val W = width.toFloat(); val H = height.toFloat(); if (W <= 0 || H <= 0) return
         val dark = Scene.night(context); c.drawColor(if (dark) Color.rgb(29, 30, 33) else Color.rgb(247, 248, 250))
         if (names().any { img(it) == null }) { val bad = names().any { Sprites.state("prep:$it") == Sprites.State.FAILED }
-            pT.textSize = 24 * resources.displayMetrics.scaledDensity; pT.color = if (dark) Color.rgb(199, 201, 206) else Color.rgb(104, 106, 114); c.drawText(if (bad) "그림을 불러오지 못했어요" else "운전석을 준비하고 있어요", W / 2, H / 2, pT); return }
+            pT.textSize = 30 * resources.displayMetrics.scaledDensity; pT.color = if (dark) Color.rgb(199, 201, 206) else Color.rgb(104, 106, 114); c.drawText(if (bad) "그림을 불러오지 못했어요" else "운전석을 준비하고 있어요", W / 2, H / 2, pT); return }
         if (tab == "room") { drawRoom(c, W, H); return }
         val n = if (tab == "seat") "seat$seatStep" else listOf("wheel0", "seat2", "wheel2")[wheelStep]; val now = SystemClock.uptimeMillis()
         if (n != last) { prev = last; last = n; t0 = now }

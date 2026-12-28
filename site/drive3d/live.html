@@ -4,6 +4,7 @@
 <style>@font-face{font-family:'Asta Sans';src:url(/font/asta.ttf);font-weight:300 800}html,body{margin:0;height:100%;overflow:hidden;background:#0D0E11}canvas{position:absolute;display:none;border-radius:32px}#cam{border-radius:0}</style><script>for(const w of [600,700])document.fonts.load(w+" 24px 'Asta Sans'").catch(()=>{});/* 그림 글자는 미리 불러야 처음부터 이 글꼴이다 */</script></head><body>
 <canvas id="cam"></canvas><canvas id="mir"></canvas><canvas id="top"></canvas>
 <script src="../preview/sim.js"></script>
+<script>self.SSOK_ALL = true;/* 파일이 앱 안에 있어 차 세 대를 한꺼번에 읽는다 */</script>
 <script type="importmap">{"imports":{"three":"../preview/vendor/three.module.min.js"}}</script>
 <script src="view.js"></script>
 <script type="module" src="../preview/view3d.js"></script>

@@ -200,6 +200,8 @@
     return { title: opt.title || stageTitle(opt), kind: opt.kind, tier: opt.tier, forward, slot, obs, marks, start, coach,
       tol: T.tol, hazards: opt.hazards || 0, hazType: opt.hazType || null, bounds: bb, tierNote: T.note, env, seed: seed ?? null, lane, formulaX, swing, approach: APPROACH, room: T.room || 1.5 };
   }
+  /** 두 상자가 맞닿은 자리(결과의 빨간 점): 서로의 안에 든 꼭짓점들의 가운데. 꼭짓점이 없으면 두 가운데 사이. 앱 OBB.touchPoint 와 같다 */
+  function touchPoint(a, b) { const ps = [...corners(a).filter(p => distPoint(b, p) < 0.02), ...corners(b).filter(p => distPoint(a, p) < 0.02)]; if (!ps.length) ps.push(a.c, b.c); return [0, 1].map(k => ps.reduce((q, p) => q + p[k], 0) / ps.length); }
   function collides(sc, b) { const o = sc.obs.find(o => intersects(o.b, b)); if (o) return o;
     // 연습 구역(화면 범위 + 1.5 m) 밖도 막는다 — 끝없이 후진해 사라지지 않게
     const B = sc.bounds; if (!inside(b, obb(B.c, 0, B.hx + (sc.room || 1.5), B.hy + (sc.room || 1.5)))) return { label: "구역 끝", car: false }; return null; }
@@ -273,7 +275,7 @@
     constructor(spec, sc, seed) { this.spec = spec; this.speed = 0.45; this.limit = 300; this.seed = seed || 7; this.load(sc); }
     load(sc) { this.sc = sc; this.reset(); }
     reset() {
-      const S = this; S.pose = { ...S.sc.start }; S.phase = "READY"; S.hits = 0; S.elapsed = 0; S.rest = -1; S.trace = []; S.coach = 0; S.stepAt = 0; S.stepTrav = 0; S.over = false; S.met = false; S.told = ""; S.rec = null; S.lost = false; S.replans = 0; S.tried = []; S.refits = 0; S.clock = 0; S.cue = -1; S.halt = S.haltBy = ""; S.haltTill = Infinity; S.hdMin = 9;
+      const S = this; S.pose = { ...S.sc.start }; S.phase = "READY"; S.hits = 0; S.hitAt = []; S.elapsed = 0; S.rest = -1; S.trace = []; S.coach = 0; S.stepAt = 0; S.stepTrav = 0; S.over = false; S.met = false; S.told = ""; S.rec = null; S.lost = false; S.replans = 0; S.tried = []; S.refits = 0; S.clock = 0; S.cue = -1; S.halt = S.haltBy = ""; S.haltTill = Infinity; S.hdMin = 9;
       S.hint = S.sc.coach[0][0]; S.lastV = 0; S.rampV = 0; S.lastReverse = false; S.travelled = 0;
       S.hazard = null; S.hazStats = { total: 0, hit: 0, avoided: 0, missed: 0 }; S.touch = null; S.rng = lcg(S.seed);
       S.firstLock = null; S.dirChanges = 0; S.steerFlips = 0; S._lastDir = 0; S._lastSteerSign = 0;
@@ -342,7 +344,7 @@
         else if (hz.pauseLeft > 0) hz.pauseLeft -= dt;
         else { hz.pos = [hz.pos[0] + hz.vel[0] * dt, hz.pos[1] + hz.vel[1] * dt]; if (S.blocked(hz.pos, hz.r)) hz.life = 0; }   // 건너간 뒤 벽·차에 닿으면 거기서 사라진다(벽 속으로 걸어 들어가지 않게)
         const d = distPoint(body(S.spec, S.pose), hz.pos);
-        if (d <= hz.r + 0.1) { if (v !== 0) { S.hits++; S.hazStats.hit++; S.phase = "HIT"; S.hint = `${hz.emoji} ${hz.label}와 부딪혔어요. 멈춰요`; hz.hitT = 0; hz.bowT = 0; { const c = S.pose, dx = hz.pos[0] - c.x, dy = hz.pos[1] - c.y, k = Math.sign(dx * Math.cos(c.h) + dy * Math.sin(c.h)) || 1; hz.away = [Math.cos(c.h) * k, Math.sin(c.h) * k]; } S.lastV = 0; S.rampV = 0; return S.snap(inp); } }
+        if (d <= hz.r + 0.1) { if (v !== 0) { S.hits++; S.hitAt.push({ t: S.elapsed, x: hz.pos[0], y: hz.pos[1] }); S.hazStats.hit++; S.phase = "HIT"; S.hint = `${hz.emoji} ${hz.label}와 부딪혔어요. 멈춰요`; hz.hitT = 0; hz.bowT = 0; { const c = S.pose, dx = hz.pos[0] - c.x, dy = hz.pos[1] - c.y, k = Math.sign(dx * Math.cos(c.h) + dy * Math.sin(c.h)) || 1; hz.away = [Math.cos(c.h) * k, Math.sin(c.h) * k]; } S.lastV = 0; S.rampV = 0; return S.snap(inp); } }
         else if (v === 0 && d < 3.0 && !hz.wasStopped) { hz.wasStopped = true; hz.bowT = BOW; hz.life += BOW; S.hint = `${hz.emoji} ${ga(hz.label)} 지나갈 때까지 기다려요`; }
         if (S.hazard && hz.life <= 0) { S.hazard = null; if (hz.halted) S.hazStats.avoided++; else S.hazStats.missed++;   /* 멈추지 않고 지나친 것은 멈춤으로 세지 않는다(외부 평가 23차) */ S.hint = hz.halted ? "잘 멈췄어요. 이어서 가요" : "지나갔어요. 다음엔 바로 멈춰요"; S.stepAt = S.elapsed; }
       } else if (v !== 0 && S.hazPlan.length && S.travelled >= S.hazPlan[0].at) S.spawnHazard(S.hazPlan.shift(), v);
@@ -350,7 +352,7 @@
       if (v !== 0) {
         if (S.phase === "READY") S.phase = "DRIVING";
         const nx = step(S.spec, S.pose, inp.steer, v, dt), b = body(S.spec, nx), hit = collides(S.sc, b);
-        if (hit) { if (hit.label !== "구역 끝") { const t = S.touch; if (!t || t.label !== hit.label || S.travelled - t.at > 0.3) S.hits++; S.touch = { label: hit.label, at: S.travelled }; }   /* 닿은 채 밀고 있으면 한 번이다: 0.3 m 넘게 떨어졌다 다시 닿아야 또 센다(외부 평가 23차) */ S.phase = "HIT"; S.rec = { hit: hit.label, segs: null, ban: S.gear, banAt: S.travelled }; S.hint = S.told = S.nextHint(inp, v, true); }
+        if (hit) { if (hit.label !== "구역 끝") { const t = S.touch; if (!t || t.label !== hit.label || S.travelled - t.at > 0.3) { S.hits++; const p = touchPoint(b, hit.b); S.hitAt.push({ t: S.elapsed, x: p[0], y: p[1] }); } S.touch = { label: hit.label, at: S.travelled }; }   /* 닿은 채 밀고 있으면 한 번이다: 0.3 m 넘게 떨어졌다 다시 닿아야 또 센다(외부 평가 23차) */ S.phase = "HIT"; S.rec = { hit: hit.label, segs: null, ban: S.gear, banAt: S.travelled }; S.hint = S.told = S.nextHint(inp, v, true); }
         else { S.pose = nx; S.phase = "DRIVING"; S.elapsed += dt; S.travelled += Math.abs(v) * dt; S.trace.push({ t: S.elapsed, steer: inp.steer, v, pose: { x: nx.x, y: nx.y, h: nx.h } }); S.lastReverse = v < 0;
           if (!S.firstLock && Math.abs(inp.steer) > 500) S.firstLock = { ...S.pose, travelled: S.travelled };
           const dir = Math.sign(v); if (S._lastDir && dir !== S._lastDir) S.dirChanges++; S._lastDir = dir;

@@ -24,8 +24,9 @@
                 <TextView android:text="" style="@style/T30" android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/dipVal" android:textColor="@color/fg3" android:layout_gravity="center_vertical|end" android:layout_marginRight="24dp"/>
             </FrameLayout>
         </LinearLayout>
+        <Button android:text="자동 시연" style="@style/Set.Sw" android:id="@+id/autoBtn" android:layout_width="match_parent" android:layout_height="100dp" android:layout_marginTop="12dp"/>
         <LinearLayout android:orientation="horizontal" android:baselineAligned="false" android:background="@drawable/bg_set" android:gravity="center_vertical" android:paddingLeft="24dp" android:paddingRight="12dp" android:layout_width="match_parent" android:layout_height="100dp" android:layout_marginTop="12dp">
-            <TextView android:id="@+id/mTitle" style="@style/T24B" android:text="음악" android:singleLine="true" android:ellipsize="end" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>
+            <TextView android:id="@+id/mTitle" style="@style/T30B" android:text="음악" android:singleLine="true" android:ellipsize="end" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>
             <ImageButton android:id="@+id/mPrev" android:src="@drawable/ic_prev" android:contentDescription="이전 곡" style="@style/Ic" android:layout_width="64dp" android:layout_height="64dp" android:layout_marginLeft="8dp"/>
             <ImageButton android:id="@+id/mPlay" android:src="@drawable/ic_mplay" android:contentDescription="음악 재생" style="@style/Ic" android:layout_width="64dp" android:layout_height="64dp" android:layout_marginLeft="8dp"/>
             <ImageButton android:id="@+id/mNext" android:src="@drawable/ic_next" android:contentDescription="다음 곡" style="@style/Ic" android:layout_width="64dp" android:layout_height="64dp" android:layout_marginLeft="8dp"/>

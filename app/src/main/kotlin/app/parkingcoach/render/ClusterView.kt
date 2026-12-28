@@ -25,12 +25,11 @@ class ClusterView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? =
     fun set(d: ClusterData) { if (d == data) return; data = d; invalidate() }
     private val pBg = Paint(Paint.ANTI_ALIAS_FLAG); private val pGreen = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(53, 208, 122) }
     private val pNum = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textAlign = Paint.Align.CENTER; typeface = Fonts.bold(context) }
-    private val pUnit = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Scene.rgba(255, 255, 255, 0.78); textAlign = Paint.Align.CENTER; typeface = Fonts.med(context) }
     private val shape = Path(); private val arrow = Path(); private val rect = RectF()
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) { val k = w / 280f; val r = 120 * k; val r2 = 20 * k
         rect.set(w * .07f, h * .05f, w * .93f, h * .52f); shape.reset(); shape.addRoundRect(rect, floatArrayOf(r, r, r, r, r2, r2, r2, r2), Path.Direction.CW)
         pBg.shader = LinearGradient(0f, rect.top, 0f, rect.bottom, intArrayOf(Color.rgb(45, 46, 48), Color.rgb(11, 12, 14), Color.rgb(11, 12, 14)), floatArrayOf(0f, .45f, 1f), Shader.TileMode.CLAMP)
-        pNum.textSize = 40 * k; pUnit.textSize = 24 * k }
+        pNum.textSize = 40 * k }
     private fun tick(c: Canvas, x: Float, y: Float, k: Float, dir: Int) { val s = 28 * k; arrow.reset()   // dir -1 = 왼쪽
         fun px(f: Float) = x + dir * (.5f - f) * s
         arrow.moveTo(px(0f), y); arrow.lineTo(px(.55f), y - s / 2); arrow.lineTo(px(.55f), y - .22f * s); arrow.lineTo(px(1f), y - .22f * s); arrow.lineTo(px(1f), y + .22f * s); arrow.lineTo(px(.55f), y + .22f * s); arrow.lineTo(px(.55f), y + s / 2); arrow.close(); c.drawPath(arrow, pGreen) }
@@ -38,6 +37,6 @@ class ClusterView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? =
         val W = width.toFloat(); if (W <= 0 || height <= 0) return; val k = W / 280f; val m = W / 2
         c.drawPath(shape, pBg); val y = 49 * k
         if (data.sigL) tick(c, m - 47 * k, y, k, -1); if (data.sigR) tick(c, m + 47 * k, y, k, 1)
-        c.drawText(data.kmh.roundToInt().toString(), m, y + 14 * k, pNum); c.drawText("km/h", m, y + 38 * k, pUnit)
+        c.drawText(data.kmh.roundToInt().toString(), m, y + 14 * k, pNum)
     }
 }

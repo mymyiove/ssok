@@ -61,11 +61,11 @@ class ScreenShotTest {
     /** 타기 전 준비(PM 2026-10-27): 옆에서 본 운전석 사진, 의자 끌기 */
     @Test fun prep_seat() { val root = paparazzi.inflate<View>(R.layout.activity_main); play(root, 0, 1, 0.0, true)
         root.v<View>(R.id.prep).visibility = View.VISIBLE; val pv = root.v<app.parkingcoach.render.PrepView>(R.id.prepView); pv.seat = 2.0
-        root.v<TextView>(R.id.prepAngle).text = ""; root.v<TextView>(R.id.prepPass).text = "의자를 맞췄어요"
+        root.v<TextView>(R.id.prepTitle).text = "의자를 맞췄어요"
         paparazzi.snapshot(root, "prep-seat") }
     @Test fun done() { val root = paparazzi.inflate<View>(R.layout.activity_main); play(root, 1, 3, 0.0, true)
         root.v<View>(R.id.done).visibility = View.VISIBLE
-        root.v<TextView>(R.id.doneTitle).text = "쏙!"; root.v<TextView>(R.id.doneTxt).text = "2. [초급] 후면 직각주차 · 양옆 차 · 후진 62% · 충돌 0회"
+        root.v<TextView>(R.id.doneTitle).text = "쏙!"
         root.v<TextView>(R.id.reviewTop).text = "• 핸들을 끝까지 돌린 자리가 공식 자리와 거의 같았어요.\n• 주차 전에 비상등을 켰어요. 뒤차가 알아요.\n• 자리 잡고 한 번에 들어갔어요."
         paparazzi.snapshot(root, "done") }
 }

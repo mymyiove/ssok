@@ -64,7 +64,7 @@ class CameraView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
         val sm = stopMark
         if (sm != null && !rev) { val segs = cam.path(listOf(Vec(sm.x, sm.y - 2.6), Vec(sm.x, sm.y + 2.6)), 0.01); Scene.strokeSegs(c, segs, Color.rgb(0, 224, 116), W / 90)
             if (segs.isNotEmpty()) { var x0 = 1e9f; var x1 = -1e9f; var y = 0f; var n = 0; for (sg in segs) for (p in listOf(sg.first, sg.second)) { x0 = min(x0, p[0]); x1 = max(x1, p[0]); y += p[1]; n++ }
-                pText.textSize = W / 36; pOut.textSize = pText.textSize; pOut.strokeWidth = max(4f, W / 200); pText.textAlign = Paint.Align.CENTER; pOut.textAlign = Paint.Align.CENTER
+                pText.textSize = 30 * resources.displayMetrics.density; pOut.textSize = pText.textSize; pOut.strokeWidth = max(4f, W / 200); pText.textAlign = Paint.Align.CENTER; pOut.textAlign = Paint.Align.CENTER
                 val cx = ((x0 + x1) / 2).coerceIn(W * 0.2f, W * 0.8f); val cy = y / n - W / 60; if (y / n < H && x1 > 0 && x0 < W) { c.drawText("여기서 멈춰요", cx, cy, pOut); c.drawText("여기서 멈춰요", cx, cy, pText) }   // 선이 보일 때만 글자를 쓴다(웹과 같다)
                 pText.textAlign = Paint.Align.LEFT; pOut.textAlign = Paint.Align.LEFT } }
         if (guide && rev) {   // 가이드선 · 거리 눈금은 후진(R)에서만 — 실차도 후방 카메라에만 나온다(PM 2026-12-04 "드라이브인데 왜 눈금이")
@@ -89,7 +89,7 @@ class CameraView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = 
                 Scene.strokeSegs(c, cam.path(cut(L), 0.01), col, lw, dash); Scene.strokeSegs(c, cam.path(cut(R), 0.01), col, lw, dash) }
             pr(0.0, 3.0, 2, Scene.rgba(80, 170, 255, 0.95), W / 320, floatArrayOf(W / 90, W / 140)); pr(steer, 2.5, 30, Color.rgb(255, 210, 40), W / 190); pr(steer, 0.5, 6, Color.rgb(255, 77, 77), W / 190)
             val (a, b) = if (rev) e.model.rearCorners(pose) else e.model.frontCorners(pose); val dir = if (rev) -1.0 else 1.0
-            pText.textSize = W / 46
+            pText.textSize = 30 * resources.displayMetrics.density
             // 거리 글자는 가로선 바깥 끝에: 휘는 노란 선과 겹치지 않는 쪽(view.js 와 같다)
             val px = pText.textSize; val yel = ArrayList<FloatArray>(); run { val (l, r) = e.model.predictedPath(pose, steer, rev, 2.5, 60); for (q in listOf(l, r)) for (sg in cam.path(cut(q), 0.01)) { yel += floatArrayOf(sg.first[0].toFloat(), sg.first[1].toFloat()); yel += floatArrayOf(sg.second[0].toFloat(), sg.second[1].toFloat()) } }
             class Row(val t: String, val w: Float, val at: List<FloatArray>); val rows = ArrayList<Row>()

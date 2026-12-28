@@ -21,10 +21,10 @@
         <app.parkingcoach.render.CameraView android:id="@+id/cam" android:layout_width="match_parent" android:layout_height="match_parent"/>
         <TextView android:id="@+id/camLabel" style="@style/Tag" android:text="후방 카메라" android:layout_marginLeft="24dp" android:layout_marginTop="16dp" android:layout_width="wrap_content" android:layout_height="40dp"/>
         <app.parkingcoach.render.PdwView android:id="@+id/pdw" android:layout_width="56dp" android:layout_height="48dp" android:layout_gravity="bottom|end" android:layout_marginRight="24dp" android:layout_marginBottom="20dp"/>
-        <TextView android:id="@+id/toast" style="@style/T24B" android:textColor="#FFFFFF" android:background="@drawable/bg_toast16" android:paddingLeft="24dp" android:paddingRight="24dp" android:gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="64dp" android:layout_marginLeft="24dp" android:layout_marginTop="72dp" android:visibility="gone"/>
+        <TextView android:id="@+id/toast" style="@style/T30B" android:textColor="#FFFFFF" android:background="@drawable/bg_toast16" android:paddingLeft="24dp" android:paddingRight="24dp" android:gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="64dp" android:layout_marginLeft="24dp" android:layout_marginTop="72dp" android:visibility="gone"/>
         <View android:id="@+id/ssokDim" android:visibility="gone" android:background="#99000000" android:layout_width="match_parent" android:layout_height="match_parent" android:clickable="true"/>
         <LinearLayout android:orientation="vertical" android:id="@+id/ssokBox" android:gravity="center_horizontal" android:background="@drawable/bg_menu48" android:paddingLeft="64dp" android:paddingRight="64dp" android:paddingTop="32dp" android:paddingBottom="40dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:visibility="gone">
-            <TextView android:id="@+id/ssokT" style="@style/T72B" android:text="쏙!" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+            <TextView android:id="@+id/ssokT" style="@style/T40B" android:text="쏙!" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
             <TextView android:text="이제 직접 해 보세요" style="@style/T30B" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp"/>
             <Button android:text="직접 하기" style="@style/Act.Pri" android:id="@+id/ssokGo" android:layout_width="340dp" android:layout_height="100dp" android:layout_marginTop="24dp"/>
         </LinearLayout>
@@ -50,6 +50,6 @@
             <TextView android:id="@+id/mirLabel" style="@style/Tag" android:text="오른쪽" android:layout_width="wrap_content" android:layout_height="40dp" android:layout_margin="12dp"/>
             <ImageButton android:id="@+id/mirSw" android:src="@drawable/ic_swap2" android:contentDescription="반대쪽 미러로" android:background="@drawable/bg_mirsw" android:scaleType="center" android:layout_width="64dp" android:layout_height="64dp" android:layout_gravity="top|end"/>
         </FrameLayout>
-        <app.parkingcoach.render.BrakeBarView android:id="@+id/brake" android:contentDescription="브레이크" android:layout_width="112dp" android:layout_height="match_parent" android:layout_marginLeft="16dp"/>
+        <app.parkingcoach.render.BrakeBarView android:id="@+id/brake" android:contentDescription="브레이크" android:layout_width="132dp" android:layout_height="match_parent" android:layout_marginLeft="16dp"/>
     </LinearLayout>
 </LinearLayout>

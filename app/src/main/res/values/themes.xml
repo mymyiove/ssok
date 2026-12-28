@@ -68,15 +68,7 @@
         <item name="android:paddingLeft">0dp</item>
         <item name="android:paddingRight">0dp</item>
     </style>
-    <!-- 글자 네 가지(R15): 24 · 30 · 40 · 72 -->
-    <style name="T24">
-        <item name="android:textColor">@color/fg</item>
-        <item name="android:textSize">24sp</item>
-        <item name="android:includeFontPadding">false</item>
-    </style>
-    <style name="T24B" parent="T24">
-        <item name="android:textStyle">bold</item>
-    </style>
+    <!-- 글자 두 가지(R15): 30 · 40 -->
     <style name="T30">
         <item name="android:textColor">@color/fg</item>
         <item name="android:textSize">30sp</item>
@@ -91,14 +83,6 @@
         <item name="android:includeFontPadding">false</item>
     </style>
     <style name="T40B" parent="T40">
-        <item name="android:textStyle">bold</item>
-    </style>
-    <style name="T72">
-        <item name="android:textColor">@color/fg</item>
-        <item name="android:textSize">72sp</item>
-        <item name="android:includeFontPadding">false</item>
-    </style>
-    <style name="T72B" parent="T72">
         <item name="android:textStyle">bold</item>
     </style>
     <!-- 버튼: Act = 아래 줄 100(r32) · Bar = 64(r16) · Ic = 그림만 64 · Seg = 탭 안 칸 · Set = 설정 창 칸 · Bare = 바탕 없음 -->
@@ -131,15 +115,12 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">64dp</item>
     </style>
-    <style name="Seg24" parent="Bare">
+    <style name="Seg30" parent="Bare">
         <item name="android:background">@android:color/transparent</item>
         <item name="android:textColor">@color/fg2</item>
-        <item name="android:textSize">24sp</item>
+        <item name="android:textSize">30sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:maxLines">1</item>
-    </style>
-    <style name="Seg30" parent="Seg24">
-        <item name="android:textSize">30sp</item>
     </style>
     <style name="Set" parent="Bare">
         <item name="android:background">@drawable/bg_set</item>
@@ -159,13 +140,13 @@
         <item name="android:tint">@color/fg</item>
         <item name="android:padding">0dp</item>
     </style>
-    <style name="Tag" parent="T24B">
+    <style name="Tag" parent="T30B">
         <item name="android:background">@drawable/bg_dv_plate</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:paddingLeft">14dp</item>
         <item name="android:paddingRight">14dp</item>
     </style>
-    <style name="Num" parent="T24">
+    <style name="Num" parent="T30">
         <item name="android:gravity">center</item>
         <item name="android:textColor">@color/fg2</item>
     </style>

@@ -11,7 +11,7 @@
 .dock .logo svg{width:64px;height:64px;border-radius:16px}
 .dock .logo::after{content:"쏙";font-size:40px;line-height:44px;font-weight:700;color:var(--fg)}
 .dock button{position:relative;width:auto;height:var(--nav);min-height:0;padding:0 24px;border-radius:0;color:var(--fg3)}
-.dock button i{display:none}.dock button span{font-size:30px;line-height:32px;font-weight:600}
+.dock button i{display:none}.dock button span{font-size:30px;line-height:32px;font-weight:700}
 .dock button.cur{background:none;color:var(--fg)}
 .dock button.cur::after,.dock:has(#dPlay.cur) #dHome::after{content:"";position:absolute;left:24px;right:24px;bottom:0;height:4px;border-radius:2px;background:var(--fg)}
 .dock:has(#dPlay.cur) #dHome{color:var(--fg)}
@@ -161,7 +161,7 @@ html.port .dv .dv-foot .dv-p,html.port .dv .dv-foot .dv-haz{height:92px}
 .dv-msg,.dv-cam .toast,.toast{background:#44464E!important;color:#FFF!important;border-radius:16px;font-weight:700}
 /* ivi_system_popup */
 .ask .card{width:808px;max-width:calc(100% - 48px);padding:48px;border-radius:48px;background:var(--card);border:1px solid var(--btn5);text-align:center;display:flex;flex-direction:column;gap:40px;box-shadow:0 8px 32px rgba(0,0,0,.16)}
-.ask h3{margin:0;font-size:40px;line-height:52px;font-weight:800}.ask p{margin:-16px 0 0;font-size:30px;line-height:38px;color:var(--fg2)}
+.ask h3{margin:0;font-size:40px;line-height:52px;font-weight:700}.ask p{margin:-16px 0 0;font-size:30px;line-height:38px;color:var(--fg2)}
 .ask .acts{gap:24px}
 /* 목록(vehicle_setting_popup_content/List): 고른 줄 = 검정 5% 보다 한 단계 진하게 */
 .stg .t{font-weight:700}.stg.solo{flex:none;height:148px}
@@ -170,10 +170,10 @@ html.port .dv .dv-foot .dv-p,html.port .dv .dv-foot .dv-haz{height:92px}
 .dv-menuIn > button.sw::after{content:"";flex:none;width:64px;height:40px;border-radius:12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Crect width='28' height='28' rx='8' fill='%23FFF'/%3E%3C/svg%3E") 6px 6px no-repeat rgba(128,130,138,.5)}
 .dv-menuIn > button.sw.on::after{background-color:var(--on);background-position:30px 6px}
 .dv .dv-menuIn > button:not(.sw):has(small),:root[data-theme="light"] .dv .dv-menuIn > button:not(.sw):has(small){display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-weight:700;background:var(--s1)}
-.dv .dv-menuIn > button:has(small) small{display:block;font-size:30px;line-height:38px;font-weight:500;color:var(--fg3)}
+.dv .dv-menuIn > button:has(small) small{display:block;font-size:30px;line-height:38px;font-weight:400;color:var(--fg3)}
 .dv .dv-menuIn > button#mHelp,:root[data-theme="light"] .dv .dv-menuIn > button#mHelp{padding:0 24px;text-align:left;justify-content:flex-start;font-weight:700;background:var(--s1)}
 /* 운전 화면의 할 일: 가로 40, 긴 말과 세로 창은 30. 한 줄 */
-.dv-bar .dv-say p{white-space:nowrap}html.port .dv-bar .dv-say p{font-size:30px;line-height:64px}html.port .dv-bar .dv-say p.long{font-size:24px;line-height:64px}html.port .dv-count{padding:0 4px;font-size:24px}html.port .dv-top{padding:16px}html.port .dv-bar .dv-say{gap:8px;padding:0}
+.dv-bar .dv-say p{white-space:nowrap}html.port .dv-bar .dv-say p{font-size:30px;line-height:64px}html.port .dv-bar .dv-say p.long{font-size:30px;line-height:64px}html.port .dv-count{padding:0 4px;font-size:30px}html.port .dv-top{padding:16px}html.port .dv-bar .dv-say{gap:8px;padding:0}
 .setup .pane h3{padding-right:344px;overflow:hidden;white-space:nowrap}.setup #setupTitle{overflow:hidden;text-overflow:ellipsis}
 /* 설정 = 목록(두 줄씩), 면 하나 */
 .dv-menuIn{width:760px;padding:32px;border-radius:48px;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -186,9 +186,9 @@ html.port .dv .dv-foot .dv-p,html.port .dv .dv-foot .dv-haz{height:92px}
 html.port .hp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;height:auto}html.port .hp .hp-cam{grid-column:1/3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;align-items:center}html.port .hp .hp-cam h3{grid-column:1/3}html.port .hp .hp-cam ul{height:auto}html.port .hp section{padding-left:0}
 /* 자유 연습: 고르는 칸은 그림 위에 뜨지 않고 제목과 그림 사이 한 줄 */
 .setup .pane #freeOpts{position:static;order:1;flex:none;margin-top:16px;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.setup .pane #setupPrev{order:2}.setup .pane .lb{order:3}
-#freeOpts label{font-size:24px;line-height:32px;font-weight:600;color:var(--fg3)}#freeOpts select{height:80px;width:100%;padding:0 20px;border:0;border-radius:24px;background-color:var(--btn5);color:var(--fg);font-size:30px;font-weight:700;text-overflow:ellipsis}
+#freeOpts label{font-size:30px;line-height:32px;font-weight:700;color:var(--fg3)}#freeOpts select{height:80px;width:100%;padding:0 20px;border:0;border-radius:24px;background-color:var(--btn5);color:var(--fg);font-size:30px;font-weight:700;text-overflow:ellipsis}
 html.port .setup .pane #freeOpts{grid-template-columns:repeat(6,minmax(0,1fr))}html.port #freeOpts label{grid-column:span 2}html.port #freeOpts label:nth-child(n+4){grid-column:span 3}
-html.lowH .setup .pane #freeOpts{gap:8px;margin-top:8px}html.lowH #freeOpts select{height:64px;font-size:24px;padding:0 12px}html.lowH #freeOpts label{gap:0}
+html.lowH .setup .pane #freeOpts{gap:8px;margin-top:8px}html.lowH #freeOpts select{height:64px;font-size:30px;padding:0 12px}html.lowH #freeOpts label{gap:0}
 /* 화면 보는 법: 줄마다 같은 높이 */
 .hp,.hp-cam{padding-left:0!important}.hp{gap:48px}.hp section + section{padding-left:0}.hp dl > div,.hp-cam li{flex:1 0 auto;min-height:96px;box-sizing:border-box}.hp dt,.hp dd{white-space:nowrap}.hp h3{font-size:30px;line-height:38px;font-weight:700;color:var(--fg);margin:0 0 16px}
 .hp-cam li{min-height:72px}.hp-cam li:first-child{border-top:0}html.port .hp{gap:32px 24px}html.port .hp dl > div{min-height:104px}
@@ -201,7 +201,7 @@ html.lowH .help{overflow-y:auto}html.lowH .help .wrap{height:auto;min-height:100
 .dv .hazBanner,.dv.wide .hazBanner,html.port .dv .hazBanner{left:0;right:0;top:0;height:var(--nav);box-sizing:border-box;border-radius:0;justify-content:center;font-size:40px;line-height:52px;padding:0;transform:none;z-index:9}.dv.hazOn .dv-top{visibility:hidden}
 .dv .dv-pedal.want{box-shadow:0 0 0 4px #4D8BFF}
 /* 브레이크 글자가 세게 밟는 선에 닿지 않게 */
-.dv:not(.wide) .dv-pedal .cap{font-size:24px}html.port .dv .dv-pedal .cap{font-size:30px}.dv.wide .dv-pedal .cap{font-size:24px}
+.dv:not(.wide) .dv-pedal .cap{font-size:30px}html.port .dv .dv-pedal .cap{font-size:30px}.dv.wide .dv-pedal .cap{font-size:30px}
 /* 설정: 다른 화면으로 가는 줄은 › */
 .dv .dv-menuIn > button#mHelp{display:flex;align-items:center;justify-content:space-between!important}.dv .dv-menuIn > button#mHelp::after{content:"";width:14px;height:14px;margin-right:6px;border:solid var(--fg3);border-width:3px 3px 0 0;transform:rotate(45deg)}
 /* 휴대폰 가로: 양옆 조작부가 위아래를 꽉 채운다 */
@@ -213,7 +213,7 @@ html.lowH .help{overflow-y:auto}html.lowH .help .wrap{height:auto;min-height:100
 html.port .done .acts{gap:12px}html.port .done .acts button{padding:0 8px;flex:1;min-width:0}html.port .done .acts .pri{flex:1.4}html.port .done #review{margin-bottom:24px}
 
 /* 자유 연습의 고르는 칸: 글자가 잘리지 않게 24, 화살표는 다른 줄과 같은 꼴 */
-#freeOpts select{appearance:none;-webkit-appearance:none;font-size:24px;padding:0 32px 0 12px;letter-spacing:-.02em;text-overflow:clip;background:var(--btn5) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23686A72' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 8px center/20px 20px no-repeat}
+#freeOpts select{appearance:none;-webkit-appearance:none;font-size:30px;padding:0 32px 0 12px;letter-spacing:-.02em;text-overflow:clip;background:var(--btn5) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23686A72' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 8px center/20px 20px no-repeat}
 #freeOpts select option{color:#131417;background:#FFF}
 /* 거리 경고: 카메라 아래 가운데 */
 .dv:not(.wide) .dv-cam .pdw{right:calc(50% - 20px);bottom:344px;transform-origin:50% 100%}html.port .dv:not(.wide) .dv-cam .pdw{right:calc(50% - 20px);bottom:668px}.dv.wide .dv-cam .pdw{right:calc(288px + (100% - 664px) / 2 - 20px);bottom:20px;transform-origin:50% 100%}
@@ -251,7 +251,7 @@ html.port .dock button{min-width:72px;padding:0 20px}html.port .dock .logo{margi
 .done .cells div{border-radius:24px}
 .done .name input,.done .name button{height:64px;min-height:64px;border-radius:16px;background:var(--btn5);box-shadow:none;border:0}
 .done .card:has(.name:not(:empty)) #review{min-height:0}
-html.lowH .done:not(.guide):has(#saveRec:not(.hidden)) #review li:first-child::before{display:none!important}html.lowH .done:not(.guide):has(#saveRec:not(.hidden)) #review{margin-top:16px;overflow:visible}html.lowH .done:not(.guide):has(#saveRec:not(.hidden)) #review li:first-child{font-size:24px;line-height:32px;white-space:nowrap}html.lowH .done:not(.guide):has(#saveRec:not(.hidden)) #review br{display:none}   /* 낮은 화면: 제목은 빼고 고칠 것 한 줄은 이름 줄 위에 남긴다(치우침이 점수의 핵심) */
+html.lowH .done:not(.guide):has(#saveRec:not(.hidden)) #review{margin-top:16px;overflow:visible}html.lowH .done:not(.guide):has(#saveRec:not(.hidden)) #review li:first-child{font-size:30px;line-height:32px;white-space:nowrap}html.lowH .done:not(.guide):has(#saveRec:not(.hidden)) #review br{display:none}   /* 낮은 화면: 제목은 빼고 고칠 것 한 줄은 이름 줄 위에 남긴다(치우침이 점수의 핵심) */
 html.port .dv .dv-foot .dv-p,html.port .dv .dv-foot .dv-haz{height:100px}
 html.lowH #tips .tip.prep{min-height:104px}html.lowH #tips .wrap{gap:4px 48px}
 .dv.wide .dv-wheel{width:328px!important;height:328px!important}
@@ -263,7 +263,7 @@ html.port .recGrid:not(.none){grid-template-columns:minmax(0,1fr);gap:16px}html.
 .done .name #saveMsg{font-size:30px!important;line-height:64px;font-weight:700;color:var(--fg)!important}
 .done .name .hidden{display:none}
 .dock button#helpBack{white-space:nowrap}html.port .dock button#helpBack{padding:0 14px;margin-right:0;min-width:0}html.port .dock:has(#helpBack:not(.hidden)) button:not(#helpBack){padding:0 14px}html.port .dock:has(#helpBack:not(.hidden)) .logo::after{display:none}
-.done .cells b{white-space:nowrap}.done .cells b i{font-style:normal;font-size:24px;margin-left:2px}   /* 단위는 한 단계 작게: 벌점 +114.0초도 칸 안에 */
+.done .cells b{white-space:nowrap}.done .cells b i{font-style:normal;font-size:30px;margin-left:2px}   /* 단위는 한 단계 작게: 벌점 +114.0초도 칸 안에 */
 .done .cells{display:flex}.done .cells div{flex:1 1 auto;padding-left:16px;padding-right:12px}
 /* 외부 채점 4차(2026-12-25) */
 .done .name #nameIn{flex:1 1 250px;min-width:250px;max-width:320px}.done .name{flex-wrap:nowrap}.done .name button{flex:none}
@@ -276,7 +276,7 @@ html.port .dv .dv-foot .dv-p,html.port .dv .dv-foot .dv-haz{height:84px}
 /* 시연 끝: 비치는 글자와 겹치지 않게 공식 팝업 모양(r48)으로 */
 .dv-ssok{background:rgba(0,0,0,.6)}.dv-ssok .in{display:flex;flex-direction:column;align-items:center;gap:8px;padding:48px 64px;border-radius:48px;background:var(--bg)}
 :root .dv .dv-ssok .in b,:root .dv .dv-ssok .in p{color:var(--fg)}:root .dv .dv-ssok .in b::before,:root .dv .dv-ssok .in b::after{background:var(--fg)}
-.dv-ssok.mis .in b{font-size:40px;line-height:48px;padding:0}.dv-ssok.mis .in b::before,.dv-ssok.mis .in b::after{display:none}.dv-ssok.mis .in p{font-size:30px;font-weight:500}
+.dv-ssok.mis .in b{font-size:40px;line-height:48px;padding:0}.dv-ssok.mis .in b::before,.dv-ssok.mis .in b::after{display:none}.dv-ssok.mis .in p{font-size:30px;font-weight:400}
 :root[data-theme] .dv .dv-ssok button{background:var(--accent);color:var(--onAccent)}
 html.port .prep .acts > button{white-space:nowrap;flex:0 0 auto;padding:0 20px}html.port .prep .acts .prepSeg{flex:1 1 auto;min-width:0}
 .dv-ssok{top:96px}   /* 위 줄(뒤로 · 설정)은 끝 화면에서도 눌린다 */
@@ -289,7 +289,7 @@ html.port .prep .acts > button{white-space:nowrap;flex:0 0 auto;padding:0 20px}h
 .stg .ok .ck{color:var(--accentT)}
 
 /* 외부 채점 5차(2026-12-25) */
-html.port .dv.demo .dv-tb#dvDemo{font-size:24px;padding:0 10px;min-width:0}html.port .dv.demo .dv-bar .dv-say{padding-right:0}
+html.port .dv.demo .dv-tb#dvDemo{font-size:30px;padding:0 10px;min-width:0}html.port .dv.demo .dv-bar .dv-say{padding-right:0}
 html:not(.port) .dv:not(.wide) .dv-tv{left:680px;width:auto}   /* 남는 가로는 빈칸으로 두지 않고 어라운드뷰가 쓴다 */
 
 /* 6차 외부 평가(2026-12-25) */
@@ -299,7 +299,7 @@ html:not(.port) .dv:not(.wide) .dv-tv{left:680px;width:auto}   /* 남는 가로�
 html.port .dv.demo .dv-tb#dvDemo{padding:0 4px}
 #tips .tip.prep{padding-left:24px}#tips .tip.prep .ok.on{order:2;margin-left:auto}#tips .tip.prep .ok.on ~ svg.chev{display:none}
 @media (min-aspect-ratio:2/1){.mirprac:not(.prep) .chk .pass,.mirprac:not(.prep) .chk .angle{align-self:flex-start}.mirprac:not(.prep) .chk .pass{order:1}.mirprac:not(.prep) .chk .angle{order:2}}
-html.lowH .done #review li:first-child::before,html.lowH .done.ok #review li:first-child::before,html.lowH .done.ok #review li.good:first-child::before{display:none!important}html.lowH .done #review{margin-top:16px}
+html.lowH .done #review{margin-top:16px}
 .dv .pedal .stop,.dv-pedal .stop{display:none!important}
 .recRow .t small{white-space:nowrap}
 /* 7차 외부 평가: 미러 버튼이 조작부 틀에 덮이지 않게 · 체크 대비 5.4:1 · 표 끝선 · 버튼 높이 100/80 */
@@ -311,7 +311,7 @@ html.port .dv .dv-foot .dv-p,html.port .dv .dv-foot .dv-haz{height:80px}
 
 .dv.wide .dv-mir{height:194px}
 /* 8차 외부 평가: 넓은 화면 미러 제목의 안내 줄 · 계기판 테두리와 깜빡이 화살표 */
-@media (min-aspect-ratio:2/1){#mirprac h3{height:auto;overflow:visible;line-height:52px;gap:0}#mirprac h3 small{display:block;margin-left:0;font-size:24px;line-height:32px;white-space:normal}}
+@media (min-aspect-ratio:2/1){#mirprac h3{height:auto;overflow:visible;line-height:52px;gap:0}#mirprac h3 small{display:block;margin-left:0;font-size:30px;line-height:32px;white-space:normal}}
 
 /* 9차 외부 평가: 쏙 공식 줄 맞춤 · 낮은 칸 모서리 · 미러 안내 글자 */
 .tp-ssok li{align-items:flex-start}.tp-ssok li > b{width:56px}
@@ -325,9 +325,9 @@ html.lowH #freeOpts select{border-radius:16px}
 /* 기록: 번호 없는 연습(오늘 · 코스)은 기록이 있을 때만 맨 위 한 줄. 3개 연속의 끝: 조언과 그림이 몇 번째 판 것인지 밝힌다(외부 평가 11차) */
 .recGrid:has(.ex){grid-template-rows:auto minmax(0,1fr)}.recGrid section.ex{grid-column:1/-1;overflow:visible}.recGrid .ex > div{display:flex;gap:16px}.recGrid .ex .no{display:none}.recGrid .ex .recRow{min-width:0}
 html.port .recGrid:has(.ex){grid-template-rows:none}html.port .recGrid:not(.none) section.ex{display:flex}html.port .recGrid .ex > div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.done.last3 #review li:first-child::before,.done.ok.last3 #review li:first-child::before{content:"3번째 판: 다음엔 이렇게"}.done.last3 #review li.good:first-child::before,.done.ok.last3 #review li.good:first-child::before{content:"3번째 판: 이번에 된 것"}
+
 .recGrid:has(.ex){overflow:auto}html.lowH .recGrid:has(.ex){grid-template-rows:auto auto}html.lowH .recGrid:has(.ex) section{overflow:visible}html.lowH .recGrid:has(.ex) .recRow{flex:none}html.lowH .recGrid .ex .recRow{flex:1}
-html.lowH .done.last3:not(.guide):has(#saveRec:not(.hidden)) #review li:first-child::before{content:"3번째 판: "!important;display:inline!important;font-size:24px;color:var(--fg2)}
+
 .stg:has(.hzs):has(.ok:not(:empty)) .hzs{right:28px}html.port .stg:has(.hzs):has(.ok:not(:empty)) .hzs{right:16px}
 /* 세로 창 시연의 [직접 하기]: 윗줄이 좁아 카메라 모서리에 제 크기로(결과의 [다시 보기]와 같은 모양) */
 html.port .dv.demo .dv-tb#dvDemo{position:absolute;z-index:6;top:112px;right:24px;left:auto;font-size:30px;padding:0 22px;background:var(--bg);color:var(--fg)}
@@ -344,10 +344,6 @@ html.port .dv.demo .dv-tb#dvDemo{position:absolute;z-index:6;top:112px;right:24p
 /* 외부 평가 18차: 고른 줄(회색 바탕)의 파랑은 4.5:1 이 되게 한 단계 진하게(낮) · 밝게(밤) */
 :root .stg.sel{--accentT:#8CB9FF}:root[data-theme="light"] .stg.sel{--accentT:#0056DE}
 /* 낮은 화면(가로로 긴 차 · 휴대폰)에 기록이 있으면 그림과 기록을 나란히: 위아래로 쌓으면 그림이 띠처럼 납작해졌다 */
-html.lowH .setup .pane:not(:has(.lb .empty)){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:24px}
-html.lowH .setup .pane:not(:has(.lb .empty)) > h3{grid-area:1/1/2/3}html.lowH .setup .pane:not(:has(.lb .empty)) > #freeOpts{grid-area:2/1/3/3}
-html.lowH .setup .pane:not(:has(.lb .empty)) > #setupPrev{grid-area:3/1;height:auto;align-self:stretch}html.lowH .setup .pane:not(:has(.lb .empty)) > .lb{grid-area:3/2;margin-top:16px;min-width:0}
-html.lowH .setup .lb td{padding:4px}html.lowH .setup .lb td:first-child{padding-left:0}html.lowH .setup .lb td:last-child{padding-right:0}
 /* 외부 평가 19차: 비상등은 깜빡임의 어두운 순간에도 4.5:1, 이름 칸은 가장 넓은 여덟 글자(W 8개)까지 보이게 */
 .dv .dv-haz.on.blink,:root[data-theme="light"] .dv .dv-haz.on.blink{color:rgba(255,138,0,.78)}
 .done .name #nameIn{padding-left:12px;padding-right:12px}
@@ -357,7 +353,7 @@ html.lowH .setup .lb td{padding:4px}html.lowH .setup .lb td:first-child{padding-
 .hp-cam li i{width:28px;margin:0 8px;box-shadow:0 0 0 8px #1E2024;border-radius:2px}.hp-cam li i.dash{background:repeating-linear-gradient(90deg,#50AAFF 0 11px,#1E2024 11px 17px)}
 
 /* 제목은 크게, 상황은 작고 연하게: 가운데 점으로 잇지 않는다(PM 2026-12-28) */
-.setup #setupTitle small{margin-left:14px;font-size:30px;font-weight:500;color:var(--fg2)}
+.setup #setupTitle small{margin-left:14px;font-size:30px;font-weight:400;color:var(--fg2)}
 /* 기록: 오늘과 코스를 따로 묶는다 */
 .recGrid section.ex{flex-direction:row;gap:16px}.recGrid .ex > .g,html.port .recGrid:not(.none) .ex > .g{display:flex;flex-direction:column;flex:1 1 0;min-width:0;gap:12px}.recGrid .ex > .g > div{display:flex;gap:16px}.recGrid .ex.n4 > .g{display:flex}.recGrid .ex.n4 > .g > div,html.port .recGrid .ex > .g > div{flex-direction:column;gap:12px}
 
@@ -377,13 +373,13 @@ html.lowH .setup .lb td{padding:4px}html.lowH .setup .lb td:first-child{padding-
 
 .dv:not(.wide) .dv-pedal{height:280px!important;background-image:url(../preview/ctl/pedal_v.webp)!important}
 .dv:not(.wide) .dv-pedal .fill{left:0;right:0;top:auto;bottom:0;width:auto!important;height:var(--b,100%)}
-.dv:not(.wide) .dv-pedal .cap,html.port .dv .dv-pedal .cap{left:0;right:0;font-size:24px;line-height:32px;white-space:pre-line;text-align:center}
+.dv:not(.wide) .dv-pedal .cap,html.port .dv .dv-pedal .cap{left:0;right:0;font-size:30px;line-height:32px;white-space:pre-line;text-align:center}
 .dv-pedal{--b:100%}
 
 /* 계기판은 핸들 뒤(PM 2026-12-28): 실제 차처럼 핸들 살 사이로 보인다. 깜빡이 · 속도 한 줄. 핸들을 돌리면 가려져도 된다 */
 .dv-clu{position:absolute;left:7%;right:7%;top:5%;height:47%;box-sizing:border-box;padding-bottom:36px;border-radius:120px 120px 20px 20px;background:linear-gradient(rgba(255,255,255,.14),transparent 45%) #0B0C0E;color:#FFF;display:flex;align-items:center;justify-content:center;gap:4px}
 .dv-clu b{display:block;min-width:56px;text-align:center;font-size:40px;line-height:36px;font-weight:700;font-variant-numeric:tabular-nums}
-.dv-clu span span{display:block;text-align:center;font-size:24px;line-height:24px;font-weight:500;color:rgba(255,255,255,.78)}
+.dv-clu span span{display:block;text-align:center;font-size:30px;line-height:24px;font-weight:400;color:rgba(255,255,255,.78)}
 .dv-clu i{width:28px;height:28px;margin-bottom:24px;background:#35D07A;clip-path:polygon(0 50%,55% 0,55% 28%,100% 28%,100% 72%,55% 72%,55% 100%);visibility:hidden}.dv-clu .tr{transform:scaleX(-1)}.dv-clu.hz i{visibility:visible}
 /* 기어 = 신형 그랜저 · 투싼 · 아반떼의 레버 표시 그대로: ▲ R N D ▼ */
 .dv-gear .ga{display:none}.dv-gear .ga svg{width:30px;height:18px;fill:currentColor;pointer-events:none}.dv-gear .ga.dn svg{transform:scaleY(-1)}
@@ -394,9 +390,22 @@ html.lowH .setup .lb td{padding:4px}html.lowH .setup .lb td:first-child{padding-
 .dv:not(.wide) .dv-foot{grid-template-rows:132px 132px!important;row-gap:16px;height:280px;align-content:stretch;align-items:stretch}
 .dv:not(.wide) .dv-foot > :is(.dv-wheelWrap,.dv-gear,.dv-pedal){grid-row:1/3;align-self:stretch}
 .dv:not(.wide) .dv-foot > :is(.dv-haz,.dv-p),html.port .dv .dv-foot > :is(.dv-haz,.dv-p){height:132px;align-self:stretch}
-html:not(.port) .dv:not(.wide) .dv-foot{grid-template-columns:280px 112px 100px minmax(0,1fr) 112px;grid-template-areas:"w g h . b" "w g p . b"}
+html:not(.port) .dv:not(.wide) .dv-foot{grid-template-columns:280px 112px 100px minmax(0,1fr) 132px;grid-template-areas:"w g h . b" "w g p . b"}
 html:not(.port) .dv:not(.wide) :is(.dv-haz,.dv-haz.on,.dv-p){background-image:url(../preview/ctl/btn_n.webp)}
-html:not(.port) .dv:not(.wide) .dv-tv{left:564px;right:auto;width:calc((100% - 732px) / 2)}
-html:not(.port) .dv:not(.wide) .dv-mir{right:152px;bottom:24px;width:calc((100% - 732px) / 2);height:280px}
+html:not(.port) .dv:not(.wide) .dv-tv{left:564px;right:auto;width:calc((100% - 752px) / 2)}
+html:not(.port) .dv:not(.wide) .dv-mir{right:172px;bottom:24px;width:calc((100% - 752px) / 2);height:280px}
 html.port .dv .dv-foot{grid-template-columns:280px 112px minmax(0,1fr) 112px;grid-template-areas:"w g h b" "w g p b"}
 .dv.wide .dv-p,.dv.wide .dv-haz{width:156px;background-image:url(../preview/ctl/btn_w.webp)!important}.dv.wide .dv-haz{left:172px}
+/* 글자 크기는 두 가지(PM 2026-12-28): 제목 · 숫자 40, 나머지 30 */
+.stg .t{flex:1}.stg .no{width:auto;font-size:30px;font-weight:400;color:var(--fg2)}
+.lb{display:flex;gap:32px;color:var(--fg2);white-space:nowrap;overflow:hidden}.lb b{color:var(--fg)}
+#freeOpts{grid-template-columns:repeat(3,minmax(0,1fr))}#freeOpts select{font-size:30px}
+.done .cells b{font-size:40px}#review{padding:0!important;border:0!important;list-style:none}.done #review li.next{padding:0;background:none}
+#mpTitle,#prepTitle{font-size:40px!important}#mpTitle.ok,#prepTitle.ok{color:var(--accentT)}
+.ask p:empty{display:none}
+#tips .tp-order li,#tips .tp-order li p{font-size:30px}
+.recRow .sico{flex:none;width:52px;height:36px}#freeOpts{grid-template-columns:repeat(6,minmax(0,1fr))!important}#freeOpts select{grid-column:span 2;width:100%}#freeOpts select:nth-child(n+4){grid-column:span 3}
+.done .rpbar button{min-width:64px;width:64px;padding:0;display:grid;place-items:center}.done .rpbar svg{width:32px;height:32px}
+.tips h2{height:80px;margin-bottom:24px!important}html.lowH .tips h2{margin-bottom:16px!important}
+/* SSOK 글자가 40이 되면서 칸을 글자만큼만 쓴다: 문장이 한 줄에 들어간다 */
+#tips .tp-ssok li{display:flex!important;align-items:center!important;gap:12px!important}html:not(.port) #tips .tp-ssok ol{grid-template-columns:.9fr 1.15fr .95fr 1fr}html:not(.port) #tips .tp-ssok li:not(:first-child){padding:0 0 0 20px}#tips .tp-ssok li b{flex:none;width:auto!important;min-width:0!important;line-height:1.2!important}#tips .tp-ssok li p{margin:0!important}

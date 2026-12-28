@@ -25,7 +25,7 @@ html.real .dv-foot{grid-template-columns:112px 100px 100px minmax(0,1fr) 280px m
 .dv-bar .dv-say p.long{font-size:30px}
 .dv-bar .dv-pic{width:40px;height:40px}.dv-bar .dv-pic svg{width:40px;height:40px}
 .dv-bar .dv-pic:empty{display:none}
-.dv-tag{left:24px;right:auto;top:104px;height:40px;line-height:40px;font-size:24px}
+.dv-tag{left:24px;right:auto;top:104px;height:40px;line-height:40px;font-size:30px}
 /* 경고 · 안내 문구: 위 줄 바로 아래(미러에 가리지 않게). 돌발 경고는 가운데 */
 .dv .hazBanner{left:50%;right:auto;top:104px;transform:translateX(-50%);z-index:4}
 .dv-msg,.dv-cam .toast{left:24px;top:160px}
@@ -61,6 +61,6 @@ html.real .dv-foot{grid-template-columns:112px 100px 100px minmax(0,1fr) 280px m
 /* 세로로 쥔 폰의 안내(QR 로 들어오면 대개 세로): 폰 폭에 맞는 글자 · 큰 버튼 */
 .overlay.rotate{padding:32px 24px;text-align:center}
 .overlay.rotate h3{font-size:30px;line-height:36px;margin:16px 0 8px}
-.overlay.rotate p{font-size:24px;line-height:26px;max-width:320px}
+.overlay.rotate p{font-size:30px;line-height:26px;max-width:320px}
 .overlay.rotate .acts{display:flex;gap:16px;justify-content:center}
-.overlay.rotate .acts button{min-height:56px;padding:0 24px;font-size:24px;border-radius:16px}
+.overlay.rotate .acts button{min-height:56px;padding:0 24px;font-size:30px;border-radius:16px}

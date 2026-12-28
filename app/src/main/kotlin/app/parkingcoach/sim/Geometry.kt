@@ -31,6 +31,8 @@ data class OBB(val c: Vec, val heading: Double, val hx: Double, val hy: Double) 
         return true
     }
     /** 점과 이 상자 사이 거리(안이면 0). 돌발(사람·카트) 충돌 판정용. */
+    /** 두 상자가 맞닿은 자리(결과의 빨간 점): 서로의 안에 든 꼭짓점들의 가운데. 꼭짓점이 없으면 두 가운데 사이. sim.js touchPoint 와 같다 */
+    fun touchPoint(o: OBB): Vec { val ps = (corners().filter { o.distTo(it) < 0.02 } + o.corners().filter { distTo(it) < 0.02 }).ifEmpty { listOf(c, o.c) }; return Vec(ps.sumOf { it.x } / ps.size, ps.sumOf { it.y } / ps.size) }
     fun distTo(p: Vec): Double {
         val ax = axes(); val d = p - c
         val dx = (abs(d.dot(ax[0])) - hx).coerceAtLeast(0.0); val dy = (abs(d.dot(ax[1])) - hy).coerceAtLeast(0.0)

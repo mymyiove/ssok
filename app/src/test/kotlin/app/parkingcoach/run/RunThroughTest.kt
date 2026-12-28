@@ -76,7 +76,7 @@ class RunThroughTest {
         shot(a, "04-done")
         val title = a.findViewById<TextView>(R.id.doneTitle).text.toString(); assertTrue(title, title.startsWith("쏙"))
         a.findViewById<EditText>(R.id.nameIn).setText("HJ"); a.findViewById<View>(R.id.saveRec).performClick(); frames(1)
-        assertTrue(a.findViewById<TextView>(R.id.saveMsg).text.toString().contains("저장"))
+        assertTrue(a.findViewById<TextView>(R.id.saveMsg).text.toString().contains("위"))
         a.findViewById<View>(R.id.next).performClick(); frames(3)
         assertEquals(View.GONE, a.findViewById<View>(R.id.done).visibility)
         assertTrue(a.findViewById<TextView>(R.id.stageName).text.toString().startsWith("2."))

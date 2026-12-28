@@ -40,12 +40,12 @@
 .dv-say p{margin:0;font-size:40px;line-height:64px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .dv-say p.long{font-size:40px;line-height:52px}
 
-.dv-tag{position:absolute;left:16px;top:196px;height:40px;padding:0 14px;border-radius:16px;background:var(--plate);font-size:24px;line-height:40px;font-weight:600;color:var(--w);z-index:2}
+.dv-tag{position:absolute;left:16px;top:196px;height:40px;padding:0 14px;border-radius:16px;background:var(--plate);font-size:30px;line-height:40px;font-weight:700;color:var(--w);z-index:2}
 .dv-side{position:absolute;right:16px;top:92px;width:316px;display:grid;grid-template-rows:348px 178px;gap:12px;z-index:2}
 .dv-tv,.dv-mir{position:relative;border-radius:24px;overflow:hidden;background:var(--s);box-shadow:0 8px 32px rgba(0,0,0,.4),0 2px 2px rgba(0,0,0,.2)}
 .dv-mir{cursor:pointer}
 .dv-mir .glass,.dv-mir canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:0;transform:none}
-.dv-mir .label{position:absolute;left:12px;top:12px;height:40px;padding:0 14px;border-radius:16px;background:var(--plate);font-size:24px;line-height:40px;font-weight:600;color:var(--w)}
+.dv-mir .label{position:absolute;left:12px;top:12px;height:40px;padding:0 14px;border-radius:16px;background:var(--plate);font-size:30px;line-height:40px;font-weight:700;color:var(--w)}
 .dv .dv-mir .mirSw{position:absolute;right:0;top:0;width:64px;height:64px;padding:0;border-radius:0 24px 0 16px;background:var(--plate) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9h15M15.5 5.5 19 9M20 15H5M8.5 18.5 5 15'/%3E%3C/svg%3E") center/32px no-repeat;font-size:0}
 .dv-cam .pdw{right:356px;bottom:200px}
 .dv-msg{position:absolute;left:50%;bottom:200px;transform:translateX(-50%);height:56px;padding:0 24px;border-radius:16px;background:var(--w);color:var(--k);font-size:30px;line-height:56px;font-weight:700;white-space:nowrap;z-index:2}
@@ -74,7 +74,7 @@
 .dv-pedal .stop{position:absolute;left:70%;top:20px;bottom:20px;width:3px;border-radius:2px;background:var(--w64)}
 .dv-pedal > i{display:none}
 .dv-pedal .cap{position:absolute;left:28px;top:0;bottom:0;display:grid;place-items:center;font-size:40px;line-height:40px;font-weight:700;color:var(--w);pointer-events:none}
-.dv-pedal .hint{position:absolute;bottom:10px;font-size:24px;line-height:24px;color:var(--w64);pointer-events:none}
+.dv-pedal .hint{position:absolute;bottom:10px;font-size:30px;line-height:24px;color:var(--w64);pointer-events:none}
 .dv-pedal .hint{display:none}.dv-pedal .hint.l{left:20px}.dv-pedal .hint.r{right:20px}
 .dv-lamp{grid-area:l;display:none}
 
@@ -87,7 +87,7 @@ html.real .dv-foot{grid-template-columns:100px 116px minmax(0,1fr) 320px minmax(
 .dv.short .dv-side{width:240px;grid-template-rows:230px 130px}
 .dv.short .dv-say{max-width:calc(100% - 290px)}
 html.real .dv-pedal{display:none}html.real .dv-wheel{pointer-events:none}
-html.real .dv-lamp{display:inline-grid;grid-template-columns:auto auto;gap:0 10px;align-content:center;justify-self:start;height:100px;padding:0 24px;border-radius:32px;background:var(--plate);font-size:24px;line-height:28px;color:var(--w64);white-space:nowrap}
+html.real .dv-lamp{display:inline-grid;grid-template-columns:auto auto;gap:0 10px;align-content:center;justify-self:start;height:100px;padding:0 24px;border-radius:32px;background:var(--plate);font-size:30px;line-height:28px;color:var(--w64);white-space:nowrap}
 html.real .dv-lamp > span{grid-column:1/-1}
 html.real .dv-lamp i{align-self:center;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 3px var(--w32)}
 html.real .dv-lamp b{font-size:40px;line-height:40px;font-weight:700;color:var(--w64)}

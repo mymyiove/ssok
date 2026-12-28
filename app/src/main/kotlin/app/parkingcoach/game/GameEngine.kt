@@ -19,6 +19,8 @@ import kotlin.math.sin
 
 enum class Phase { READY, DRIVING, PARKED, HIT, ENDED }   // ENDED = P 를 눌렀지만 칸에 못 들어감
 
+/** 부딪힌 때와 자리(결과의 빨간 점) */
+data class HitPoint(val t: Double, val p: Vec)
 data class TracePoint(val t: Double, val steeringDeg: Double, val pose: Pose, val v: Double)
 
 /** 돌발(사람·아이·카트): 옆에서 나와 경로 한가운데서 잠깐 멈춰 선 뒤 지나간다. */
@@ -99,7 +101,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
     var hits = 0; private set
     var elapsed = 0.0; private set
     var travelled = 0.0; private set
-    val trace = ArrayList<TracePoint>()
+    val trace = ArrayList<TracePoint>(); val hitAt = ArrayList<HitPoint>()
     var hazard: Hazard? = null; private set
     val hazStats = HazStats(); private var touch: Pair<String, Double>? = null
     private var hazPlan = ArrayList<Pair<Double, HazType>>()
@@ -143,7 +145,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
 
     fun load(s: Scenario) { scenario = s; reset() }
     fun reset() {
-        pose = scenario.start; phase = Phase.READY; hits = 0; elapsed = 0.0; travelled = 0.0; trace.clear()
+        pose = scenario.start; phase = Phase.READY; hits = 0; elapsed = 0.0; travelled = 0.0; trace.clear(); hitAt.clear()
         restAt = -1.0; coachStep = 0; stepAt = 0.0; stepTrav = 0.0; rec = null; lost = false; replans = 0; tried.clear(); refits = 0; clock = 0.0; cue = -1; halt = null; haltBy = null; haltTill = Double.MAX_VALUE; hdMin = 9.0; over = false; met = false; told = ""; hint = startHint; started = false; hazLightsBeforeLock = false; lastV = 0.0; rampV = 0.0; lastReverse = false   // 어느 주차나 앞으로 가며 시작한다
         gear = "N"; inSlot = false; gearRefused = false; brakeD = 1.0
         hazard = null; hazStats.total = 0; hazStats.hit = 0; hazStats.avoided = 0; hazStats.missed = 0; touch = null; rng = Lcg(seed); hazPlan.clear()
@@ -195,7 +197,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
             hz.advance(dt); if (v == 0.0) hz.halted = true; if (hz.crossed && hz.pauseLeft <= 0 && blocked(hz.pos, hz.type.r)) hz.life = 0.0   // 건너간 뒤 벽·차에 닿으면 사라진다
             val d = model.body(pose).distTo(hz.pos)
             if (d <= hz.type.r + 0.1) {
-                if (v != 0.0) { hits++; hazStats.hit++; phase = Phase.HIT; hint = "${hz.type.emoji} ${hz.type.label}와 부딪혔어요. 멈춰요"; hz.hit(pose); lastV = 0.0; rampV = 0.0; return snapshot(vs) }
+                if (v != 0.0) { hits++; hitAt += HitPoint(elapsed, hz.pos); hazStats.hit++; phase = Phase.HIT; hint = "${hz.type.emoji} ${hz.type.label}와 부딪혔어요. 멈춰요"; hz.hit(pose); lastV = 0.0; rampV = 0.0; return snapshot(vs) }
             } else if (v == 0.0 && d < 3.0 && !hz.wasStopped) { hz.stopped(); hint = "${hz.type.emoji} ${ga(hz.type.label)} 지나갈 때까지 기다려요" }
             if (hazard != null && hz.life <= 0) { hazard = null; if (hz.halted) hazStats.avoided++ else hazStats.missed++; hint = if (hz.halted) "잘 멈췄어요. 이어서 가요" else "지나갔어요. 다음엔 바로 멈춰요"; stepAt = elapsed }
         } else if (v != 0.0 && hazPlan.isNotEmpty() && travelled >= hazPlan[0].first) spawnHazard(hazPlan.removeAt(0).second, v)
@@ -207,7 +209,7 @@ class GameEngine(spec: CarSpec, steeringSign: Double = 1.0, private val seed: Lo
             val hit = scenario.collides(body)
             if (hit != null) {
                 // 닿은 채 밀고 있으면 한 번이다: 0.3 m 넘게 떨어졌다 다시 닿아야 또 센다(sim.js 와 같다, 외부 평가 23차)
-                if (hit.label != "구역 끝") { val t = touch; if (t == null || t.first != hit.label || travelled - t.second > 0.3) hits++; touch = hit.label to travelled }
+                if (hit.label != "구역 끝") { val t = touch; if (t == null || t.first != hit.label || travelled - t.second > 0.3) { hits++; hitAt += HitPoint(elapsed, body.touchPoint(hit.box)) }; touch = hit.label to travelled }
                 phase = Phase.HIT; rec = Rec(hit.label).also { it.ban = gear; it.banAt = travelled }; told = nextHint(vs, v, true); hint = told
             } else {
                 pose = next; phase = Phase.DRIVING

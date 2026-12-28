@@ -38,15 +38,14 @@ class BrakeBarView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
         return false
     }
 
-    /** 웹 .dv-pedal 과 같다: 고무 페달 사진 위에 밟은 만큼 밝아지고, 글자 = '브레이크 100%' */
+    /** 웹 .dv-pedal 과 같다: 고무 페달 사진 위에 밟은 만큼 밝아지고, 글자 = '브레이크' */
     override fun onDraw(c: Canvas) {
         val W = width.toFloat(); val H = height.toFloat(); if (W <= 0 || H <= 0) return
         val d = resources.displayMetrics.density; val on = depth >= 0.6
         Part.draw(c, "pedal_v", 0f, 0f, W, H, 26 * d)
         if (depth > 0) { clip.reset(); rect.set(4 * d, 4 * d, W - 4 * d, H - 4 * d); clip.addRoundRect(rect, 22 * d, 22 * d, Path.Direction.CW); c.save(); c.clipPath(clip); pFill.color = Scene.rgba(255, 255, 255, if (on) 0.16 else 0.10); c.drawRect(0f, (H * (1 - depth)).toFloat(), W, H, pFill); c.restore() }
-        pText.color = Part.WHITE; pText.textSize = 24 * d; pText.textAlign = Paint.Align.CENTER
-        val sub = if (interactive) (if (depth > 0) "${Math.round(depth * 100)}%" else null) else if (on) "밟음" else null
-        if (sub == null) c.drawText("브레이크", W / 2, H / 2 + 8.4f * d, pText) else { c.drawText("브레이크", W / 2, H / 2 - 7.6f * d, pText); c.drawText(sub, W / 2, H / 2 + 24.4f * d, pText) }
+        pText.color = Part.WHITE; pText.textSize = 30 * d; pText.textAlign = Paint.Align.CENTER
+        c.drawText("브레이크", W / 2, H / 2 + 10.5f * d, pText)
     }
     init { Sprites.attach(this) }
 }

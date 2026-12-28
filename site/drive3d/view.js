@@ -356,9 +356,9 @@
     if (opts.guide !== false && rev) {
       pr(0, 3.0, 2, "rgba(80,170,255,.95)", W / 320, [W / 90, W / 140]); pr(steer, 2.5, 30, "#ffd228", W / 120); pr(steer, 0.5, 6, "#ff4d4d", W / 120);
       const [a, b] = rev ? S.rearCorners(spec, pose) : S.frontCorners(spec, pose), dir = rev ? -1 : 1;
-      g.font = `700 ${camPx(24)}px 'Asta Sans', system-ui, sans-serif`; g.fillStyle = "rgba(255,255,255,.92)";
+      g.font = `700 ${camPx(30)}px 'Asta Sans', system-ui, sans-serif`; g.fillStyle = "rgba(255,255,255,.92)";
       // 거리 글자는 가로선 바깥 끝에 둔다: 가운데에 두면 휘는 노란 선과 겹친다(외부 평가 10차). 세 글자는 같은 쪽, 노란 선이 지나는 쪽은 피한다
-      const px = camPx(24), yel = []; for (const s of S.path(spec, pose, steer, rev, 2.5, 60)) for (const sg of cam.path(cut(s), 0.01)) for (const p of sg) yel.push(p); const rows = [];
+      const px = camPx(30), yel = []; for (const s of S.path(spec, pose, steer, rev, 2.5, 60)) for (const sg of cam.path(cut(s), 0.01)) for (const p of sg) yel.push(p); const rows = [];
       for (const d of [0.5, 1.0, 2.3]) { const bk = [Math.cos(pose.h) * d * dir, Math.sin(pose.h) * d * dir]; { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (hitOn(m, [m[0] + bk[0], m[1] + bk[1]])) continue; } const segs = cam.path([[a[0] + bk[0], a[1] + bk[1]], [b[0] + bk[0], b[1] + bk[1]]], 0.01);
         strokeSegs(g, segs, "rgba(10,12,16,.6)", W / 480 + W / 320); strokeSegs(g, segs, "rgba(255,255,255,.95)", W / 480); if (!segs.length || opts.noDist) continue; const p = segs[0][0], e = segs[0][segs[0].length - 1], [l, r] = p[0] < e[0] ? [p, e] : [e, p], w = g.measureText(d + " m").width; rows.push({ t: d + " m", w, at: [[l[0] - px * 0.9 - w, l[1]], [r[0] + px * 0.9, r[1]]] }); }
       const clear = (q, w) => q[0] >= 8 && q[0] + w <= W - 8 && q[1] <= H - 6 && !yel.some(p => p[0] > q[0] - W / 90 && p[0] < q[0] + w + W / 90 && p[1] > q[1] - px * 0.85 - W / 90 && p[1] < q[1] + W / 90);
@@ -619,7 +619,7 @@
   /** 결과 그림의 범위 = 지나간 길 + 모범 길 + 파란 칸 + 여유(장면 전체를 담으면 사선에서 차가 작고 주차장 바깥이 보였다). ReplayView.kt 와 같은 식 */
   function replayFrame(S, spec, sc, trace, ghost) { const f = [1e9, -1e9, 1e9, -1e9], add = (x, y, m) => { f[0] = Math.min(f[0], x - m); f[1] = Math.max(f[1], x + m); f[2] = Math.min(f[2], y - m); f[3] = Math.max(f[3], y + m); };
     for (const q of S.corners(sc.slot)) add(q[0], q[1], 1.6); for (const p of [sc.start, ...trace.map(t => t.pose).filter(Boolean)]) for (const q of S.corners(S.body(spec, p))) add(q[0], q[1], 1.2); for (const p of ghost || []) add(p.x, p.y, 1.2); return f; }
-  function drawReplayTop(g, W, H, S, spec, sc, trace, i, ghost, light, gaps) {
+  function drawReplayTop(g, W, H, S, spec, sc, trace, i, ghost, light, gaps, hits) {
     const tp = trace[Math.max(0, Math.min(i, trace.length - 1))], pose = tp.pose || sc.start;
     const snap = { pose, body: S.body(spec, pose), reverse: tp.v < 0, phase: "DRIVING", hazard: null };
     const tv = drawTopView(g, W, H, S, spec, snap, sc, tp.steer, { guide: false, pdw: false, light, ghost: false, frame: (trace._fr = trace._fr || replayFrame(S, spec, sc, trace, ghost)) }), scale = tv.scale, PP = tv.P || ((x, y) => [tv.X(x), tv.Y(y)]);
@@ -628,12 +628,14 @@
     if (ghost && ghost.length) line(ghost, dk ? "rgba(30,34,40,.7)" : "rgba(255,255,255,.9)", Math.max(2, 0.08 * scale), [8, 7]);
     { const go = trace.slice(0, i + 1).map(t => t.pose).filter(Boolean), w = Math.max(3, 0.11 * scale); line(go, dk ? "#14161B" : "#FFFFFF", w * 1.9); line(go, "#4D8BFF", w); }   // 흰 테두리: 파란 차 위에서도 보이게
     // 아래 글(시간 · 핸들 / 범례)은 알약 바탕 위에: 벽 띠와 겹쳐 읽히지 않던 것(2026-10-28)
-    const fs = 24 * W / (g.canvas.clientWidth || W); g.font = `600 ${fs}px 'Asta Sans', system-ui, sans-serif`; g.textBaseline = "middle";
+    const fs = 30 * W / (g.canvas.clientWidth || W); g.font = `600 ${fs}px 'Asta Sans', system-ui, sans-serif`; g.textBaseline = "middle";
     const pill = (txt, x, right, col) => { const w = g.measureText(txt).width + fs * 1.1, h = fs * 1.8, x0 = right ? x - w : x, y0 = H - 8 - h; g.fillStyle = light ? "rgba(255,255,255,.88)" : "rgba(16,18,22,.82)"; g.beginPath(); if (g.roundRect) g.roundRect(x0, y0, w, h, h / 2); else g.rect(x0, y0, w, h); g.fill(); g.fillStyle = col; g.textAlign = "left"; g.fillText(txt, x0 + fs * 0.55, y0 + h / 2); };
     if (gaps) { const b = S.body(spec, pose), u = [Math.cos(pose.h), Math.sin(pose.h)], v = [-u[1], u[0]], sg = sc.forward ? 1 : -1;   // 내려서 보면: 차 옆에 간격(cm)
       const tag = (du, dv, cm) => { const [x, y] = PP(b.c[0] + u[0] * du + v[0] * dv, b.c[1] + u[1] * du + v[1] * dv), tx = `${cm} cm`, w = g.measureText(tx).width + fs * 0.8, h = fs * 1.5; g.fillStyle = "#0064FF"; g.beginPath(); if (g.roundRect) g.roundRect(x - w / 2, y - h / 2, w, h, h / 2); else g.rect(x - w / 2, y - h / 2, w, h); g.fill(); g.fillStyle = "#fff"; g.textAlign = "center"; g.fillText(tx, x, y + 1); };
       const off = fs * 2.1 / scale; tag(0, b.hy + off, gaps.left.cm); tag(0, -b.hy - off, gaps.right.cm); tag(sg * (b.hx + fs * 1.1 / scale), 0, gaps.end.cm); }
-    pill("파란 선은 내가 간 길, 점선은 모범 길", W - 8, true, light ? "#3a3f48" : "#c9ced8"); g.textBaseline = "alphabetic"; g.textAlign = "left";
+    // 부딪힌 곳: 그 순간이 지나면 빨간 점이 남는다
+    for (const h of hits || []) if (h.t <= (tp.t || 0) + 0.02 || i >= trace.length - 1) { const [x, y] = PP(h.x, h.y); g.beginPath(); g.arc(x, y, fs * 0.5, 0, 2 * PI); g.fillStyle = "#E5322D"; g.fill(); g.lineWidth = fs / 7; g.strokeStyle = "#FFFFFF"; g.stroke(); }
+    pill("파란 선 내 길, 점선 모범 길", W - 8, true, light ? "#3a3f48" : "#c9ced8"); g.textBaseline = "alphabetic"; g.textAlign = "left";
   }
 
   /** 핸들 아이콘(요즘 현대 핸들): 더블 D컷 림(디 올 뉴 아반떼) · 9시·3시·6시 3스포크(더 뉴 투싼) · 가로 허브에 모스 부호 H 점 네 개 · 12시 파란 점(가운데 표시) */
